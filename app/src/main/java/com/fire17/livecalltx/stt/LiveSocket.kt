@@ -85,6 +85,9 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
         runCatching { frame(OP_CLOSE, byteArrayOf((code shr 8).toByte(), code.toByte()), 0, 2) }
     }
 
+    /** Probe-only opt-in. Streaming keeps the existing infinite-read default. */
+    fun setReadTimeout(milliseconds: Int) { require(milliseconds > 0); sock.soTimeout = milliseconds }
+
     /** Hard stop: unblocks a pending [read]. */
     fun shutdown() { runCatching { sock.close() } }
 
@@ -112,7 +115,9 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
 
         fun accept(key: String): String = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-1").digest((key + GUID).toByteArray()))
 
-        fun open(url: String, key: String, connectMs: Int = 10_000): Open {
+        /** [onConnecting] exposes the raw socket before DNS/connect for probe cancellation.
+         * Closing it prevents a late DNS result from connecting; platform DNS itself is not interruptible. */
+        fun open(url: String, key: String, connectMs: Int = 10_000, onConnecting: (Socket) -> Unit = {}): Open {
             val u = runCatching { URI(url) }.getOrNull() ?: return Open.Failed("bad url")
             if (u.userInfo != null || u.fragment != null || key.any { it == '\r' || it == '\n' }) return Open.Failed("invalid config")
             val tls = u.scheme == "wss"
@@ -122,8 +127,11 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
             val path = (u.rawPath?.takeIf { it.isNotEmpty() } ?: "/") + (u.rawQuery?.let { "?$it" } ?: "")
             var s: Socket? = null
             return try {
-                val raw = Socket().apply { connect(InetSocketAddress(host, port), connectMs); soTimeout = connectMs; tcpNoDelay = true }
+                val raw = Socket()
                 s = raw
+                onConnecting(raw)
+                raw.connect(InetSocketAddress(host, port), connectMs)
+                raw.soTimeout = connectMs; raw.tcpNoDelay = true
                 if (tls) {
                     val ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, host, port, true) as SSLSocket
                     s = ssl

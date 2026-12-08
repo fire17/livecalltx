@@ -1,16 +1,41 @@
 # LiveCallTX
 
 An Android call-transcription lab (`com.fire17.livecalltx`, Android 10+).
-**Not yet proven on a real call or device-tested. Initial CI compilation and 38 JVM tests passed;
-that does not establish Android runtime behavior. See each Actions run for fresh build evidence.**
+**Physical-phone behavior and real-call transcription are not proven. Initial CI compilation and 38 JVM
+tests passed. The signed v0.1.1 artifact also installed/launched in an isolated API35 emulator, where the
+synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
+layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
-## Current release: offline only
+## v0.1.2: manual key + explicit NO-AUDIO connection check
 
 Tap **Demo** for a synthetic Hebrew conversation, word-by-word through the native event parser and chat UI.
-No microphone, enrollment, or network is used. The first APK has **hard-disabled real audio streaming and
-key enrollment** in `ReleaseGate.kt`; Settings cannot override it. Changing that gate requires a reviewed
-source change and explicit owner approval. No claim of working Realtime 2.1 or separated real-call speakers
-is made. Native controls are opt-in per call, off by default; call detection never starts transcription.
+Demo uses no microphone, enrollment or network. **Real audio capture/streaming and key enrollment remain
+hard-disabled** in `ReleaseGate.kt`; Settings cannot override either gate. Changing those gates requires a
+reviewed source change and explicit owner approval. Call detection never starts transcription.
+
+Settings now offers an initially empty, masked **APIPlan key** field. Type or use Android's native,
+user-initiated paste; the app never reads/writes the clipboard. Save explicitly to Android Keystore
+AES-GCM device storage. The field is cleared after success, excluded from autofill and saved Activity
+state, and never filled from storage. A new key replaces the previous key only on Save. Blank input
+preserves a saved key only while the host is unchanged. A changed host clears the old key **before** its
+config becomes active; host/key/config validation happens before any destructive change. A new key with
+an empty host is rejected without changing existing settings. **הסר מפתח מהמכשיר** explicitly removes it.
+“מפתח שמור במכשיר” means stored locally, not authenticated or connected.
+
+After saving, tap **בדוק חיבור בלי שמע** to check the **saved** host/model/key. Opening Settings and saving
+never start network activity. This separate helper opens only APIPlan's TLS transcription WebSocket,
+authenticates using the upgrade Bearer header, waits for `ready`, sends only `{"type":"stop"}` as text,
+and closes. It never creates a recorder or sends binary/PCM/audio-buffer messages; no Live 1.1, tools or
+agent handoff is involved. Guarded inbound tool/response/handoff protocol aborts the check. The check
+has 8-second connect/read timeouts, a 15-second overall deadline, a 32-event limit, no retries and explicit
+cancellation; Activity destruction cancels it and late results are ignored. HTTP refusal output is status
+only; no server error text, URL or credential is displayed. The session may count toward APIPlan usage;
+APIPlan documents server-side silence padding on `stop` (the app sends no audio).
+
+A successful check means **connection/session accepted; no audio sent by this app**. It does **not** prove
+transcription, real calls, speaker separation, requested model availability, or actual **Realtime 2.1
+selection by the host**. APIPlan may ignore `rt`. This patch has not been device/network tested; new JVM
+tests are authored, not claimed passed until CI runs. No local Gradle build or real credential was used.
 
 ## Architecture
 
@@ -28,9 +53,9 @@ is made. Native controls are opt-in per call, off by default; call detection nev
   is not proof of a far-end-only track and requests no privileged permission.
 - `ui/`: local-only hardened WebView, stable item-ID bubbles inspired by NewLive, blue/right “אני”,
   gray/left “הצד השני”, streaming caret, and native capture/socket/accessibility status.
-- `secure/`: Android Keystore AES-GCM device storage. Future explicit Connect enrolls via
-  `POST /v1/keys/enroll`; response `key` goes directly to encrypted storage. No paste/QR/key display.
-  Disconnect clears the key but keeps install ID; re-enrollment may receive 409 and need owner assistance.
+- `secure/`: Android Keystore AES-GCM device storage and pure manual-key binding decisions. Native masked
+  manual input is supported; no stored-key display or QR. The future enrollment implementation uses
+  `POST /v1/keys/enroll`, but enrollment remains disabled. Removing a key keeps the install ID.
 
 Settings accepts a TLS APIPlan **host only**, transcription model (default `gpt-4o-transcribe`) and realtime
 model (default `gpt-realtime-2.1`). Blank realtime model omits `rt` completely. The server may ignore `rt`;
@@ -39,9 +64,10 @@ not guaranteed word-by-word delivery. No app-specific key or endpoint is bundled
 
 ## Privacy and consent
 
-No raw audio or transcript files, logs, analytics, clipboard handling, or WebView network access. Transcript
-rows exist only in bounded process memory; screenshots/recents are protected. Key never enters BuildConfig,
-repo/CI secrets, JS, logs, or UI. Future enabled streaming sends audio to the configured APIPlan host and its
+No raw audio or transcript files, logs, analytics, programmatic clipboard handling, or WebView network access.
+Transcript rows exist only in bounded process memory; screenshots/recents are protected. The user-entered key
+appears only in the native masked input before saving; stored keys are never redisplayed. No APIPlan key enters
+BuildConfig, repo/CI secrets, JS, logs, intents or error text. Future enabled streaming sends audio to the configured APIPlan host and its
 upstream provider, whose retention terms must be reviewed. On-screen reminder: “אל תשכח לומר שהשיחה מתומללת
 ע״י AI”. **The owner says the notice himself**; no spoken announcement is implemented. A reminder does not
 prove the other caller knows or consents.
