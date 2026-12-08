@@ -1,0 +1,9 @@
+#project v1
+slug: livecalltx
+first_shipped: 2026-12-08
+last_updated: 2026-12-08
+status: published
+repo: https://github.com/fire17/livecalltx
+version: v0.1.1
+---
+Public source/offline prototype only. Real-call goal is not complete.

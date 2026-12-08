@@ -12,6 +12,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      EXPECTED_SIGNER_SHA256: 9bcd7273b81195a51ef8db27977249f70d0f65a41ec5b38791802e4ea9d0401a
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,30 +25,62 @@ jobs:
           packages: platform-tools
       - name: Install SDK
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      # NOT ACTIVE. After owner approval only: decode LCTX_KEYSTORE_B64 to
-      # $RUNNER_TEMP/livecalltx.p12, chmod 600, set LCTX_KEYSTORE_FILE and
-      # LCTX_KEYSTORE_PASSWORD, enable app/build.gradle.kts's signing hook,
-      # and remove the file via trap. Never upload it. No API key in CI secrets.
-      # Until approved, the release artifact is unsigned and cannot be installed.
-      - name: Assemble unsigned release only (signing approval pending)
-        run: ./gradlew :app:assembleRelease -x test -x lint
-      - name: Reject privileged capture permission; prepare APK and SHA256
+      - name: Restore the approved app-only signer outside the checkout
+        env:
+          LCTX_KEYSTORE_B64: ${{ secrets.LCTX_KEYSTORE_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$LCTX_KEYSTORE_B64" || { echo 'Signing secret missing'; exit 1; }
+          printf '%s' "$LCTX_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/livecalltx.p12"
+          test -s "$RUNNER_TEMP/livecalltx.p12"
+      - name: Assemble signed release only (no test or lint dependency)
+        env:
+          LCTX_KEYSTORE_FILE: ${{ runner.temp }}/livecalltx.p12
+          LCTX_KEYSTORE_PASSWORD: ${{ secrets.LCTX_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$LCTX_KEYSTORE_PASSWORD" || { echo 'Signing password missing'; exit 1; }
+          ./gradlew --no-daemon :app:assembleRelease -x test -x lint
+      - name: Verify signature, signer, package, version and offline gates
         id: package
         shell: bash
         run: |
           set -euo pipefail
-          apk=out/app/outputs/apk/release/app-release-unsigned.apk
-          permissions="$RUNNER_TEMP/lctx-permissions.txt"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" > "$permissions"
-          if grep -Fq 'android.permission.CAPTURE_AUDIO_OUTPUT' "$permissions"; then
+          apk=out/app/outputs/apk/release/app-release.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          test -s "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/lctx-signature.txt"
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/lctx-signature.txt" | tr '[:upper:]' '[:lower:]')
+          test "$actual" = "$EXPECTED_SIGNER_SHA256" || { echo 'Unexpected signer'; exit 1; }
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/lctx-badging.txt"
+          grep -Fq "package: name='com.fire17.livecalltx' versionCode='2' versionName='0.1.1'" "$RUNNER_TEMP/lctx-badging.txt"
+          "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/lctx-permissions.txt"
+          if grep -Fq 'android.permission.CAPTURE_AUDIO_OUTPUT' "$RUNNER_TEMP/lctx-permissions.txt"; then
             echo 'Forbidden permission: CAPTURE_AUDIO_OUTPUT'; exit 1
           fi
+          gate=app/src/main/java/com/fire17/livecalltx/ReleaseGate.kt
+          grep -Fq 'const val REAL_AUDIO_NETWORK_ENABLED = false' "$gate"
+          grep -Fq 'const val ENROLLMENT_ENABLED = false' "$gate"
           short="${GITHUB_SHA:0:8}"
-          name="livecalltx-$short-unsigned.apk"
+          name="livecalltx-0.1.1-$short.apk"
           dest="$RUNNER_TEMP/lctx-artifact"
           mkdir -p "$dest"
           cp "$apk" "$dest/$name"
           (cd "$dest" && sha256sum "$name" > "$name.sha256")
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'run=%s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            printf 'package=com.fire17.livecalltx\nversion_name=0.1.1\nversion_code=2\n'
+            printf 'signer_sha256=%s\n' "$actual"
+            printf 'real_audio_network=false\nenrollment=false\n'
+            printf 'device_install=NOT_TESTED\nreal_call_transcription=NOT_PROVEN\n'
+            cat "$dest/$name.sha256"
+          } > "$dest/BUILD-EVIDENCE.txt"
+          cp "$RUNNER_TEMP/lctx-signature.txt" "$dest/SIGNATURE.txt"
+          cp "$RUNNER_TEMP/lctx-badging.txt" "$dest/PACKAGE.txt"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "dest=$dest" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -55,5 +89,15 @@ jobs:
           path: |
             ${{ steps.package.outputs.dest }}/*.apk
             ${{ steps.package.outputs.dest }}/*.apk.sha256
+            ${{ steps.package.outputs.dest }}/BUILD-EVIDENCE.txt
+            ${{ steps.package.outputs.dest }}/SIGNATURE.txt
+            ${{ steps.package.outputs.dest }}/PACKAGE.txt
           if-no-files-found: error
           retention-days: 7
+      - name: Remove temporary signing material
+        if: always()
+        shell: bash
+        run: |
+          if test -f "$RUNNER_TEMP/livecalltx.p12"; then
+            rm -- "$RUNNER_TEMP/livecalltx.p12"
+          fi

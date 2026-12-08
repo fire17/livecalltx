@@ -1,7 +1,8 @@
 # LiveCallTX
 
 An Android call-transcription lab (`com.fire17.livecalltx`, Android 10+).
-**Not yet proven on a real call. No APK has been built or device-tested in this source-only pass.**
+**Not yet proven on a real call or device-tested. Initial CI compilation and 38 JVM tests passed;
+that does not establish Android runtime behavior. See each Actions run for fresh build evidence.**
 
 ## Current release: offline only
 
@@ -47,12 +48,29 @@ prove the other caller knows or consents.
 
 ## CI / signing
 
-`apk.yml` assembles **unsigned release** only (`-x test -x lint`), rejects CAPTURE_AUDIO_OUTPUT in the
-resulting APK, and uploads only `livecalltx-<short sha>-unsigned.apk` plus SHA256. This artifact cannot be
-installed until signed. `tests.yml` separately runs release JUnit4 tests and non-aborting release lint,
-uploading only reports; it cannot block the APK workflow. No local Gradle builds. CI does not generate a
-debug signing key. A stable-signing hook is inactive pending explicit approval to create this app's own
-signing key. No signing key has been generated here.
+`apk.yml` assembles **signed release** only (`-x test -x lint`), using one owner-approved app-only signer
+restored from GitHub Secrets outside the checkout. No API/provider credential enters CI. The build fails
+closed if signing secrets are missing; there is no unsigned-delivery fallback. Before upload, CI verifies
+the APK signature, exact signer certificate, package `com.fire17.livecalltx`, version name/code and the
+source-level offline gates; it rejects CAPTURE_AUDIO_OUTPUT. Artifacts contain only the APK, SHA256 and
+public build/signature/package evidence. Temporary keystore material is removed even on failure.
+
+`tests.yml` separately runs release JUnit4 tests and non-aborting release lint, uploading only reports;
+it cannot block the APK workflow and receives no signing secrets. No local Gradle builds. Unsigned
+artifacts stay in CI and are not offered as phone installation attachments. A valid signature is necessary
+for installation, but is not proof of successful device installation or runtime behavior.
+
+Stable signing certificate SHA256:
+`9bcd7273b81195a51ef8db27977249f70d0f65a41ec5b38791802e4ea9d0401a`.
+Do not rotate it for a repeated approval or failed build. Never advise uninstall/reset without diagnosing
+the installed package/signer and obtaining the owner's choice.
+
+## Remaining scope
+
+Becoming the default phone/dialer app, Genie pairing, Live 1.1 pairing/delegation, device-bound provider-key
+delivery, real two-sided call capture, correct speaker attribution and actual live word latency remain
+unimplemented or unproven. Default-dialer status would not itself prove privileged raw call-audio access.
+The offline prototype and CI tests are an incremental milestone, not fulfillment of the real-call goal.
 
 Source provenance: Gradle wrapper/build skeleton and immediate capture pattern from CallREC live-call-pilot;
 call state machine/tests, PCM/FIR, socket and speaker route pattern from CallREC; chat folding/layout from
