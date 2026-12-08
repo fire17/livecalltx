@@ -1,0 +1,84 @@
+package com.fire17.livecalltx.ui
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.*
+import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.call.CallAccessibilityService
+import com.fire17.livecalltx.service.CallTxService
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private lateinit var status: TextView
+    private lateinit var start: Button
+    private lateinit var notice: Notice
+    private val demo = Demo()
+    private var loaded = false
+    private var lastActive = false
+    private val update: () -> Unit = { render() }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) // no transcript in screenshots/recents
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF6F8FC.toInt()) }
+        root.addView(TextView(this).apply { text = "LiveCallTX"; textSize = 23f; setTextColor(0xFF14263E.toInt()); setPadding(24, 20, 24, 4) })
+        root.addView(TextView(this).apply { text = "תמלול שיחה • מעבדה"; textSize = 13f; setPadding(24, 0, 24, 8) })
+        status = TextView(this).apply { textSize = 11f; setPadding(24, 4, 24, 8); setTextColor(0xFF42536B.toInt()) }
+        root.addView(status)
+        val controls = LinearLayout(this)
+        start = Button(this).apply { text = "התחל תמלול"; setOnClickListener { requestStart() }; isEnabled = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED }
+        controls.addView(start, LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(Button(this).apply { text = "Demo"; setOnClickListener {
+            if (!UiState.active) { notice.remind(); demo.start() }
+        } }, LinearLayout.LayoutParams(0, -2, 1f))
+        controls.addView(Button(this).apply { text = "הגדרות"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } }, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(controls)
+        notice = Notice(this); root.addView(notice)
+        web = WebView(this)
+        web.settings.apply {
+            javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false
+            domStorageEnabled = false; blockNetworkLoads = true; cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+            @Suppress("DEPRECATION") run { allowFileAccessFromFileURLs = false; allowUniversalAccessFromFileURLs = false }
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) = true
+            override fun onPageFinished(view: WebView?, url: String?) { loaded = true; render() }
+        }
+        root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f)); setContentView(root)
+        web.loadUrl("file:///android_asset/web/index.html")
+    }
+    override fun onStart() { super.onStart(); UiState.listen(update) }
+    override fun onResume() { super.onResume(); if (::status.isInitialized) render() }
+    override fun onStop() { UiState.unlisten(update); demo.stop(); super.onStop() }
+    override fun onDestroy() { demo.stop(); web.destroy(); super.onDestroy() }
+    private fun render() {
+        status.text = "${UiState.source} · ${UiState.socket} · A11Y: ${if (CallAccessibilityService.bound) "bound" else "off"}"
+        start.text = if (UiState.active) "עצור תמלול" else if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) "שמע אמיתי חסום" else "התחל תמלול"
+        if (UiState.active && !lastActive) notice.remind()
+        lastActive = UiState.active
+        if (loaded) web.evaluateJavascript("window.LiveCallTX.render(${UiState.snapshot()});", null)
+    }
+    private fun requestStart() {
+        if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) return
+        if (UiState.active) { startService(Intent(this, CallTxService::class.java).setAction(CallTxService.STOP)); return }
+        val needed = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE)
+        if (Build.VERSION.SDK_INT >= 33) needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        val missing = needed.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) { requestPermissions(missing.toTypedArray(), 1); return } // tap again; no auto-start after grant
+        if (!CallAccessibilityService.bound) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); return }
+        AlertDialog.Builder(this).setTitle("להתחיל תמלול לשיחה הזו?")
+            .setMessage("שמע יישלח לשרת המוגדר. עליך ליידע את הצד השני. זיהוי דוברים אינו מובטח; אין מדידת עלות עדיין.")
+            .setNegativeButton("ביטול", null).setPositiveButton("התחל לשיחה זו") { _, _ ->
+                demo.stop(); notice.remind(); startForegroundService(Intent(this, CallTxService::class.java).setAction(CallTxService.START))
+            }.show()
+    }
+}

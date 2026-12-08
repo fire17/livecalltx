@@ -1,0 +1,24 @@
+# build
+out/
+build/
+/.gradle/
+/.kotlin/
+/local.properties
+# signing + secrets: never in this repo
+*.jks
+*.keystore
+*.p12
+*.key
+.env*
+secrets/
+# call audio / transcripts: never in this repo
+*.pcm
+*.wav
+*.m4a
+*.ogg
+*.mp3
+transcripts/
+recordings/
+his-*.txt
+*.flac
+*.aac
