@@ -76,6 +76,27 @@ class ManualKeyTest {
         assertEquals(listOf("config", "key"), store.actions)
         assertFalse(store.key().toString().contains(value))
     }
+    @Test fun pastedFullUrlIsReducedToHost() {
+        listOf("https://serve.example.invalid/v1/audio/transcriptions/live?language=he",
+            "wss://serve.example.invalid/", " serve.example.invalid/ ").forEach { raw ->
+            assertEquals("serve.example.invalid", ManualKey.prepare("", raw, "fixture-new-not-a-real-key").host)
+        }
+        assertEquals("serve.example.invalid:8443", ManualKey.prepare("", "https://serve.example.invalid:8443/x", "").host)
+    }
+    @Test fun eachFailureNamesTheFieldWithoutEchoingValues() {
+        fun problem(host: String, key: String) = try { ManualKey.prepare("old.invalid", host, key); null }
+            catch (e: ManualKey.Invalid) { assertFalse(e.message.orEmpty().contains("fixture")); e.problem }
+        assertEquals(ManualKey.Problem.HOST_MISSING, problem("", "fixture-new-not-a-real-key"))
+        assertEquals(ManualKey.Problem.HOST_INVALID, problem("http://plain.invalid", "fixture-new-not-a-real-key"))
+        assertEquals(ManualKey.Problem.HOST_INVALID, problem("https://user@x.invalid", ""))
+        assertEquals(ManualKey.Problem.KEY_INVALID, problem("ok.invalid", "fixture\nsplit"))
+        assertNull(problem("ok.invalid", "fixture-new-not-a-real-key"))
+    }
+    @Test fun settingsShowsSpecificSaveErrors() {
+        val source = java.io.File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx/ui/SettingsActivity.kt").readText()
+        listOf("HOST_MISSING", "HOST_INVALID", "KEY_INVALID").forEach { assertTrue(it, source.contains("ManualKey.Problem.$it")) }
+        assertFalse(source.contains("בדוק שרת TLS, מפתח וערכי כיול"))
+    }
     @Test fun configWriteFailureCannotAttachOldKeyToNewHost() {
         val store = Store()
         try {

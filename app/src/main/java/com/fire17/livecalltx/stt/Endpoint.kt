@@ -7,9 +7,11 @@ object Endpoint {
     private fun host(raw: String): String {
         val text = raw.trim().trimEnd('/')
         val u = URI(if (text.contains("://")) text else "https://$text")
-        require(u.scheme in setOf("https", "wss") && !u.host.isNullOrBlank() && u.userInfo == null && u.query == null && u.fragment == null && u.path.orEmpty() in setOf("", "/")) { "Host only, TLS required" }
+        require(u.scheme in setOf("https", "wss") && !u.host.isNullOrBlank() && u.userInfo == null) { "Host only, TLS required" }
         return u.rawAuthority
     }
+    /** Accepts a bare host or a pasted https/wss URL (path/query dropped); returns host[:port] only. */
+    fun normalizeHost(raw: String): String = if (raw.isBlank()) "" else host(raw)
     fun enroll(raw: String) = "https://${host(raw)}/v1/keys/enroll"
     fun live(raw: String, model: String = "gpt-4o-transcribe", realtime: String = "gpt-realtime-2.1"): String {
         fun enc(s: String) = URLEncoder.encode(s, "UTF-8")

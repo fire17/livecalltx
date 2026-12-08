@@ -57,17 +57,26 @@ class SettingsActivity : Activity() {
         val tilt = field("סף בהירות ספקטרלית (0–4)", cfg.optDouble("tilt", 0.2).toString())
         val info = TextView(this); root.addView(info)
         fun save() {
+            if (model.text.toString().trim().isEmpty()) { info.text = "לא נשמר: שדה ״מודל תמלול מבוקש״ ריק."; return }
+            val r = rms.text.toString().trim().toDoubleOrNull(); val t = tilt.text.toString().trim().toDoubleOrNull()
+            if (r == null || !r.isFinite() || r !in 0.0..1.0) { info.text = "לא נשמר: סף RMS חייב להיות מספר בין 0 ל-1."; return }
+            if (t == null || !t.isFinite() || t !in 0.0..4.0) { info.text = "לא נשמר: סף הבהירות חייב להיות מספר בין 0 ל-4."; return }
+            val plan = try {
+                ManualKey.prepare(store.config().optString("host"), host.text.toString(), keyInput.text.toString())
+            } catch (e: ManualKey.Invalid) {
+                info.text = when (e.problem) {
+                    ManualKey.Problem.HOST_MISSING -> "לא נשמר: מלא את שדה ״שרת APIPlan״ לפני שמירת מפתח."
+                    ManualKey.Problem.HOST_INVALID -> "לא נשמר: כתובת השרת לא תקינה. אפשר שם שרת בלבד או כתובת https מלאה."
+                    ManualKey.Problem.KEY_INVALID -> "לא נשמר: המפתח מכיל שורה חדשה או תו לא תקין. הדבק אותו שוב בשורה אחת."
+                }; return
+            }
             try {
-                require(model.text.toString().trim().isNotEmpty())
-                val r = rms.text.toString().toDouble(); val t = tilt.text.toString().toDouble()
-                require(r.isFinite() && r in 0.0..1.0 && t.isFinite() && t in 0.0..4.0)
-                val plan = ManualKey.prepare(store.config().optString("host"), host.text.toString(), keyInput.text.toString())
                 val next = JSONObject().put("host", plan.host).put("model", model.text.toString().trim()).put("rt", rt.text.toString().trim())
                     .put("nearRms", r).put("tilt", t).put("calibrated", calibrated.isChecked)
                 plan.save(store) { store.saveConfig(next) }
-                keyInput.text.clear()
+                keyInput.text.clear(); host.setText(plan.host)
                 info.text = "נשמר במכשיר; לא בוצע חיבור"; refresh()
-            } catch (_: Exception) { info.text = "לא נשמר. בדוק שרת TLS, מפתח וערכי כיול; אם האחסון נכשל בדוק שוב את מצב המפתח."; refresh() }
+            } catch (_: Exception) { info.text = "לא נשמר: האחסון המוצפן במכשיר נכשל. בדוק את מצב המפתח ונסה שוב."; refresh() }
         }
         val saveButton = Button(this).apply { text = "שמור הגדרות ומפתח חדש (אם הוזן)"; setOnClickListener { save() } }
         root.addView(saveButton)
