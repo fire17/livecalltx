@@ -79,6 +79,29 @@ class ConnectionCheckTest {
             assertEquals(0, fake.reads.get()); assertTrue(fake.closes.get() >= 1)
         }
     }
+    @Test fun statusAndCloseHintsAreFixedTextOnly() {
+        val refused = ConnectionCheck.Result(ConnectionCheck.Outcome.HTTP_REFUSED, 403).message()
+        assertTrue(refused.contains("HTTP 403")); assertTrue(refused.contains("כנראה")); assertTrue(refused.contains("נדרש מפתח לקוח"))
+        assertTrue(ConnectionCheck.Result(ConnectionCheck.Outcome.HTTP_REFUSED, 401).message().contains("HTTP 401"))
+        assertTrue(ConnectionCheck.Result(ConnectionCheck.Outcome.HTTP_REFUSED, 418).message().contains("HTTP 418);"))
+        val closed = ConnectionCheck.Result(ConnectionCheck.Outcome.FAILED, closeCode = 1011).message()
+        assertTrue(closed.contains("קוד סגירה 1011")); assertTrue(closed.contains("כנראה הספק סירב"))
+        assertFalse(ConnectionCheck.Result(ConnectionCheck.Outcome.FAILED, closeCode = 99999).message().contains("99999"))
+        assertFalse(ConnectionCheck.Result(ConnectionCheck.Outcome.FAILED).message().contains("קוד סגירה"))
+    }
+    @Test fun serverCloseCodeReachesFailureResult() {
+        val fake = object : ConnectionCheck.Transport {
+            override fun open(url: String, key: Secret) = ConnectionCheck.Open.Connected
+            override fun read(): String? = null
+            override fun stop() = Unit
+            override fun close() = Unit
+            override fun closeCode() = 1012
+        }
+        val done = CountDownLatch(1); val got = AtomicReference<ConnectionCheck.Result>()
+        ConnectionCheck(fake).start("example.invalid", "gpt-4o-transcribe", "", Secret.of("fixture-not-a-real-key")) { got.set(it); done.countDown() }
+        assertTrue(done.await(5, TimeUnit.SECONDS))
+        assertEquals(1012, got.get().closeCode); assertTrue(got.get().message().contains("בהפעלה מחדש"))
+    }
     @Test fun connectFailureDoesNotSendStop() {
         val fake = Fake(answer = ConnectionCheck.Open.Failed)
         assertEquals(ConnectionCheck.Outcome.FAILED, Run(fake).await().outcome)
