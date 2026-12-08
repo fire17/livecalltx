@@ -11,8 +11,8 @@ android {
     // No BuildConfig: nothing secret (or anything else) is baked into the APK.
     buildFeatures { buildConfig = false }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    // Debug signing: the default AGP debug keystore, generated fresh on each CI runner (the signer changes per build,
-    // so an update may need an uninstall). Owner-approved hook, NOT active yet:
+    // CI builds unsigned release until explicit approval to generate this app's signing key.
+    // Future signing hook, NOT approved or active yet:
     // val ksB64 = System.getenv("LCTX_KEYSTORE_B64")         // decoded by apk.yml into $RUNNER_TEMP, path in LCTX_KEYSTORE_FILE
     // val ksFile = System.getenv("LCTX_KEYSTORE_FILE"); val ksPass = System.getenv("LCTX_KEYSTORE_PASSWORD")
     // signingConfigs {

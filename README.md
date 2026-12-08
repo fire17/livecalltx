@@ -47,11 +47,12 @@ prove the other caller knows or consents.
 
 ## CI / signing
 
-`apk.yml` assembles debug only (`-x test -x lint`), rejects CAPTURE_AUDIO_OUTPUT in the resulting APK,
-and uploads only `livecalltx-<short sha>.apk` plus SHA256. `tests.yml` separately runs JUnit4 tests and
-non-aborting lint, uploading only reports; it cannot block the APK workflow. No local Gradle builds.
-Default AGP debug signing is generated per CI runner: future upgrades may need uninstalling the previous
-build. A commented stable-signing hook is inactive pending approval. No signing key has been generated here.
+`apk.yml` assembles **unsigned release** only (`-x test -x lint`), rejects CAPTURE_AUDIO_OUTPUT in the
+resulting APK, and uploads only `livecalltx-<short sha>-unsigned.apk` plus SHA256. This artifact cannot be
+installed until signed. `tests.yml` separately runs release JUnit4 tests and non-aborting release lint,
+uploading only reports; it cannot block the APK workflow. No local Gradle builds. CI does not generate a
+debug signing key. A stable-signing hook is inactive pending explicit approval to create this app's own
+signing key. No signing key has been generated here.
 
 Source provenance: Gradle wrapper/build skeleton and immediate capture pattern from CallREC live-call-pilot;
 call state machine/tests, PCM/FIR, socket and speaker route pattern from CallREC; chat folding/layout from

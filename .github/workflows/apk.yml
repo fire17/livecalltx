@@ -27,21 +27,22 @@ jobs:
       # $RUNNER_TEMP/livecalltx.p12, chmod 600, set LCTX_KEYSTORE_FILE and
       # LCTX_KEYSTORE_PASSWORD, enable app/build.gradle.kts's signing hook,
       # and remove the file via trap. Never upload it. No API key in CI secrets.
-      - name: Assemble debug only (default per-runner AGP debug signing)
-        run: ./gradlew :app:assembleDebug -x test -x lint
+      # Until approved, the release artifact is unsigned and cannot be installed.
+      - name: Assemble unsigned release only (signing approval pending)
+        run: ./gradlew :app:assembleRelease -x test -x lint
       - name: Reject privileged capture permission; prepare APK and SHA256
         id: package
         shell: bash
         run: |
           set -euo pipefail
-          apk=out/app/outputs/apk/debug/app-debug.apk
+          apk=out/app/outputs/apk/release/app-release-unsigned.apk
           permissions="$RUNNER_TEMP/lctx-permissions.txt"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" > "$permissions"
           if grep -Fq 'android.permission.CAPTURE_AUDIO_OUTPUT' "$permissions"; then
             echo 'Forbidden permission: CAPTURE_AUDIO_OUTPUT'; exit 1
           fi
           short="${GITHUB_SHA:0:8}"
-          name="livecalltx-$short.apk"
+          name="livecalltx-$short-unsigned.apk"
           dest="$RUNNER_TEMP/lctx-artifact"
           mkdir -p "$dest"
           cp "$apk" "$dest/$name"

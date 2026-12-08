@@ -22,19 +22,19 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: ./gradlew :app:testReleaseUnitTest
       - name: Lint (abortOnError=false in app config)
         if: always()
-        run: ./gradlew :app:lintDebug
+        run: ./gradlew :app:lintRelease
       - name: Reports only (never audio or transcripts)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: livecalltx-test-reports-${{ github.run_id }}
           path: |
-            out/app/test-results/testDebugUnitTest/*.xml
-            out/app/reports/tests/testDebugUnitTest/
-            out/app/reports/lint-results-debug.html
-            out/app/reports/lint-results-debug.xml
+            out/app/test-results/testReleaseUnitTest/*.xml
+            out/app/reports/tests/testReleaseUnitTest/
+            out/app/reports/lint-results-release.html
+            out/app/reports/lint-results-release.xml
           if-no-files-found: warn
           retention-days: 7
