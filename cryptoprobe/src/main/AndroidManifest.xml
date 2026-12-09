@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC-ONLY crypto probe. No permissions at all (no INTERNET, microphone, camera, phone).
+     No activities yet: the ACTION_OPEN_DOCUMENT picker is DEFERRED. Instrumentation runs in this app's process. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="cryptoprobe (synthetic)" />
+</manifest>
