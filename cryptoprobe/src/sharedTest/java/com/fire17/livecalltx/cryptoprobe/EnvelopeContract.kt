@@ -81,8 +81,8 @@ abstract class EnvelopeContract {
     }
 
     @Test fun p06_fresh_challenge_gives_different_receipts() {
-        val a = Run().let { it.verifier().importEnvelope(it.seal()).receiptHex }
-        val b = Run().let { it.verifier().importEnvelope(it.seal()).receiptHex }
+        val a = Run().let { it.verifier().importEnvelope(it.seal().envelope).receiptHex }
+        val b = Run().let { it.verifier().importEnvelope(it.seal().envelope).receiptHex }
         check("p06_fresh_challenge_gives_different_receipts") { a != b && a.length == 64 && b.length == 64 }
     }
 
