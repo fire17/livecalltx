@@ -1,0 +1,54 @@
+name: Dialer test (breakthrough-mining H1/H2/H3)
+# Builds the separate :dialertest module only: JVM tests + debug APK.
+# No secrets of any kind, no production signer (debug builds use the runner's throwaway debug key), no :app task,
+# no device or emulator. Independent of apk.yml, tests.yml and cryptoprobe.yml.
+on:
+  push:
+    paths:
+      - 'dialertest/**'
+      - '.github/workflows/dialertest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: livecalltx-dialertest-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dialertest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: JVM tests (scoring math + source scans)
+        run: ./gradlew --no-daemon :dialertest:testDebugUnitTest
+      - name: Assemble debug APK
+        run: ./gradlew --no-daemon :dialertest:assembleDebug
+      - name: Package and permission check
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=out/dialertest/outputs/apk/debug/dialertest-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          test -s "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -Fq "package: name='com.fire17.livecalltx.dialertest'"
+          "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/dt-perms.txt"
+          cat "$RUNNER_TEMP/dt-perms.txt"
+          for p in INTERNET CAPTURE_AUDIO_OUTPUT READ_CONTACTS READ_CALL_LOG WRITE_EXTERNAL_STORAGE; do
+            if grep -Fq "android.permission.$p" "$RUNNER_TEMP/dt-perms.txt"; then echo "Forbidden permission: $p"; exit 1; fi
+          done
+          (cd "$(dirname "$apk")" && sha256sum "$(basename "$apk")")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dialertest-debug-${{ github.sha }}
+          path: out/dialertest/outputs/apk/debug/dialertest-debug.apk
+          if-no-files-found: error
+          retention-days: 7
