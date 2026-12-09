@@ -45,7 +45,8 @@ object CallState {
     fun reject() { primary()?.reject(false, null) }
     fun hangUp() { primary()?.disconnect() }
 
-    fun setMuted(on: Boolean) { service?.setMuted(on) }
+    /** Named applyMute: a `setMuted` fun would clash with the setter generated for `var muted`. */
+    fun applyMute(on: Boolean) { service?.setMuted(on) }
 
     /** Speaker on/off through the sanctioned route control. Returns "REQUESTED", "OK" or a reason label. */
     fun setSpeaker(on: Boolean, done: ((String) -> Unit)? = null): String {

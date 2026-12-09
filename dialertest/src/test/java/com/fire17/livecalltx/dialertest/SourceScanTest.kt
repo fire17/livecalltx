@@ -67,7 +67,7 @@ class SourceScanTest {
         assertTrue(mainUi.contains("Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS"))
         assertTrue(mainUi.contains("RoleManager.ROLE_DIALER"))
         val m = src("Measurement.kt")
-        assertTrue(m.contains("CallState.setMuted(true)")); assertTrue(m.contains("CallState.setMuted(wasMuted)"))
+        assertTrue(m.contains("CallState.applyMute(true)")); assertTrue(m.contains("CallState.applyMute(wasMuted)"))
         assertTrue(m.contains("buf.fill(0)"))
         assertTrue(src("InCallActivity.kt").contains("measure.isEnabled = s == Call.STATE_ACTIVE"))
     }

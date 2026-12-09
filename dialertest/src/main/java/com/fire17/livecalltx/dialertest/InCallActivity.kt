@@ -39,7 +39,7 @@ class InCallActivity : Activity() {
         reject = Ui.rowButton(this, r1, "דחה") { CallState.reject() }
         hangUp = Ui.button(this, col, "נתק") { CallState.hangUp() }
         val r2 = Ui.row(this, col)
-        mute = Ui.rowButton(this, r2, "השתק") { CallState.setMuted(!CallState.muted) }
+        mute = Ui.rowButton(this, r2, "השתק") { CallState.applyMute(!CallState.muted) }
         speaker = Ui.rowButton(this, r2, "רמקול") { CallState.setSpeaker(!CallState.speakerOn) { refresh() } }
         measure = Ui.button(this, col, "התחל מדידה") { startMeasure() }
         phase = Ui.text(this, col, "", 22f, bold = true)

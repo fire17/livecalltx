@@ -84,7 +84,7 @@ object Measurement {
                         for ((i, pair) in steps.withIndex()) {
                             if (abort) break
                             val (s, text) = pair
-                            if (s == Step.B) onMain { CallState.setMuted(true) }
+                            if (s == Step.B) onMain { CallState.applyMute(true) }
                             phase(text, s, onUpdate)
                             readFor(opened, Scoring.STEP_MS, onUpdate) {
                                 // mid-step snapshot of route and mute (what the platform says is active)
@@ -93,7 +93,7 @@ object Measurement {
                                     if (s == Step.B) mutedB = if (CallState.muted) 1 else 0
                                 }
                             }
-                            if (s == Step.B) onMain { CallState.setMuted(wasMuted) }
+                            if (s == Step.B) onMain { CallState.applyMute(wasMuted) }
                         }
                     } finally { release(opened) }
                 }
@@ -102,7 +102,7 @@ object Measurement {
             } finally {
                 val complete = !abort
                 main.post {
-                    CallState.setMuted(wasMuted)
+                    CallState.applyMute(wasMuted)
                     if (CallState.speakerOn != wasSpeaker && CallState.calls.isNotEmpty()) CallState.setSpeaker(wasSpeaker)
                     runs = all
                     meta = Meta(Build.VERSION.SDK_INT, roleHeld, a11yBound, recordAudio, speakerRequest,
