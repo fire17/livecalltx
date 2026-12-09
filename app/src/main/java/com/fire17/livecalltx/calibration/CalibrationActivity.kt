@@ -18,6 +18,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.call.CallAccessibilityService
+import com.fire17.livecalltx.diag.DiagStore
 
 /** Owner test: three scripted 20 s steps on two mic paths, then the call-audio source probe, then a numbers-only
  * result. No audio is kept or sent; the result leaves the phone only through the share button the owner taps. */
@@ -118,6 +119,7 @@ class CalibrationActivity : Activity() {
             ui {
                 if (probe == null) return@ui
                 probe = null
+                DiagStore.calibrationDone(summary, results)
                 val report = Report.shareText(summary, results, speaker)
                 val saved = store.save(report, persist.isChecked)
                 showResult(report)

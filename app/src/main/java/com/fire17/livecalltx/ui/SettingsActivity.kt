@@ -11,6 +11,8 @@ import android.widget.*
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.calibration.CalibrationActivity
 import com.fire17.livecalltx.calibration.CalibrationStore
+import com.fire17.livecalltx.link.GenieLinkActivity
+import com.fire17.livecalltx.link.LinkService
 import com.fire17.livecalltx.secure.DeviceStore
 import com.fire17.livecalltx.secure.ManualKey
 import com.fire17.livecalltx.stt.ConnectionCheck
@@ -141,8 +143,19 @@ class SettingsActivity : Activity() {
             })
             root.addView(openTool)
         }
+        // Read-only Genie Link: OFF until this tap. Turns the link on and opens the pair screen.
+        root.addView(Button(this).apply { text = "חבר ג'יני"; setOnClickListener { connectGenie() } })
         root.addView(Button(this).apply { text = "חזרה"; setOnClickListener { finish() } })
         refresh(); setContentView(ScrollView(this).apply { addView(root) })
+    }
+    private fun connectGenie() {
+        // The link's Stop notification must be visible: ask for POST_NOTIFICATIONS on 33+ if missing (no auto-retry).
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 17)
+        }
+        LinkService.enable(this)
+        startActivity(Intent(this, GenieLinkActivity::class.java))
     }
     private fun refresh() {
         if (::state.isInitialized) state.text = if (store.key() != null) "מפתח שמור במכשיר" else "אין מפתח שמור במכשיר"

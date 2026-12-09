@@ -7,6 +7,13 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Read-only Genie Link (v0.1.7), OFF until the person taps "חבר ג'יני":
+         ACCESS_NETWORK_STATE = iroh picks a route; FOREGROUND_SERVICE_SPECIAL_USE = the visible link service with Stop;
+         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS = one-time neutral chip, the system dialog decides (link drops ~2 min after
+         screen-off otherwise). No boot receiver: the link never autostarts. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Never CAPTURE_AUDIO_OUTPUT: apk.yml fails the build if it appears. -->
     <application android:label="LiveCallTX" android:allowBackup="false" android:supportsRtl="true"
         android:usesCleartextTraffic="false"
@@ -20,6 +27,12 @@
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".calibration.CalibrationActivity" android:exported="false" />
         <activity android:name=".viz.FarSideVisualizerActivity" android:exported="false" />
+        <activity android:name=".link.GenieLinkActivity" android:exported="false" />
+        <service android:name=".link.LinkService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Read-only peer-to-peer link that lets the user's own paired assistant read app status and test numbers; user-visible notification with Stop." />
+        </service>
         <service android:name=".service.CallTxService" android:exported="false"
             android:foregroundServiceType="microphone" />
         <receiver android:name=".call.CallReceiver" android:exported="true">

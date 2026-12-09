@@ -1,0 +1,101 @@
+package com.fire17.livecalltx.link
+
+import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.diag.DiagStore
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Builds EVERY reply the read-only Genie Link sends. Pure JVM (org.json only) so GenieLinkForbiddenFieldTest
+ * can serialize each reply from fake data loaded with sentinel values.
+ *
+ * Inputs are typed facts: booleans, counts, timestamps, dB numbers and fixed labels. No reply ever carries
+ * audio/PCM, transcript text, an API key or any credential, a phone number, a contact name, a caller label,
+ * or the settings host. Free text from elsewhere (exception messages, unknown commands) is never echoed.
+ */
+object LinkStatus {
+    const val APP = "livecalltx"
+    val VERBS = listOf("ping", "status", "recent")
+    private val VERSION = Regex("""^\d{1,3}\.\d{1,3}\.\d{1,3}$""")
+    private val GENIE_ID = Regex("""^agent:[A-Za-z0-9._-]{1,72}$""")
+
+    /** What `status` reports. Every field is a number, a boolean or a fixed label. */
+    data class Facts(
+        val versionName: String, val versionCode: Long,
+        val recordAudio: Boolean, val readPhoneState: Boolean, val accessibilityBound: Boolean,
+        /** TelephonyManager.CALL_STATE_* (0/1/2) or null when unreadable. Never the number. */
+        val callState: Int?, val speakerphoneOn: Boolean, val linkUptimeMs: Long,
+    )
+
+    private fun version(v: String) = if (VERSION.matches(v)) v else "unknown"
+    private fun genie(g: String?) = if (g != null && GENIE_ID.matches(g)) g else JSONObject.NULL
+    fun callStateLabel(s: Int?): String = when (s) { 0 -> "IDLE"; 1 -> "RINGING"; 2 -> "OFFHOOK"; else -> "UNKNOWN" }
+    private fun num(d: Double?): Any = if (d == null || !d.isFinite()) JSONObject.NULL else Math.round(d * 1000.0) / 1000.0
+    private fun str(s: String?): Any = s ?: JSONObject.NULL
+
+    fun gates(): JSONObject = JSONObject()
+        .put("REAL_AUDIO_NETWORK_ENABLED", ReleaseGate.REAL_AUDIO_NETWORK_ENABLED)
+        .put("ENROLLMENT_ENABLED", ReleaseGate.ENROLLMENT_ENABLED)
+        .put("LOCAL_CALIBRATION_ENABLED", ReleaseGate.LOCAL_CALIBRATION_ENABLED)
+
+    fun hello(versionName: String, versionCode: Long, genieId: String?): JSONObject = JSONObject()
+        .put("ok", true).put("app", APP).put("version", version(versionName)).put("versionCode", versionCode)
+        .put("genie", genie(genieId)).put("read_only", true).put("verbs", JSONArray(VERBS))
+
+    fun ping(versionName: String, versionCode: Long, genieId: String?): JSONObject = JSONObject()
+        .put("ok", true).put("app", APP).put("version", version(versionName)).put("versionCode", versionCode)
+        .put("genie", genie(genieId)).put("read_only", true)
+
+    fun status(f: Facts): JSONObject = JSONObject()
+        .put("ok", true).put("app", APP).put("version", version(f.versionName)).put("versionCode", f.versionCode)
+        .put("gates", gates())
+        .put("permissions", JSONObject().put("RECORD_AUDIO", f.recordAudio).put("READ_PHONE_STATE", f.readPhoneState))
+        .put("accessibility_bound", f.accessibilityBound)
+        .put("call_state", callStateLabel(f.callState))
+        .put("speakerphone_on", f.speakerphoneOn)
+        .put("link_uptime_s", (f.linkUptimeMs / 1000).coerceAtLeast(0))
+
+    fun recent(s: DiagStore.Snapshot): JSONObject = JSONObject()
+        .put("ok", true).put("app", APP)
+        .put("visualizer", s.viz?.let { viz(it) } ?: JSONObject.NULL)
+        .put("calibration", s.calibration?.let { calibration(it) } ?: JSONObject.NULL)
+
+    private fun viz(v: DiagStore.VizRun): JSONObject = JSONObject()
+        .put("started_at_ms", v.startedAtMs).put("ended_at_ms", v.endedAtMs ?: JSONObject.NULL).put("running", v.endedAtMs == null)
+        .put("sources_tried", JSONArray(v.attempts.map {
+            JSONObject().put("source", it.source).put("error_class", str(it.error)).put("opened", it.opened)
+        }))
+        .put("chosen_source", str(v.chosen)).put("far_side", v.farSide)
+        .put("blocks", v.blocks).put("block_ms", 50).put("client_silenced_blocks", v.silencedBlocks)
+        .put("max_db", num(v.maxDb)).put("avg_db", num(v.avgDb))
+        .put("level_stride_blocks", v.levelStride)
+        .put("levels_db", JSONArray(v.levelsDb.takeLast(DiagStore.MAX_LEVELS).map { num(it) }))
+
+    private fun calibration(c: DiagStore.CalibrationRun): JSONObject {
+        val o = JSONObject().put("at_ms", c.atMs)
+        val s = c.summary
+        o.put("summary", if (s == null) JSONObject.NULL else JSONObject()
+            .put("blocks", s.blocks).put("voiced_threshold_rms", num(s.voicedThreshold))
+            .put("client_silenced_r", s.silencedR).put("client_silenced_n", s.silencedN)
+            .put("voiced_step1", s.voiced1).put("voiced_step2", s.voiced2).put("voiced_step3", s.voiced3)
+            .put("median_step1_db", num(s.median1Db)).put("median_step2_db", num(s.median2Db))
+            .put("threshold_db", num(s.thresholdDb)).put("median_gap_db", num(s.medianGapDb))
+            .put("acc_step1", num(s.acc1)).put("acc_step2", num(s.acc2)).put("acc_combined", num(s.combined))
+            .put("step3_me_share", num(s.step3Me)).put("verdict", s.verdict.name))
+        o.put("sources", JSONArray(c.probes.map {
+            JSONObject().put("source", it.source)
+                .put("build_error_class", str(it.buildError)).put("initialized", it.initialized)
+                .put("start_error_class", str(it.startError)).put("recording", it.recording)
+                .put("client_silenced", it.clientSilenced).put("outcome", it.outcome)
+                .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("blocks", it.blocks)
+        }))
+        return o
+    }
+
+    /** Unknown verb: never echo what was sent. */
+    fun unknownCommand(): JSONObject = JSONObject().put("error", "unknown_cmd").put("verbs", JSONArray(VERBS))
+
+    /** Internal failure: the exception CLASS name only (shape-checked), never its message. */
+    fun failure(t: Throwable): JSONObject = JSONObject().put("error", "internal")
+        .put("class", DiagStore.errorClass(t.javaClass.simpleName) ?: "OTHER_ERROR")
+}

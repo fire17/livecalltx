@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.diag.DiagStore
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Tries VOICE_DOWNLINK, VOICE_UPLINK and VOICE_CALL for 3 s each with plain RECORD_AUDIO and no special app role.
@@ -30,6 +31,7 @@ class SourceProbe(private val onDone: (List<ProbeResult>) -> Unit) {
 
     private fun loop() {
         val out = ArrayList<ProbeResult>()
+        DiagStore.probeBegin()
         try {
             for ((source, name) in Probes.SOURCES) {
                 if (!running.get()) break
@@ -67,6 +69,7 @@ class SourceProbe(private val onDone: (List<ProbeResult>) -> Unit) {
                 while (running.get() && System.nanoTime() < end) {
                     val n = try { input.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING) } catch (_: Exception) { -1 }
                     if (n <= 0) break
+                    DiagStore.probeLevel(source, Energy.rms(buf, n))
                     val p = Energy.peak(buf, n); if (p > maxAbs) maxAbs = p
                     buf.fill(0)
                     if (input.activeRecordingConfiguration?.isClientSilenced == true) silenced = true

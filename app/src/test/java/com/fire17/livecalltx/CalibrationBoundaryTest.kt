@@ -77,7 +77,10 @@ class CalibrationBoundaryTest {
         val perms = Regex("""uses-permission android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
         assertEquals(setOf("android.permission.RECORD_AUDIO", "android.permission.INTERNET", "android.permission.FOREGROUND_SERVICE",
             "android.permission.FOREGROUND_SERVICE_MICROPHONE", "android.permission.READ_PHONE_STATE",
-            "android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.POST_NOTIFICATIONS"), perms)
+            "android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.POST_NOTIFICATIONS",
+            // v0.1.7 read-only Genie Link (exactly these three, nothing else):
+            "android.permission.ACCESS_NETWORK_STATE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"), perms)
         val settings = File(main, "java/com/fire17/livecalltx/ui/SettingsActivity.kt").readText()
         assertTrue(settings.contains("text = \"כלי בדיקה\"")); assertTrue(settings.contains("if (tools.toolsEnabled()) startActivity"))
         val activity = File(calibration, "CalibrationActivity.kt").readText()
@@ -100,6 +103,6 @@ class CalibrationBoundaryTest {
 
     @Test fun versionIs015() {
         val gradle = File(project, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 7; versionName = \"0.1.6\""))
+        assertTrue(gradle.contains("versionCode = 8; versionName = \"0.1.7\""))
     }
 }

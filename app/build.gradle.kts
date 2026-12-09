@@ -6,7 +6,20 @@ android {
     defaultConfig {
         applicationId = "com.fire17.livecalltx"
         minSdk = 29; targetSdk = 35
-        versionCode = 7; versionName = "0.1.6"
+        versionCode = 8; versionName = "0.1.7"
+        // iroh-android ships native code; Tami's phone is arm64 (same filter as Storage Genie).
+        ndk { abiFilters += "arm64-v8a" }
+    }
+    packaging {
+        resources {
+            excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
+            // REQUIRED: iroh-ffi ships JNA desktop binaries inside the AAR that Android never loads.
+            excludes += setOf(
+                "/win32-x86-64/**", "/win32-x86/**",
+                "/darwin-aarch64/**", "/darwin-x86-64/**", "/darwin/**",
+                "/linux-x86-64/**", "/linux-aarch64/**", "/linux-arm/**",
+            )
+        }
     }
     // No BuildConfig: nothing secret (or anything else) is baked into the APK.
     buildFeatures { buildConfig = false }
@@ -30,6 +43,9 @@ android {
 }
 tasks.withType<Test>().configureEach { systemProperty("lctx.project", projectDir.absolutePath) }
 dependencies {
+    // Read-only Genie Link (copied from Storage Genie, proven on a real phone).
+    implementation("computer.iroh:iroh-android:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")   // the real org.json (android.jar's is a stub in JVM tests)
 }

@@ -20,6 +20,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.diag.DiagStore
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.log10
 import kotlin.math.sqrt
@@ -80,6 +81,7 @@ class FarSideVisualizerActivity : Activity() {
 
     @SuppressLint("MissingPermission")
     private fun open(source: Int): AudioRecord? = try {
+        DiagStore.vizTry(source)
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) null else {
             val fmt = AudioFormat.Builder().setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_IN_MONO)
@@ -91,13 +93,14 @@ class FarSideVisualizerActivity : Activity() {
                 if (ar.recordingState != AudioRecord.RECORDSTATE_RECORDING) { ar.release(); null } else ar
             }
         }
-    } catch (_: Exception) { null }
+    } catch (e: Exception) { DiagStore.vizError(source, e.javaClass.simpleName); null }
 
     private fun loop() {
         var ar: AudioRecord? = null
         var label = ""
         var farSide = false
         val buf = ShortArray(RATE / 20) // 50 ms
+        DiagStore.vizBegin()
         try {
             for ((src, name) in listOf(MediaRecorder.AudioSource.VOICE_DOWNLINK to "VOICE_DOWNLINK", MediaRecorder.AudioSource.VOICE_CALL to "VOICE_CALL")) {
                 ar = open(src)
@@ -106,6 +109,7 @@ class FarSideVisualizerActivity : Activity() {
             if (ar == null) { ar = open(MediaRecorder.AudioSource.VOICE_RECOGNITION); label = "VOICE_RECOGNITION (מיקרופון)" }
             if (ar == null) { ar = open(MediaRecorder.AudioSource.MIC); label = "MIC (מיקרופון)" }
             val rec = ar ?: run { post("לא הצלחתי לפתוח שום מקור שמע.", Color.RED); return }
+            DiagStore.vizChosen(rec.audioSource, farSide)
             post(if (farSide) "מחובר לאודיו של הצד השני ישירות ($label)." else
                 "הטלפון חוסם אודיו ישיר של הצד השני (כמו שאנדרואיד מתעד). מוצג המיקרופון: $label.\nבמיוט/באוזנייה הצד השני כנראה לא יופיע. נסה רמקול.",
                 if (farSide) Color.GREEN else Color.YELLOW)
@@ -118,8 +122,10 @@ class FarSideVisualizerActivity : Activity() {
                 val silenced = rec.activeRecordingConfiguration?.isClientSilenced == true
                 val db = if (sum <= 0.0) -90.0 else 20 * log10(sqrt(sum / n) / 32768.0)
                 main.post { meter.push(db, silenced) }
+                DiagStore.vizLevel(db, silenced)
             }
         } finally {
+            DiagStore.vizEnd()
             buf.fill(0)
             ar?.let { runCatching { it.stop() }; runCatching { it.release() } }
             running.set(false)
