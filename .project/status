@@ -4,6 +4,6 @@ first_shipped: 2026-12-08
 last_updated: 2026-12-09
 status: published
 repo: https://github.com/fire17/livecalltx
-version: v0.1.5
+version: v0.1.6
 ---
 v0.1.5: adds an off-by-default local calibration tool (voice-separation measurement, energy numbers only, nothing stored or sent) plus a call-audio source probe; never requests the default-dialer role. Manual key + no-audio connection check from v0.1.2-0.1.4. Real audio/enrollment remain disabled. Real-call goal is not complete.

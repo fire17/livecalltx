@@ -19,6 +19,7 @@
         </activity>
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".calibration.CalibrationActivity" android:exported="false" />
+        <activity android:name=".viz.FarSideVisualizerActivity" android:exported="false" />
         <service android:name=".service.CallTxService" android:exported="false"
             android:foregroundServiceType="microphone" />
         <receiver android:name=".call.CallReceiver" android:exported="true">

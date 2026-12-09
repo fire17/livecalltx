@@ -42,6 +42,7 @@ class MainActivity : Activity() {
         } }, LinearLayout.LayoutParams(0, -2, 1f))
         controls.addView(Button(this).apply { text = "הגדרות"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(controls)
+        root.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
         notice = Notice(this); root.addView(notice)
         web = WebView(this)
         web.settings.apply {
