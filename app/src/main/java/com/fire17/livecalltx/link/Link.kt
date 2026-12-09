@@ -1,7 +1,6 @@
 package com.fire17.livecalltx.link
 
 import android.content.Context
-import android.util.Log
 import computer.iroh.Endpoint
 import computer.iroh.EndpointOptions
 import computer.iroh.presetN0
@@ -23,6 +22,8 @@ import org.json.JSONObject
  */
 object Link {
     private const val TAG = "LctxLink"
+    /** Last link failure as an exception CLASS name only (never a message). Read by the pair screen. */
+    @Volatile var lastError: String? = null
     val ALPN: ByteArray = "livecalltx/1".toByteArray(Charsets.UTF_8)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -55,7 +56,7 @@ object Link {
                     endpoint = null
                     try { ep.close() } catch (_: Throwable) {}
                 } catch (t: Throwable) {
-                    Log.w(TAG, "bind/accept failed: ${t.javaClass.simpleName}")
+                    lastError = t.javaClass.simpleName // no logging in this app (EnrollmentTest); shown via status
                 }
                 online = false; onChange?.invoke()
                 delay(3000)
@@ -126,7 +127,7 @@ object Link {
                         onChange?.invoke()
                     }
                 } catch (t: Throwable) {
-                    Log.d(TAG, "session ended: ${t.javaClass.simpleName}")
+                    lastError = t.javaClass.simpleName
                 }
             }
         }
