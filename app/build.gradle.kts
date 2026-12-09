@@ -6,7 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.fire17.livecalltx"
         minSdk = 29; targetSdk = 35
-        versionCode = 5; versionName = "0.1.4"
+        versionCode = 6; versionName = "0.1.5"
     }
     // No BuildConfig: nothing secret (or anything else) is baked into the APK.
     buildFeatures { buildConfig = false }

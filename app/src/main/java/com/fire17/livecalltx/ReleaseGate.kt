@@ -6,4 +6,5 @@ package com.fire17.livecalltx
 object ReleaseGate {
     const val REAL_AUDIO_NETWORK_ENABLED = false
     const val ENROLLMENT_ENABLED = false
+    const val LOCAL_CALIBRATION_ENABLED = true
 }

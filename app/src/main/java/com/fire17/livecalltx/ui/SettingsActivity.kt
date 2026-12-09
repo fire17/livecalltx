@@ -1,6 +1,7 @@
 package com.fire17.livecalltx.ui
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -8,6 +9,8 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.*
 import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.calibration.CalibrationActivity
+import com.fire17.livecalltx.calibration.CalibrationStore
 import com.fire17.livecalltx.secure.DeviceStore
 import com.fire17.livecalltx.secure.ManualKey
 import com.fire17.livecalltx.stt.ConnectionCheck
@@ -126,6 +129,18 @@ class SettingsActivity : Activity() {
         }
         cancelButton.setOnClickListener { connectionCheck?.cancel() }
         root.addView(checkButton); root.addView(cancelButton)
+        if (ReleaseGate.LOCAL_CALIBRATION_ENABLED) {
+            val tools = CalibrationStore(this)
+            val openTool = Button(this).apply {
+                text = "בדיקת הפרדת קולות"; isEnabled = tools.toolsEnabled()
+                setOnClickListener { if (tools.toolsEnabled()) startActivity(Intent(this@SettingsActivity, CalibrationActivity::class.java)) }
+            }
+            root.addView(CheckBox(this).apply {
+                text = "כלי בדיקה"; isChecked = tools.toolsEnabled()
+                setOnCheckedChangeListener { _, on -> openTool.isEnabled = tools.setToolsEnabled(on) && on }
+            })
+            root.addView(openTool)
+        }
         root.addView(Button(this).apply { text = "חזרה"; setOnClickListener { finish() } })
         refresh(); setContentView(ScrollView(this).apply { addView(root) })
     }
