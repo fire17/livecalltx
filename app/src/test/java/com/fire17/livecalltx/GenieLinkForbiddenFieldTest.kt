@@ -18,6 +18,9 @@ import java.io.File
  * pushed through every free-text input the reply builders accept; none may appear in any serialized reply.
  * Plus source scans: the link package never touches the key store, secrets, transcripts or the UI turn list.
  */
+/** org.json in Android unit tests has keys() but no keySet(); this works on both. */
+private fun org.json.JSONObject.keyNames(): Set<String> = keys().asSequence().toSet()
+
 class GenieLinkForbiddenFieldTest {
     private val phone = "+972541234567"
     // Deliberately NOT shaped like any real provider key, so secret scanners never flag the test itself.
@@ -94,18 +97,18 @@ class GenieLinkForbiddenFieldTest {
 
     @Test fun replyShapes() {
         val r = allReplies()
-        assertEquals(setOf("ok", "app", "version", "versionCode", "genie", "read_only", "verbs"), r[0].keySet())
+        assertEquals(setOf("ok", "app", "version", "versionCode", "genie", "read_only", "verbs"), r[0].keyNames())
         assertEquals("livecalltx", r[0].getString("app"))
         assertEquals(listOf("ping", "status", "recent"), LinkStatus.VERBS)
         assertEquals(JSONObject.NULL, r[2].get("genie")) // sentinel-bearing genie id is dropped, not echoed
         val st = r[4]
         assertEquals(setOf("ok", "app", "version", "versionCode", "gates", "permissions", "accessibility_bound",
-            "call_state", "speakerphone_on", "link_uptime_s"), st.keySet())
+            "call_state", "speakerphone_on", "link_uptime_s"), st.keyNames())
         assertEquals("unknown", st.getString("version"))
         assertEquals("OFFHOOK", st.getString("call_state"))
         assertEquals("UNKNOWN", r[5].getString("call_state"))
-        assertEquals(setOf("REAL_AUDIO_NETWORK_ENABLED", "ENROLLMENT_ENABLED", "LOCAL_CALIBRATION_ENABLED"), st.getJSONObject("gates").keySet())
-        assertEquals(setOf("RECORD_AUDIO", "READ_PHONE_STATE"), st.getJSONObject("permissions").keySet())
+        assertEquals(setOf("REAL_AUDIO_NETWORK_ENABLED", "ENROLLMENT_ENABLED", "LOCAL_CALIBRATION_ENABLED"), st.getJSONObject("gates").keyNames())
+        assertEquals(setOf("RECORD_AUDIO", "READ_PHONE_STATE"), st.getJSONObject("permissions").keyNames())
         assertEquals(123L, st.getLong("link_uptime_s"))
         val viz = r[6].getJSONObject("visualizer")
         assertEquals("VOICE_RECOGNITION", viz.getString("chosen_source"))
@@ -114,7 +117,7 @@ class GenieLinkForbiddenFieldTest {
         val src = r[6].getJSONObject("calibration").getJSONArray("sources")
         assertEquals(listOf("VOICE_DOWNLINK", "VOICE_UPLINK", "OTHER"), (0 until src.length()).map { src.getJSONObject(it).getString("source") })
         assertEquals(JSONObject.NULL, r[7].get("visualizer"))
-        assertEquals(setOf("error", "class"), r[9].keySet())
+        assertEquals(setOf("error", "class"), r[9].keyNames())
     }
 
     // ---------------- source scans ----------------
