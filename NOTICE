@@ -1,0 +1,76 @@
+LiveCallTX — NOTICE
+===================
+
+FORK NOTICE. LiveCallTX (package com.fire17.livecalltx) contains a modified copy of the call-audio capture
+mechanism of ShizuCallRecorder. It is a FORK / EDITED CLONE of part of that project and is NOT the original app.
+
+  "This software is a fork of ShizuCallRecorder, available at https://github.com/kitsumed/ShizuCallRecorder"
+
+Upstream:        ShizuCallRecorder, Copyright (C) 2026-present kitsumed (Med)
+Repository:      https://github.com/kitsumed/ShizuCallRecorder
+Source commit:   0205f73d92d91db3bc3572906e1899e717d7807d ("feature(overlay): Double tab hide and make it transparent")
+License:         GNU General Public License v3 or later, with Additional Terms under Section 7 (full text: LICENSE,
+                 copied verbatim from upstream). Because it includes this code, LiveCallTX as a whole (v0.2.0 and later)
+                 is distributed under the GNU GPL v3 or later with the same Section 7 terms. Complete source:
+                 https://github.com/fire17/livecalltx (no closed parts).
+Section 7 terms: the app is named LiveCallTX (never ShizuCallRecorder or a similar name), uses its own package id,
+                 shows the attribution sentence above + a FORK notice in its UI (main screen and the visualizer),
+                 and uses none of upstream's names, logos or branding for its own name, icon or store listing.
+Also credited:   parts of the copied shell code were written by kitsumed after scrcpy (Genymobile, Apache-2.0):
+                 FakeContext, ShellWorkarounds, wrappers/ActivityManager, wrappers/ServiceManager,
+                 AudioRecordCapture, AudioPlaybackCapture (links to the scrcpy commits are kept in each file).
+
+Copied files (upstream app/src/main/... -> ours). Upstream package com.kitsumed.shizucallrecorder becomes
+com.fire17.livecalltx.shizu in every file. Every copied file keeps upstream's copyright header and carries a line
+"Modified by fire17/livecalltx, 2026-12-09: <what>".
+
+  Package rename only:
+    java/.../services/shell/utils/FakeContext.kt                     -> app/src/main/java/com/fire17/livecalltx/shizu/services/shell/utils/FakeContext.kt
+    java/.../services/shell/utils/wrappers/ActivityManager.kt        -> .../shizu/services/shell/utils/wrappers/ActivityManager.kt
+    java/.../services/shell/utils/wrappers/ServiceManager.kt         -> .../shizu/services/shell/utils/wrappers/ServiceManager.kt
+    java/.../services/shell/recording/capture/IAudioCapture.kt       -> .../shizu/services/shell/recording/capture/IAudioCapture.kt
+    java/.../services/shell/recording/capture/AudioRecordCapture.kt  -> .../shizu/services/shell/recording/capture/AudioRecordCapture.kt
+    java/.../services/shell/recording/capture/AudioPlaybackCapture.kt-> .../shizu/services/shell/recording/capture/AudioPlaybackCapture.kt
+    java/.../data/recording/CapturePlan.kt                           -> .../shizu/data/recording/CapturePlan.kt
+    java/.../system/audio/AudioModeResolver.kt                       -> .../shizu/system/audio/AudioModeResolver.kt
+    aidl/.../IRecordingCallback.aidl, data/recording/RecordingPlan.aidl, data/recording/RecordingFailure.aidl
+                                                                     -> app/src/main/aidl/com/fire17/livecalltx/shizu/...
+    android-framework-hidden-stubs/src/main/java/android/content/IContentProvider.java (+ .gitignore) -> same path
+
+  Modified (divergences from 1:1, and why):
+    services/shell/utils/ShellWorkarounds.kt  Build.VERSION_CODES.BAKLAVA -> its value 36 (we compile against SDK 35).
+    services/shell/recording/AudioConfig.kt   LOG_INTERVAL_BLOCKS fixed at the release value 500 (no BuildConfig).
+    services/shell/recording/ShellRecordingEngine.kt
+        THE deliberate divergence: no encoder, no file. The capture loop, frame pool, load shedding, silence
+        detection (CAPTURE_IS_SILENT) and isCaptureSilenced reporting are upstream's. encoderLoop() became
+        pipeLoop(): each source is written as its OWN tagged frame to a pipe the app created —
+        [u8 side][u8 flags][u32 BE length][PCM16 LE mono 16 kHz] — UPLINK (me) and DOWNLINK (far side) are never
+        mixed or interleaved. flags bit 0 = client-silenced (sampled every 25 blocks).
+        NOT ported: encoding/AudioEncoder.kt, processing/PcmProcessor.kt, processing/PcmVadDuckingProcessor.kt,
+        processing/RecordingClock.kt (they only served the encoded file), data/recording/RecordingCodec.kt.
+    services/shell/ShellService.kt + IShellService.aidl  (review gate)
+        REMOVED: setLogCallback (+ ILogCallback.aidl), grantAppOpByPackage, grantAppOpByUid, grantRole and
+        services/shell/ShellCommandExecutor.kt. The shell-uid service exposes ONLY start/stop/pause/resume of
+        capture (+ Shizuku's destroy). It refuses every caller that is not this app's own uid (checked with
+        Binder.getCallingUid() before the identity is cleared; ShellPolicy.kt), accepts only VOICE_UPLINK /
+        VOICE_DOWNLINK plans, and accepts only a pipe (FIFO) descriptor, never a file.
+    data/recording/RecordingPlan.kt     removed codec, bitrate, isAudioChannelSplitEnabled (no encoder, no mixing).
+    data/recording/RecordingFailure.kt  removed descriptionResId (no string resources ported).
+    data/recording/RecordingSource.kt   titleResId/descriptionResId -> upstream's English strings inline.
+    services/recording/RecordingPlanResolver.kt  class -> object; source + VoIP flags are parameters instead of
+        AppPreferences/EnrichedCallData; codec/bitrate/split removed. Source -> AudioSource tables unchanged.
+    integrations/shizuku/ShizukuConnectionManager.kt  setLogCallback step removed (no log channel);
+        BuildConfig.DEBUG -> ApplicationInfo.FLAG_DEBUGGABLE. Bind/unbind, permission and binder death unchanged.
+    utils/AppLogger.kt  reduced to a no-op that only counts calls per level: LiveCallTX logs nothing.
+    android-framework-hidden-stubs/build.gradle.kts  namespace, compileSdk 35/minSdk 29 (AGP 8.9 here).
+    AndroidManifest: the same rikka.shizuku.ShizukuProvider declaration as upstream (no other upstream component).
+
+  Not ported at all: the UI, call detection (InCallService, PhoneState*; LiveCallTX never asks for the dialer role),
+  recording/foreground service, notifications/overlay, file naming/SAF storage, contacts, settings, onboarding.
+
+  New files (fire17, GPLv3+): shizu/tap/PcmFrames.kt (pipe framing), shizu/tap/CallAudioTap.kt (app-side reader,
+  a Flow and a callback per side), shizu/tap/LevelMeter.kt, shizu/tap/TranscriberWiring.kt (the single, gated-OFF
+  point where each side would go to transcription), shizu/services/shell/ShellPolicy.kt, shizu/Attribution.kt.
+
+Local only (v0.2.0): no call audio, PCM or transcript is written to disk, logged, sent over a network or put in CI.
+ReleaseGate.REAL_AUDIO_NETWORK_ENABLED = false. The Genie Link "recent" verb reports numbers and fixed labels only.

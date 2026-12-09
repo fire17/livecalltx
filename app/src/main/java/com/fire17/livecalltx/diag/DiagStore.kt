@@ -33,12 +33,53 @@ object DiagStore {
     fun db(rms: Double): Double = if (!(rms > 0.0) || !rms.isFinite()) FLOOR_DB else (20 * log10(rms / 32768.0)).coerceIn(FLOOR_DB, 0.0)
     private fun round1(d: Double): Double = Math.round(d * 10.0) / 10.0
 
+    /** Fixed upper-case labels only (path, Shizuku state, end reason); anything else becomes "OTHER". */
+    private val FIXED = Regex("""^[A-Z][A-Z0-9_]{0,31}$""")
+    fun fixedLabel(name: String?): String? = when {
+        name == null -> null
+        FIXED.matches(name) -> name
+        else -> "OTHER"
+    }
+
     // ---------------- visualizer ----------------
     data class VizAttempt(val source: String, val error: String?, val opened: Boolean)
+    /** v0.2.0: one capture source's own level history (Shizuku path: VOICE_UPLINK = me, VOICE_DOWNLINK = far side). */
+    data class VizSource(val source: String, val blocks: Long, val silencedBlocks: Long, val maxDb: Double?, val avgDb: Double?,
+        val levelStride: Int, val levelsDb: List<Double>)
     data class VizRun(
         val startedAtMs: Long, val endedAtMs: Long?, val attempts: List<VizAttempt>, val chosen: String?, val farSide: Boolean,
         val blocks: Long, val silencedBlocks: Long, val maxDb: Double?, val avgDb: Double?, val levelStride: Int, val levelsDb: List<Double>,
+        val path: String? = null, val shizukuState: String? = null, val shizukuEnd: String? = null,
+        val perSource: List<VizSource> = emptyList(),
     )
+
+    /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
+    private class Track(private val cap: Int) {
+        var blocks = 0L; var silenced = 0L; var max = Double.NEGATIVE_INFINITY; var sum = 0.0
+        val levels = ArrayList<Double>(); var stride = 1; var bucketSum = 0.0; var bucketN = 0
+        fun add(levelDb: Double, isSilenced: Boolean) {
+            val d = if (levelDb.isFinite()) levelDb.coerceIn(FLOOR_DB, 0.0) else FLOOR_DB
+            blocks++; if (isSilenced) silenced++
+            if (d > max) max = d
+            sum += d; bucketSum += d; bucketN++
+            if (bucketN >= stride) {
+                levels += round1(bucketSum / bucketN); bucketSum = 0.0; bucketN = 0
+                if (levels.size >= cap) {
+                    val merged = levels.chunked(2).map { round1(it.average()) }
+                    levels.clear(); levels.addAll(merged); stride *= 2
+                }
+            }
+        }
+        fun view(source: String) = VizSource(source, blocks, silenced, if (blocks > 0) round1(max) else null,
+            if (blocks > 0) round1(sum / blocks) else null, stride,
+            (levels + (if (bucketN > 0) listOf(round1(bucketSum / bucketN)) else emptyList())).takeLast(cap))
+    }
+    const val MAX_SOURCE_LEVELS = 300
+    private val sourceTracks = LinkedHashMap<Int, Track>()
+    private val vizOpenedSources = HashSet<Int>()
+    private var vizPathLabel: String? = null
+    private var vizShizukuState: String? = null
+    private var vizShizukuEnd: String? = null
 
     private var vizStarted = 0L
     private var vizEnded: Long? = null
@@ -57,6 +98,7 @@ object DiagStore {
 
     @Synchronized fun vizBegin(now: Long = System.currentTimeMillis()) {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
+        sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -66,6 +108,19 @@ object DiagStore {
         if (i >= 0) vizTried[i] = source to errorClass(exceptionClass)
     }
     @Synchronized fun vizChosen(source: Int, farSide: Boolean) { vizChosenSource = source; vizFar = farSide }
+    /** v0.2.0: a source that delivered audio (the Shizuku path opens VOICE_UPLINK and VOICE_DOWNLINK together). */
+    @Synchronized fun vizOpened(source: Int) { vizOpenedSources += source }
+    /** v0.2.0: which capture path ran: SHIZUKU_SHELL or APP_FALLBACK. */
+    @Synchronized fun vizPath(label: String) { vizPathLabel = fixedLabel(label) }
+    /** v0.2.0: NOT_INSTALLED / NOT_RUNNING / PERMISSION_NEEDED / CONNECTED. */
+    @Synchronized fun vizShizuku(state: String) { vizShizukuState = fixedLabel(state) }
+    /** v0.2.0: why the Shizuku session ended (a RecordingFailure name or a fixed end label). */
+    @Synchronized fun vizShizukuEnd(reason: String) { vizShizukuEnd = fixedLabel(reason) }
+    /** v0.2.0: one 50 ms block level of ONE source. At most 4 sources are tracked. */
+    @Synchronized fun vizSourceLevel(source: Int, levelDb: Double, silenced: Boolean) {
+        val t = sourceTracks[source] ?: (if (sourceTracks.size >= 4) return else Track(MAX_SOURCE_LEVELS).also { sourceTracks[source] = it })
+        t.add(levelDb, silenced)
+    }
     /** One 50 ms block level. History is downsampled (bucket means, stride doubles) to at most [MAX_LEVELS] numbers. */
     @Synchronized fun vizLevel(levelDb: Double, silenced: Boolean) {
         val d = if (levelDb.isFinite()) levelDb.coerceIn(FLOOR_DB, 0.0) else FLOOR_DB
@@ -114,11 +169,13 @@ object DiagStore {
 
     @Synchronized fun snapshot(): Snapshot {
         val viz = if (!hasViz) null else {
-            val attempts = vizTried.map { (src, err) -> VizAttempt(sourceLabel(src), err, err == null && src == vizChosenSource) }
+            val attempts = vizTried.map { (src, err) ->
+                VizAttempt(sourceLabel(src), err, err == null && (src == vizChosenSource || src in vizOpenedSources)) }
             val partial = if (bucketN > 0) listOf(round1(bucketSum / bucketN)) else emptyList()
             VizRun(vizStarted, vizEnded, attempts, vizChosenSource?.let { sourceLabel(it) }, vizFar, vizBlocks, vizSilenced,
                 if (vizBlocks > 0) round1(vizMax) else null, if (vizBlocks > 0) round1(vizDbSum / vizBlocks) else null,
-                stride, (levels + partial).takeLast(MAX_LEVELS))
+                stride, (levels + partial).takeLast(MAX_LEVELS),
+                vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) })
         }
         return Snapshot(viz, lastCalibration)
     }

@@ -1,4 +1,4 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.parcelize") }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 android {
     namespace = "com.fire17.livecalltx"
@@ -6,7 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.fire17.livecalltx"
         minSdk = 29; targetSdk = 35
-        versionCode = 8; versionName = "0.1.7"
+        versionCode = 9; versionName = "0.2.0"
         // iroh-android ships native code; Tami's phone is arm64 (same filter as Storage Genie).
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -22,7 +22,8 @@ android {
         }
     }
     // No BuildConfig: nothing secret (or anything else) is baked into the APK.
-    buildFeatures { buildConfig = false }
+    // aidl: the Shizuku shell-service interface ported from ShizuCallRecorder (capture start/stop only).
+    buildFeatures { buildConfig = false; aidl = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // One app-only signer approved by the owner. CI restores it outside the checkout.
     // No credential values in Gradle properties, command arguments or BuildConfig.
@@ -46,6 +47,12 @@ dependencies {
     // Read-only Genie Link (copied from Storage Genie, proven on a real phone).
     implementation("computer.iroh:iroh-android:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // v0.2.0: ShizuCallRecorder capture port (GPLv3+, see LICENSE and NOTICE). Same Shizuku versions as upstream.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    implementation("androidx.annotation:annotation:1.9.1")
+    // Compile-time only (hidden IContentProvider); the real framework class is used at runtime, never packaged.
+    compileOnly(project(":android-framework-hidden-stubs"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")   // the real org.json (android.jar's is a stub in JVM tests)
 }

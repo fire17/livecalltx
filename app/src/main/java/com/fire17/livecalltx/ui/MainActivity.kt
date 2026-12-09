@@ -43,6 +43,8 @@ class MainActivity : Activity() {
         controls.addView(Button(this).apply { text = "הגדרות"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(controls)
         root.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
+        // GPLv3 Section 7 (b)/(c): visible attribution + FORK notice (this app contains ShizuCallRecorder code).
+        root.addView(TextView(this).apply { text = com.fire17.livecalltx.shizu.Attribution.UI_TEXT; textSize = 10f; setPadding(24, 0, 24, 4); setTextColor(0xFF5A6B82.toInt()) })
         notice = Notice(this); root.addView(notice)
         web = WebView(this)
         web.settings.apply {

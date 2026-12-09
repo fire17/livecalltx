@@ -6,6 +6,19 @@ tests passed. The signed v0.1.1 artifact also installed/launched in an isolated 
 synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
 layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
+## v0.2.0: Shizuku call-audio capture (fork of ShizuCallRecorder)
+
+**This software is a fork of ShizuCallRecorder, available at https://github.com/kitsumed/ShizuCallRecorder.**
+FORK notice: LiveCallTX contains a modified copy of ShizuCallRecorder's capture code (commit
+`0205f73d92d91db3bc3572906e1899e717d7807d`) and is therefore licensed **GNU GPL v3 or later with the Section 7
+terms** in `LICENSE`. It is not the original app. The copied files, every change and the reasons are in `NOTICE`.
+
+With Shizuku running, the visualizer binds a shell-uid service (upstream's ShellService) that opens
+`VOICE_UPLINK` (me) and `VOICE_DOWNLINK` (far side) and streams each side's raw 16 kHz PCM back to the app over a
+pipe as separate tagged frames: two meters, GREEN. Without Shizuku the v0.1.6 app-only path runs (YELLOW).
+Audio stays in memory: nothing is recorded, logged or sent; `REAL_AUDIO_NETWORK_ENABLED` stays `false`.
+**Not proven on a real phone yet.**
+
 ## v0.1.2: manual key + explicit NO-AUDIO connection check
 
 Tap **Demo** for a synthetic Hebrew conversation, word-by-word through the native event parser and chat UI.

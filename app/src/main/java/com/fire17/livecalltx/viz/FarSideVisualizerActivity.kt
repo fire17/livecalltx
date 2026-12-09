@@ -21,21 +21,43 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.diag.DiagStore
+import com.fire17.livecalltx.shizu.Attribution
+import com.fire17.livecalltx.shizu.tap.CallAudioTap
+import com.fire17.livecalltx.shizu.tap.LevelMeter
+import com.fire17.livecalltx.shizu.tap.PcmFrames
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.log10
 import kotlin.math.sqrt
 
 /**
  * Local-only live level visualizer. No network, no files, no logs: PCM is reduced to one RMS level per
- * 50 ms block and the buffer is wiped. Tries the true far-side call sources first (VOICE_DOWNLINK, then
- * VOICE_CALL). Android documents those as system-only, so on a normal phone they are expected to be
- * refused; then it falls back to the microphone and SAYS SO on screen. It never claims a mic level is the far side.
+ * 50 ms block and dropped.
+ *
+ * v0.2.0, path 1 (GREEN): the Shizuku shell capture ported from ShizuCallRecorder (GPLv3+, see LICENSE/NOTICE).
+ * VOICE_UPLINK (me) and VOICE_DOWNLINK (far side) arrive as SEPARATE streams and get separate meters.
+ * Path 2 (YELLOW, unchanged from v0.1.6): a plain app. Tries VOICE_DOWNLINK / VOICE_CALL (system-only, expected to
+ * be refused), then the microphone, and SAYS SO. It never claims a mic level is the far side.
  */
 class FarSideVisualizerActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val running = AtomicBoolean(false)
     private var worker: Thread? = null
+    private var shizuJob: Job? = null
+    @Volatile private var session: CallAudioTap.Session? = null
+    /** True while the Shizuku path delivers DOWNLINK frames: both meters (far side + me) are shown. */
+    @Volatile private var twoSides = false
     private lateinit var meter: LevelView
+    private lateinit var meMeter: LevelView
+    private lateinit var farTitle: TextView
+    private lateinit var meTitle: TextView
+    private lateinit var shizukuLine: TextView
     private lateinit var status: TextView
     private lateinit var startStop: Button
 
@@ -44,40 +66,136 @@ class FarSideVisualizerActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK); setPadding(24, 32, 24, 24) }
         root.addView(TextView(this).apply { text = "ויזואלייזר — הצד השני"; textSize = 22f; setTextColor(Color.WHITE) })
+        shizukuLine = TextView(this).apply { textSize = 14f; setTextColor(Color.LTGRAY); text = "Shizuku: בודק…" }
+        root.addView(shizukuLine)
         status = TextView(this).apply { textSize = 15f; setTextColor(Color.LTGRAY); setPadding(0, 16, 0, 16); text = INTRO }
         root.addView(status)
+        farTitle = TextView(this).apply { textSize = 14f; setTextColor(Color.WHITE); text = FAR_LABEL }
+        root.addView(farTitle)
         meter = LevelView(this)
         root.addView(meter, LinearLayout.LayoutParams(-1, 0, 1f))
+        meTitle = TextView(this).apply { textSize = 14f; setTextColor(Color.WHITE); text = ME_LABEL; visibility = View.GONE }
+        root.addView(meTitle)
+        meMeter = LevelView(this, Color.rgb(120, 220, 120)).apply { visibility = View.GONE }
+        root.addView(meMeter, LinearLayout.LayoutParams(-1, 0, 1f))
         startStop = Button(this).apply { text = "התחל"; setOnClickListener { if (running.get()) stop() else start() } }
         root.addView(startStop)
         root.addView(TextView(this).apply {
             text = "שום שמע לא נשמר ולא נשלח. רק עוצמה מוצגת על המסך."; textSize = 12f; setTextColor(Color.GRAY)
         })
+        root.addView(TextView(this).apply { text = Attribution.UI_TEXT; textSize = 10f; setTextColor(Color.GRAY); setPadding(0, 8, 0, 0) })
         setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        scope.launch { showShizuku(CallAudioTap.shizukuStateWaiting(this@FarSideVisualizerActivity)) }
+    }
+
+    private fun showShizuku(state: CallAudioTap.ShizukuState) {
+        shizukuLine.text = "Shizuku: " + shizukuText(state)
+        shizukuLine.setTextColor(if (state == CallAudioTap.ShizukuState.CONNECTED) Color.GREEN else Color.LTGRAY)
     }
 
     private fun start() {
         if (!ReleaseGate.LOCAL_CALIBRATION_ENABLED) return
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7); return
-        }
         if (!running.compareAndSet(false, true)) return
         startStop.text = "עצור"
+        DiagStore.vizBegin()
+        twoSides = false
+        shizuJob = scope.launch {
+            val state = CallAudioTap.shizukuStateWaiting(this@FarSideVisualizerActivity)
+            showShizuku(state)
+            DiagStore.vizShizuku(state.name)
+            if (!running.get()) return@launch
+            if (state == CallAudioTap.ShizukuState.NOT_INSTALLED || state == CallAudioTap.ShizukuState.NOT_RUNNING) {
+                startFallback(); return@launch
+            }
+            // CONNECTED, or PERMISSION_NEEDED: binding asks Shizuku for the permission (its own dialog).
+            DiagStore.vizTry(MediaRecorder.AudioSource.VOICE_UPLINK)
+            DiagStore.vizTry(MediaRecorder.AudioSource.VOICE_DOWNLINK)
+            try {
+                session = CallAudioTap.start(this@FarSideVisualizerActivity, ShizuListener())
+                showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
+                DiagStore.vizPath(PATH_SHIZUKU)
+                post("מתחבר לשמע השיחה דרך Shizuku…", Color.LTGRAY)
+                if (!running.get()) session?.stop()
+            } catch (e: Exception) {
+                DiagStore.vizError(MediaRecorder.AudioSource.VOICE_UPLINK, e.javaClass.simpleName)
+                DiagStore.vizError(MediaRecorder.AudioSource.VOICE_DOWNLINK, e.javaClass.simpleName)
+                DiagStore.vizShizukuEnd(if (e is SecurityException) "PERMISSION_DENIED" else "START_FAILED")
+                showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
+                startFallback()
+            }
+        }
+    }
+
+    /** Receives each side's frames on the pipe reader thread; reduces them to levels (other consumers get the same frame). */
+    private inner class ShizuListener : CallAudioTap.Listener {
+        private val meters = HashMap<Int, LevelMeter>()
+        private val seen = HashSet<Int>()
+
+        override fun onFrame(frame: PcmFrames.Frame) {
+            val side = frame.side
+            if (seen.add(side)) firstFrame(side)
+            meters.getOrPut(side) { LevelMeter() }.feed(frame.samples, frame.clientSilenced) { rms, silenced ->
+                val db = DiagStore.db(rms)
+                val source = if (side == PcmFrames.SIDE_FAR) MediaRecorder.AudioSource.VOICE_DOWNLINK else MediaRecorder.AudioSource.VOICE_UPLINK
+                DiagStore.vizSourceLevel(source, db, silenced)
+                if (side == PcmFrames.SIDE_FAR) DiagStore.vizLevel(db, silenced)
+                main.post { (if (side == PcmFrames.SIDE_FAR) meter else meMeter).push(db, silenced) }
+            }
+        }
+
+        private fun firstFrame(side: Int) {
+            if (side == PcmFrames.SIDE_FAR) {
+                DiagStore.vizOpened(MediaRecorder.AudioSource.VOICE_DOWNLINK)
+                DiagStore.vizChosen(MediaRecorder.AudioSource.VOICE_DOWNLINK, true)
+                twoSides = true
+                post("מחובר לאודיו של הצד השני ישירות (VOICE_DOWNLINK דרך Shizuku). הצד שלי: VOICE_UPLINK.", Color.GREEN)
+            } else {
+                DiagStore.vizOpened(MediaRecorder.AudioSource.VOICE_UPLINK)
+            }
+        }
+
+        override fun onEnded(reason: String) {
+            DiagStore.vizShizukuEnd(reason)
+            DiagStore.vizEnd()
+            session = null
+            twoSides = false
+            if (reason != CallAudioTap.END_STOPPED) post(endText(reason), Color.RED)
+            running.set(false)
+            main.post { startStop.text = "התחל" }
+        }
+    }
+
+    private fun startFallback() {
+        if (!running.get()) return
+        DiagStore.vizPath(PATH_APP)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            running.set(false); startStop.text = "התחל"
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7); return
+        }
         worker = Thread({ loop() }, "lctx-viz").also { it.start() }
     }
 
     private fun stop() {
         running.set(false)
+        shizuJob?.cancel()
+        session?.stop()
         worker?.interrupt()
         startStop.text = "התחל"
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        if (requestCode == 7 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) start()
-        else status.text = "צריך הרשאת מיקרופון כדי להציג עוצמה."
+        if (requestCode == 7 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            if (running.compareAndSet(false, true)) { startStop.text = "עצור"; startFallback() }
+        } else status.text = "צריך הרשאת מיקרופון כדי להציג עוצמה."
     }
 
     override fun onPause() { stop(); super.onPause() }
+
+    override fun onDestroy() { stop(); scope.cancel(); super.onDestroy() }
 
     @SuppressLint("MissingPermission")
     private fun open(source: Int): AudioRecord? = try {
@@ -95,12 +213,12 @@ class FarSideVisualizerActivity : Activity() {
         }
     } catch (e: Exception) { DiagStore.vizError(source, e.javaClass.simpleName); null }
 
+    /** Path 2: the plain-app capture (unchanged from v0.1.6). */
     private fun loop() {
         var ar: AudioRecord? = null
         var label = ""
         var farSide = false
         val buf = ShortArray(RATE / 20) // 50 ms
-        DiagStore.vizBegin()
         try {
             for ((src, name) in listOf(MediaRecorder.AudioSource.VOICE_DOWNLINK to "VOICE_DOWNLINK", MediaRecorder.AudioSource.VOICE_CALL to "VOICE_CALL")) {
                 ar = open(src)
@@ -123,6 +241,7 @@ class FarSideVisualizerActivity : Activity() {
                 val db = if (sum <= 0.0) -90.0 else 20 * log10(sqrt(sum / n) / 32768.0)
                 main.post { meter.push(db, silenced) }
                 DiagStore.vizLevel(db, silenced)
+                DiagStore.vizSourceLevel(rec.audioSource, db, silenced)
             }
         } finally {
             DiagStore.vizEnd()
@@ -133,12 +252,17 @@ class FarSideVisualizerActivity : Activity() {
         }
     }
 
-    private fun post(text: String, color: Int) = main.post { status.text = text; status.setTextColor(color) }
+    private fun post(text: String, color: Int) = main.post {
+        status.text = text; status.setTextColor(color)
+        val both = twoSides
+        meTitle.visibility = if (both) View.VISIBLE else View.GONE
+        meMeter.visibility = if (both) View.VISIBLE else View.GONE
+    }
 
-    /** Scrolling level bars: newest on the right. Red = system silenced this app's capture. */
-    class LevelView(context: Context) : View(context) {
+    /** Scrolling level bars: newest on the right. Red = system silenced this capture. */
+    class LevelView(context: Context, barColor: Int = Color.rgb(0, 200, 255)) : View(context) {
         private val levels = ArrayDeque<Pair<Double, Boolean>>()
-        private val bar = Paint().apply { color = Color.rgb(0, 200, 255) }
+        private val bar = Paint().apply { color = barColor }
         private val muted = Paint().apply { color = Color.RED }
         fun push(db: Double, silenced: Boolean) {
             levels.addLast(db to silenced); while (levels.size > 120) levels.removeFirst(); invalidate()
@@ -156,6 +280,26 @@ class FarSideVisualizerActivity : Activity() {
 
     companion object {
         const val RATE = 16_000
-        const val INTRO = "במהלך שיחה: לחץ התחל. אם הטלפון מאפשר, יוצג האודיו של הצד השני ישירות. אחרת יוצג המיקרופון, וזה ייכתב כאן."
+        const val INTRO = "במהלך שיחה: לחץ התחל. אם Shizuku פועל, יוצגו שני מדים נפרדים: הצד השני ואני. אחרת יוצג המיקרופון, וזה ייכתב כאן."
+        const val FAR_LABEL = "הצד השני"
+        const val ME_LABEL = "אני"
+        const val PATH_SHIZUKU = "SHIZUKU_SHELL"
+        const val PATH_APP = "APP_FALLBACK"
+
+        /** Shizuku state, in plain Hebrew. */
+        fun shizukuText(state: CallAudioTap.ShizukuState): String = when (state) {
+            CallAudioTap.ShizukuState.NOT_INSTALLED -> "לא מותקן"
+            CallAudioTap.ShizukuState.NOT_RUNNING -> "מותקן אבל לא פועל"
+            CallAudioTap.ShizukuState.PERMISSION_NEEDED -> "צריך אישור"
+            CallAudioTap.ShizukuState.CONNECTED -> "מחובר"
+        }
+
+        fun endText(reason: String): String = when (reason) {
+            "CAPTURE_IS_SILENT" -> "Shizuku: שני המקורות שקטים כבר 25 שניות. האם יש שיחה פעילה?"
+            "CAPTURE_START_FAILED" -> "Shizuku: פתיחת שמע השיחה נכשלה."
+            "CAPTURE_READ_FAILED" -> "Shizuku: קריאת שמע השיחה נכשלה."
+            CallAudioTap.END_BINDER_DIED -> "Shizuku נעצר."
+            else -> "שמע השיחה נעצר."
+        }
     }
 }

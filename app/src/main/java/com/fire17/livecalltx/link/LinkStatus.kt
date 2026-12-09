@@ -70,6 +70,13 @@ object LinkStatus {
         .put("max_db", num(v.maxDb)).put("avg_db", num(v.avgDb))
         .put("level_stride_blocks", v.levelStride)
         .put("levels_db", JSONArray(v.levelsDb.takeLast(DiagStore.MAX_LEVELS).map { num(it) }))
+        // v0.2.0 Shizuku capture: path, Shizuku state, end reason (fixed labels) and each source's own numbers.
+        .put("path", str(v.path)).put("shizuku_state", str(v.shizukuState)).put("shizuku_end", str(v.shizukuEnd))
+        .put("per_source", JSONArray(v.perSource.map {
+            JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
+                .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)
+                .put("levels_db", JSONArray(it.levelsDb.takeLast(DiagStore.MAX_SOURCE_LEVELS).map { l -> num(l) }))
+        }))
 
     private fun calibration(c: DiagStore.CalibrationRun): JSONObject {
         val o = JSONObject().put("at_ms", c.atMs)
