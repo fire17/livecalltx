@@ -63,7 +63,7 @@ class MainActivity : Activity() {
             !phoneOk -> "צריך הרשאה לזהות שיחות" to "permission"
             else -> null
         }
-        CallScreenState.setHealth(if (CallScreenState.active) null else h)
+        CallScreenState.health(if (CallScreenState.active) null else h)
     }
 
     private fun fix(kind: String) {

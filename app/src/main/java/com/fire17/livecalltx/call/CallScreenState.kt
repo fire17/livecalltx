@@ -44,6 +44,7 @@ object CallScreenState {
     @Volatile var engineLine: String? = null; private set
     /** v0.3.4: ONE plain problem line + its ONE fix (null = all good). Set by the main screen; never technical text. */
     @Volatile var health: Pair<String, String>? = null
+        private set
 
     fun listen(f: () -> Unit) { listeners.add(f) }
     fun unlisten(f: () -> Unit) { listeners.remove(f) }
@@ -66,7 +67,7 @@ object CallScreenState {
 
     /** Session over: forget every word and level. */
     @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; startedAt = 0L; engineLabel = "Realtime"; engineLine = null; changed() }
-    @Synchronized fun setHealth(h: Pair<String, String>?) { health = h; changed() }
+    @Synchronized fun health(h: Pair<String, String>?) { health = h; changed() }
     @Synchronized fun engine(label: String, line: String?) { engineLabel = label; engineLine = line; changed() }
     private fun clearLocked() { chat.clear(); levelDb.clear() }
 
