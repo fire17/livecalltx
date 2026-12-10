@@ -71,7 +71,7 @@ object CaptureHub {
         val token = Live(owner, choice.shape)
         live = token
         val (me, far) = sources(choice.shape)
-        DiagStore.vizBegin()
+        DiagStore.vizEnsure() // the call's own run (CallSessionCore) is kept; the visualizer alone opens a new one
         DiagStore.vizOwner(owner.name); DiagStore.vizPath("SHIZUKU_SHELL"); DiagStore.vizShizuku(shizukuState)
         DiagStore.vizCall(choice.shape.callKind, choice.shape.name)
         DiagStore.vizTry(me); DiagStore.vizTry(far)

@@ -53,11 +53,10 @@ class EngineTest {
     }
 
     @Test fun headerChipShowsTheConfirmedEngineAndDiagHasIt() {
-        DiagStore.vizBegin(1) // a call's capture always opens a diag run (CaptureHub); the engine label is recorded in it
         val noEcho = screenWith("""{"type":"ready"}""", wantLive = true)
         assertEquals("Realtime", noEcho.getString("engine")); assertEquals(EngineStatus.NOT_AVAILABLE, noEcho.getString("engineLine"))
         assertEquals("REALTIME", LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getString("engine_active"))
-        CallScreenState.clear(); DiagStore.reset(); DiagStore.vizBegin(1)
+        CallScreenState.clear(); DiagStore.reset()
         val echo = screenWith("""{"type":"ready","engine":"live-1.1"}""", wantLive = true)
         assertEquals("Live", echo.getString("engine")); assertEquals("", echo.getString("engineLine"))
         assertEquals("LIVE", LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getString("engine_active"))

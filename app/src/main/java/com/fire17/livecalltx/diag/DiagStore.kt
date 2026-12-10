@@ -106,6 +106,11 @@ object DiagStore {
     private var bucketN = 0
     private var hasViz = false
 
+    /** v0.3.4: true while a run is open (begun and not ended): a call's own run must not be wiped by a later begin. */
+    @Synchronized fun vizRunOpen(): Boolean = hasViz && vizEnded == null
+    /** v0.3.4: opens a run unless one is already open for this call (keeps call_kind / engine_active recorded so far). */
+    @Synchronized fun vizEnsure(now: Long = System.currentTimeMillis()) { if (!vizRunOpen()) vizBegin(now) }
+
     @Synchronized fun vizBegin(now: Long = System.currentTimeMillis()) {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null

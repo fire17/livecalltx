@@ -144,7 +144,7 @@ class CallWatchService : Service() {
         scope.launch {
             val state = CallAudioTap.shizukuStateWaiting(this@CallWatchService)
             if (state != CallAudioTap.ShizukuState.CONNECTED) {
-                DiagStore.vizBegin(); DiagStore.vizOwner(CaptureHub.Owner.WATCHER.name); DiagStore.vizShizuku(state.name)
+                DiagStore.vizEnsure(); DiagStore.vizOwner(CaptureHub.Owner.WATCHER.name); DiagStore.vizShizuku(state.name)
                 CallScreenState.status("צריך לאשר את Shizuku – פתח את האפליקציה")
                 return@launch
             }

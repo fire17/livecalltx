@@ -26,6 +26,9 @@ class CallSessionCore(
 
     fun callStarted(kind: CallScreenState.Kind?) {
         this.kind = kind; liveFailedThisCall = false
+        // Every auto-started call has its own diag run from the first moment, so engine_active / call_kind / per_source
+        // are always on the Genie Link (before v0.3.4 fix: a call before any visualizer run had no run at all).
+        DiagStore.vizBegin()
         CallScreenState.begin(kind)
         openTranscription()
     }
@@ -95,6 +98,7 @@ class CallSessionCore(
     fun stopped() = end(LiveTranscription.Close.STOPPED)
 
     private fun end(reason: LiveTranscription.Close) {
+        DiagStore.vizEnd()
         TranscriberWiring.sink = null
         transcription?.close(reason)
         transcription = null
