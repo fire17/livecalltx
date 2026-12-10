@@ -6,6 +6,8 @@
  *  This software is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 // New in fire17/livecalltx, 2026-12-09: THE single wiring point from each call side to live transcription.
+// Modified by fire17/livecalltx, 2026-12-10 (v0.3.0): when the gate is on, frames go to [sink] (the call session's
+// LiveTranscription: one pinned APIPlan session per side). The gate is still off in this build.
 
 package com.fire17.livecalltx.shizu.tap
 
@@ -22,8 +24,12 @@ object TranscriberWiring {
     /** Frames that reached [route] while the gate was off (a number only). */
     val droppedWhileGated = AtomicLong()
 
+    /** The running call session's per-side transcription (set and cleared by CallSession). */
+    @Volatile var sink: ((side: Int, samples: ShortArray) -> Unit)? = null
+
     fun route(side: Int, samples: ShortArray) {
         if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) { droppedWhileGated.incrementAndGet(); return }
-        // Gate open (future, reviewed): hand [samples] to the transcription session of [side] here.
+        // Gate open (future, reviewed): each side's 16 kHz PCM16 goes to ITS OWN transcription session.
+        sink?.invoke(side, samples)
     }
 }

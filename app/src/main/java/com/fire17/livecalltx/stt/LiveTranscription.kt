@@ -1,0 +1,55 @@
+package com.fire17.livecalltx.stt
+
+import com.fire17.livecalltx.ReleaseGate
+import com.fire17.livecalltx.shizu.tap.PcmFrames
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * v0.3.0: one live transcription session PER CALL SIDE (PcmFrames.SIDE_ME / SIDE_FAR), each its own
+ * [RealtimeTranscriber] on the pinned APIPlan route ([ApiPlanRoute]). Transcript events go to [onEvent] only
+ * (the in-memory call screen). Nothing here stores, logs or forwards text.
+ *
+ * Lifecycle (every path closes every socket):
+ *  - [open] refuses unless the gate is on AND a call is active;
+ *  - [close] CALL_ENDED (graceful stop, then close), ERROR (any side failed: both close), CAPTURE_CRASHED,
+ *    STOPPED (Stop tap / service stop / onDestroy), PROCESS_DEATH (JVM shutdown hook).
+ */
+class LiveTranscription(
+    private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
+    /** Builds one side's transcriber (null = no key/config: nothing opens). Never called while the gate is off. */
+    private val factory: (side: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit) -> RealtimeTranscriber?,
+) {
+    enum class Close { CALL_ENDED, ERROR, CAPTURE_CRASHED, STOPPED, PROCESS_DEATH }
+
+    private val sides = ConcurrentHashMap<Int, RealtimeTranscriber>()
+    private val closed = AtomicBoolean(false)
+    @Volatile var closeReason: Close? = null; private set
+    private val hook = Thread({ close(Close.PROCESS_DEATH) }, "lctx-live-shutdown")
+
+    /** Opens one session per side. False (and nothing opened) when the gate is off or no call is active. */
+    fun open(callActive: Boolean, onEvent: (side: Int, TranscriptEvent) -> Unit): Boolean {
+        if (!gate() || !callActive || closed.get()) return false
+        for (side in listOf(PcmFrames.SIDE_ME, PcmFrames.SIDE_FAR)) {
+            val tx = factory(side, { e -> onEvent(side, e) }, { if (!closed.get()) close(Close.ERROR) }) ?: run { close(Close.ERROR); return false }
+            sides[side] = tx
+        }
+        runCatching { Runtime.getRuntime().addShutdownHook(hook) }
+        sides.values.forEach { it.start() }
+        return !closed.get()
+    }
+
+    /** One 16 kHz mono PCM16 block of one side. Ignored when closed or for an unknown side. */
+    fun append(side: Int, samples16k: ShortArray) { if (!closed.get()) sides[side]?.append(samples16k) }
+
+    /** Closes every side. CALL_ENDED lets the server finish the last words (stop, then close within 12 s). */
+    fun close(reason: Close) {
+        if (!closed.compareAndSet(false, true)) return
+        closeReason = reason
+        sides.values.forEach { if (reason == Close.CALL_ENDED) it.finish() else it.cancel() }
+        sides.clear()
+        if (reason != Close.PROCESS_DEATH) runCatching { Runtime.getRuntime().removeShutdownHook(hook) }
+    }
+
+    val isOpen: Boolean get() = !closed.get() && sides.isNotEmpty()
+}

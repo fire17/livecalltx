@@ -43,6 +43,8 @@ class MainActivity : Activity() {
         controls.addView(Button(this).apply { text = "הגדרות"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(controls)
         root.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
+        // v0.3.0: the live call screen (also opened from the call notification).
+        root.addView(Button(this).apply { text = "מסך שיחה"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.call.CallScreenActivity::class.java)) } })
         // GPLv3 Section 7 (b)/(c): visible attribution + FORK notice (this app contains ShizuCallRecorder code).
         root.addView(TextView(this).apply { text = com.fire17.livecalltx.shizu.Attribution.UI_TEXT; textSize = 10f; setPadding(24, 0, 24, 4); setTextColor(0xFF5A6B82.toInt()) })
         notice = Notice(this); root.addView(notice)
@@ -60,7 +62,41 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/web/index.html")
     }
     override fun onStart() { super.onStart(); UiState.listen(update) }
-    override fun onResume() { super.onResume(); if (::status.isInitialized) render() }
+    override fun onResume() {
+        super.onResume(); if (::status.isInitialized) render()
+        autoStartSetup()
+    }
+
+    /** v0.3.0: start the call watcher (auto-start); ask once, in plain Hebrew, for phone-state access and notifications. */
+    private var askedAutoStart = false
+    private fun autoStartSetup() {
+        com.fire17.livecalltx.call.CallWatchService.start(this)
+        com.fire17.livecalltx.link.LinkService.start(this) // comes back if the person had enabled it
+        if (askedAutoStart || !com.fire17.livecalltx.call.AutoStart.enabled(this)) return
+        val missing = mutableListOf<String>()
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.READ_PHONE_STATE
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.POST_NOTIFICATIONS
+        if (missing.isEmpty()) return
+        askedAutoStart = true
+        AlertDialog.Builder(this).setTitle("הפעלה אוטומטית בכל שיחה")
+            .setMessage(AUTO_START_RATIONALE)
+            .setNegativeButton("לא עכשיו", null)
+            .setPositiveButton("אישור") { _, _ -> requestPermissions(missing.toTypedArray(), 2) }.show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 2) {
+            // The watcher registers its phone-state listener when it starts: restart it with the new permission.
+            stopService(Intent(this, com.fire17.livecalltx.call.CallWatchService::class.java))
+            com.fire17.livecalltx.call.CallWatchService.start(this)
+        }
+    }
+
+    companion object {
+        const val AUTO_START_RATIONALE = "כדי שהאפליקציה תתחיל לבד בכל שיחה, היא צריכה לדעת מתי שיחה מתחילה ומתי היא נגמרת. " +
+            "האפליקציה לא קוראת את מספר הטלפון, לא את אנשי הקשר ולא את יומן השיחות. ההתראה מאפשרת לעצור בכל רגע."
+    }
     override fun onStop() { UiState.unlisten(update); demo.stop(); super.onStop() }
     override fun onDestroy() { demo.stop(); web.destroy(); super.onDestroy() }
     private fun render() {

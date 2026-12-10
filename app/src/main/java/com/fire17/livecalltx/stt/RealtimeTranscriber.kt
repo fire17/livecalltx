@@ -11,16 +11,26 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Lean v1 fails closed on disconnect/overflow; no replay and no silent gaps/reconnection. */
 class RealtimeTranscriber(private val url: String, private val key: String,
     private val onEvent: (TranscriptEvent) -> Unit, private val onState: (String) -> Unit,
-    private val onEnd: () -> Unit) {
+    private val onEnd: () -> Unit,
+    /** v0.3.0 seam: how the socket is opened. Default = the pinned APIPlan route only ([ApiPlanRoute]). */
+    private val dialer: Dialer = ApiPlanRoute,
+    /** v0.3.0 seam: tests only. Production never passes it (scanned by LiveTranscriptionTest). */
+    private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
+    private val readyTimeoutMs: Long = 20_000, private val settleMs: Long = 12_000) {
+    /** The live connection the transcriber needs (LiveSocket in production, a fake in tests). */
+    interface Conn { fun sendBinary(b: ByteArray); fun sendText(s: String); fun read(): String?; fun shutdown() }
+    sealed interface Dial { class Ok(val conn: Conn) : Dial; class Refused(val status: Int) : Dial; data object Failed : Dial }
+    fun interface Dialer { fun dial(url: String, key: String): Dial }
+
     private val queue = ArrayBlockingQueue<ByteArray>(30) // max 3 seconds, memory only
     private val ended = AtomicBoolean(false)
     @Volatile private var finishing = false
-    @Volatile private var ws: LiveSocket? = null
+    @Volatile private var ws: Conn? = null
     @Volatile private var ready = false
     private val parser = TranscriptParser()
 
     fun start() {
-        if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) { terminate("socket:blocked_offline_release"); return }
+        if (!gate()) { terminate("socket:blocked_offline_release"); return }
         Thread({ run() }, "lctx-ws").start()
     }
     fun append(samples16k: ShortArray) {
@@ -28,7 +38,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
         if (!queue.offer(Pcm.bytes(samples16k))) fail("socket_error:audio_backpressure")
     }
     fun finish() { finishing = true }
-    fun cancel() { finishing = true; terminate("socket:stopped") }
+    fun cancel() { terminate("socket:stopped"); finishing = true }
     private fun fail(code: String) { terminate(code) }
     private fun terminate(state: String) {
         if (!ended.compareAndSet(false, true)) return
@@ -37,15 +47,15 @@ class RealtimeTranscriber(private val url: String, private val key: String,
     private fun run() {
         onState("socket:connecting")
         try {
-            val socket = when (val open = LiveSocket.open(url, key)) {
-                is LiveSocket.Open.Ok -> open.ws
-                is LiveSocket.Open.Refused -> { fail("socket_error:http_${open.status}"); return }
-                is LiveSocket.Open.Failed -> { fail("socket_error:connect"); return }
+            val socket = when (val open = dialer.dial(url, key)) {
+                is Dial.Ok -> open.conn
+                is Dial.Refused -> { fail("socket_error:http_${open.status}"); return }
+                Dial.Failed -> { fail("socket_error:connect"); return }
             }
             ws = socket
             if (ended.get()) { socket.shutdown(); return }
             Thread({ read(socket) }, "lctx-reader").apply { isDaemon = true; start() }
-            val deadline = System.nanoTime() + 20_000_000_000L
+            val deadline = System.nanoTime() + readyTimeoutMs * 1_000_000L
             while (!ready && !ended.get()) {
                 if (System.nanoTime() > deadline) { fail("socket_error:ready_timeout"); return }
                 Thread.sleep(20)
@@ -55,7 +65,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
                 if (bytes != null) socket.sendBinary(bytes)
                 if (finishing && queue.isEmpty()) {
                     socket.sendText("{\"type\":\"stop\"}")
-                    val settle = System.nanoTime() + 12_000_000_000L
+                    val settle = System.nanoTime() + settleMs * 1_000_000L
                     while (!ended.get() && System.nanoTime() < settle) Thread.sleep(50)
                     terminate("socket:stopped"); return
                 }
@@ -63,7 +73,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
         } catch (_: Exception) { fail("socket_error:io") }
         finally { ws?.shutdown(); queue.clear() }
     }
-    private fun read(socket: LiveSocket) {
+    private fun read(socket: Conn) {
         try {
             while (!ended.get()) {
                 val raw = socket.read() ?: break

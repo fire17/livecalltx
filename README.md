@@ -6,6 +6,13 @@ tests passed. The signed v0.1.1 artifact also installed/launched in an isolated 
 synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
 layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
+## v0.3.0: starts by itself on every call
+
+A visible foreground service watches for calls (phone-state callback + audio mode; no dialer role, no phone numbers)
+and starts the Shizuku capture on every regular or app call, with a live call screen: "הצד השני" and "אני", each with
+its own level meter and bubble stream. Transcription is wired per side to the pinned APIPlan route but the release
+gate is OFF: bubbles show "תמלול ממתין לאישור", no socket opens, nothing leaves the phone.
+
 ## v0.2.1: every call type (regular calls, WhatsApp and other app calls)
 
 Like upstream ShizuCallRecorder, the app checks the phone's audio mode when capture starts. Regular calls use

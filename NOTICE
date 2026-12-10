@@ -98,5 +98,10 @@ v0.2.1 (2026-12-10): all call types (regular, WhatsApp and other app calls), ups
   App: the visualizer shows the detected kind ("שיחה רגילה" / "שיחת אפליקציה (וואטסאפ וכו')"); DiagStore / Genie Link
   "recent" add call_kind (CELLULAR/VOIP) and plan_shape (fixed labels); the VoIP far side is labelled PLAYBACK_CAPTURE.
 
+v0.3.0 (2026-12-10): auto-start + call screen + per-side transcription wiring (gate OFF). New LiveCallTX code only
+  (fire17, GPLv3+): call/CallWatchService, CallSessionCore, CallScreenState, CallScreenActivity, BootReceiver, AutoStart;
+  stt/ApiPlanRoute, LiveTranscription; assets/call/. Modified ported file: shizu/tap/TranscriberWiring.kt (sink).
+  No other ShizuCallRecorder code was copied or changed in this release.
+
 Local only (v0.2.0): no call audio, PCM or transcript is written to disk, logged, sent over a network or put in CI.
 ReleaseGate.REAL_AUDIO_NETWORK_ENABLED = false. The Genie Link "recent" verb reports numbers and fixed labels only.

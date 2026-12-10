@@ -10,6 +10,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URI
 import java.security.MessageDigest
+import java.security.cert.Certificate
 import java.security.SecureRandom
 import java.util.Base64
 import javax.net.ssl.HttpsURLConnection
@@ -23,7 +24,7 @@ import javax.net.ssl.SSLSocketFactory
  * close codes, and the HTTP status of a refused upgrade. Plain `ws://` only to 127.0.0.1 (the tests' fake server).
  * The key is sent only in the upgrade header and never logged.
  */
-class LiveSocket private constructor(private val sock: Socket, private val inp: InputStream, private val out: OutputStream) {
+class LiveSocket private constructor(private val sock: Socket, private val inp: InputStream, private val out: OutputStream) : RealtimeTranscriber.Conn {
     sealed interface Open {
         data class Ok(val ws: LiveSocket) : Open
         /** The server answered the upgrade with this HTTP status (401, 403, 400, 426, 429, 502…). */
@@ -37,11 +38,12 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
     /** Set once [read] returns null. */
     @Volatile var end: LiveEnd = LiveEnd.Dropped; private set
 
-    fun sendBinary(b: ByteArray, off: Int = 0, n: Int = b.size) = frame(OP_BIN, b, off, n)
-    fun sendText(s: String) = s.toByteArray(Charsets.UTF_8).let { frame(OP_TEXT, it, 0, it.size) }
+    fun sendBinary(b: ByteArray, off: Int, n: Int) = frame(OP_BIN, b, off, n)
+    override fun sendBinary(b: ByteArray) = frame(OP_BIN, b, 0, b.size)
+    override fun sendText(s: String) = s.toByteArray(Charsets.UTF_8).let { frame(OP_TEXT, it, 0, it.size) }
 
     /** Next text message; null when the socket ended ([end] says how). Binary messages are ignored; pings answered. */
-    fun read(): String? {
+    override fun read(): String? {
         val msg = ByteArrayOutputStream(); var msgOp = -1
         try {
             while (true) {
@@ -89,7 +91,7 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
     fun setReadTimeout(milliseconds: Int) { require(milliseconds > 0); sock.soTimeout = milliseconds }
 
     /** Hard stop: unblocks a pending [read]. */
-    fun shutdown() { runCatching { sock.close() } }
+    override fun shutdown() { runCatching { sock.close() } }
 
     private fun u8(): Int { val x = inp.read(); if (x < 0) throw EOFException(); return x }
     private fun full(b: ByteArray) { var o = 0; while (o < b.size) { val n = inp.read(b, o, b.size - o); if (n < 0) throw EOFException(); o += n } }
@@ -117,10 +119,17 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
 
         /** [onConnecting] exposes the raw socket before DNS/connect for probe cancellation.
          * Closing it prevents a late DNS result from connecting; platform DNS itself is not interruptible. */
-        fun open(url: String, key: String, connectMs: Int = 10_000, onConnecting: (Socket) -> Unit = {}): Open {
+        /** SHA-256 (base64) of each certificate's SubjectPublicKeyInfo; true if any is in [pins] (OkHttp CertificatePinner rule). */
+        fun pinMatches(spkiDers: List<ByteArray>, pins: Set<String>): Boolean = spkiDers.any { der ->
+            Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(der)) in pins
+        }
+
+        /** [spkiPins] non-null: after the normal TLS + hostname checks, the verified chain must contain one pinned key. */
+        fun open(url: String, key: String, connectMs: Int = 10_000, spkiPins: Set<String>? = null, onConnecting: (Socket) -> Unit = {}): Open {
             val u = runCatching { URI(url) }.getOrNull() ?: return Open.Failed("bad url")
             if (u.userInfo != null || u.fragment != null || key.any { it == '\r' || it == '\n' }) return Open.Failed("invalid config")
             val tls = u.scheme == "wss"
+            if (spkiPins != null && !tls) return Open.Failed("pinned route needs TLS") // before any network
             val host = u.host ?: return Open.Failed("bad url")
             if (!tls && !(u.scheme == "ws" && host == "127.0.0.1")) return Open.Failed("plain ws only to 127.0.0.1")
             val port = if (u.port > 0) u.port else if (tls) 443 else 80
@@ -138,6 +147,10 @@ class LiveSocket private constructor(private val sock: Socket, private val inp: 
                     ssl.sslParameters = ssl.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
                     ssl.startHandshake()
                     if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ssl.session)) throw SSLPeerUnverifiedException("host")
+                    if (spkiPins != null) {
+                        val chain: Array<Certificate> = ssl.session.peerCertificates
+                        if (!pinMatches(chain.map { it.publicKey.encoded }, spkiPins)) throw SSLPeerUnverifiedException("pin")
+                    }
                 }
                 val inp = BufferedInputStream(s.getInputStream(), 1 shl 14); val out = s.getOutputStream()
                 val nonce = Base64.getEncoder().encodeToString(ByteArray(16).also { SecureRandom().nextBytes(it) })
