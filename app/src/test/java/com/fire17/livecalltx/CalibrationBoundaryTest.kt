@@ -103,6 +103,6 @@ class CalibrationBoundaryTest {
 
     @Test fun versionIs015() {
         val gradle = File(project, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 12; versionName = \"0.3.1\""))
+        assertTrue(gradle.contains("versionCode = 13; versionName = \"0.3.2\""))
     }
 }

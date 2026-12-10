@@ -12,6 +12,7 @@ import com.fire17.livecalltx.secure.envelope.Reject
 import com.fire17.livecalltx.secure.envelope.Unwrapper
 import com.fire17.livecalltx.secure.envelope.Wire
 import com.fire17.livecalltx.stt.ApiPlanRoute
+import com.fire17.livecalltx.stt.Endpoint
 import org.json.JSONObject
 import java.net.URI
 import java.security.MessageDigest
@@ -30,6 +31,11 @@ import java.util.Base64
  *                                                        BINDING_ORIGIN (host != pinned APIPlan host), ... ; nothing shown
  *    -> {"ok":true,"status":"pending"}                   and ONE dialog "לקבל מפתח מהג'יני?" (לקבל / לא), <= 120 s
  *  key_status  -> {"status":"none|pending|accepted|declined|expired"} (+ "receipt" hex once accepted)
+ *
+ * v0.3.2 PREP (branch v032-plainkey, pending MIND OK; owner voice ACA4D6C4): key_offer ALSO accepts
+ *  {"cmd":"key_offer","plain":{"host":"…","key":"…"}} with the same guards: app on screen, sha256(host) == the pinned
+ *  APIPlan host (else host_not_allowed), the ManualKey validation, ONE dialog, store via ManualKey, wipe, outcome-only
+ *  log. No signature: anyone who can reach the paired Genie Link can OFFER a key; the person still decides on screen.
  *
  * Verify-then-ask: signature (pinned sender), domain + AAD bindings (app id, origin, device SPKI, sender, request id)
  * are checked by [EnvelopeVerifier] with a NO-OP unwrapper first (a "dry run" stops right after the bindings, before
@@ -60,6 +66,9 @@ class KeyOffer(
 
     private var requestId: String? = null
     private var envelope: ByteArray? = null
+    /** v0.3.2 plain path: the validated ManualKey plan (holds the key) and its host, in memory until answered. */
+    private var plainPlan: ManualKey.Plan? = null
+    private var plainHost: String? = null
     private var origin: String? = null
     private var expiresAt = 0L
     private var offerId = 0L
@@ -78,6 +87,7 @@ class KeyOffer(
     @Synchronized fun offer(cmd: JSONObject): JSONObject {
         expireIfDue()
         if (!appOpen()) return err("app_not_open")
+        cmd.optJSONObject("plain")?.let { return offerPlain(it) }
         val pinB64 = senderSpkiB64; val pinSha = senderSpkiSha256
         if (pinB64.isEmpty() || pinSha.isEmpty()) return rejected("PIN_MISSING")
         val pin = runCatching { Base64.getDecoder().decode(pinB64) }.getOrNull()
@@ -101,6 +111,29 @@ class KeyOffer(
         val myId = ++offerId
         ask { yes -> answer(myId, yes, pin, id) }
         return JSONObject().put("ok", true).put("status", Status.PENDING.label)
+    }
+
+    /** v0.3.2 plain path. Same guards as the envelope path except the signature (there is none). */
+    private fun offerPlain(p: JSONObject): JSONObject {
+        val host = runCatching { Endpoint.normalizeHost(p.optString("host")) }.getOrNull()
+        if (host.isNullOrEmpty() || sha256Hex(host.lowercase()) != hostSha256) return err("host_not_allowed")
+        val key = p.optString("key")
+        if (key.isBlank()) return err("bad_offer")
+        val plan = try { ManualKey.prepare(currentHost(), host, key) } catch (_: Exception) { return err("bad_offer") }
+        wipe()
+        plainPlan = plan; plainHost = host; expiresAt = now() + ttlMs; status = Status.PENDING; receipt = null
+        val myId = ++offerId
+        ask { yes -> answerPlain(myId, yes) }
+        return JSONObject().put("ok", true).put("status", Status.PENDING.label)
+    }
+
+    @Synchronized private fun answerPlain(id: Long, yes: Boolean) {
+        if (id != offerId || status != Status.PENDING) return
+        if (expireIfDue()) return
+        val plan = plainPlan; val host = plainHost
+        status = if (!yes || plan == null || host == null) Status.DECLINED
+            else try { plan.save(store) { saveHostConfig(host) }; Status.ACCEPTED } catch (_: Exception) { Status.DECLINED }
+        wipe(); record(status)
     }
 
     @Synchronized fun status(): JSONObject {
@@ -138,13 +171,17 @@ class KeyOffer(
         return false
     }
 
-    private fun wipe() { envelope?.fill(0); envelope = null; origin = null; expiresAt = 0 }
+    /** Drops every in-memory copy. The plain key lives in an immutable String inside ManualKey.Plan/Secret: it cannot be
+     * zeroed, only dropped (unlike the envelope bytes, which are zero-filled). */
+    private fun wipe() { envelope?.fill(0); envelope = null; origin = null; plainPlan = null; plainHost = null; expiresAt = 0 }
     private fun record(s: Status) { runCatching { log(JSONObject().put("ts", now()).put("key_offer", s.label)) } }
     private fun err(code: String) = JSONObject().put("error", code)
     private fun rejected(cls: String) = JSONObject().put("error", "envelope_rejected").put("class", cls)
 
     /** Tests only: whether the envelope (which carries the sealed key) is still held. */
     @Synchronized fun holdsEnvelope(): Boolean = envelope != null
+    /** Tests only: whether a plain key offer is still held. */
+    @Synchronized fun holdsPlain(): Boolean = plainPlan != null || plainHost != null
 
     private class DryRun : Exception("dry run")
 

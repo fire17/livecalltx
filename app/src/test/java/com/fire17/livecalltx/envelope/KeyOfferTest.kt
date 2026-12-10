@@ -146,6 +146,67 @@ class KeyOfferTest {
         assertFalse(rig.offer.toString().contains(Synthetic.FAKE_KEY))
     }
 
+    // ---------------- v0.3.2 PREP: plain key path (branch v032-plainkey, pending MIND OK) ----------------
+
+    private val plainKey = Synthetic.FAKE_KEY
+    private fun plain(host: String = this.host, key: String = plainKey) =
+        JSONObject().put("cmd", "key_offer").put("plain", JSONObject().put("host", host).put("key", key))
+
+    @Test fun plainRefusedWhenAppNotVisible() {
+        val rig = Rig(open = false)
+        assertEquals("app_not_open", rig.offer.offer(plain()).getString("error"))
+        assertEquals(0, rig.asks); assertNull(rig.store.saved); assertFalse(rig.offer.holdsPlain())
+    }
+
+    @Test fun plainRefusedForAWrongHost() {
+        listOf("evil.example", "https://evil.example/", "", "apiplan.synthetic.test.evil.example").forEach { h ->
+            val rig = Rig()
+            assertEquals(h, "host_not_allowed", rig.offer.offer(plain(host = h)).getString("error"))
+            assertEquals(0, rig.asks); assertFalse(rig.offer.holdsPlain())
+        }
+        // The pinned host given as a pasted https URL is the same host.
+        val ok = Rig(); assertEquals("pending", ok.offer.offer(plain(host = "https://$host/")).getString("status"))
+        val bad = Rig(); assertEquals("bad_offer", bad.offer.offer(plain(key = "line1\nline2")).getString("error"))
+        val blank = Rig(); assertEquals("bad_offer", blank.offer.offer(plain(key = "  ")).getString("error"))
+    }
+
+    @Test fun plainAcceptedStoresViaManualPath() {
+        val rig = Rig()
+        val r = rig.offer.offer(plain())
+        assertTrue(r.getBoolean("ok")); assertEquals("pending", r.getString("status")); assertEquals(1, rig.asks)
+        assertNull(rig.store.saved) // nothing stored before the tap
+        rig.answer!!(true)
+        assertEquals("accepted", rig.offer.status().getString("status"))
+        assertEquals(plainKey, rig.store.saved!!.useValue { it }); assertEquals(host, rig.configHost)
+        assertFalse(rig.offer.holdsPlain())
+        assertEquals(listOf("accepted"), rig.log.map { it.getString("key_offer") })
+        assertEquals(setOf("ts", "key_offer"), rig.log[0].keys().asSequence().toSet())
+    }
+
+    @Test fun plainDeclinedAndExpiredWipe() {
+        val d = Rig(); d.offer.offer(plain()); d.answer!!(false)
+        assertEquals("declined", d.offer.status().getString("status")); assertNull(d.store.saved); assertFalse(d.offer.holdsPlain())
+        val e = Rig(); e.offer.offer(plain()); e.t += 120_001
+        assertEquals("expired", e.offer.status().getString("status")); assertFalse(e.offer.holdsPlain())
+        e.answer!!(true) // a late tap does nothing
+        assertNull(e.store.saved)
+        assertEquals(listOf("declined"), d.log.map { it.getString("key_offer") })
+        assertEquals(listOf("expired"), e.log.map { it.getString("key_offer") })
+    }
+
+    @Test fun plainKeyNeverAppearsInRepliesLogsOrDiag() {
+        DiagStore.reset()
+        val replies = ArrayList<JSONObject>()
+        val rig = Rig()
+        replies += rig.offer.offer(plain()); replies += rig.offer.status(); rig.answer!!(true); replies += rig.offer.status()
+        replies += Rig(open = false).offer.offer(plain())
+        replies += Rig().offer.offer(plain(host = "evil.example"))
+        replies += Rig().offer.offer(plain(key = "bad\nkey"))
+        val all = replies.joinToString("\n") + rig.log.joinToString("\n") + LinkStatus.recent(DiagStore.snapshot()).toString()
+        listOf(plainKey, Synthetic.FAKE_SUFFIX, host, "apk_", plainKey.length.toString() + ",").forEach { assertFalse("leak: $it", all.contains(it)) }
+        replies.forEach { r -> assertFalse(r.toString(), r.has("key") || r.has("host") || r.has("length")) }
+    }
+
     @Test fun keyOfferSourceRefusesRawKeysAndLogsNothing() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val ko = File(main, "keyoffer/KeyOffer.kt").readText()
