@@ -283,8 +283,9 @@ class LiveTranscriptionTest {
     @Test fun notThisCallButtonAndGlobalSwitchAreWired() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val act = File(main, "call/CallScreenActivity.kt").readText()
-        assertTrue(act.contains("text = \"לא בשיחה הזו\""))
-        assertEquals(2, Regex("setAction\\(CallWatchService.STOP_CALL\\)").findAll(act).count()) // Stop + not-this-call
+        assertTrue(act.contains("text = \"לא בשיחה הזו\"; setOnClickListener { stopThisCall() }"))
+        assertTrue(act.contains("text = \"עצור\"; setOnClickListener { stopThisCall() }"))
+        assertEquals(1, Regex("setAction\\(CallWatchService.STOP_CALL\\)").findAll(act).count()) // one Stop intent, two buttons
         val svc = File(main, "call/CallWatchService.kt").readText()
         assertTrue(svc.contains("STOP_CALL -> { endCall(byStop = true); return START_STICKY }"))
         assertTrue(svc.contains("if (byStop) machine.recorderFailed()"))
