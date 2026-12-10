@@ -14,7 +14,7 @@ object Endpoint {
     fun normalizeHost(raw: String): String = if (raw.isBlank()) "" else host(raw)
     fun enroll(raw: String) = "https://${host(raw)}/v1/keys/enroll"
     /** v0.3.4: `rt` is ignored by the APIPlan route, so it is no longer sent by default (empty = omitted).
-     * v0.3.5: the Realtime socket only. Live 1.1 is its own WebRTC path (LiveCall), so no engine arg exists here. */
+     * v0.3.5: the Realtime socket only. Live 1.1 is its own WebRTC path (LiveCall); this URL never selects a model mode. */
     fun live(raw: String, model: String = "gpt-4o-transcribe", realtime: String = ""): String {
         fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
         return "wss://${host(raw)}/v1/audio/transcriptions/live?language=he&model=${enc(model.trim())}" +

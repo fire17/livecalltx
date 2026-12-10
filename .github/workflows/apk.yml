@@ -56,8 +56,17 @@ jobs:
           actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/lctx-signature.txt" | tr '[:upper:]' '[:lower:]')
           test "$actual" = "$EXPECTED_SIGNER_SHA256" || { echo 'Unexpected signer'; exit 1; }
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/lctx-badging.txt"
-          grep -Fq "package: name='com.fire17.livecalltx' versionCode='15' versionName='0.3.4'" "$RUNNER_TEMP/lctx-badging.txt"
+          grep -Fq "package: name='com.fire17.livecalltx' versionCode='16' versionName='0.3.5'" "$RUNNER_TEMP/lctx-badging.txt"
           "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/lctx-permissions.txt"
+          # v0.3.5 (MIND f4fe4b79): the merged manifest must hold EXACTLY the approved permissions (WebRTC adds none).
+          grep -o "name='[^']*'" "$RUNNER_TEMP/lctx-permissions.txt" | sed "s/name='//; s/'$//" | sort -u > "$RUNNER_TEMP/lctx-perms-actual.txt"
+          printf '%s\n' android.permission.ACCESS_NETWORK_STATE android.permission.FOREGROUND_SERVICE \
+            android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.FOREGROUND_SERVICE_SPECIAL_USE \
+            android.permission.INTERNET android.permission.MODIFY_AUDIO_SETTINGS android.permission.POST_NOTIFICATIONS \
+            android.permission.READ_PHONE_STATE android.permission.RECORD_AUDIO android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS \
+            moe.shizuku.manager.permission.API_V23 | sort -u > "$RUNNER_TEMP/lctx-perms-allowed.txt"
+          echo 'Merged permissions:'; cat "$RUNNER_TEMP/lctx-perms-actual.txt"
+          if ! diff "$RUNNER_TEMP/lctx-perms-allowed.txt" "$RUNNER_TEMP/lctx-perms-actual.txt"; then echo 'Permission set changed'; exit 1; fi
           if grep -Fq 'android.permission.CAPTURE_AUDIO_OUTPUT' "$RUNNER_TEMP/lctx-permissions.txt"; then
             echo 'Forbidden permission: CAPTURE_AUDIO_OUTPUT'; exit 1
           fi
@@ -65,7 +74,7 @@ jobs:
           grep -Fq 'const val REAL_AUDIO_NETWORK_ENABLED = true' "$gate"
           grep -Fq 'const val ENROLLMENT_ENABLED = false' "$gate"
           short="${GITHUB_SHA:0:8}"
-          name="livecalltx-0.3.4-$short.apk"
+          name="livecalltx-0.3.5-$short.apk"
           dest="$RUNNER_TEMP/lctx-artifact"
           mkdir -p "$dest"
           cp "$apk" "$dest/$name"
@@ -73,7 +82,7 @@ jobs:
           {
             printf 'commit=%s\n' "$GITHUB_SHA"
             printf 'run=%s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-            printf 'package=com.fire17.livecalltx\nversion_name=0.3.4\nversion_code=15\n'
+            printf 'package=com.fire17.livecalltx\nversion_name=0.3.5\nversion_code=16\n'
             printf 'signer_sha256=%s\n' "$actual"
             printf 'real_audio_network=true\nenrollment=false\n'
             printf 'device_install=NOT_TESTED\nreal_call_transcription=NOT_PROVEN\n'
