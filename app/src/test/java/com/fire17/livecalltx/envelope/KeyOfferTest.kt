@@ -210,7 +210,17 @@ class KeyOfferTest {
     @Test fun keyOfferSourceRefusesRawKeysAndLogsNothing() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val ko = File(main, "keyoffer/KeyOffer.kt").readText()
-        assertFalse(ko.contains("optString(\"key\")")); assertFalse(ko.contains("optString(\"host\")")) // no raw key/host fields
+        // MIND e45facba approved the plain key path: raw key/host fields are read ONLY inside offerPlain, nowhere else.
+        val plainFn = ko.substringAfter("private fun offerPlain(").substringBefore("@Synchronized private fun answerPlain(")
+        assertTrue(plainFn.contains("optString(\"key\")")); assertTrue(plainFn.contains("optString(\"host\")"))
+        val outside = ko.replace(plainFn, "")
+        assertFalse(outside.contains("optString(\"key\")")); assertFalse(outside.contains("optString(\"host\")"))
+        (File(main, "keyoffer").listFiles().orEmpty().filter { it.name != "KeyOffer.kt" } + File(main, "link").listFiles().orEmpty().toList())
+            .filter { it.extension == "kt" }.forEach { f ->
+                val t = f.readText()
+                assertFalse("${f.name} reads a raw key", t.contains("optString(\"key\")"))
+                assertFalse("${f.name} reads a raw host from a command", Regex("""cmd\.optString\("host"\)""").containsMatchIn(t))
+            }
         assertTrue(ko.contains("cmd.optJSONObject(\"envelope\")"))
         assertTrue(ko.contains("if (dryReason != Reject.UNWRAP) return rejected("))
         assertTrue(ko.contains("ManualKey.prepare(currentHost(), host, text).save(store)"))
