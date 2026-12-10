@@ -13,9 +13,12 @@ object Endpoint {
     /** Accepts a bare host or a pasted https/wss URL (path/query dropped); returns host[:port] only. */
     fun normalizeHost(raw: String): String = if (raw.isBlank()) "" else host(raw)
     fun enroll(raw: String) = "https://${host(raw)}/v1/keys/enroll"
-    fun live(raw: String, model: String = "gpt-4o-transcribe", realtime: String = "gpt-realtime-2.1"): String {
+    /** v0.3.4: `rt` is ignored by the APIPlan route, so it is no longer sent by default (empty = omitted). */
+    fun live(raw: String, model: String = "gpt-4o-transcribe", realtime: String = "", engine: String = ""): String {
         fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
         return "wss://${host(raw)}/v1/audio/transcriptions/live?language=he&model=${enc(model.trim())}" +
-            if (realtime.isBlank()) "" else "&rt=${enc(realtime.trim())}"
+            (if (realtime.isBlank()) "" else "&rt=${enc(realtime.trim())}") +
+            // v0.3.4: Live adds ONE query arg on the same pinned path; Realtime sends none.
+            (if (engine.isBlank()) "" else "&engine=${enc(engine.trim())}")
     }
 }

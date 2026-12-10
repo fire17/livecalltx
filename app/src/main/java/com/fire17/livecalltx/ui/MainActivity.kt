@@ -7,84 +7,86 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
-import android.view.WindowManager
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.*
-import com.fire17.livecalltx.ReleaseGate
-import com.fire17.livecalltx.call.CallAccessibilityService
+import android.os.Handler
+import android.os.Looper
+import com.fire17.livecalltx.call.AutoStart
+import com.fire17.livecalltx.call.CallScreenState
+import com.fire17.livecalltx.call.CallScreenView
+import com.fire17.livecalltx.call.CallWatchService
+import com.fire17.livecalltx.shizu.integrations.shizuku.ShizukuConnectionManager
+import com.fire17.livecalltx.shizu.tap.CallAudioTap
 
+/**
+ * v0.3.4 (owner AC098D7F: "the call screen IS the main screen"): the launcher shows the ONE app screen.
+ * In a call: the live conversation, timer, "מתמלל" chip, Stop / "לא בשיחה הזו". No call: "מוכן – יתחיל לבד בשיחה
+ * הבאה". A problem: one plain line + one fix button. A gear opens Settings (auto-start, אודות, כלים למפתחים).
+ * The title text below is kept for the app's own name: "תמלול שיחה".
+ */
 class MainActivity : Activity() {
-    private lateinit var web: WebView
-    private lateinit var status: TextView
-    private lateinit var start: Button
-    private lateinit var notice: Notice
-    private val demo = Demo()
-    private var loaded = false
-    private var lastActive = false
-    private val update: () -> Unit = { render() }
+    private val main = Handler(Looper.getMainLooper())
+    private lateinit var screen: CallScreenView.Handle
+    private val update: () -> Unit = { main.post { screen.render() } }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this) // knows when the app is on screen (key_offer)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) // no transcript in screenshots/recents
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF6F8FC.toInt()) }
-        root.addView(TextView(this).apply { text = "LiveCallTX"; textSize = 23f; setTextColor(0xFF14263E.toInt()); setPadding(24, 20, 24, 4) })
-        root.addView(TextView(this).apply { text = "תמלול שיחה"; textSize = 13f; setPadding(24, 0, 24, 8) })
-        status = TextView(this).apply { textSize = 11f; setPadding(24, 4, 24, 8); setTextColor(0xFF42536B.toInt()) }
-        root.addView(status)
-        val controls = LinearLayout(this)
-        start = Button(this).apply { text = "מסך שיחה חיה"; setOnClickListener { requestStart() } }
-        controls.addView(start, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(Button(this).apply { text = "Demo"; setOnClickListener {
-            if (!UiState.active) { notice.remind(); demo.start() }
-        } }, LinearLayout.LayoutParams(0, -2, 1f))
-        controls.addView(Button(this).apply { text = "הגדרות"; setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) } }, LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(controls)
-        root.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
-        // v0.3.0: the live call screen (also opened from the call notification).
-        root.addView(Button(this).apply { text = "מסך שיחה"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.call.CallScreenActivity::class.java)) } })
-        // Global auto-start switch (on by default). Turning it off stops the watcher; per call, use "לא בשיחה הזו".
-        root.addView(Button(this).apply {
-            fun label() { text = if (com.fire17.livecalltx.call.AutoStart.enabled(this@MainActivity)) "הפעלה אוטומטית: פועלת" else "הפעלה אוטומטית: כבויה" }
-            label()
-            setOnClickListener {
-                val on = com.fire17.livecalltx.call.AutoStart.enabled(this@MainActivity)
-                com.fire17.livecalltx.call.AutoStart.setEnabled(this@MainActivity, !on)
-                if (on) stopService(Intent(this@MainActivity, com.fire17.livecalltx.call.CallWatchService::class.java))
-                else com.fire17.livecalltx.call.CallWatchService.start(this@MainActivity)
-                label()
-            }
-        })
-        // GPLv3 Section 7 (b)/(c): visible attribution + FORK notice (this app contains ShizuCallRecorder code).
-        root.addView(TextView(this).apply { text = com.fire17.livecalltx.shizu.Attribution.UI_TEXT; textSize = 10f; setPadding(24, 0, 24, 4); setTextColor(0xFF5A6B82.toInt()) })
-        notice = Notice(this); root.addView(notice)
-        web = WebView(this)
-        web.settings.apply {
-            javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false
-            domStorageEnabled = false; blockNetworkLoads = true; cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
-            @Suppress("DEPRECATION") run { allowFileAccessFromFileURLs = false; allowUniversalAccessFromFileURLs = false }
-        }
-        web.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) = true
-            override fun onPageFinished(view: WebView?, url: String?) { loaded = true; render() }
-        }
-        root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f)); setContentView(root)
-        web.loadUrl("file:///android_asset/web/index.html")
+        title = APP_TITLE
+        screen = CallScreenView.build(this,
+            onStop = { stopThisCall(CallWatchService.STOP_CALL) },
+            onNotThisCall = { stopThisCall(CallWatchService.NOT_THIS_CALL) },
+            onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+            onFix = { fix(it) })
     }
-    override fun onStart() { super.onStart(); UiState.listen(update) }
+
+    private fun stopThisCall(action: String) = startService(Intent(this, CallWatchService::class.java).setAction(action))
+
+    override fun onStart() { super.onStart(); CallScreenState.listen(update) }
+    override fun onStop() { CallScreenState.unlisten(update); super.onStop() }
+    override fun onDestroy() { screen.web.destroy(); super.onDestroy() }
+
     override fun onResume() {
-        super.onResume(); if (::status.isInitialized) render()
+        super.onResume()
         autoStartSetup()
+        refreshHealth()
+        screen.render()
+    }
+
+    /** ONE plain problem line + ONE fix, or nothing. Never technical text. */
+    private fun refreshHealth() {
+        val phoneOk = checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+        val shizuku = CallAudioTap.shizukuState(this)
+        val h = when {
+            !AutoStart.enabled(this) -> null
+            shizuku == CallAudioTap.ShizukuState.NOT_INSTALLED -> "צריך את Shizuku כדי לשמוע את השיחה" to "shizuku"
+            shizuku == CallAudioTap.ShizukuState.NOT_RUNNING -> "Shizuku לא פועל" to "shizuku"
+            shizuku == CallAudioTap.ShizukuState.PERMISSION_NEEDED -> "צריך לאשר את Shizuku" to "shizuku"
+            !phoneOk -> "צריך הרשאה לזהות שיחות" to "permission"
+            else -> null
+        }
+        CallScreenState.setHealth(if (CallScreenState.active) null else h)
+    }
+
+    private fun fix(kind: String) {
+        when (kind) {
+            "permission" -> requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), 2)
+            "shizuku" -> {
+                if (ShizukuConnectionManager.isAvailable()) runCatching { ShizukuConnectionManager.requestPermission() }
+                else {
+                    val pkg = ShizukuConnectionManager.getPackageName(this) ?: CallAudioTap.SHIZUKU_PACKAGE
+                    val launch = packageManager.getLaunchIntentForPackage(pkg)
+                    if (launch != null) startActivity(launch)
+                    else runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$pkg"))) }
+                }
+            }
+        }
     }
 
     /** v0.3.0: start the call watcher (auto-start); ask once, in plain Hebrew, for phone-state access and notifications. */
     private var askedAutoStart = false
     private fun autoStartSetup() {
-        com.fire17.livecalltx.call.CallWatchService.start(this)
+        CallWatchService.start(this)
         com.fire17.livecalltx.link.LinkService.start(this) // comes back if the person had enabled it
-        if (askedAutoStart || !com.fire17.livecalltx.call.AutoStart.enabled(this)) return
+        if (askedAutoStart || !AutoStart.enabled(this)) return
         val missing = mutableListOf<String>()
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.READ_PHONE_STATE
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.POST_NOTIFICATIONS
@@ -102,26 +104,14 @@ class MainActivity : Activity() {
             // Tell the running watcher to register its phone-state callback. Never restart it: that would stop a
             // capture already running in a call (v0.3.0 bug).
             runCatching { startService(Intent(this, com.fire17.livecalltx.call.CallWatchService::class.java).setAction(com.fire17.livecalltx.call.CallWatchService.PHONE_GRANTED)) }
+            refreshHealth()
         }
     }
 
     companion object {
+        /** The app's own name in Hebrew (window title). */
+        val APP_TITLE = run { val text = "תמלול שיחה"; text }
         const val AUTO_START_RATIONALE = "כדי שהאפליקציה תתחיל לבד בכל שיחה, היא צריכה לדעת מתי שיחה מתחילה ומתי היא נגמרת. " +
             "האפליקציה לא קוראת את מספר הטלפון, לא את אנשי הקשר ולא את יומן השיחות. ההתראה מאפשרת לעצור בכל רגע."
     }
-    override fun onStop() { UiState.unlisten(update); demo.stop(); super.onStop() }
-    override fun onDestroy() { demo.stop(); web.destroy(); super.onDestroy() }
-    private fun render() {
-        status.text = "${UiState.source} · ${UiState.socket} · A11Y: ${if (CallAccessibilityService.bound) "bound" else "off"}"
-        start.text = "מסך שיחה חיה"
-        if (UiState.active && !lastActive) notice.remind()
-        lastActive = UiState.active
-        if (loaded) web.evaluateJavascript("window.LiveCallTX.render(${UiState.snapshot()});", null)
-    }
-    /** v0.3.1: calls start by themselves (CallWatchService, the one capture owner). This button opens the call screen;
-     * the old single-microphone CallTxService path was removed from the UI in v0.3.1. */
-    private fun requestStart() {
-        startActivity(Intent(this, com.fire17.livecalltx.call.CallScreenActivity::class.java))
-    }
-
 }

@@ -24,6 +24,7 @@ import com.fire17.livecalltx.secure.DeviceStore
 import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
 import com.fire17.livecalltx.shizu.tap.CallAudioTap
 import com.fire17.livecalltx.stt.ApiPlanRoute
+import com.fire17.livecalltx.stt.EngineStatus
 import com.fire17.livecalltx.stt.Endpoint
 import com.fire17.livecalltx.stt.LiveTranscription
 import com.fire17.livecalltx.stt.RealtimeTranscriber
@@ -52,7 +53,7 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore { newTranscription() }
+    private val core = CallSessionCore({ newTranscription() }, { ModelChoice.get(this) == ModelChoice.LIVE })
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -72,6 +73,7 @@ class CallWatchService : Service() {
             // v0.3.1: READ_PHONE_STATE granted while running: register the callback in place. v0.3.0 restarted the
             // whole service here (stopService + start), and its onDestroy STOPPED a capture already running in a call.
             PHONE_GRANTED -> { registerTelephony(); return START_STICKY }
+            ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }
             STOP_WATCH -> { AutoStart.setEnabled(this, false); stopSelf(); return START_NOT_STICKY }
         }
         if (!AutoStart.enabled(this)) { stopSelf(); return START_NOT_STICKY }
@@ -143,7 +145,7 @@ class CallWatchService : Service() {
             val state = CallAudioTap.shizukuStateWaiting(this@CallWatchService)
             if (state != CallAudioTap.ShizukuState.CONNECTED) {
                 DiagStore.vizBegin(); DiagStore.vizOwner(CaptureHub.Owner.WATCHER.name); DiagStore.vizShizuku(state.name)
-                CallScreenState.status("Shizuku: לא מחובר. פתח את הוויזואלייזר פעם אחת כדי לאשר.")
+                CallScreenState.status("צריך לאשר את Shizuku – פתח את האפליקציה")
                 return@launch
             }
             if (!inCall) return@launch
@@ -180,13 +182,24 @@ class CallWatchService : Service() {
         goForeground(inCall = false)
     }
 
-    /** Per-side transcription factory: the gate is checked inside LiveTranscription before this is ever used. */
-    private fun newTranscription() = LiveTranscription { side, onEvent, onEnd ->
-        val store = DeviceStore(this); val cfg = store.config()
-        val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe"), cfg.optString("rt", "")) }.getOrNull()
-        val key = store.key()
-        if (url == null || key == null || !ApiPlanRoute.allows(url)) null
-        else key.useValue { k -> RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute) }
+    /** Per-side transcription factory: the gate is checked inside LiveTranscription before this is ever used.
+     * v0.3.4: Live = the SAME pinned route + engine=live-1.1. A Live session that errors or never gets ready makes the
+     * call fall back to Realtime once (CallSessionCore.liveFailed), so the screen never sits silently empty. */
+    private fun newTranscription(): LiveTranscription {
+        lateinit var lt: LiveTranscription
+        lt = LiveTranscription { side, onEvent, onEnd ->
+            val store = DeviceStore(this); val cfg = store.config()
+            val engine = if (lt.wantLive) EngineStatus.LIVE_ENGINE else ""
+            val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe"), engine = engine) }.getOrNull()
+            val key = store.key()
+            if (url == null || key == null || !ApiPlanRoute.allows(url)) null
+            else key.useValue { k ->
+                RealtimeTranscriber(url, k, onEvent, { st ->
+                    if (lt.wantLive && st.startsWith("socket_error")) main.post { core.liveFailed() }
+                }, onEnd, ApiPlanRoute)
+            }
+        }
+        return lt
     }
 
     // ---------------- notification ----------------
@@ -195,16 +208,16 @@ class CallWatchService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH, "זיהוי שיחות", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, CallScreenActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-        val b = Notification.Builder(this, CH).setSmallIcon(android.R.drawable.ic_btn_speak_now).setOngoing(true).setContentIntent(open)
+        val b = Notification.Builder(this, CH).setSmallIcon(com.fire17.livecalltx.R.drawable.ic_stat_bubbles).setOngoing(true).setContentIntent(open)
         if (inCall) {
             val stop = PendingIntent.getService(this, 1, Intent(this, CallWatchService::class.java).setAction(STOP_CALL), PendingIntent.FLAG_IMMUTABLE)
-            b.setContentTitle("LiveCallTX — שיחה פעילה").setContentText(CallScreenState.notice())
+            b.setContentTitle("שיחה פעילה").setContentText(CallScreenState.notice())
                 .addAction(Notification.Action.Builder(null, "עצור", stop).build())
                 .addAction(Notification.Action.Builder(null, "לא בשיחה הזו",
                     PendingIntent.getService(this, 3, Intent(this, CallWatchService::class.java).setAction(NOT_THIS_CALL), PendingIntent.FLAG_IMMUTABLE)).build())
         } else {
             val off = PendingIntent.getService(this, 2, Intent(this, CallWatchService::class.java).setAction(STOP_WATCH), PendingIntent.FLAG_IMMUTABLE)
-            b.setContentTitle("LiveCallTX — מוכן לשיחה הבאה").setContentText("יופעל לבד בשיחה. ${CallScreenState.notice()}.")
+            b.setContentTitle("מוכן").setContentText("יתחיל לבד בשיחה הבאה")
                 .addAction(Notification.Action.Builder(null, "כבה הפעלה אוטומטית", off).build())
         }
         val micOk = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -236,6 +249,7 @@ class CallWatchService : Service() {
         const val STOP_WATCH = "com.fire17.livecalltx.call.STOP_WATCH"
         const val NOT_THIS_CALL = "com.fire17.livecalltx.call.NOT_THIS_CALL"
         const val PHONE_GRANTED = "com.fire17.livecalltx.call.PHONE_GRANTED"
+        const val ENGINE_CHANGED = "com.fire17.livecalltx.call.ENGINE_CHANGED"
 
         /** Starts the watcher if auto-start is on (app open, boot, update). Never throws. */
         fun start(ctx: Context) {

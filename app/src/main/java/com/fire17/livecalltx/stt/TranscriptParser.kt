@@ -6,6 +6,8 @@ import org.json.JSONObject
 /** Text is returned to the UI only, never logged. Errors intentionally discard server messages. */
 sealed interface TranscriptEvent {
     data object Ready : TranscriptEvent
+    /** v0.3.4: `ready` that names the engine/model the server is ACTUALLY running (engine / model / session.model). */
+    data class ReadyEngine(val engine: String) : TranscriptEvent
     data class Turn(val itemId: String, val text: String, val final: Boolean, val startMs: Long, val endMs: Long? = null) : TranscriptEvent
     data class Failed(val itemId: String) : TranscriptEvent
     data object Done : TranscriptEvent
@@ -29,14 +31,18 @@ object HandoffGuard {
 class TranscriptParser {
     private data class Fold(val text: String, val final: Boolean)
     private val items = LinkedHashMap<String, Fold>()
+    /** v0.3.4: APIPlan ids are "ap-<start_ms>". If the server reuses a start (falls back to lastEnd) after that id was
+     * finalized, the NEW utterance gets a fresh sub-id ("ap-<start_ms>-2", -3, ...) instead of being silently dropped. */
+    private val alias = HashMap<String, String>()
     fun parse(raw: String): TranscriptEvent? {
         val j = runCatching { JSONObject(raw) }.getOrNull() ?: return TranscriptEvent.Error
         if (HandoffGuard.forbidden(j)) return TranscriptEvent.HandoffBlocked
         val type = j.optString("type")
         val start = j.optLong("start_ms", 0)
         return when (type) {
-            "ready" -> TranscriptEvent.Ready
-            "interim", "final" -> turn("ap-$start", j.optString("text"), type == "final", start,
+            "ready" -> (j.optString("engine").ifBlank { j.optString("model") }.ifBlank { j.optJSONObject("session")?.optString("model").orEmpty() })
+                .take(64).let { if (it.isBlank()) TranscriptEvent.Ready else TranscriptEvent.ReadyEngine(it) }
+            "interim", "final" -> turn(apId("ap-$start"), j.optString("text"), type == "final", start,
                 if (type == "final") j.optLong("end_ms", start) else null, false)
             "conversation.item.input_audio_transcription.delta" -> turn(j.optString("item_id"), j.optString("delta"), false, start, null, true)
             "conversation.item.input_audio_transcription.completed" -> turn(j.optString("item_id"), j.optString("transcript"), true, start, null, false)
@@ -46,6 +52,15 @@ class TranscriptParser {
             else -> null
         }
     }
+    /** The live id for an APIPlan base id: a finalized id is never reused for new words. */
+    private fun apId(base: String): String {
+        val cur = alias[base] ?: base
+        if (items[cur]?.final != true) return cur
+        var n = 2
+        while (items.containsKey("$base-$n")) n++
+        return "$base-$n".also { alias[base] = it }
+    }
+
     private fun turn(id: String, text: String, final: Boolean, start: Long, end: Long?, delta: Boolean): TranscriptEvent? {
         if (id.isBlank()) return TranscriptEvent.Error
         val old = items[id]
@@ -53,6 +68,7 @@ class TranscriptParser {
         val merged = ((if (delta) old?.text.orEmpty() else "") + text).take(16000)
         items[id] = Fold(merged, final)
         while (items.size > 200) items.remove(items.keys.first())
+        while (alias.size > 200) alias.remove(alias.keys.first())
         return TranscriptEvent.Turn(id, merged, final, start, end)
     }
 }

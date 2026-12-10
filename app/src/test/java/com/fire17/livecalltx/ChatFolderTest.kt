@@ -44,7 +44,7 @@ class ChatFolderTest {
         t += ChatTuning.SILENCE_GAP_MS
         final(ME, "c", "תור חדש אחרי שתיקה")
         assertEquals(2, f.all.size); assertEquals("תור חדש אחרי שתיקה", f.all[1].text)
-        assertEquals(1_500L, ChatTuning.SILENCE_GAP_MS)
+        assertEquals(3_000L, ChatTuning.SILENCE_GAP_MS) // v0.3.4: NewLive's join window
     }
 
     @Test fun shortFinalsMergeIntoPreviousSameSideBubble() {
@@ -60,6 +60,25 @@ class ChatFolderTest {
         assertEquals(listOf(ME, FAR), f.all.map { it.side }); assertTrue(f.all[0].text.endsWith("אוקיי"))
         // A first-ever short final with no earlier bubble of that side stays (nothing to merge into).
         val g = ChatFolder { 0 }; g.event(FAR, TranscriptEvent.Turn("y", "כן", true, 0, 100)); assertEquals(1, g.all.size)
+    }
+
+    @Test fun lateFinalUpdatesItsOwnBubbleNotTheNewest() {
+        delta(ME, "a", "אני רוצה")               // my bubble opens
+        t += 100; final(FAR, "x", "רגע רגע אני כאן")  // the other side's bubble is now the newest
+        t += 100; final(ME, "a", "אני רוצה לשאול משהו") // MY late final arrives
+        assertEquals(listOf(ME, FAR), f.all.map { it.side })
+        assertEquals("אני רוצה לשאול משהו", f.all[0].text)   // replaced in place, in MY bubble
+        assertEquals("רגע רגע אני כאן", f.all[1].text)       // the newest bubble is untouched
+        // An interim REPLACES its segment's text (no duplicated words).
+        delta(FAR, "y", "ומה"); delta(FAR, "y", "ומה איתך")
+        assertEquals("רגע רגע אני כאן ומה איתך", f.all[1].text)
+    }
+
+    @Test fun capsAt4000CharsAnd200Bubbles() {
+        final(ME, "a", "א".repeat(5_000) + " סוף")
+        assertTrue(f.all[0].text.length <= ChatTuning.MAX_TEXT); assertTrue(f.all[0].text.endsWith("סוף"))
+        repeat(250) { i -> t += 100; final(if (i % 2 == 0) FAR else ME, "k$i", "משפט מספר $i ארוך") }
+        assertEquals(ChatTuning.MAX_BUBBLES, f.all.size)
     }
 
     @Test fun emptyAndPunctuationOnlyFinalsAreDropped() {
@@ -88,7 +107,10 @@ class ChatFolderTest {
         val assets = java.io.File(System.getProperty("lctx.project"), "src/main/assets/call")
         val js = java.io.File(assets, "client.js").readText(); val html = java.io.File(assets, "index.html").readText()
         assertTrue(js.contains("state.chat")); assertTrue(js.contains("'bubble ' + (t.speaker === 'me' ? 'me' : 'them')"))
-        assertTrue(js.contains("if (stick) follow()"))
+        assertTrue(js.contains("if (stick) follow(); else jump.hidden = false"))
+        assertTrue(html.contains("הודעות חדשות ↓"))
+        assertTrue(js.contains("e.who.textContent = first ? t.label : ''")) // label only on the first bubble of a run
+        assertTrue(html.contains(".bubble.first { margin-top:10px; }"))   // extra gap at a speaker change
         assertTrue(html.contains(".bubble.me { align-self:flex-end;")); assertTrue(html.contains(".bubble.them { align-self:flex-start;"))
         listOf("fetch", "XMLHttpRequest", "WebSocket", "localStorage", "sessionStorage", "indexedDB", "innerHTML").forEach { assertFalse(it, js.contains(it)) }
     }

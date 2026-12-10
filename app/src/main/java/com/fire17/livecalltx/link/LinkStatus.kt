@@ -80,7 +80,7 @@ object LinkStatus {
         // v0.2.0 Shizuku capture: path, Shizuku state, end reason (fixed labels) and each source's own numbers.
         .put("path", str(v.path)).put("shizuku_state", str(v.shizukuState)).put("shizuku_end", str(v.shizukuEnd))
         .put("call_kind", str(v.callKind)).put("plan_shape", str(v.planShape))
-        .put("owner", str(v.owner)).put("viewer", str(v.viewer)).put("end_reason", str(v.endReason))
+        .put("owner", str(v.owner)).put("viewer", str(v.viewer)).put("end_reason", str(v.endReason)).put("engine_active", str(v.engineActive))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

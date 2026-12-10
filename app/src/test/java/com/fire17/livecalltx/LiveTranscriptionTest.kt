@@ -275,7 +275,9 @@ class LiveTranscriptionTest {
         val svc = File(main, "call/CallWatchService.kt").readText()
         assertTrue(svc.contains("setContentText(CallScreenState.notice())"))
         assertTrue(svc.contains("Notification.Action.Builder(null, \"עצור\", stop)"))
-        assertTrue(File(main, "call/CallScreenActivity.kt").readText().contains("text = \"עצור\""))
+        // v0.3.4 label move: the Stop button is drawn by the shared screen (CallScreenView), wired by CallScreenActivity.
+        assertTrue(File(main, "call/CallScreenView.kt").readText().contains("pill(\"עצור\""))
+        assertTrue(File(main, "call/CallScreenActivity.kt").readText().contains("onStop = { stopThisCall(CallWatchService.STOP_CALL) }"))
     }
 
     @Test fun notThisCallStopsOnlyTheCurrentCall() {
@@ -304,8 +306,11 @@ class LiveTranscriptionTest {
     @Test fun notThisCallButtonAndGlobalSwitchAreWired() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val act = File(main, "call/CallScreenActivity.kt").readText()
-        assertTrue(act.contains("text = \"לא בשיחה הזו\"; setOnClickListener { stopThisCall(CallWatchService.NOT_THIS_CALL) }"))
-        assertTrue(act.contains("text = \"עצור\"; setOnClickListener { stopThisCall(CallWatchService.STOP_CALL) }"))
+        // v0.3.4 label move: buttons drawn by CallScreenView, actions wired here.
+        assertTrue(act.contains("onNotThisCall = { stopThisCall(CallWatchService.NOT_THIS_CALL) }"))
+        assertTrue(act.contains("onStop = { stopThisCall(CallWatchService.STOP_CALL) }"))
+        val view = File(main, "call/CallScreenView.kt").readText()
+        assertTrue(view.contains("pill(\"לא בשיחה הזו\"")); assertTrue(view.contains("pill(\"עצור\""))
         assertEquals(1, Regex("Intent\\(").findAll(act).count()) // one stop intent builder, two buttons
         val svc = File(main, "call/CallWatchService.kt").readText()
         assertTrue(svc.contains("STOP_CALL -> { endCall(byStop = true, reason = \"STOP_TAP\"); return START_STICKY }"))
@@ -313,8 +318,9 @@ class LiveTranscriptionTest {
         assertTrue(svc.contains("if (byStop) machine.recorderFailed()"))
         assertTrue(svc.contains("Notification.Action.Builder(null, \"לא בשיחה הזו\","))
         // The global switch can be turned back on from the app.
-        val mainAct = File(main, "ui/MainActivity.kt").readText()
-        assertTrue(mainAct.contains("AutoStart.setEnabled(this@MainActivity, !on)"))
+        // v0.3.4 label move: the global auto-start switch moved to Settings → שיחות.
+        val settings = File(main, "ui/SettingsActivity.kt").readText()
+        assertTrue(settings.contains("com.fire17.livecalltx.call.AutoStart.setEnabled(this@SettingsActivity, on)"))
         // The never-list is gone (nothing unwired ships).
         main.walkTopDown().filter { it.extension == "kt" }.forEach { assertFalse(it.name, it.readText().contains("NeverList")) }
     }

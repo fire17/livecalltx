@@ -19,6 +19,10 @@ object CallScreenState {
     /** v0.3.1 (owner's order AC95ACF5: no disclaimers): a small plain chip while transcription is live. */
     const val NOTICE_ON = "מתמלל"
     const val NOTICE_OFF = "התמלול כבוי"
+    const val IDLE = "מוכן – יתחיל לבד בשיחה הבאה"
+    const val WAITING = "מחכה שמישהו ידבר…"
+    /** The one fix button per problem kind. */
+    val FIX_LABELS = mapOf("shizuku" to "הפעל Shizuku", "permission" to "תן הרשאה", "key" to "חבר מפתח")
     const val ME = "אני"
     const val FAR = "הצד השני"
 
@@ -33,6 +37,13 @@ object CallScreenState {
     var active = false; private set
     var kind: Kind? = null; private set
     var status = ""; private set
+    /** v0.3.4: when the current call started (wall clock, for the header timer only). */
+    var startedAt = 0L; private set
+    /** v0.3.4: the engine ACTUALLY running (from the server's ready) + the one plain line when Live is not available. */
+    @Volatile var engineLabel = "Realtime"; private set
+    @Volatile var engineLine: String? = null; private set
+    /** v0.3.4: ONE plain problem line + its ONE fix (null = all good). Set by the main screen; never technical text. */
+    @Volatile var health: Pair<String, String>? = null
 
     fun listen(f: () -> Unit) { listeners.add(f) }
     fun unlisten(f: () -> Unit) { listeners.remove(f) }
@@ -41,7 +52,7 @@ object CallScreenState {
     /** The consent line shown on the call screen AND in the notification. */
     fun notice(gateOn: Boolean = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) = if (gateOn) NOTICE_ON else NOTICE_OFF
 
-    @Synchronized fun begin(kind: Kind?) { clearLocked(); active = true; this.kind = kind; status = ""; changed() }
+    @Synchronized fun begin(kind: Kind?) { clearLocked(); active = true; this.kind = kind; status = ""; startedAt = clock(); changed() }
     @Synchronized fun kind(kind: Kind) { this.kind = kind; changed() }
     @Synchronized fun status(text: String) { status = text; changed() }
     @Synchronized fun level(side: Int, db: Double) { if (side in sides) { levelDb[side] = if (db.isFinite()) db.coerceIn(-90.0, 0.0) else -90.0; changed() } }
@@ -54,7 +65,9 @@ object CallScreenState {
     }
 
     /** Session over: forget every word and level. */
-    @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; changed() }
+    @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; startedAt = 0L; engineLabel = "Realtime"; engineLine = null; changed() }
+    @Synchronized fun setHealth(h: Pair<String, String>?) { health = h; changed() }
+    @Synchronized fun engine(label: String, line: String?) { engineLabel = label; engineLine = line; changed() }
     private fun clearLocked() { chat.clear(); levelDb.clear() }
 
     /** For the call screen's WebView only. With no transcript yet (gate off), each side shows the fixed placeholder. */
@@ -68,7 +81,11 @@ object CallScreenState {
             .put("far", side(PcmFrames.SIDE_FAR, FAR, "them")).put("me", side(PcmFrames.SIDE_ME, ME, "me"))
             // v0.3.3: the conversation, in order (newest last): one bubble per speaker turn.
             .put("chat", JSONArray(chat.all.map { bubble(it) }))
-            .put("placeholder", if (gateOn) "" else PLACEHOLDER).toString()
+            .put("placeholder", if (gateOn) "" else PLACEHOLDER)
+            .put("startedAt", startedAt).put("idle", IDLE)
+            .put("engine", engineLabel).put("engineLine", engineLine ?: "")
+            .put("problem", health?.first ?: "").put("fix", health?.second ?: "").put("fixLabel", health?.let { FIX_LABELS[it.second] } ?: "")
+            .toString()
     }
 
     private fun bubble(b: ChatFolder.Bubble) = JSONObject().put("itemId", b.id).put("text", b.text).put("final", b.final)

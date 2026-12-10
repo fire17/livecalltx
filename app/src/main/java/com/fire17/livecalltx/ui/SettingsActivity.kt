@@ -32,8 +32,59 @@ class SettingsActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         store = DeviceStore(this)
         val cfg = store.config()
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24) }
-        fun label(text: String) { root.addView(TextView(this).apply { this.text = text; textSize = 14f }) }
+        // v0.3.4: sections (חשבון / שיחות / אודות / כלים למפתחים). Raw host/key live under a collapsed "מתקדם": the key
+        // now arrives by itself (sealed or one-tap via the Genie Link).
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32, 32, 32, 48); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val bg = if (dark) 0xFF101923.toInt() else 0xFFEDF2FA.toInt(); val ink = if (dark) 0xFFEDF2FA.toInt() else 0xFF17253A.toInt()
+        val sub = if (dark) 0xFFA5B4C8.toInt() else 0xFF53647B.toInt(); val card = if (dark) 0xFF1A2633.toInt() else 0xFFFFFFFF.toInt()
+        page.setBackgroundColor(bg); window.statusBarColor = bg; window.navigationBarColor = bg
+        fun section(title: String, collapsed: Boolean = false): LinearLayout {
+            val body = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(28, 20, 28, 20)
+                background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 36f; setColor(card) }
+                visibility = if (collapsed) View.GONE else View.VISIBLE
+            }
+            page.addView(TextView(this).apply {
+                text = if (collapsed) "$title  ▾" else title; textSize = 13f; setTextColor(sub); paint.isFakeBoldText = true
+                setPadding(12, 36, 12, 12)
+                if (collapsed) setOnClickListener {
+                    val open = body.visibility != View.VISIBLE
+                    body.visibility = if (open) View.VISIBLE else View.GONE
+                    text = if (open) "$title  ▴" else "$title  ▾"
+                }
+            })
+            page.addView(body)
+            return body
+        }
+        page.addView(TextView(this).apply { text = "הגדרות"; textSize = 24f; setTextColor(ink); paint.isFakeBoldText = true; setPadding(12, 8, 12, 8) })
+        val account = section("חשבון")
+        account.addView(TextView(this).apply { textSize = 15f; setTextColor(ink); text = if (store.key() != null) "מפתח שמור במכשיר" else "אין מפתח שמור במכשיר" })
+        account.addView(TextView(this).apply { textSize = 13f; setTextColor(sub); text = "המפתח מגיע לבד דרך הג'יני ונשמר מוצפן במכשיר." })
+        // Read-only Genie Link (and key delivery): OFF until this tap. Turns the link on and opens the pair screen.
+        account.addView(Button(this).apply { text = "חבר ג'יני"; setOnClickListener { connectGenie() } })
+        val calls = section("שיחות")
+        calls.addView(Switch(this).apply {
+            text = "הפעלה אוטומטית בכל שיחה"; textSize = 15f; setTextColor(ink)
+            isChecked = com.fire17.livecalltx.call.AutoStart.enabled(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on ->
+                com.fire17.livecalltx.call.AutoStart.setEnabled(this@SettingsActivity, on)
+                if (on) com.fire17.livecalltx.call.CallWatchService.start(this@SettingsActivity)
+                else stopService(Intent(this@SettingsActivity, com.fire17.livecalltx.call.CallWatchService::class.java))
+            }
+        })
+        val about = section("אודות")
+        about.addView(TextView(this).apply {
+            textSize = 13f; setTextColor(sub)
+            text = "LiveCallTX ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""}\n\n" +
+                com.fire17.livecalltx.shizu.Attribution.UI_TEXT
+        })
+        val dev = section("כלים למפתחים", collapsed = true)
+        dev.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@SettingsActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
+        dev.addView(Button(this).apply { text = "הדגמה (Demo)"; setOnClickListener { startActivity(Intent(this@SettingsActivity, DemoActivity::class.java)) } })
+        dev.addView(TextView(this).apply { textSize = 12f; setTextColor(sub); text = DevStatus.text(this@SettingsActivity) })
+        val root = section("מתקדם", collapsed = true)
+        fun label(text: String) { root.addView(TextView(this).apply { this.text = text; textSize = 14f; setTextColor(ink) }) }
         fun field(title: String, value: String): EditText {
             label(title)
             return EditText(this).apply {
@@ -43,8 +94,7 @@ class SettingsActivity : Activity() {
                 root.addView(this)
             }
         }
-        label("LiveCallTX • הגדרות")
-        label("מפתח ידני ובדיקת חיבור ללא שמע בלבד. הרשמה ושמע אמיתי עדיין חסומים.")
+        label("מפתח ידני ובדיקת חיבור ללא שמע. בדרך כלל אין צורך: המפתח מגיע לבד.")
         val host = field("שרת APIPlan (host בלבד, ללא מפתח)", cfg.optString("host"))
         keyInput = field("מפתח APIPlan — הקלד או הדבק ביוזמתך", "").apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -53,9 +103,7 @@ class SettingsActivity : Activity() {
         }
         label("מפתח חדש יחליף את השמור רק בשמירה. שדה ריק שומר על המפתח הקיים אם השרת לא השתנה. שינוי שרת מסיר את המפתח הישן.")
         val model = field("מודל תמלול מבוקש", cfg.optString("model", "gpt-4o-transcribe"))
-        val rt = field("Realtime מבוקש (ריק = ללא rt)", cfg.optString("rt", "gpt-realtime-2.1"))
-        label("תעבורה מבוקשת: APIPlan WebSocket מאובטח. מודל מאושר בשרת: לא ידוע.")
-        label("rt עשוי להיתעלם בשרת. אין עדיין הוכחה ל-2.1. לא יוחלף מודל בשקט.")
+        label("תעבורה: APIPlan WebSocket מאובטח, לשרת אחד בלבד.")
         label("זיהוי דוברים אינו אמין בשמע מעורב. ברירת מחדל: דובר לא ידוע.")
         val calibrated = CheckBox(this).apply { text = "ניסויי: סיווג משוער לאחר כיול (עלול לטעות)"; isChecked = cfg.optBoolean("calibrated", false) }
         root.addView(calibrated)
@@ -77,7 +125,7 @@ class SettingsActivity : Activity() {
                 }; return
             }
             try {
-                val next = JSONObject().put("host", plan.host).put("model", model.text.toString().trim()).put("rt", rt.text.toString().trim())
+                val next = JSONObject().put("host", plan.host).put("model", model.text.toString().trim())
                     .put("nearRms", r).put("tilt", t).put("calibrated", calibrated.isChecked)
                 plan.save(store) { store.saveConfig(next) }
                 keyInput.text.clear(); host.setText(plan.host)
@@ -119,7 +167,7 @@ class SettingsActivity : Activity() {
                 }
                 val probe = ConnectionCheck()
                 connectionCheck = probe; busy(true); info.text = "בודק חיבור ללא שמע…"
-                probe.start(saved.optString("host"), saved.optString("model", "gpt-4o-transcribe"), saved.optString("rt"), key) { result ->
+                probe.start(saved.optString("host"), saved.optString("model", "gpt-4o-transcribe"), "", key) { result ->
                     runOnUiThread {
                         if (disposed || isFinishing || connectionCheck !== probe) return@runOnUiThread
                         connectionCheck = null; busy(false); info.text = result.message()
@@ -133,6 +181,7 @@ class SettingsActivity : Activity() {
         cancelButton.setOnClickListener { connectionCheck?.cancel() }
         root.addView(checkButton); root.addView(cancelButton)
         if (ReleaseGate.LOCAL_CALIBRATION_ENABLED) {
+            val root = dev // calibration lives under כלים למפתחים
             val tools = CalibrationStore(this)
             val openTool = Button(this).apply {
                 text = "בדיקת הפרדת קולות"; isEnabled = tools.toolsEnabled()
@@ -144,10 +193,7 @@ class SettingsActivity : Activity() {
             })
             root.addView(openTool)
         }
-        // Read-only Genie Link: OFF until this tap. Turns the link on and opens the pair screen.
-        root.addView(Button(this).apply { text = "חבר ג'יני"; setOnClickListener { connectGenie() } })
-        root.addView(Button(this).apply { text = "חזרה"; setOnClickListener { finish() } })
-        refresh(); setContentView(ScrollView(this).apply { addView(root) })
+        refresh(); setContentView(ScrollView(this).apply { setBackgroundColor(bg); addView(page) })
     }
     private fun connectGenie() {
         // The link's Stop notification must be visible: ask for POST_NOTIFICATIONS on 33+ if missing (no auto-retry).

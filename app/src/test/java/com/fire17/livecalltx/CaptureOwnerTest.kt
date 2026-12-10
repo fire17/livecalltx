@@ -157,7 +157,9 @@ class CaptureOwnerTest {
     @Test fun mainTitleIsNotLab() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val act = File(main, "ui/MainActivity.kt").readText()
-        assertTrue(act.contains("text = \"תמלול שיחה\";")); assertFalse(act.contains("מעבדה"))
+        // v0.3.4 label move: the app title is the window title constant; no "מעבדה", no debug buttons on the one screen.
+        assertTrue(act.contains("val text = \"תמלול שיחה\";")); assertFalse(act.contains("מעבדה"))
+        listOf("\"Demo\"", "ויזואלייזר", "מסך שיחה חיה", "A11Y:", "UiState.source").forEach { assertFalse(it, act.contains(it)) }
         assertTrue(File(main, "ui/SettingsActivity.kt").readText().contains("ניסויי: סיווג משוער לאחר כיול"))
     }
 }

@@ -1,0 +1,77 @@
+package com.fire17.livecalltx
+
+import com.fire17.livecalltx.call.CallScreenState
+import com.fire17.livecalltx.call.CallSessionCore
+import com.fire17.livecalltx.diag.DiagStore
+import com.fire17.livecalltx.link.LinkStatus
+import com.fire17.livecalltx.stt.ApiPlanRoute
+import com.fire17.livecalltx.stt.EngineStatus
+import com.fire17.livecalltx.stt.Endpoint
+import com.fire17.livecalltx.stt.LiveTranscription
+import com.fire17.livecalltx.stt.TranscriptEvent
+import com.fire17.livecalltx.stt.TranscriptParser
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import java.security.MessageDigest
+
+/** v0.3.4 Realtime | Live: one query arg on the pinned route; the screen shows the engine the server CONFIRMS. */
+class EngineTest {
+    @After fun clean() { CallScreenState.clear(); DiagStore.reset() }
+
+    @Test fun liveAddsOneQueryArgAndKeepsThePin() {
+        val rt = Endpoint.live("apiplan.example.test")
+        val live = Endpoint.live("apiplan.example.test", engine = EngineStatus.LIVE_ENGINE)
+        assertFalse(rt.contains("engine="))
+        assertEquals("$rt&engine=live-1.1", live)
+        val h = MessageDigest.getInstance("SHA-256").digest("apiplan.example.test".toByteArray()).joinToString("") { "%02x".format(it) }
+        assertTrue(ApiPlanRoute.allowsFor(rt, h)); assertTrue(ApiPlanRoute.allowsFor(live, h)) // query args do not touch the pinned path
+        assertFalse(ApiPlanRoute.allowsFor(live.replace("/live?", "/live-1.1?"), h))
+    }
+
+    @Test fun readyWithoutEchoShowsRealtimeAndTheLine() {
+        assertEquals(EngineStatus.Engine.REALTIME to EngineStatus.NOT_AVAILABLE, EngineStatus.resolve(true, null))
+        assertEquals(EngineStatus.Engine.REALTIME to EngineStatus.NOT_AVAILABLE, EngineStatus.resolve(true, "gpt-4o-transcribe"))
+        assertEquals(EngineStatus.Engine.LIVE to null, EngineStatus.resolve(true, "live-1.1"))
+        assertEquals(EngineStatus.Engine.REALTIME to null, EngineStatus.resolve(false, "live-1.1")) // Realtime chosen: no line
+        assertEquals("Live עוד לא זמין בשרת – פועל Realtime", EngineStatus.NOT_AVAILABLE)
+        val p = TranscriptParser()
+        assertEquals(TranscriptEvent.Ready, p.parse("""{"type":"ready"}"""))
+        assertEquals(TranscriptEvent.ReadyEngine("live-1.1"), p.parse("""{"type":"ready","engine":"live-1.1"}"""))
+        assertEquals(TranscriptEvent.ReadyEngine("gpt-4o-transcribe"), p.parse("""{"type":"ready","model":"gpt-4o-transcribe"}"""))
+    }
+
+    private fun screenWith(readyJson: String, wantLive: Boolean): JSONObject {
+        // No socket in a JVM test: the factory opens nothing; the ready event is fed through the session's own path.
+        val core = CallSessionCore({ LiveTranscription(gate = { true }) { _, _, _ -> null } }, { wantLive })
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        assertEquals(wantLive, core.transcription!!.wantLive)
+        core.deliverForTest(0, TranscriptParser().parse(readyJson)!!)
+        return JSONObject(CallScreenState.snapshot(gateOn = true))
+    }
+
+    @Test fun headerChipShowsTheConfirmedEngineAndDiagHasIt() {
+        val noEcho = screenWith("""{"type":"ready"}""", wantLive = true)
+        assertEquals("Realtime", noEcho.getString("engine")); assertEquals(EngineStatus.NOT_AVAILABLE, noEcho.getString("engineLine"))
+        assertEquals("REALTIME", LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getString("engine_active"))
+        CallScreenState.clear(); DiagStore.reset(); DiagStore.vizBegin(1)
+        val echo = screenWith("""{"type":"ready","engine":"live-1.1"}""", wantLive = true)
+        assertEquals("Live", echo.getString("engine")); assertEquals("", echo.getString("engineLine"))
+        assertEquals("LIVE", LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getString("engine_active"))
+    }
+
+    @Test fun fallbackAndSwitchAreWired() {
+        val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
+        val svc = File(main, "call/CallWatchService.kt").readText()
+        assertTrue(svc.contains("if (lt.wantLive && st.startsWith(\"socket_error\")) main.post { core.liveFailed() }"))
+        assertTrue(svc.contains("ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }"))
+        assertTrue(svc.contains("val engine = if (lt.wantLive) EngineStatus.LIVE_ENGINE else \"\""))
+        val core = File(main, "call/CallSessionCore.kt").readText()
+        assertTrue(core.contains("CallScreenState.engine(EngineStatus.Engine.REALTIME.label, EngineStatus.NOT_AVAILABLE)"))
+        assertTrue(core.contains("val live = wantLive() && !liveFailedThisCall"))
+        // No new host, path or model string in the network code.
+        listOf("stt/ApiPlanRoute.kt", "stt/LiveSocket.kt").forEach { assertFalse(it, File(main, it).readText().contains("live-1.1")) }
+    }
+}

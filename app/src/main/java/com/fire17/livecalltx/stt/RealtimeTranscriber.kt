@@ -22,7 +22,11 @@ class RealtimeTranscriber(private val url: String, private val key: String,
     sealed interface Dial { class Ok(val conn: Conn) : Dial; class Refused(val status: Int) : Dial; data object Failed : Dial }
     fun interface Dialer { fun dial(url: String, key: String): Dial }
 
-    private val queue = ArrayBlockingQueue<ByteArray>(30) // max 3 seconds, memory only
+    /** v0.3.4: ~100 ms chunks (5 x 20 ms frames) are queued; the queue holds ~3 s. Memory only. */
+    private val queue = ArrayBlockingQueue<ByteArray>(QUEUE_CHUNKS)
+    private val batch = java.io.ByteArrayOutputStream(BATCH_BYTES)
+    /** Chunks dropped because the network fell behind (oldest first). A number only. */
+    @Volatile var droppedChunks = 0L; private set
     private val ended = AtomicBoolean(false)
     @Volatile private var finishing = false
     @Volatile private var ws: Conn? = null
@@ -33,11 +37,19 @@ class RealtimeTranscriber(private val url: String, private val key: String,
         if (!gate()) { terminate("socket:blocked_offline_release"); return }
         Thread({ run() }, "lctx-ws").start()
     }
-    fun append(samples16k: ShortArray) {
+    /** Batches 16 kHz PCM16 into ~100 ms chunks. When the queue is full (network hiccup), the OLDEST audio of this side
+     * is dropped and the session goes on; real socket errors still close it. */
+    @Synchronized fun append(samples16k: ShortArray) {
         if (finishing || ended.get()) return
-        if (!queue.offer(Pcm.bytes(samples16k))) fail("socket_error:audio_backpressure")
+        batch.write(Pcm.bytes(samples16k))
+        if (batch.size() >= BATCH_BYTES) flushBatch()
     }
-    fun finish() { finishing = true }
+    @Synchronized private fun flushBatch() {
+        if (batch.size() == 0) return
+        val chunk = batch.toByteArray(); batch.reset()
+        while (!queue.offer(chunk)) { queue.poll()?.fill(0); droppedChunks++ }
+    }
+    fun finish() { synchronized(this) { flushBatch() }; finishing = true }
     fun cancel() { terminate("socket:stopped"); finishing = true }
     private fun fail(code: String) { terminate(code) }
     private fun terminate(state: String) {
@@ -79,6 +91,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
                 val raw = socket.read() ?: break
                 when (val event = parser.parse(raw)) {
                     TranscriptEvent.Ready -> { ready = true; onState("socket:live") }
+                    is TranscriptEvent.ReadyEngine -> { ready = true; onEvent(event); onState("socket:live") }
                     TranscriptEvent.HandoffBlocked -> { onEvent(event); fail("socket_error:handoff_blocked"); return }
                     TranscriptEvent.Error -> { onEvent(event); fail("socket_error:server"); return }
                     TranscriptEvent.Done -> { onEvent(event); terminate("socket:done"); return }
@@ -90,4 +103,11 @@ class RealtimeTranscriber(private val url: String, private val key: String,
         if (!ended.get()) terminate(if (finishing) "socket:stopped" else "socket_error:disconnected")
     }
     override fun toString() = "RealtimeTranscriber([redacted])"
+
+    companion object {
+        /** 100 ms of 16 kHz mono PCM16. */
+        const val BATCH_BYTES = 3_200
+        /** 30 x 100 ms = ~3 s of audio buffered before the oldest is dropped. */
+        const val QUEUE_CHUNKS = 30
+    }
 }

@@ -34,7 +34,9 @@ class EnrollmentTest {
         store.clearKey(); assertNull(store.key())
     }
     @Test fun liveUrlIncludesRtOnlyWhenNonblank() {
-        assertEquals("wss://example.invalid/v1/audio/transcriptions/live?language=he&model=gpt-4o-transcribe&rt=gpt-realtime-2.1", Endpoint.live("example.invalid"))
+        // v0.3.4: the ignored `rt` parameter is no longer sent by default (research: the server ignores it).
+        assertEquals("wss://example.invalid/v1/audio/transcriptions/live?language=he&model=gpt-4o-transcribe", Endpoint.live("example.invalid"))
+        assertEquals("wss://example.invalid/v1/audio/transcriptions/live?language=he&model=gpt-4o-transcribe&rt=x", Endpoint.live("example.invalid", realtime = "x"))
         val blank = Endpoint.live("https://example.invalid/", realtime = " ")
         assertEquals("wss://example.invalid/v1/audio/transcriptions/live?language=he&model=gpt-4o-transcribe", blank)
         assertFalse(blank.contains("rt="))

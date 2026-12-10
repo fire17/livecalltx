@@ -38,7 +38,7 @@ class CallTxService : Service() {
         try {
             val store = DeviceStore(this); val cfg = store.config(); val key = store.key()
             if (key == null) { UiState.status("לא מחובר"); stopSelf(); return START_NOT_STICKY }
-            val url = Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe"), cfg.optString("rt", "gpt-realtime-2.1"))
+            val url = Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe"))
             foreground(); UiState.begin(false)
             route = SpeakerRoute(this).also { if (!it.enable()) UiState.status("רמקול לא הופעל • קליטת הצד השני אינה מובטחת") }
             val speaker = EnergySpeaker(cfg.optDouble("nearRms", 0.06), cfg.optDouble("tilt", 0.2), cfg.optBoolean("calibrated", false))

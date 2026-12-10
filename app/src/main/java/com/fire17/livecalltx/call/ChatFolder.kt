@@ -3,17 +3,19 @@ package com.fire17.livecalltx.call
 import com.fire17.livecalltx.stt.TranscriptEvent
 
 /**
- * v0.3.3 tuning: ONE place for the conversational call screen (and, later, server-side VAD) numbers.
+ * ONE place for the conversational call screen (and, later, server-side VAD) numbers.
+ * v0.3.4: NewLive's bubble rules, reimplemented here (NewLive's app has no licence file, so nothing is copied).
  */
 object ChatTuning {
-    /** Same side, no new words for this long => the next words start a NEW bubble. */
-    const val SILENCE_GAP_MS = 1_500L
+    /** Same side, no new words for this long => the next words start a NEW bubble (NewLive SAME_SPEAKER_JOIN_MS). */
+    const val SILENCE_GAP_MS = 3_000L
     /** A final with fewer words than this is merged into the previous same-side bubble. */
     const val MIN_FINAL_WORDS = 2
     /** A final shorter than this (end_ms - start_ms) is merged into the previous same-side bubble. */
     const val MIN_FINAL_MS = 600L
-    /** Memory cap: the oldest bubbles are dropped beyond this. */
+    /** Memory caps (NewLive MAX_ROWS / MAX_TEXT). */
     const val MAX_BUBBLES = 200
+    const val MAX_TEXT = 4_000
 
     // Server-side VAD (APIPlan session). NOT sent yet: placeholders for the research brief, so tuning stays in one block.
     /** server_vad silence_duration_ms, or null = APIPlan default. */
@@ -25,20 +27,25 @@ object ChatTuning {
 }
 
 /**
- * v0.3.3: folds both sides' transcript events into ONE conversation, "like the demo": one bubble per speaker turn.
- * While a side keeps talking, its deltas/finals keep appending into the same live bubble. A new bubble starts when the
- * OTHER side speaks, or after [ChatTuning.SILENCE_GAP_MS] of silence on the same side. Short finals (fewer than
- * [ChatTuning.MIN_FINAL_WORDS] words, or under [ChatTuning.MIN_FINAL_MS]) merge into the previous same-side bubble;
- * empty or punctuation-only finals are dropped. Memory only (owned by CallScreenState). Pure JVM, unit-tested.
+ * Folds both sides' transcript events into ONE conversation, "like the demo": one bubble per speaker turn.
+ *  - Each event is bound to its OWN segment by (side, itemId). A late interim/final updates that segment wherever its
+ *    bubble sits (never "the newest bubble"), and its text REPLACES the segment's text (the parser already folds deltas).
+ *  - A new segment joins the newest bubble only if that bubble is the same side and the side spoke within
+ *    [ChatTuning.SILENCE_GAP_MS]; otherwise it opens a new bubble (a speaker change always does).
+ *  - Short finals (fewer than [ChatTuning.MIN_FINAL_WORDS] words, or under [ChatTuning.MIN_FINAL_MS]) that would stand
+ *    alone merge into the previous same-side bubble; empty / punctuation-only finals are dropped.
+ *  - Caps: [ChatTuning.MAX_TEXT] characters per bubble, [ChatTuning.MAX_BUBBLES] bubbles.
+ * Memory only (owned by CallScreenState). Pure JVM, unit-tested.
  */
 class ChatFolder(private val now: () -> Long = System::currentTimeMillis) {
     class Bubble(val id: String, val side: Int) {
-        val items = ArrayList<String>()            // item ids, in order
-        val texts = HashMap<String, String>()      // item id -> its (cumulative) text
+        val items = ArrayList<String>()            // segment keys, in order
+        val texts = HashMap<String, String>()      // segment key -> its current text (replaced, not appended)
         val finals = HashSet<String>()
         var lastAt = 0L
         val text: String get() = items.mapNotNull { texts[it]?.trim()?.takeIf(String::isNotEmpty) }.joinToString(" ")
-        /** Final once every item in it is final. */
+            .let { if (it.length > ChatTuning.MAX_TEXT) it.takeLast(ChatTuning.MAX_TEXT) else it }
+        /** Final once every segment in it is final. */
         val final: Boolean get() = items.isNotEmpty() && items.all { it in finals }
     }
 
@@ -62,8 +69,8 @@ class ChatFolder(private val now: () -> Long = System::currentTimeMillis) {
                 else Bubble("b${++seq}", side).also { bubbles += it }
             b.items += key; byItem[key] = b
         }
-        b.texts[key] = text
-        b.lastAt = t
+        b.texts[key] = text.takeLast(ChatTuning.MAX_TEXT)   // replace this segment's text, wherever its bubble is
+        b.lastAt = maxOf(b.lastAt, t)
         if (e.final) {
             b.finals += key
             if (!hasWords(text)) { removeItem(b, key); return }

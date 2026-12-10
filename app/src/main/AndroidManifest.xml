@@ -20,8 +20,9 @@
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
     <application android:label="LiveCallTX" android:allowBackup="false" android:supportsRtl="true"
+        android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <activity android:name=".ui.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,6 +61,7 @@
                 android:value="Waits for phone and app calls and starts the user's own on-device call audio level and transcription screen; user-visible notification with Stop." />
         </service>
         <activity android:name=".call.CallScreenActivity" android:exported="false" />
+        <activity android:name=".ui.DemoActivity" android:exported="false" />
         <!-- v0.3.0: after an app update, restart what the person had on (call watcher; Genie Link if enabled). No permission needed. -->
         <receiver android:name=".call.BootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>

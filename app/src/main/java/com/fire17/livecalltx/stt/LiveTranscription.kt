@@ -20,6 +20,8 @@ class LiveTranscription(
     /** Builds one side's transcriber (null = no key/config: nothing opens). Never called while the gate is off. */
     private val factory: (side: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit) -> RealtimeTranscriber?,
 ) {
+    /** v0.3.4: how the factory should open the sessions (Live adds engine=live-1.1). Set before [open]. */
+    @Volatile var wantLive: Boolean = false
     enum class Close { CALL_ENDED, ERROR, CAPTURE_CRASHED, STOPPED, PROCESS_DEATH }
 
     private val sides = ConcurrentHashMap<Int, RealtimeTranscriber>()

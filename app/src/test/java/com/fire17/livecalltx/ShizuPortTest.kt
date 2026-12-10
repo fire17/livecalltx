@@ -247,7 +247,10 @@ class ShizuPortTest {
         assertTrue(Attribution.FORK_NOTICE.startsWith("FORK:"))
         assertTrue(Attribution.UI_TEXT.contains(Attribution.CREDIT)); assertTrue(Attribution.UI_TEXT.contains(Attribution.FORK_NOTICE))
         assertEquals("0205f73d92d91db3bc3572906e1899e717d7807d", Attribution.SOURCE_COMMIT)
-        assertTrue(File(main, "java/com/fire17/livecalltx/ui/MainActivity.kt").readText().contains("Attribution.UI_TEXT"))
+        // v0.3.4 label move: the full attribution + FORK notice is in Settings → אודות; the main screen keeps a tiny credit.
+        assertTrue(File(main, "java/com/fire17/livecalltx/ui/SettingsActivity.kt").readText().contains("Attribution.UI_TEXT"))
+        assertTrue(File(main, "java/com/fire17/livecalltx/call/CallScreenView.kt").readText().contains("text = Attribution.CREDIT"))
+        assertTrue(File(main, "java/com/fire17/livecalltx/ui/MainActivity.kt").readText().contains("CallScreenView.build("))
         assertTrue(File(main, "java/com/fire17/livecalltx/viz/FarSideVisualizerActivity.kt").readText().contains("Attribution.UI_TEXT"))
         val license = File(repo, "LICENSE").readText()
         assertTrue(license.contains("GNU GENERAL PUBLIC LICENSE")); assertTrue(license.contains("Version 3, 29 June 2007"))
