@@ -53,13 +53,14 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }) { newTranscription() }
+    private val core = CallSessionCore({ ModelChoice.current() == ModelChoice.LIVE }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        ModelChoice.migrate(this) // v0.3.5: delete the v0.3.4 persisted choice (it may say LIVE)
         goForeground(inCall = false)
         machine.autoRecord = true
         listen()

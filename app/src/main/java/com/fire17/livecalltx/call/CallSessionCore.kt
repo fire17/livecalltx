@@ -14,8 +14,8 @@ import com.fire17.livecalltx.stt.TranscriptEvent
  *   JVM shutdown hook closes them on process death. Every end also wipes the screen's transcript from memory.
  */
 class CallSessionCore(
-    /** v0.3.4: the person's choice (persisted setting). Read at every (re)open. First, so `CallSessionCore { ... }`
-     * still means the transcription factory. */
+    /** The person's choice, read at every (re)open. v0.3.5: memory only (ModelChoice), never persisted; every call
+     * starts Realtime and its end resets to Realtime. First, so `CallSessionCore { ... }` still means the factory. */
     private val wantLive: () -> Boolean = { false },
     private val newTranscription: () -> LiveTranscription,
 ) {
@@ -26,6 +26,7 @@ class CallSessionCore(
 
     fun callStarted(kind: CallScreenState.Kind?) {
         this.kind = kind; liveFailedThisCall = false
+        ModelChoice.callStarted() // Live OFF by default, every call (unless tapped right before it)
         // Every auto-started call has its own diag run from the first moment, so engine_active / call_kind / per_source
         // are always on the Genie Link (before v0.3.4 fix: a call before any visualizer run had no run at all).
         DiagStore.vizBegin()
@@ -98,6 +99,7 @@ class CallSessionCore(
     fun stopped() = end(LiveTranscription.Close.STOPPED)
 
     private fun end(reason: LiveTranscription.Close) {
+        ModelChoice.callEnded() // a Live pick never outlives its call
         DiagStore.vizEnd()
         TranscriberWiring.sink = null
         transcription?.close(reason)

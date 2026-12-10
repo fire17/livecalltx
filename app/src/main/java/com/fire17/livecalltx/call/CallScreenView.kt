@@ -26,11 +26,13 @@ import com.fire17.livecalltx.shizu.Attribution
  */
 object CallScreenView {
     class Handle(val root: View, val web: WebView, val bar: View, val render: () -> Unit)
+    private class Toggle(val view: View, val paint: () -> Unit)
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
-    /** Segmented "Realtime | Live". Live is disabled with a small "בקרוב" until its route is approved. */
-    private fun modelToggle(a: Activity, dark: Boolean, ink: Int, sub: Int): View {
+    /** Segmented "Realtime | Live". v0.3.5: memory only; repainted on every render, so it shows Realtime again
+     * the moment a call ends. */
+    private fun modelToggle(a: Activity, dark: Boolean, ink: Int, sub: Int): Toggle {
         val accent = if (dark) 0xFF3D7DD8.toInt() else 0xFF16498C.toInt()
         val track = if (dark) 0xFF253140.toInt() else 0xFFDCE4F0.toInt()
         val box = LinearLayout(a).apply {
@@ -55,7 +57,7 @@ object CallScreenView {
                 setOnClickListener {
                     if (ModelChoice.set(a, c)) {
                         paint()
-                        // Applied at the next call start; during a call, both sides reconnect cleanly.
+                        // Applies to the call now (both sides reconnect cleanly) or to a call starting right after.
                         runCatching { a.startService(android.content.Intent(a, CallWatchService::class.java).setAction(CallWatchService.ENGINE_CHANGED)) }
                     }
                 }
@@ -63,7 +65,7 @@ object CallScreenView {
             segs[c] = v; box.addView(v)
         }
         paint()
-        return box
+        return Toggle(box) { paint() }
     }
 
     fun build(
@@ -94,7 +96,8 @@ object CallScreenView {
             FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START))
         // Right side: the model toggle "Realtime | Live" + the gear.
         val right = LinearLayout(a).apply { gravity = Gravity.CENTER_VERTICAL }
-        right.addView(modelToggle(a, dark, ink, sub))
+        val toggle = modelToggle(a, dark, ink, sub)
+        right.addView(toggle.view)
         right.addView(TextView(a).apply {
             text = "⚙"; textSize = 22f; setTextColor(sub); contentDescription = "הגדרות"
             setPadding(dp(a, 12), dp(a, 4), dp(a, 12), dp(a, 4)); setOnClickListener { onSettings() }
@@ -141,6 +144,7 @@ object CallScreenView {
 
         val render = {
             bar.visibility = if (CallScreenState.active) View.VISIBLE else View.GONE
+            toggle.paint()
             if (loaded) web.evaluateJavascript("window.CallScreen.render(${snapshot()});", null)
         }
         return Handle(root, web, bar, render)
