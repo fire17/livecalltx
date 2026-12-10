@@ -239,7 +239,8 @@ class LiveTranscriptionTest {
             if (s.contains("CallScreenState.snapshot")) assertTrue("$rel reads the transcript", rel == "call/CallScreenActivity.kt")
         }
         // The call screen's WebView cannot load or send anything.
-        val act = File(main, "call/CallScreenActivity.kt").readText()
+        // v0.3.4 label move: the WebView is built by the shared CallScreenView (launcher + CallScreenActivity).
+        val act = File(main, "call/CallScreenView.kt").readText()
         listOf("blockNetworkLoads = true", "FLAG_SECURE", "domStorageEnabled = false", "allowFileAccess = false").forEach { assertTrue(it, act.contains(it)) }
         val html = File(main.parentFile.parentFile.parentFile.parentFile, "assets/call/index.html").readText()
         assertTrue(html.contains("connect-src 'none'"))
@@ -260,7 +261,9 @@ class LiveTranscriptionTest {
             assertFalse(f.name, Regex("gate\\s*=\\s*\\{\\s*true").containsMatchIn(f.readText()))
         }
         val svc = File(main, "call/CallWatchService.kt").readText()
-        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute)"))
+        // v0.3.4 label move: the state callback now carries the Live->Realtime fallback hook; the dialer is still ApiPlanRoute.
+        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, { st ->"))
+        assertTrue(svc.contains("}, onEnd, ApiPlanRoute)"))
         assertTrue(svc.contains("!ApiPlanRoute.allows(url)"))
     }
 

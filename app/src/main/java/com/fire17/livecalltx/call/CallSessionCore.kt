@@ -44,9 +44,12 @@ class CallSessionCore(
 
     private fun onEvent(lt: LiveTranscription, live: Boolean, e: TranscriptEvent, echo: () -> Unit) {
         if (transcription !== lt) return // late words after a reopen/end are dropped (the screen moved on)
+        // (a closed transcription with nothing opened still belongs to this call; only a newer one replaces it)
         when (e) {
             is TranscriptEvent.Turn -> CallScreenState.turn(lastSide, e)
             is TranscriptEvent.ReadyEngine -> { echo(); val (eng, line) = EngineStatus.resolve(live, e.engine); showEngine(eng, line) }
+            // A ready WITHOUT an engine echo: Realtime is what runs (and, if Live was asked for, say so plainly).
+            TranscriptEvent.Ready -> { val (eng, line) = EngineStatus.resolve(live, null); showEngine(eng, line) }
             else -> Unit
         }
     }

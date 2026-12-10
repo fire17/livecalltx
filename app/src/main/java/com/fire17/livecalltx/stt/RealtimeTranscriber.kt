@@ -73,7 +73,8 @@ class RealtimeTranscriber(private val url: String, private val key: String,
                 Thread.sleep(20)
             }
             while (!ended.get()) {
-                val bytes = queue.poll(100, TimeUnit.MILLISECONDS)
+                var bytes = queue.poll(20, TimeUnit.MILLISECONDS)
+                if (bytes == null) { synchronized(this) { flushBatch() }; bytes = queue.poll(80, TimeUnit.MILLISECONDS) }
                 if (bytes != null) socket.sendBinary(bytes)
                 if (finishing && queue.isEmpty()) {
                     socket.sendText("{\"type\":\"stop\"}")
@@ -90,7 +91,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
             while (!ended.get()) {
                 val raw = socket.read() ?: break
                 when (val event = parser.parse(raw)) {
-                    TranscriptEvent.Ready -> { ready = true; onState("socket:live") }
+                    TranscriptEvent.Ready -> { ready = true; onEvent(event); onState("socket:live") }
                     is TranscriptEvent.ReadyEngine -> { ready = true; onEvent(event); onState("socket:live") }
                     TranscriptEvent.HandoffBlocked -> { onEvent(event); fail("socket_error:handoff_blocked"); return }
                     TranscriptEvent.Error -> { onEvent(event); fail("socket_error:server"); return }

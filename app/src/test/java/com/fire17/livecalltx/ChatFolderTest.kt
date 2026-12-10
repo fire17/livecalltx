@@ -106,7 +106,7 @@ class ChatFolderTest {
     @Test fun clientRendersOneChatWithSidesAndAutoScroll() {
         val assets = java.io.File(System.getProperty("lctx.project"), "src/main/assets/call")
         val js = java.io.File(assets, "client.js").readText(); val html = java.io.File(assets, "index.html").readText()
-        assertTrue(js.contains("state.chat")); assertTrue(js.contains("'bubble ' + (t.speaker === 'me' ? 'me' : 'them')"))
+        assertTrue(js.contains("state.chat")); assertTrue(js.contains("const side = t.speaker === 'me' ? 'me' : 'them'")); assertTrue(js.contains("e.row.className = 'bubble ' + side"))
         assertTrue(js.contains("if (stick) follow(); else jump.hidden = false"))
         assertTrue(html.contains("הודעות חדשות ↓"))
         assertTrue(js.contains("e.who.textContent = first ? t.label : ''")) // label only on the first bubble of a run
