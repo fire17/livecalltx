@@ -46,11 +46,18 @@ class LiveTranscriptionTest {
         override fun shutdown() { closed.set(true) }
     }
 
+    /**
+     * Both sides dial concurrently (one lctx-ws thread each), so [conns] is in DIAL order, which is a race.
+     * [bySide] records which side each connection belongs to; tests that care about a side look it up there.
+     */
     private class FakeDialer : RealtimeTranscriber.Dialer {
         val dials = AtomicInteger(); val conns: MutableList<FakeConn> = Collections.synchronizedList(ArrayList())
-        override fun dial(url: String, key: String): RealtimeTranscriber.Dial {
-            dials.incrementAndGet(); val c = FakeConn(); conns += c; return RealtimeTranscriber.Dial.Ok(c)
+        val bySide = java.util.concurrent.ConcurrentHashMap<Int, FakeConn>()
+        override fun dial(url: String, key: String): RealtimeTranscriber.Dial = dial(url, key, null)
+        fun dial(url: String, key: String, side: Int?): RealtimeTranscriber.Dial {
+            dials.incrementAndGet(); val c = FakeConn(); conns += c; if (side != null) bySide[side] = c; return RealtimeTranscriber.Dial.Ok(c)
         }
+        fun forSide(side: Int) = RealtimeTranscriber.Dialer { url, key -> dial(url, key, side) }
     }
 
     private fun waitFor(ms: Long, what: String, cond: () -> Boolean) {
@@ -60,8 +67,8 @@ class LiveTranscriptionTest {
 
     private val URL = "wss://example.invalid/v1/audio/transcriptions/live?language=he&model=gpt-4o-transcribe"
 
-    private fun live(dialer: RealtimeTranscriber.Dialer, gateOn: Boolean = true) = LiveTranscription(gate = { gateOn }) { _, onEvent, onEnd ->
-        RealtimeTranscriber(URL, "fixture-not-a-real-key", onEvent, {}, onEnd, dialer, gate = { gateOn }, readyTimeoutMs = 2_000, settleMs = 200)
+    private fun live(dialer: FakeDialer, gateOn: Boolean = true) = LiveTranscription(gate = { gateOn }) { side, onEvent, onEnd ->
+        RealtimeTranscriber(URL, "fixture-not-a-real-key", onEvent, {}, onEnd, dialer.forSide(side), gate = { gateOn }, readyTimeoutMs = 2_000, settleMs = 200)
     }
 
     private fun session(dialer: FakeDialer, gateOn: Boolean = true) = CallSessionCore { live(dialer, gateOn) }
@@ -132,11 +139,13 @@ class LiveTranscriptionTest {
     private fun openCall(dialer: FakeDialer): CallSessionCore {
         val core = session(dialer)
         core.callStarted(CallScreenState.Kind.VOIP)
-        waitFor(2000, "two sockets") { dialer.conns.size == 2 }
+        waitFor(2000, "two sockets") { dialer.conns.size == 2 && dialer.bySide.size == 2 }
         assertNotNull(TranscriberWiring.sink)
         TranscriberWiring.sink!!(PcmFrames.SIDE_ME, ShortArray(320) { 100 })
         TranscriberWiring.sink!!(PcmFrames.SIDE_FAR, ShortArray(320) { 200 })
         waitFor(2000, "audio sent per side") { dialer.conns.all { it.binary.get() >= 1 } }
+        // Each side's frames went to that side's own socket.
+        assertEquals(1, dialer.bySide.getValue(PcmFrames.SIDE_ME).binary.get()); assertEquals(1, dialer.bySide.getValue(PcmFrames.SIDE_FAR).binary.get())
         return core
     }
 
@@ -187,8 +196,8 @@ class LiveTranscriptionTest {
 
     @Test fun eachSideHasItsOwnSessionAndBubbles() {
         val d = FakeDialer(); val core = openCall(d)
-        d.conns[0].inbox.add("""{"type":"final","text":"שלום","start_ms":0,"end_ms":500}""")
-        d.conns[1].inbox.add("""{"type":"final","text":"היי","start_ms":0,"end_ms":400}""")
+        d.bySide.getValue(PcmFrames.SIDE_ME).inbox.add("""{"type":"final","text":"שלום","start_ms":0,"end_ms":500}""")
+        d.bySide.getValue(PcmFrames.SIDE_FAR).inbox.add("""{"type":"final","text":"היי","start_ms":0,"end_ms":400}""")
         waitFor(2000, "two turns") { CallScreenState.turnCount() == 2 }
         val snap = JSONObject(CallScreenState.snapshot(gateOn = true))
         assertEquals("שלום", snap.getJSONObject("me").getJSONArray("turns").getJSONObject(0).getString("text"))
