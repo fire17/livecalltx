@@ -486,7 +486,7 @@ class LiveCallTest {
         assertTrue(gradle.contains("implementation(\"io.github.webrtc-sdk:android:144.7559.15\")"))   // an exact pin
         val main = File(project, "src/main/java/com/fire17/livecalltx")
         val peer = File(main, "stt/WebRtcPeer.kt").readText()
-        assertTrue(peer.contains("a.setUseAudioRecord(false)"))   // never the microphone
+        assertTrue(peer.contains("a.setAudioRecordEnabled(false)"))   // never the microphone
         assertTrue(peer.contains("a.setSpeakerMute(true)"))       // never plays Live's audio
         assertTrue(peer.contains("PeerConnection.RTCConfiguration(emptyList())")) // no STUN/TURN servers
         assertTrue(peer.contains("createDataChannel(\"oai-events\""))

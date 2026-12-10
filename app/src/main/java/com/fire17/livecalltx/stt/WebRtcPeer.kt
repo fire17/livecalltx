@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * v0.3.5: the phone's WebRTC peer for ONE Live 1.1 session (io.github.webrtc-sdk:android, BSD-3-Clause).
- *  - Input: NEVER the microphone. The audio device's AudioRecord is switched off (setUseAudioRecord(false)) and every
+ *  - Input: NEVER the microphone. The audio device's AudioRecord is switched off (setAudioRecordEnabled(false)) and every
  *    10 ms buffer comes from this side's Shizuku PCM ([LivePcmFeed], 16 kHz mono).
  *  - Output: Live's audio is never heard: the audio device's speaker is muted, so it writes only zeros. Playout stays
  *    on so WebRTC keeps decoding the remote track, which only feeds
@@ -87,7 +87,7 @@ class WebRtcPeer private constructor(private val ctx: Context, private val liste
             .setAudioBufferCallback { buffer, _, channels, _, _, captureNs -> feed.fill(buffer, channels); captureNs }
             .createAudioDeviceModule()
         adm = a
-        a.setUseAudioRecord(false) // never the microphone: the input is ONLY this side's Shizuku PCM
+        a.setAudioRecordEnabled(false) // = WebRtcAudioRecord.setUseAudioRecord(false): never the microphone: the input is ONLY this side's Shizuku PCM
         a.setSpeakerMute(true)     // never play Live's audio on the phone
         val f = PeerConnectionFactory.builder().setAudioDeviceModule(a).createPeerConnectionFactory()
         factory = f
