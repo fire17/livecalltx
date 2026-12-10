@@ -171,7 +171,7 @@ class ShizuPortTest {
         assertEquals("VOICE_COMMUNICATION", primary("MIC_VOICE_COMMUNICATION_DOWNLINK")); assertEquals("VOICE_DOWNLINK", secondary("MIC_VOICE_COMMUNICATION_DOWNLINK"))
         assertEquals("VOICE_RECOGNITION", primary("MIC_VOICE_RECOGNITION_DOWNLINK")); assertEquals("VOICE_DOWNLINK", secondary("MIC_VOICE_RECOGNITION_DOWNLINK"))
         // The app asks for exactly the UPLINK_DOWNLINK plan.
-        assertTrue(File(shizu, "tap/CallAudioTap.kt").readText().contains("RecordingPlanResolver.resolve(RecordingSource.UPLINK_DOWNLINK)"))
+        assertTrue(File(shizu, "tap/CallAudioTap.kt").readText().contains("RecordingPlanResolver.resolve(RecordingSource.UPLINK_DOWNLINK, isVoip, "))
         // MediaRecorder.AudioSource values used by the policy: VOICE_UPLINK=2, VOICE_DOWNLINK=3.
         assertEquals(2, ShellPolicy.VOICE_UPLINK); assertEquals(3, ShellPolicy.VOICE_DOWNLINK)
         val source = File(shizu, "data/recording/RecordingSource.kt").readText()

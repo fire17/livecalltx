@@ -72,5 +72,31 @@ com.fire17.livecalltx.shizu in every file. Every copied file keeps upstream's co
   a Flow and a callback per side), shizu/tap/LevelMeter.kt, shizu/tap/TranscriberWiring.kt (the single, gated-OFF
   point where each side would go to transcription), shizu/services/shell/ShellPolicy.kt, shizu/Attribution.kt.
 
+v0.2.1 (2026-12-10): all call types (regular, WhatsApp and other app calls), upstream's VoIP path ported.
+  Ported 1:1 (already copied in v0.2.0, now USED): RecordingPlanResolver.resolveVoIpPlan (UPLINK_DOWNLINK ->
+    AudioRecord(VOICE_COMMUNICATION) + CapturePlan.AudioPlayback), AudioModeResolver.isVoipAudioModeWithRetry (700 ms /
+    40 ms, MODE_IN_COMMUNICATION or MODE_COMMUNICATION_REDIRECT on API 33+), CapturePlan.AudioPlayback (Android 14+),
+    AudioPlaybackCapture's mixing rules unchanged (USAGE_VOICE_COMMUNICATION + USAGE_MEDIA, voiceCommunicationCaptureAllowed,
+    allowPrivilegedPlaybackCapture, ROUTE_FLAG_LOOP_BACK_RENDER). Upstream's default for "playback capture allowed" is
+    "supported on this Android version"; LiveCallTX uses that default (no setting).
+  Divergences, and why:
+    services/shell/ShellPolicy.kt  exactly two plan shapes: (a) VOICE_UPLINK + VOICE_DOWNLINK, (b) VOICE_COMMUNICATION +
+        AudioPlayback (type-checked). Everything else is refused (no MIC, VOICE_RECOGNITION, REMOTE_SUBMIX, VOICE_CALL, single
+        sources). Plus the AudioModeSource seam, the VoipAudioMode rule (same as upstream) and ShellAudioMode (the shell's
+        own AudioManager.getMode()).
+    services/shell/recording/ShellRecordingEngine.kt  shape (b) starts only if the shell itself reads a VoIP audio mode
+        (else NOT_IN_VOIP_CALL / AUDIO_MODE_UNREADABLE, before any capture or AudioPolicy exists), needs SDK 34+, and a
+        watchdog re-checks the mode every 250 ms: leaving the call ends the session (VOIP_CALL_ENDED), which stops the
+        playback capture and unregisters the AudioPolicy. Upstream has no such gate: it captures until its call detector
+        says the call ended. Constructor seams (mode, sdk, sink, capture factory) for JVM tests.
+    services/shell/recording/capture/AudioPlaybackCapture.kt  the AudioPolicy lifecycle goes through PolicySession /
+        PolicyRegistrar (same file): register (upstream steps up to registerAudioPolicyStatic), createSink
+        (createAudioRecordSink), unregister (unregisterAudioPolicyAsyncStatic). Unregistered on stop(), when the sink
+        cannot be created, when start fails after registering, on a capture-loop crash, and on the watchdog stop.
+    data/recording/RecordingFailure.kt  + NOT_IN_VOIP_CALL, VOIP_CALL_ENDED, AUDIO_MODE_UNREADABLE.
+    tap/CallAudioTap.kt  choosePlan(): upstream's selection (AudioModeResolver -> RecordingPlanResolver).
+  App: the visualizer shows the detected kind ("שיחה רגילה" / "שיחת אפליקציה (וואטסאפ וכו')"); DiagStore / Genie Link
+  "recent" add call_kind (CELLULAR/VOIP) and plan_shape (fixed labels); the VoIP far side is labelled PLAYBACK_CAPTURE.
+
 Local only (v0.2.0): no call audio, PCM or transcript is written to disk, logged, sent over a network or put in CI.
 ReleaseGate.REAL_AUDIO_NETWORK_ENABLED = false. The Genie Link "recent" verb reports numbers and fixed labels only.

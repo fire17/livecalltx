@@ -9,6 +9,7 @@
 // grantAppOpByPackage, grantAppOpByUid, grantRole and the ShellCommandExecutor (no shell commands, no grants, no roles);
 // every call must come from this app's own uid (checked BEFORE clearIdentity); only VOICE_UPLINK/VOICE_DOWNLINK plans;
 // the descriptor must be a pipe (FIFO), never a file. Workarounds are applied once on the first accepted call.
+// Modified by fire17/livecalltx, 2026-12-10 (v0.2.1): accepts the two ShellPolicy plan shapes (cellular + VoIP).
 
 package com.fire17.livecalltx.shizu.services.shell
 
@@ -104,7 +105,7 @@ class ShellService : IShellService.Stub {
     ) {
         try {
             enforceOwnApp()
-            require(ShellPolicy.allows(plan)) { "Only VOICE_UPLINK / VOICE_DOWNLINK captures are allowed" }
+            require(ShellPolicy.allows(plan)) { "Only the cellular (VOICE_UPLINK + VOICE_DOWNLINK) or VoIP (VOICE_COMMUNICATION + playback) plan is allowed" }
             // livecalltx: the only descriptor accepted is the pipe the app created; never a file on disk.
             require(OsConstants.S_ISFIFO(Os.fstat(pcmPipe.fileDescriptor).st_mode)) { "Descriptor is not a pipe" }
         } catch (e: Exception) {

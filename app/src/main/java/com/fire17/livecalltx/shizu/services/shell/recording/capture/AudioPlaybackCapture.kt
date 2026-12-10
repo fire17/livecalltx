@@ -6,6 +6,11 @@
  *  This software is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 // Modified by fire17/livecalltx, 2026-12-09: package rename only.
+// Modified by fire17/livecalltx, 2026-12-10 (v0.2.1 review seam): the AudioPolicy lifecycle goes through PolicySession:
+// createAudioRecordSink() is split into ReflectionPolicyRegistrar.register() (mixing rule, mix, policy, register) and
+// createSink() (createAudioRecordSink); unregisterAudioPolicy() became unregister(). The reflection calls and the mixing
+// rules (USAGE_VOICE_COMMUNICATION + USAGE_MEDIA, voiceCommunicationCaptureAllowed, allowPrivilegedPlaybackCapture,
+// ROUTE_FLAG_LOOP_BACK_RENDER) are upstream's, unchanged. The policy is unregistered on stop and on every failure path.
 
 /*
  * This script was inspired by the scrcpy playback capture implementation. https://github.com/Genymobile/scrcpy/issues/4380#issuecomment-2310987282
@@ -37,14 +42,17 @@ import java.nio.ByteBuffer
  *
  * @property plan The [CapturePlan.AudioPlayback] configuration for this audio capture instance.
  */
-class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudioCapture<CapturePlan.AudioPlayback> {
+class AudioPlaybackCapture(
+    override val plan: CapturePlan.AudioPlayback,
+    /** livecalltx: holds the registered AudioPolicy (upstream: activeAudioPolicy); released exactly once. Test seam. */
+    private val policySession: PolicySession<*, AudioRecord> = PolicySession(ReflectionPolicyRegistrar()),
+) : IAudioCapture<CapturePlan.AudioPlayback> {
     private var recorder: AudioRecord? = null
-    private var activeAudioPolicy: Any? = null
 
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     override fun start() {
-        recorder = createAudioRecordSink()
+        recorder = policySession.open() // registers the policy; unregisters it again if the sink cannot be created
         recorder?.startRecording()
     }
 
@@ -69,7 +77,7 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
             throw e
         } finally {
             rec?.release()
-            unregisterAudioPolicy()
+            policySession.release()
         }
     }
 
@@ -90,9 +98,11 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
      *
      * @throws Throwable Thrown at any point if something fail.
      */
-    @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     @SuppressLint("PrivateApi")
-    private fun createAudioRecordSink(): AudioRecord {
+    internal class ReflectionPolicyRegistrar : PolicyRegistrar<Pair<Any, Any>, AudioRecord> {
+    // livecalltx: register() = upstream createAudioRecordSink() up to and including registerAudioPolicyStatic.
+    // Returns (audioPolicy, audioMix). Throws if anything fails; nothing stays registered then.
+    override fun register(): Pair<Any, Any> {
         // For java method reflection, when looking at generic parameters, primitive types are written with the first letter in lowercase "int",
         // while boxed types are written in uppercase "Int"/"Integer". So we use Int::class.javaPrimitiveType or Int::class.java in kotlin.
 
@@ -226,8 +236,7 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
 
             // AudioPolicy audioPolicy = audioPolicyBuilder.build();
             val audioPolicy = audioPolicyBuilderClass.getMethod("build").invoke(audioPolicyBuilder)
-            // Store the active audio policy to unregister it later
-            activeAudioPolicy = audioPolicy
+                ?: throw IllegalStateException("AudioPolicy.Builder.build() returned null")
 
             // AudioManager.registerAudioPolicyStatic(audioPolicy);
             val registerAudioPolicyStaticMethod = AudioManager::class.java.getDeclaredMethod(
@@ -239,16 +248,22 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
                 throw IllegalStateException("Failed to register audio policy. registerAudioPolicyStatic() returned error code: $result")
             }
 
-            val createAudioRecordSinkMethod = audioPolicyClass.getMethod("createAudioRecordSink", audioMixClass)
-            // AudioRecord audioRecord = audioPolicy.createAudioRecordSink(audioMix);
-            val audioRecord: AudioRecord = createAudioRecordSinkMethod.invoke(audioPolicy, audioMix) as AudioRecord? ?: throw IllegalStateException("Failed to create AudioRecord sink. createAudioRecordSink() returned null");
-
-            return audioRecord
+            return audioPolicy to (audioMix ?: throw IllegalStateException("AudioMix.Builder.build() returned null"))
         } catch (e: Throwable) {
-            // Ensure we clean up the audio policy if something fails during creation
-            unregisterAudioPolicy()
+            // livecalltx: registration did not complete, so no policy is held (PolicySession only keeps a returned one).
             throw e
         }
+    }
+
+    // livecalltx: createSink() = the tail of upstream createAudioRecordSink(). On a throw, PolicySession unregisters.
+    override fun createSink(policy: Pair<Any, Any>): AudioRecord {
+            val audioPolicyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val audioMixClass = Class.forName("android.media.audiopolicy.AudioMix")
+            val createAudioRecordSinkMethod = audioPolicyClass.getMethod("createAudioRecordSink", audioMixClass)
+            // AudioRecord audioRecord = audioPolicy.createAudioRecordSink(audioMix);
+            val audioRecord: AudioRecord = createAudioRecordSinkMethod.invoke(policy.first, policy.second) as AudioRecord? ?: throw IllegalStateException("Failed to create AudioRecord sink. createAudioRecordSink() returned null");
+
+            return audioRecord
     }
 
     /**
@@ -256,10 +271,10 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
      *
      * This method should be called when the audio capture is no longer needed to clean up resources.
      */
-    @SuppressLint("PrivateApi")
-    private fun unregisterAudioPolicy() {
+    // livecalltx: unregister() = upstream unregisterAudioPolicy(); PolicySession calls it exactly once per registered policy.
+    override fun unregister(policy: Pair<Any, Any>) {
         // Run "adb shell dumpsys audio" and search "Audio policies:" to see registered policies and the events history.
-        val audioPolicy = activeAudioPolicy ?: return
+        val audioPolicy = policy.first
         try {
             val audioPolicyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
 
@@ -272,8 +287,50 @@ class AudioPlaybackCapture(override val plan: CapturePlan.AudioPlayback) : IAudi
             AppLogger.d("Audio policy unregistration request sent successfully.")
         } catch (e: Exception) {
             AppLogger.e("Error while unregistering audio policy", e)
-        } finally {
-            activeAudioPolicy = null
         }
+    }
+    }
+}
+
+// ---- livecalltx, 2026-12-10 (v0.2.1 review seam): the AudioPolicy lifecycle, pure JVM, unit-tested. ----
+
+/** Seam over upstream's reflection calls: AudioManager.registerAudioPolicyStatic / createAudioRecordSink / unregisterAudioPolicyAsyncStatic. */
+interface PolicyRegistrar<P : Any, R : Any> {
+    /** Builds and registers the policy. Throws if registration failed (then nothing stays registered). */
+    fun register(): P
+    /** Creates the record sink on a registered policy. May throw. */
+    fun createSink(policy: P): R
+    /** Unregisters a policy returned by [register]. */
+    fun unregister(policy: P)
+}
+
+/**
+ * At most one registered policy. [open] unregisters again if creating the sink throws; [release] unregisters
+ * exactly once and is safe to call any number of times, from any path (stop, start failure, capture crash, watchdog).
+ */
+class PolicySession<P : Any, R : Any>(private val registrar: PolicyRegistrar<P, R>) {
+    private var active: P? = null
+
+    val isRegistered: Boolean @Synchronized get() = active != null
+
+    @Synchronized
+    fun open(): R {
+        check(active == null) { "An audio policy is already registered" }
+        val policy = registrar.register()
+        active = policy
+        try {
+            return registrar.createSink(policy)
+        } catch (t: Throwable) {
+            // Ensure we clean up the audio policy if something fails during creation (upstream behaviour).
+            release()
+            throw t
+        }
+    }
+
+    @Synchronized
+    fun release() {
+        val policy = active ?: return
+        active = null
+        runCatching { registrar.unregister(policy) }
     }
 }

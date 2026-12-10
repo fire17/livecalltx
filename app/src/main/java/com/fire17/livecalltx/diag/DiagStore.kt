@@ -18,8 +18,11 @@ object DiagStore {
     private const val FLOOR_DB = -90.0
 
     /** MediaRecorder.AudioSource values -> fixed labels. Anything else is "OTHER". */
+    /** v0.2.1: not a MediaRecorder source: the far side of a VoIP call, captured by the playback AudioPolicy. */
+    const val SOURCE_PLAYBACK = 1000
     private val SOURCE_LABELS = mapOf(0 to "DEFAULT", 1 to "MIC", 2 to "VOICE_UPLINK", 3 to "VOICE_DOWNLINK",
-        4 to "VOICE_CALL", 5 to "CAMCORDER", 6 to "VOICE_RECOGNITION", 7 to "VOICE_COMMUNICATION", 9 to "UNPROCESSED")
+        4 to "VOICE_CALL", 5 to "CAMCORDER", 6 to "VOICE_RECOGNITION", 7 to "VOICE_COMMUNICATION", 9 to "UNPROCESSED",
+        SOURCE_PLAYBACK to "PLAYBACK_CAPTURE")
     fun sourceLabel(source: Int): String = SOURCE_LABELS[source] ?: "OTHER"
 
     private val CLASS_NAME = Regex("""^[A-Z][A-Za-z0-9]{0,62}(Exception|Error)$""")
@@ -50,7 +53,7 @@ object DiagStore {
         val startedAtMs: Long, val endedAtMs: Long?, val attempts: List<VizAttempt>, val chosen: String?, val farSide: Boolean,
         val blocks: Long, val silencedBlocks: Long, val maxDb: Double?, val avgDb: Double?, val levelStride: Int, val levelsDb: List<Double>,
         val path: String? = null, val shizukuState: String? = null, val shizukuEnd: String? = null,
-        val perSource: List<VizSource> = emptyList(),
+        val perSource: List<VizSource> = emptyList(), val callKind: String? = null, val planShape: String? = null,
     )
 
     /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
@@ -80,6 +83,8 @@ object DiagStore {
     private var vizPathLabel: String? = null
     private var vizShizukuState: String? = null
     private var vizShizukuEnd: String? = null
+    private var vizCallKindLabel: String? = null
+    private var vizPlanShapeLabel: String? = null
 
     private var vizStarted = 0L
     private var vizEnded: Long? = null
@@ -99,6 +104,7 @@ object DiagStore {
     @Synchronized fun vizBegin(now: Long = System.currentTimeMillis()) {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
+        vizCallKindLabel = null; vizPlanShapeLabel = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -116,6 +122,8 @@ object DiagStore {
     @Synchronized fun vizShizuku(state: String) { vizShizukuState = fixedLabel(state) }
     /** v0.2.0: why the Shizuku session ended (a RecordingFailure name or a fixed end label). */
     @Synchronized fun vizShizukuEnd(reason: String) { vizShizukuEnd = fixedLabel(reason) }
+    /** v0.2.1: CELLULAR or VOIP, and the plan shape (UPLINK_DOWNLINK / VOICE_COMMUNICATION_PLAYBACK). Fixed labels. */
+    @Synchronized fun vizCall(kind: String, shape: String) { vizCallKindLabel = fixedLabel(kind); vizPlanShapeLabel = fixedLabel(shape) }
     /** v0.2.0: one 50 ms block level of ONE source. At most 4 sources are tracked. */
     @Synchronized fun vizSourceLevel(source: Int, levelDb: Double, silenced: Boolean) {
         val t = sourceTracks[source] ?: (if (sourceTracks.size >= 4) return else Track(MAX_SOURCE_LEVELS).also { sourceTracks[source] = it })
@@ -175,7 +183,8 @@ object DiagStore {
             VizRun(vizStarted, vizEnded, attempts, vizChosenSource?.let { sourceLabel(it) }, vizFar, vizBlocks, vizSilenced,
                 if (vizBlocks > 0) round1(vizMax) else null, if (vizBlocks > 0) round1(vizDbSum / vizBlocks) else null,
                 stride, (levels + partial).takeLast(MAX_LEVELS),
-                vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) })
+                vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) },
+                vizCallKindLabel, vizPlanShapeLabel)
         }
         return Snapshot(viz, lastCalibration)
     }

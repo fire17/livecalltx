@@ -6,6 +6,15 @@ tests passed. The signed v0.1.1 artifact also installed/launched in an isolated 
 synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
 layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
+## v0.2.1: every call type (regular calls, WhatsApp and other app calls)
+
+Like upstream ShizuCallRecorder, the app checks the phone's audio mode when capture starts. Regular calls use
+`VOICE_UPLINK` (me) + `VOICE_DOWNLINK` (far side). App calls (VoIP: WhatsApp etc., Android 14+) use upstream's VoIP
+plan: `VOICE_COMMUNICATION` (me) + a playback-capture AudioPolicy (far side). The shell service accepts only these
+two plans. It starts the VoIP one only while the phone is in a VoIP call, and stops it within 250 ms of that call
+ending, so media playback is never captured outside a call. The visualizer shows which kind was detected.
+**Not proven on a real phone yet.** Details and divergences: `NOTICE`.
+
 ## v0.2.0: Shizuku call-audio capture (fork of ShizuCallRecorder)
 
 **This software is a fork of ShizuCallRecorder, available at https://github.com/kitsumed/ShizuCallRecorder.**

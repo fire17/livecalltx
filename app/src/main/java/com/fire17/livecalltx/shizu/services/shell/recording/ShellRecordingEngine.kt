@@ -10,21 +10,31 @@
 // each source's client-silenced state is also sampled every SILENCED_SAMPLE_BLOCKS and carried in the frame flags.
 // encoderLoop() became pipeLoop(): it writes each source as its OWN tagged frame (PcmFrames) to the app's pipe, never
 // mixed or interleaved; the upstream PCM processor, ducking, clock and the hardware encoder are not ported (no file).
+// Modified by fire17/livecalltx, 2026-12-10 (v0.2.1, all call types): accepts exactly the two ShellPolicy shapes; shape (b)
+// (VOICE_COMMUNICATION + AudioPlayback, upstream's VoIP plan) starts only while the audio mode is a VoIP call, and a
+// watchdog re-checks the mode every WATCHDOG_INTERVAL_MS, ending the session (VOIP_CALL_ENDED) the moment the call ends.
+// Constructor seams (audio mode, sdk, sink, capture factory) let JVM tests drive the real engine with fakes.
 
 package com.fire17.livecalltx.shizu.services.shell.recording
 
 import android.media.AudioRecord
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import com.fire17.livecalltx.shizu.IRecordingCallback
 import com.fire17.livecalltx.shizu.data.recording.RecordingFailure
 import com.fire17.livecalltx.shizu.data.recording.RecordingPlan
 import com.fire17.livecalltx.shizu.data.recording.CapturePlan
+import com.fire17.livecalltx.shizu.services.shell.AudioModeSource
+import com.fire17.livecalltx.shizu.services.shell.ShellAudioMode
+import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
+import com.fire17.livecalltx.shizu.services.shell.VoipAudioMode
 import com.fire17.livecalltx.shizu.services.shell.recording.capture.IAudioCapture
 import com.fire17.livecalltx.shizu.tap.PcmFrames
 import com.fire17.livecalltx.shizu.utils.AppLogger
+import java.io.Closeable
 import java.io.FileOutputStream
-import java.nio.channels.FileChannel
+import java.nio.channels.WritableByteChannel
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ArrayBlockingQueue
@@ -38,7 +48,18 @@ import kotlin.math.abs
  *
  * On the app side, this may be referred as the "remote recording engine".
  */
-class ShellRecordingEngine {
+class ShellRecordingEngine(
+    /** livecalltx seam: the phone's audio mode (shell process). */
+    private val modeSource: AudioModeSource = ShellAudioMode,
+    /** livecalltx seam: Build.VERSION.SDK_INT. */
+    private val sdkInt: Int = Build.VERSION.SDK_INT,
+    /** livecalltx seam: how often a VoIP (shape b) session re-checks the audio mode. */
+    private val watchdogIntervalMs: Long = WATCHDOG_INTERVAL_MS,
+    /** livecalltx seam: opens the pipe for writing. */
+    private val openSink: (ParcelFileDescriptor) -> WritableByteChannel = { outputFile: ParcelFileDescriptor -> FileOutputStream(outputFile.fileDescriptor).channel },
+    /** livecalltx seam: builds a capture for a plan (upstream: plan.createCapture()). */
+    private val captureFactory: (CapturePlan) -> IAudioCapture<*> = { it.createCapture() },
+) {
 
     companion object {
         /**
@@ -57,6 +78,12 @@ class ShellRecordingEngine {
         /** livecalltx: how often (in 20 ms blocks) each source's client-silenced state is sampled for the frame flags. */
         private const val SILENCED_SAMPLE_BLOCKS = 25L
 
+        /** livecalltx: the VoIP-call watchdog period (shape b only). */
+        const val WATCHDOG_INTERVAL_MS = 250L
+
+        /** livecalltx: AudioPlayback (the playback-capture AudioPolicy) needs Android 14 (CapturePlan.AudioPlayback). */
+        const val MIN_SDK_PLAYBACK_CAPTURE = 34
+
         /** livecalltx: which side a capture plan is (VOICE_UPLINK = me, VOICE_DOWNLINK / playback = far side). */
         fun sideOf(plan: CapturePlan): Int = when (plan) {
             is CapturePlan.AudioRecord -> PcmFrames.sideOfAudioSource(plan.audioSource)
@@ -67,7 +94,7 @@ class ShellRecordingEngine {
     private val recordingActive = AtomicBoolean(false)
     private val recordingPaused = AtomicBoolean(false)
 
-    private var outputFile: ParcelFileDescriptor? = null // livecalltx: the write end of the app's PCM pipe
+    private var outputFile: Closeable? = null // livecalltx: the write end of the app's PCM pipe
     private var currentPlan: RecordingPlan? = null
 
     private var primaryCapture: IAudioCapture<*>? = null
@@ -75,6 +102,7 @@ class ShellRecordingEngine {
 
     private var captureThread: Thread? = null
     private var encoderThread: Thread? = null // livecalltx: runs pipeLoop()
+    private var watchdogThread: Thread? = null // livecalltx: VoIP-call watchdog (shape b only)
     /**
      * Shutdown hook to finalize the recording session if the shell process exits unexpectedly.
      * Prevents leaving a corrupted recording file. (livecalltx: closes the pipe so the app sees the end.)
@@ -88,7 +116,7 @@ class ShellRecordingEngine {
     }, "ShellRecordingEngine-ShutdownHook")
 
     /** livecalltx: replaces the encoder. Writes into the pipe only; nothing is written to disk. */
-    private var pipeChannel: FileChannel? = null
+    private var pipeChannel: WritableByteChannel? = null
 
     /** livecalltx: latest client-silenced sample per source, carried in frame flags. */
     @Volatile private var primarySilencedFlag = false
@@ -116,7 +144,11 @@ class ShellRecordingEngine {
         var secondaryRead: Int = 0
     }
 
-    fun start(outputFile: ParcelFileDescriptor, plan: RecordingPlan, callback: IRecordingCallback) {
+    fun start(outputFile: ParcelFileDescriptor, plan: RecordingPlan, callback: IRecordingCallback) =
+        startSession(outputFile, { openSink(outputFile) }, plan, callback)
+
+    /** livecalltx: [start] with the pipe as a Closeable + channel opener, so JVM tests can run the real engine. */
+    internal fun startSession(outputFile: Closeable, sink: () -> WritableByteChannel, plan: RecordingPlan, callback: IRecordingCallback) {
         synchronized(this) {
             if (!recordingActive.compareAndSet(false, true)) {
                 throw IllegalStateException("A recording session is already active.")
@@ -127,6 +159,21 @@ class ShellRecordingEngine {
                 this.outputFile = outputFile
                 this.currentPlan = plan
                 this.recordingPaused.set(false)
+
+                // livecalltx: only the two allowed shapes; the VoIP shape only while the phone is in a VoIP call.
+                // Checked BEFORE any capture (and so any AudioPolicy) is created.
+                val shape = ShellPolicy.shapeOf(plan)
+                val refusal = when {
+                    shape == null -> RecordingFailure.CAPTURE_START_FAILED
+                    shape == ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK && sdkInt < MIN_SDK_PLAYBACK_CAPTURE -> RecordingFailure.CAPTURE_START_FAILED
+                    shape == ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK -> voipRefusal()
+                    else -> null
+                }
+                if (refusal != null) {
+                    reportFailure(refusal)
+                    stop()
+                    return
+                }
 
                 AppLogger.i(
                     "Recording session accepted. " +
@@ -143,12 +190,12 @@ class ShellRecordingEngine {
                 }
 
                 // We create the capture objects
-                primaryCapture = plan.primary.createCapture()
+                primaryCapture = captureFactory(plan.primary)
                 // Secondary capture is optional, so we only create it if the plan specifies a secondary source.
-                secondaryCapture = plan.secondary?.createCapture()
+                secondaryCapture = plan.secondary?.let(captureFactory)
 
                 // livecalltx: no encoder. Each source goes to the app's pipe as its own tagged PCM frames.
-                pipeChannel = FileOutputStream(outputFile.fileDescriptor).channel
+                pipeChannel = sink()
                 primarySilencedFlag = false
                 secondarySilencedFlag = false
 
@@ -172,6 +219,11 @@ class ShellRecordingEngine {
                 // Register the shutdown hook to finalize the recording session if the shell process exits unexpectedly.
                 attachShutdownHook()
 
+                // livecalltx: playback (media + voice) is captured ONLY while the VoIP call lasts.
+                if (shape == ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK) {
+                    watchdogThread = thread(name = "ShellRecordingEngine-VoipWatchdog", isDaemon = true) { watchdogLoop() }
+                }
+
                 AppLogger.i("Native audio capture started.")
             } catch (e: Throwable) { // Catch ALL (include low-level exceptions) that may occur.
                 AppLogger.e("Failed to start native recording session.", e)
@@ -179,6 +231,32 @@ class ShellRecordingEngine {
                 // Stop the recording session to clean up resources and reset the state.
                 stop()
             }
+        }
+    }
+
+    /** livecalltx: null when the phone is in a VoIP call now, else the fixed refusal label. */
+    private fun voipRefusal(): RecordingFailure? {
+        val mode = modeSource.mode() ?: return RecordingFailure.AUDIO_MODE_UNREADABLE
+        return if (VoipAudioMode.isVoip(mode, sdkInt)) null else RecordingFailure.NOT_IN_VOIP_CALL
+    }
+
+    /**
+     * livecalltx: re-checks the audio mode every [watchdogIntervalMs] while a VoIP (shape b) session runs. The moment
+     * the phone leaves IN_COMMUNICATION / COMMUNICATION_REDIRECT (or the mode becomes unreadable), the session ends:
+     * stop() stops the playback capture and unregisters its AudioPolicy.
+     */
+    private fun watchdogLoop() {
+        try {
+            while (recordingActive.get()) {
+                Thread.sleep(watchdogIntervalMs)
+                if (!recordingActive.get()) return
+                val refusal = voipRefusal() ?: continue
+                reportFailure(if (refusal == RecordingFailure.NOT_IN_VOIP_CALL) RecordingFailure.VOIP_CALL_ENDED else refusal)
+                stop()
+                return
+            }
+        } catch (_: InterruptedException) {
+            // stop() interrupts the watchdog.
         }
     }
 
@@ -328,8 +406,8 @@ class ShellRecordingEngine {
             pcm.limit(usableBytes)
             pcm.position(0)
             // Android ABIs are little-endian, so the nativeOrder() capture buffer IS PCM16 little-endian.
-            val buffers = arrayOf(header, pcm)
-            while (header.hasRemaining() || pcm.hasRemaining()) channel.write(buffers)
+            while (header.hasRemaining()) channel.write(header)
+            while (pcm.hasRemaining()) channel.write(pcm)
         }
 
         try {
@@ -451,6 +529,10 @@ class ShellRecordingEngine {
                 }
             }
             captureThread = null
+
+            val wThread = watchdogThread
+            if (wThread != null && wThread !== Thread.currentThread()) wThread.interrupt()
+            watchdogThread = null
 
             val eThread = encoderThread
             if (eThread != null && eThread !== Thread.currentThread()) {

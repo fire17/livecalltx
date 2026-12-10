@@ -22,6 +22,7 @@ import android.widget.TextView
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.diag.DiagStore
 import com.fire17.livecalltx.shizu.Attribution
+import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
 import com.fire17.livecalltx.shizu.tap.CallAudioTap
 import com.fire17.livecalltx.shizu.tap.LevelMeter
 import com.fire17.livecalltx.shizu.tap.PcmFrames
@@ -41,6 +42,8 @@ import kotlin.math.sqrt
  *
  * v0.2.0, path 1 (GREEN): the Shizuku shell capture ported from ShizuCallRecorder (GPLv3+, see LICENSE/NOTICE).
  * VOICE_UPLINK (me) and VOICE_DOWNLINK (far side) arrive as SEPARATE streams and get separate meters.
+ * v0.2.1: app calls (WhatsApp etc., detected by the VoIP audio mode like upstream) use upstream's VoIP plan instead:
+ * VOICE_COMMUNICATION (me) + playback capture (far side). The detected kind is shown in Hebrew.
  * Path 2 (YELLOW, unchanged from v0.1.6): a plain app. Tries VOICE_DOWNLINK / VOICE_CALL (system-only, expected to
  * be refused), then the microphone, and SAYS SO. It never claims a mic level is the far side.
  */
@@ -53,11 +56,14 @@ class FarSideVisualizerActivity : Activity() {
     @Volatile private var session: CallAudioTap.Session? = null
     /** True while the Shizuku path delivers DOWNLINK frames: both meters (far side + me) are shown. */
     @Volatile private var twoSides = false
+    /** The kind of call detected for the running Shizuku session (null before detection / app path). */
+    @Volatile private var choice: CallAudioTap.Choice? = null
     private lateinit var meter: LevelView
     private lateinit var meMeter: LevelView
     private lateinit var farTitle: TextView
     private lateinit var meTitle: TextView
     private lateinit var shizukuLine: TextView
+    private lateinit var callKindLine: TextView
     private lateinit var status: TextView
     private lateinit var startStop: Button
 
@@ -68,6 +74,8 @@ class FarSideVisualizerActivity : Activity() {
         root.addView(TextView(this).apply { text = "ויזואלייזר — הצד השני"; textSize = 22f; setTextColor(Color.WHITE) })
         shizukuLine = TextView(this).apply { textSize = 14f; setTextColor(Color.LTGRAY); text = "Shizuku: בודק…" }
         root.addView(shizukuLine)
+        callKindLine = TextView(this).apply { textSize = 14f; setTextColor(Color.LTGRAY); text = "" }
+        root.addView(callKindLine)
         status = TextView(this).apply { textSize = 15f; setTextColor(Color.LTGRAY); setPadding(0, 16, 0, 16); text = INTRO }
         root.addView(status)
         farTitle = TextView(this).apply { textSize = 14f; setTextColor(Color.WHITE); text = FAR_LABEL }
@@ -103,6 +111,8 @@ class FarSideVisualizerActivity : Activity() {
         startStop.text = "עצור"
         DiagStore.vizBegin()
         twoSides = false
+        choice = null
+        callKindLine.text = ""
         shizuJob = scope.launch {
             val state = CallAudioTap.shizukuStateWaiting(this@FarSideVisualizerActivity)
             showShizuku(state)
@@ -112,17 +122,23 @@ class FarSideVisualizerActivity : Activity() {
                 startFallback(); return@launch
             }
             // CONNECTED, or PERMISSION_NEEDED: binding asks Shizuku for the permission (its own dialog).
-            DiagStore.vizTry(MediaRecorder.AudioSource.VOICE_UPLINK)
-            DiagStore.vizTry(MediaRecorder.AudioSource.VOICE_DOWNLINK)
+            val picked = try { CallAudioTap.choosePlan(this@FarSideVisualizerActivity) } catch (e: Exception) { null }
+            if (picked == null) { DiagStore.vizShizukuEnd("PLAN_FAILED"); startFallback(); return@launch }
+            choice = picked
+            DiagStore.vizCall(picked.shape.callKind, picked.shape.name)
+            callKindLine.text = callKindText(picked.shape)
+            val (meSrc, farSrc) = sources(picked.shape)
+            DiagStore.vizTry(meSrc)
+            DiagStore.vizTry(farSrc)
             try {
-                session = CallAudioTap.start(this@FarSideVisualizerActivity, ShizuListener())
+                session = CallAudioTap.start(this@FarSideVisualizerActivity, ShizuListener(meSrc, farSrc), picked)
                 showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
                 DiagStore.vizPath(PATH_SHIZUKU)
                 post("מתחבר לשמע השיחה דרך Shizuku…", Color.LTGRAY)
                 if (!running.get()) session?.stop()
             } catch (e: Exception) {
-                DiagStore.vizError(MediaRecorder.AudioSource.VOICE_UPLINK, e.javaClass.simpleName)
-                DiagStore.vizError(MediaRecorder.AudioSource.VOICE_DOWNLINK, e.javaClass.simpleName)
+                DiagStore.vizError(meSrc, e.javaClass.simpleName)
+                DiagStore.vizError(farSrc, e.javaClass.simpleName)
                 DiagStore.vizShizukuEnd(if (e is SecurityException) "PERMISSION_DENIED" else "START_FAILED")
                 showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
                 startFallback()
@@ -131,7 +147,7 @@ class FarSideVisualizerActivity : Activity() {
     }
 
     /** Receives each side's frames on the pipe reader thread; reduces them to levels (other consumers get the same frame). */
-    private inner class ShizuListener : CallAudioTap.Listener {
+    private inner class ShizuListener(private val meSrc: Int, private val farSrc: Int) : CallAudioTap.Listener {
         private val meters = HashMap<Int, LevelMeter>()
         private val seen = HashSet<Int>()
 
@@ -140,7 +156,7 @@ class FarSideVisualizerActivity : Activity() {
             if (seen.add(side)) firstFrame(side)
             meters.getOrPut(side) { LevelMeter() }.feed(frame.samples, frame.clientSilenced) { rms, silenced ->
                 val db = DiagStore.db(rms)
-                val source = if (side == PcmFrames.SIDE_FAR) MediaRecorder.AudioSource.VOICE_DOWNLINK else MediaRecorder.AudioSource.VOICE_UPLINK
+                val source = if (side == PcmFrames.SIDE_FAR) farSrc else meSrc
                 DiagStore.vizSourceLevel(source, db, silenced)
                 if (side == PcmFrames.SIDE_FAR) DiagStore.vizLevel(db, silenced)
                 main.post { (if (side == PcmFrames.SIDE_FAR) meter else meMeter).push(db, silenced) }
@@ -149,12 +165,12 @@ class FarSideVisualizerActivity : Activity() {
 
         private fun firstFrame(side: Int) {
             if (side == PcmFrames.SIDE_FAR) {
-                DiagStore.vizOpened(MediaRecorder.AudioSource.VOICE_DOWNLINK)
-                DiagStore.vizChosen(MediaRecorder.AudioSource.VOICE_DOWNLINK, true)
+                DiagStore.vizOpened(farSrc)
+                DiagStore.vizChosen(farSrc, true)
                 twoSides = true
-                post("מחובר לאודיו של הצד השני ישירות (VOICE_DOWNLINK דרך Shizuku). הצד שלי: VOICE_UPLINK.", Color.GREEN)
+                post("מחובר לאודיו של הצד השני ישירות (${DiagStore.sourceLabel(farSrc)} דרך Shizuku). הצד שלי: ${DiagStore.sourceLabel(meSrc)}.", Color.GREEN)
             } else {
-                DiagStore.vizOpened(MediaRecorder.AudioSource.VOICE_UPLINK)
+                DiagStore.vizOpened(meSrc)
             }
         }
 
@@ -294,7 +310,22 @@ class FarSideVisualizerActivity : Activity() {
             CallAudioTap.ShizukuState.CONNECTED -> "מחובר"
         }
 
+        /** The detected call kind, in plain Hebrew. */
+        fun callKindText(shape: ShellPolicy.Shape): String = when (shape) {
+            ShellPolicy.Shape.UPLINK_DOWNLINK -> "סוג שיחה: שיחה רגילה"
+            ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK -> "סוג שיחה: שיחת אפליקציה (וואטסאפ וכו')"
+        }
+
+        /** (me, far side) source ids for DiagStore. */
+        fun sources(shape: ShellPolicy.Shape): Pair<Int, Int> = when (shape) {
+            ShellPolicy.Shape.UPLINK_DOWNLINK -> MediaRecorder.AudioSource.VOICE_UPLINK to MediaRecorder.AudioSource.VOICE_DOWNLINK
+            ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK -> MediaRecorder.AudioSource.VOICE_COMMUNICATION to DiagStore.SOURCE_PLAYBACK
+        }
+
         fun endText(reason: String): String = when (reason) {
+            "NOT_IN_VOIP_CALL" -> "Shizuku: אין שיחת אפליקציה פעילה, לא נפתח שמע."
+            "VOIP_CALL_ENDED" -> "שיחת האפליקציה הסתיימה. השמע נעצר."
+            "AUDIO_MODE_UNREADABLE" -> "Shizuku: לא ניתן לקרוא את מצב השמע, השמע נעצר."
             "CAPTURE_IS_SILENT" -> "Shizuku: שני המקורות שקטים כבר 25 שניות. האם יש שיחה פעילה?"
             "CAPTURE_START_FAILED" -> "Shizuku: פתיחת שמע השיחה נכשלה."
             "CAPTURE_READ_FAILED" -> "Shizuku: קריאת שמע השיחה נכשלה."

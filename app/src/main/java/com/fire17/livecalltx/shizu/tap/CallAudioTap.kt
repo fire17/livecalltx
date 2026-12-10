@@ -8,6 +8,9 @@
 // New in fire17/livecalltx, 2026-12-09: the app side of the ported capture. It replaces upstream's
 // RecordingSession/RecordingForegroundService file sink with a pipe reader. Bind, permission and binder death are
 // upstream's ShizukuConnectionManager, unchanged.
+// Modified by fire17/livecalltx, 2026-12-10 (v0.2.1, all call types): the plan is chosen like upstream: AudioModeResolver
+// .isVoipAudioModeWithRetry() (700 ms bound) -> RecordingPlanResolver.resolve(UPLINK_DOWNLINK, isVoip, playback allowed
+// = CapturePlan.AudioPlayback.isSupportedForAndroidVersion(), upstream's default). Only the FIRST failure label is kept.
 
 package com.fire17.livecalltx.shizu.tap
 
@@ -15,10 +18,14 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import com.fire17.livecalltx.shizu.IRecordingCallback
 import com.fire17.livecalltx.shizu.IShellService
+import com.fire17.livecalltx.shizu.data.recording.CapturePlan
 import com.fire17.livecalltx.shizu.data.recording.RecordingFailure
+import com.fire17.livecalltx.shizu.data.recording.RecordingPlan
 import com.fire17.livecalltx.shizu.data.recording.RecordingSource
 import com.fire17.livecalltx.shizu.integrations.shizuku.ShizukuConnectionManager
 import com.fire17.livecalltx.shizu.services.recording.RecordingPlanResolver
+import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
+import com.fire17.livecalltx.shizu.system.audio.AudioModeResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -74,6 +81,20 @@ object CallAudioTap {
         return shizukuState(ctx)
     }
 
+    /** The capture plan for the call happening now, and its shape (CELLULAR or VOIP). */
+    class Choice(val plan: RecordingPlan, val shape: ShellPolicy.Shape)
+
+    /**
+     * Upstream's selection: a VoIP audio mode (checked with upstream's 700 ms retry) and playback capture supported
+     * (Android 14+) -> the VoIP plan VOICE_COMMUNICATION (me) + AudioPlayback (far side); otherwise the cellular plan
+     * VOICE_UPLINK (me) + VOICE_DOWNLINK (far side).
+     */
+    suspend fun choosePlan(ctx: Context): Choice {
+        val isVoip = AudioModeResolver(ctx.applicationContext).isVoipAudioModeWithRetry()
+        val plan = RecordingPlanResolver.resolve(RecordingSource.UPLINK_DOWNLINK, isVoip, CapturePlan.AudioPlayback.isSupportedForAndroidVersion())
+        return Choice(plan, checkNotNull(ShellPolicy.shapeOf(plan)) { "unexpected plan shape" })
+    }
+
     interface Listener {
         /** One frame of one side, on the reader thread. Do not keep [PcmFrames.Frame.samples] past the call. */
         fun onFrame(frame: PcmFrames.Frame)
@@ -82,17 +103,17 @@ object CallAudioTap {
     }
 
     /**
-     * Binds the shell service (asking for the Shizuku permission if needed), creates the pipe and starts
-     * VOICE_UPLINK (me) + VOICE_DOWNLINK (far side) capture: upstream's UPLINK_DOWNLINK plan.
+     * Binds the shell service (asking for the Shizuku permission if needed), creates the pipe and starts the
+     * [choice] plan (see [choosePlan]): upstream's UPLINK_DOWNLINK plan, cellular or VoIP.
      * Throws on bind/permission/start refusal. Capture-start failures inside the shell arrive via [Listener.onEnded].
      */
-    suspend fun start(ctx: Context, listener: Listener): Session {
+    suspend fun start(ctx: Context, listener: Listener, choice: Choice): Session {
         val app = ctx.applicationContext
         val ended = AtomicBoolean(false)
         val endOnce: (String) -> Unit = { r -> if (ended.compareAndSet(false, true)) listener.onEnded(r) }
         val manager = ShizukuConnectionManager(app) { endOnce(END_BINDER_DIED) }
         val service = manager.getShellService()
-        val plan = RecordingPlanResolver.resolve(RecordingSource.UPLINK_DOWNLINK)
+        val plan = choice.plan
         val pipe = ParcelFileDescriptor.createPipe()
         val session = Session(manager, service, pipe[0], endOnce)
         try {
@@ -118,7 +139,7 @@ object CallAudioTap {
         @Volatile private var failure: String? = null
 
         internal val callback = object : IRecordingCallback.Stub() {
-            override fun onRecordingFailure(error: RecordingFailure) { failure = error.name }
+            override fun onRecordingFailure(error: RecordingFailure) { if (failure == null) failure = error.name }
         }
 
         internal fun startReader(listener: Listener) {
