@@ -197,7 +197,7 @@ class ShizuPortTest {
     // ---------------- local only ----------------
 
     @Test fun portWritesNothingAndSendsNothing() {
-        assertFalse(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED)
+        assertTrue(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) // v0.3.1: audio leaves only via TranscriberWiring -> pinned route
         val forbidden = listOf("java.net", "Socket", "HttpURLConnection", "okhttp", "com.fire17.livecalltx.stt", "openFileOutput",
             "FileWriter", "File(", "MediaMuxer", "MediaCodec", "android.util.Log", "getExternal")
         val files = shizu.walkTopDown().filter { it.extension == "kt" }.toList()

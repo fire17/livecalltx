@@ -34,6 +34,7 @@ object DeviceFacts {
             else audio.isSpeakerphoneOn // deprecated on 31+, only read below 31
         }.getOrDefault(false)
         return LinkStatus.Facts(vn, vc, granted(ctx, Manifest.permission.RECORD_AUDIO), phone, CallAccessibilityService.bound,
-            state, speaker, if (linkStartedAt > 0) System.currentTimeMillis() - linkStartedAt else 0L)
+            state, speaker, if (linkStartedAt > 0) System.currentTimeMillis() - linkStartedAt else 0L,
+            apiplanKeyPresent = com.fire17.livecalltx.keyoffer.KeyPresence.present(ctx))
     }
 }

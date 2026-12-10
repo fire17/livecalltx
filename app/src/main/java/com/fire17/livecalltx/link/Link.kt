@@ -17,7 +17,9 @@ import org.json.JSONObject
  * stable id; the person's ONE genie dials it.
  *
  * Frames: 4-byte big-endian length + payload. Replies: type byte 0 (json) + body.
- * Verbs: ping, status, recent. Nothing else: no control, no file push, no updater, no unbind.
+ * Verbs: ping, status, recent, device_key (read-only) + key_offer/key_status (v0.3.1: a SEALED envelope v1 the
+ * person accepts on the phone; no raw key crosses the link).
+ * No control, no file push, no updater, no unbind.
  * Every reply is built by [LinkStatus] from numbers and fixed labels only.
  */
 object Link {
@@ -133,12 +135,17 @@ object Link {
         }
     }
 
-    /** READ-ONLY verb table. Adding a verb here is a reviewed source change (GenieLinkBoundaryTest pins this set). */
+    /** Verb table. Adding a verb here is a reviewed source change (GenieLinkForbiddenFieldTest pins this set).
+     * ping/status/recent/device_key are read-only. v0.3.1 (MIND-approved): key_offer/key_status, the ONE write path: a
+     * sealed envelope v1, verified first, then accepted by the person in a dialog (keyoffer/KeyOffer.kt). */
     private fun run(ctx: Context, cmd: JSONObject): JSONObject = try {
         when (cmd.optString("cmd")) {
             "ping" -> DeviceFacts.version(ctx).let { LinkStatus.ping(it.first, it.second, Binding.genie(ctx)) }
             "status" -> LinkStatus.status(DeviceFacts.read(ctx, startedAt))
             "recent" -> LinkStatus.recent(com.fire17.livecalltx.diag.DiagStore.snapshot())
+            "device_key" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).deviceKey()
+            "key_offer" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).offer(cmd)
+            "key_status" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).status()
             else -> LinkStatus.unknownCommand()
         }
     } catch (t: Throwable) {

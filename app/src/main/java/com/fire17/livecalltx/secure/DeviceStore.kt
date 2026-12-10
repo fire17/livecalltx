@@ -41,6 +41,8 @@ class DeviceStore(context: Context) : KeyStorePort() {
         check(prefs.edit().putString(name, blob).commit()) { "Device storage unavailable" }
     }
     override fun key(): Secret? = synchronized(lock) { read("key")?.let { runCatching { Secret.of(it) }.getOrNull() } }
+    /** v0.3.1: presence only (the key is decrypted and dropped here; only the boolean leaves). */
+    fun hasKeyStored(): Boolean = key() != null
     override fun saveKey(key: Secret) = synchronized(lock) { key.useValue { write("key", it) } }
     override fun clearKey() = synchronized(lock) { check(prefs.edit().remove("key").commit()) { "Device storage unavailable" } }
     fun config(): JSONObject = synchronized(lock) { runCatching { JSONObject(read("config") ?: "{}") }.getOrDefault(JSONObject()) }

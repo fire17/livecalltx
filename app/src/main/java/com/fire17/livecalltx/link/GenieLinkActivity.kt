@@ -25,6 +25,7 @@ class GenieLinkActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) // the pairing code is not for screenshots/recents
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24) }
         setContentView(ScrollView(this).apply { addView(root) })

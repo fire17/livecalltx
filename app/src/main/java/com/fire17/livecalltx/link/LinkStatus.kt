@@ -15,7 +15,11 @@ import org.json.JSONObject
  */
 object LinkStatus {
     const val APP = "livecalltx"
-    val VERBS = listOf("ping", "status", "recent")
+    val VERBS = listOf("ping", "status", "recent", "device_key", "key_offer", "key_status")
+    /** The read-only status verbs: every reply of these is built here from numbers and fixed labels only. */
+    val READ_VERBS = listOf("ping", "status", "recent")
+    /** device_key: PUBLIC key material only (SPKI, its hash, a request id). key_offer/key_status: KeyOffer. */
+    val KEY_VERBS = listOf("device_key", "key_offer", "key_status")
     private val VERSION = Regex("""^\d{1,3}\.\d{1,3}\.\d{1,3}$""")
     private val GENIE_ID = Regex("""^agent:[A-Za-z0-9._-]{1,72}$""")
 
@@ -25,6 +29,8 @@ object LinkStatus {
         val recordAudio: Boolean, val readPhoneState: Boolean, val accessibilityBound: Boolean,
         /** TelephonyManager.CALL_STATE_* (0/1/2) or null when unreadable. Never the number. */
         val callState: Int?, val speakerphoneOn: Boolean, val linkUptimeMs: Long,
+        /** v0.3.1: whether an APIPlan key is stored on the device. A boolean ONLY: never the key, length, prefix or host. */
+        val apiplanKeyPresent: Boolean = false,
     )
 
     private fun version(v: String) = if (VERSION.matches(v)) v else "unknown"
@@ -40,11 +46,11 @@ object LinkStatus {
 
     fun hello(versionName: String, versionCode: Long, genieId: String?): JSONObject = JSONObject()
         .put("ok", true).put("app", APP).put("version", version(versionName)).put("versionCode", versionCode)
-        .put("genie", genie(genieId)).put("read_only", true).put("verbs", JSONArray(VERBS))
+        .put("genie", genie(genieId)).put("read_only", false).put("verbs", JSONArray(VERBS))
 
     fun ping(versionName: String, versionCode: Long, genieId: String?): JSONObject = JSONObject()
         .put("ok", true).put("app", APP).put("version", version(versionName)).put("versionCode", versionCode)
-        .put("genie", genie(genieId)).put("read_only", true)
+        .put("genie", genie(genieId)).put("read_only", false)
 
     fun status(f: Facts): JSONObject = JSONObject()
         .put("ok", true).put("app", APP).put("version", version(f.versionName)).put("versionCode", f.versionCode)
@@ -54,6 +60,7 @@ object LinkStatus {
         .put("call_state", callStateLabel(f.callState))
         .put("speakerphone_on", f.speakerphoneOn)
         .put("link_uptime_s", (f.linkUptimeMs / 1000).coerceAtLeast(0))
+        .put("apiplan_key_present", f.apiplanKeyPresent)
 
     fun recent(s: DiagStore.Snapshot): JSONObject = JSONObject()
         .put("ok", true).put("app", APP)
@@ -73,6 +80,7 @@ object LinkStatus {
         // v0.2.0 Shizuku capture: path, Shizuku state, end reason (fixed labels) and each source's own numbers.
         .put("path", str(v.path)).put("shizuku_state", str(v.shizukuState)).put("shizuku_end", str(v.shizukuEnd))
         .put("call_kind", str(v.callKind)).put("plan_shape", str(v.planShape))
+        .put("owner", str(v.owner)).put("viewer", str(v.viewer)).put("end_reason", str(v.endReason))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

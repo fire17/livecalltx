@@ -54,6 +54,7 @@ object DiagStore {
         val blocks: Long, val silencedBlocks: Long, val maxDb: Double?, val avgDb: Double?, val levelStride: Int, val levelsDb: List<Double>,
         val path: String? = null, val shizukuState: String? = null, val shizukuEnd: String? = null,
         val perSource: List<VizSource> = emptyList(), val callKind: String? = null, val planShape: String? = null,
+        val owner: String? = null, val viewer: String? = null, val endReason: String? = null,
     )
 
     /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
@@ -84,6 +85,9 @@ object DiagStore {
     private var vizShizukuState: String? = null
     private var vizShizukuEnd: String? = null
     private var vizCallKindLabel: String? = null
+    private var vizOwnerLabel: String? = null
+    private var vizEndReasonLabel: String? = null
+    private var vizViewerLabel: String? = null
     private var vizPlanShapeLabel: String? = null
 
     private var vizStarted = 0L
@@ -104,7 +108,7 @@ object DiagStore {
     @Synchronized fun vizBegin(now: Long = System.currentTimeMillis()) {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
-        vizCallKindLabel = null; vizPlanShapeLabel = null
+        vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -122,6 +126,11 @@ object DiagStore {
     @Synchronized fun vizShizuku(state: String) { vizShizukuState = fixedLabel(state) }
     /** v0.2.0: why the Shizuku session ended (a RecordingFailure name or a fixed end label). */
     @Synchronized fun vizShizukuEnd(reason: String) { vizShizukuEnd = fixedLabel(reason) }
+    /** v0.3.1: who owns the one capture session (WATCHER / VISUALIZER), and whether a viewer attached (VIEWER_ATTACHED). */
+    @Synchronized fun vizOwner(owner: String) { vizOwnerLabel = fixedLabel(owner) }
+    @Synchronized fun vizViewer(state: String) { vizViewerLabel = fixedLabel(state) }
+    /** v0.3.1: why the call session ended (CALL_ENDED, STOP_TAP, NOT_THIS_CALL, VIEWER_PAUSE, BINDER_DIED, ...). */
+    @Synchronized fun vizEndReason(reason: String) { vizEndReasonLabel = fixedLabel(reason) }
     /** v0.2.1: CELLULAR or VOIP, and the plan shape (UPLINK_DOWNLINK / VOICE_COMMUNICATION_PLAYBACK). Fixed labels. */
     @Synchronized fun vizCall(kind: String, shape: String) { vizCallKindLabel = fixedLabel(kind); vizPlanShapeLabel = fixedLabel(shape) }
     /** v0.2.0: one 50 ms block level of ONE source. At most 4 sources are tracked. */
@@ -184,7 +193,7 @@ object DiagStore {
                 if (vizBlocks > 0) round1(vizMax) else null, if (vizBlocks > 0) round1(vizDbSum / vizBlocks) else null,
                 stride, (levels + partial).takeLast(MAX_LEVELS),
                 vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) },
-                vizCallKindLabel, vizPlanShapeLabel)
+                vizCallKindLabel, vizPlanShapeLabel, vizOwnerLabel, vizViewerLabel, vizEndReasonLabel)
         }
         return Snapshot(viz, lastCalibration)
     }

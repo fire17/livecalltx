@@ -11,7 +11,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
-import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -24,8 +23,6 @@ import com.fire17.livecalltx.diag.DiagStore
 import com.fire17.livecalltx.secure.DeviceStore
 import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
 import com.fire17.livecalltx.shizu.tap.CallAudioTap
-import com.fire17.livecalltx.shizu.tap.LevelMeter
-import com.fire17.livecalltx.shizu.tap.PcmFrames
 import com.fire17.livecalltx.stt.ApiPlanRoute
 import com.fire17.livecalltx.stt.Endpoint
 import com.fire17.livecalltx.stt.LiveTranscription
@@ -52,7 +49,7 @@ class CallWatchService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val machine = CallStateMachine()
-    private var session: CallAudioTap.Session? = null
+    private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
     private val core = CallSessionCore { newTranscription() }
@@ -70,7 +67,11 @@ class CallWatchService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            STOP_CALL -> { endCall(byStop = true); return START_STICKY }
+            STOP_CALL -> { endCall(byStop = true, reason = "STOP_TAP"); return START_STICKY }
+            NOT_THIS_CALL -> { endCall(byStop = true, reason = "NOT_THIS_CALL"); return START_STICKY }
+            // v0.3.1: READ_PHONE_STATE granted while running: register the callback in place. v0.3.0 restarted the
+            // whole service here (stopService + start), and its onDestroy STOPPED a capture already running in a call.
+            PHONE_GRANTED -> { registerTelephony(); return START_STICKY }
             STOP_WATCH -> { AutoStart.setEnabled(this, false); stopSelf(); return START_NOT_STICKY }
         }
         if (!AutoStart.enabled(this)) { stopSelf(); return START_NOT_STICKY }
@@ -85,46 +86,48 @@ class CallWatchService : Service() {
             val l = AudioManager.OnModeChangedListener { mode -> main.post { onMode(mode) } }
             modeListener = l
             am.addOnModeChangedListener(Executor { it.run() }, l)
-            if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
-                val cb = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
-                    override fun onCallStateChanged(state: Int) { main.post { onCell(state) } }
-                }
-                telephonyCallback = cb
-                runCatching { getSystemService(TelephonyManager::class.java).registerTelephonyCallback(Executor { it.run() }, cb) }
-            }
+            registerTelephony()
         }
         onMode(am.mode)
     }
 
-    private fun onCell(state: Int) = act(machine.onEvent(CallEvent.Cellular(when (state) {
+    private fun registerTelephony() {
+        if (telephonyCallback != null || Build.VERSION.SDK_INT < 31) return
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return
+        val cb = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
+            override fun onCallStateChanged(state: Int) { main.post { onCell(state) } }
+        }
+        if (runCatching { getSystemService(TelephonyManager::class.java).registerTelephonyCallback(Executor { it.run() }, cb) }.isSuccess) {
+            telephonyCallback = cb; signals.hasTelephony = true
+        }
+    }
+
+    private fun onCell(state: Int) = act(signals.telephony(when (state) {
         TelephonyManager.CALL_STATE_OFFHOOK -> CellState.OFFHOOK
         TelephonyManager.CALL_STATE_RINGING -> CellState.RINGING
         else -> CellState.IDLE
-    }), SystemClock.elapsedRealtime()))
+    }, SystemClock.elapsedRealtime()))
 
     private var lastMode = Int.MIN_VALUE
     private fun onMode(mode: Int) {
         if (mode == lastMode) return
         lastMode = mode
-        val now = SystemClock.elapsedRealtime()
-        act(machine.onEvent(CallEvent.AudioMode(ModeMap.isVoip(mode)), now))
-        // Without READ_PHONE_STATE the audio mode also reports cellular calls (MODE_IN_CALL).
-        if (telephonyCallback == null) act(machine.onEvent(CallEvent.Cellular(ModeMap.cellOf(mode)), now))
+        act(signals.mode(mode, SystemClock.elapsedRealtime()))
     }
 
     /** Debounce timers + the pre-API-31 mode poll. */
     private val tick = object : Runnable {
         override fun run() {
             if (Build.VERSION.SDK_INT < 31) onMode(getSystemService(AudioManager::class.java).mode)
-            act(machine.onEvent(CallEvent.Tick, SystemClock.elapsedRealtime()))
-            main.postDelayed(this, if (machine.needsTick || Build.VERSION.SDK_INT < 31) 500 else 5_000)
+            act(signals.tick(SystemClock.elapsedRealtime()))
+            main.postDelayed(this, if (signals.needsTick || Build.VERSION.SDK_INT < 31) 500 else 5_000)
         }
     }
 
-    private fun act(actions: List<CallAction>) = actions.forEach { a ->
+    private fun act(out: CallSignals.Out) = out.actions.forEach { a ->
         when (a) {
             is CallAction.Start -> startCall(a.kind)
-            is CallAction.Stop -> endCall(byStop = false)
+            is CallAction.Stop -> endCall(byStop = false, reason = out.stopReason ?: "CALL_ENDED")
             is CallAction.Relabel -> CallScreenState.kind(CallScreenState.Kind.VOIP)
         }
     }
@@ -136,24 +139,20 @@ class CallWatchService : Service() {
         inCall = true
         core.callStarted(if (kind == SourceKind.VOIP) CallScreenState.Kind.VOIP else CallScreenState.Kind.CELLULAR)
         goForeground(inCall = true)
-        DiagStore.vizBegin()
-        DiagStore.vizPath("AUTO_START")
         scope.launch {
             val state = CallAudioTap.shizukuStateWaiting(this@CallWatchService)
-            DiagStore.vizShizuku(state.name)
             if (state != CallAudioTap.ShizukuState.CONNECTED) {
+                DiagStore.vizBegin(); DiagStore.vizOwner(CaptureHub.Owner.WATCHER.name); DiagStore.vizShizuku(state.name)
                 CallScreenState.status("Shizuku: לא מחובר. פתח את הוויזואלייזר פעם אחת כדי לאשר.")
                 return@launch
             }
+            if (!inCall) return@launch
             try {
-                val choice = CallAudioTap.choosePlan(this@CallWatchService)
-                if (!inCall) return@launch
-                CallScreenState.kind(if (choice.shape == ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK) CallScreenState.Kind.VOIP else CallScreenState.Kind.CELLULAR)
-                DiagStore.vizCall(choice.shape.callKind, choice.shape.name)
-                session = CallAudioTap.start(this@CallWatchService, Listener(choice.shape), choice)
-                if (!inCall) session?.stop()
+                // v0.3.1: the ONE capture owner. Starts the session, or adopts the one the visualizer already runs.
+                CaptureHub.startOrAttach(CaptureHub.Owner.WATCHER, state.name, viewer, CaptureHub.AndroidStarter(this@CallWatchService))
+                CaptureHub.liveShape?.let { CallScreenState.kind(if (it == ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK) CallScreenState.Kind.VOIP else CallScreenState.Kind.CELLULAR) }
+                if (!inCall) CaptureHub.stop(CaptureHub.Owner.WATCHER)
             } catch (e: Exception) {
-                DiagStore.vizShizukuEnd("START_FAILED")
                 CallScreenState.status("פתיחת שמע השיחה נכשלה.")
                 machine.recorderFailed()
                 core.captureEnded("START_FAILED")
@@ -161,27 +160,21 @@ class CallWatchService : Service() {
         }
     }
 
-    private inner class Listener(shape: ShellPolicy.Shape) : CallAudioTap.Listener {
-        private val meSrc = if (shape == ShellPolicy.Shape.UPLINK_DOWNLINK) MediaRecorder.AudioSource.VOICE_UPLINK else MediaRecorder.AudioSource.VOICE_COMMUNICATION
-        private val farSrc = if (shape == ShellPolicy.Shape.UPLINK_DOWNLINK) MediaRecorder.AudioSource.VOICE_DOWNLINK else DiagStore.SOURCE_PLAYBACK
-        private val meters = HashMap<Int, LevelMeter>()
-        override fun onFrame(frame: PcmFrames.Frame) {
-            meters.getOrPut(frame.side) { LevelMeter() }.feed(frame.samples, frame.clientSilenced) { rms, silenced ->
-                val db = DiagStore.db(rms)
-                DiagStore.vizSourceLevel(if (frame.side == PcmFrames.SIDE_FAR) farSrc else meSrc, db, silenced)
-                main.post { CallScreenState.level(frame.side, db) }
-            }
-        }
+    /** The watcher's own view of the one session: levels to the call screen, end -> end of this call. */
+    private val viewer = object : CaptureHub.Viewer {
+        override fun onLevel(side: Int, db: Double, silenced: Boolean) { main.post { CallScreenState.level(side, db) } }
         override fun onEnded(reason: String) {
-            DiagStore.vizShizukuEnd(reason); DiagStore.vizEnd()
-            main.post { session = null; if (inCall) { core.captureEnded(reason); endCall(byStop = false, alreadyEnded = true) } }
+            // The shell side ended the session by itself (binder died, VoIP call ended, capture failure, silence...).
+            main.post { if (inCall) { core.captureEnded(reason); endCall(byStop = false, reason = reason, alreadyEnded = true) } }
         }
     }
 
-    private fun endCall(byStop: Boolean, alreadyEnded: Boolean = false) {
+    /** Every session end records ONE fixed reason label (DiagStore end_reason), so a readback says why. */
+    private fun endCall(byStop: Boolean, reason: String, alreadyEnded: Boolean = false) {
         if (!inCall) return
         inCall = false
-        session?.stop(); session = null
+        DiagStore.vizEndReason(reason)
+        CaptureHub.detach(viewer); CaptureHub.stop(null)
         if (!alreadyEnded) { if (byStop) core.stopped() else core.callEnded() }
         if (byStop) machine.recorderFailed() // no restart until this call is over
         goForeground(inCall = false)
@@ -207,7 +200,8 @@ class CallWatchService : Service() {
             val stop = PendingIntent.getService(this, 1, Intent(this, CallWatchService::class.java).setAction(STOP_CALL), PendingIntent.FLAG_IMMUTABLE)
             b.setContentTitle("LiveCallTX — שיחה פעילה").setContentText(CallScreenState.notice())
                 .addAction(Notification.Action.Builder(null, "עצור", stop).build())
-                .addAction(Notification.Action.Builder(null, "לא בשיחה הזו", stop).build())
+                .addAction(Notification.Action.Builder(null, "לא בשיחה הזו",
+                    PendingIntent.getService(this, 3, Intent(this, CallWatchService::class.java).setAction(NOT_THIS_CALL), PendingIntent.FLAG_IMMUTABLE)).build())
         } else {
             val off = PendingIntent.getService(this, 2, Intent(this, CallWatchService::class.java).setAction(STOP_WATCH), PendingIntent.FLAG_IMMUTABLE)
             b.setContentTitle("LiveCallTX — מוכן לשיחה הבאה").setContentText("יופעל לבד בשיחה. ${CallScreenState.notice()}.")
@@ -226,7 +220,7 @@ class CallWatchService : Service() {
     }
 
     override fun onDestroy() {
-        endCall(byStop = true)
+        endCall(byStop = true, reason = "SERVICE_DESTROYED")
         core.stopped() // safety: closes any transcription and wipes the screen even if no call was marked active
         main.removeCallbacksAndMessages(null)
         modeListener?.let { runCatching { getSystemService(AudioManager::class.java).removeOnModeChangedListener(it) } }
@@ -240,6 +234,8 @@ class CallWatchService : Service() {
         private const val ID = 21
         const val STOP_CALL = "com.fire17.livecalltx.call.STOP_CALL"
         const val STOP_WATCH = "com.fire17.livecalltx.call.STOP_WATCH"
+        const val NOT_THIS_CALL = "com.fire17.livecalltx.call.NOT_THIS_CALL"
+        const val PHONE_GRANTED = "com.fire17.livecalltx.call.PHONE_GRANTED"
 
         /** Starts the watcher if auto-start is on (app open, boot, update). Never throws. */
         fun start(ctx: Context) {

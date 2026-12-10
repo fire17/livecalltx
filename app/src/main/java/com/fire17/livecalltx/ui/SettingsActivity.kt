@@ -28,6 +28,7 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         store = DeviceStore(this)
         val cfg = store.config()

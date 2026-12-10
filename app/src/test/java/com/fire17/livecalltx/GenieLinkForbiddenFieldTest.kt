@@ -99,11 +99,17 @@ class GenieLinkForbiddenFieldTest {
         val r = allReplies()
         assertEquals(setOf("ok", "app", "version", "versionCode", "genie", "read_only", "verbs"), r[0].keyNames())
         assertEquals("livecalltx", r[0].getString("app"))
-        assertEquals(listOf("ping", "status", "recent"), LinkStatus.VERBS)
+        // v0.3.1 explicit allow-list: three read-only status verbs, device_key (PUBLIC key material only), and the
+        // sealed key_offer/key_status (keyoffer/KeyOffer.kt, KeyOfferTest).
+        assertEquals(listOf("ping", "status", "recent"), LinkStatus.READ_VERBS)
+        assertEquals(listOf("device_key", "key_offer", "key_status"), LinkStatus.KEY_VERBS)
+        assertEquals(LinkStatus.READ_VERBS + LinkStatus.KEY_VERBS, LinkStatus.VERBS)
         assertEquals(JSONObject.NULL, r[2].get("genie")) // sentinel-bearing genie id is dropped, not echoed
         val st = r[4]
         assertEquals(setOf("ok", "app", "version", "versionCode", "gates", "permissions", "accessibility_bound",
-            "call_state", "speakerphone_on", "link_uptime_s"), st.keyNames())
+            "call_state", "speakerphone_on", "link_uptime_s", "apiplan_key_present"), st.keyNames())
+        // v0.3.1: a boolean ONLY (never the key, its length, prefix or host).
+        assertTrue(st.get("apiplan_key_present") is Boolean)
         assertEquals("unknown", st.getString("version"))
         assertEquals("OFFHOOK", st.getString("call_state"))
         assertEquals("UNKNOWN", r[5].getString("call_state"))
@@ -144,7 +150,7 @@ class GenieLinkForbiddenFieldTest {
         val link = File(main, "link/Link.kt").readText()
         assertTrue(link.contains("\"livecalltx/1\""))
         val verbs = Regex(""""([a-z_]+)" ->""").findAll(link).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("ping", "status", "recent"), verbs)
+        assertEquals(setOf("ping", "status", "recent", "device_key", "key_offer", "key_status"), verbs)
         linkSources().forEach { f ->
             val s = f.readText()
             Regex("""Log\.[a-z]\([^\n]*""").findAll(s).forEach { m ->

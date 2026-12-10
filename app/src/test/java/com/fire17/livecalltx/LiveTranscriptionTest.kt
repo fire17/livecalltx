@@ -76,27 +76,37 @@ class LiveTranscriptionTest {
     // ---------------- gate off: no socket ----------------
 
     @Test fun gateOffOpensNoSocket() {
-        assertFalse(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED)
+        // v0.3.1: the production gate is ON (owner AC95ACF5, MIND 4f6ed956); "gate off => no socket" is still proven
+        // with the gate injected off, through the same classes.
+        assertTrue(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED)
         val factoryCalls = AtomicInteger()
-        val lt = LiveTranscription { _, _, _ -> factoryCalls.incrementAndGet(); null } // the PRODUCTION gate
+        val lt = LiveTranscription(gate = { false }) { _, _, _ -> factoryCalls.incrementAndGet(); null }
         assertFalse(lt.open(callActive = true) { _, _ -> })
         assertEquals(0, factoryCalls.get())
         // The transcriber itself refuses too, before any dial.
         val dialer = FakeDialer(); val ended = AtomicBoolean(false); val states = Collections.synchronizedList(ArrayList<String>())
-        RealtimeTranscriber(URL, "fixture-not-a-real-key", {}, { states += it }, { ended.set(true) }, dialer).start()
+        RealtimeTranscriber(URL, "fixture-not-a-real-key", {}, { states += it }, { ended.set(true) }, dialer, gate = { false }).start()
         assertEquals(0, dialer.dials.get()); assertTrue(ended.get()); assertEquals(listOf("socket:blocked_offline_release"), states.toList())
-        // A whole call with the gate off: frames reach the wiring point and stop there.
-        val core = CallSessionCore { LiveTranscription { _, _, _ -> factoryCalls.incrementAndGet(); null } }
+        // A whole call with the gate off: nothing is wired, the bubbles show the placeholder.
+        val core = CallSessionCore { LiveTranscription(gate = { false }) { _, _, _ -> factoryCalls.incrementAndGet(); null } }
         core.callStarted(CallScreenState.Kind.CELLULAR)
         assertNull(TranscriberWiring.sink)
-        val before = TranscriberWiring.droppedWhileGated.get()
-        TranscriberWiring.route(PcmFrames.SIDE_FAR, ShortArray(320))
-        assertEquals(before + 1, TranscriberWiring.droppedWhileGated.get())
         assertEquals(0, factoryCalls.get())
-        val snap = JSONObject(CallScreenState.snapshot())
+        val snap = JSONObject(CallScreenState.snapshot(gateOn = false))
         assertEquals(CallScreenState.PLACEHOLDER, snap.getJSONObject("far").getString("placeholder"))
         assertEquals(CallScreenState.PLACEHOLDER, snap.getJSONObject("me").getString("placeholder"))
         assertEquals("התמלול כבוי", snap.getString("notice"))
+        core.callEnded()
+    }
+
+    @Test fun gateOnButNoKeyOpensNoSocket() {
+        // Production gate, no stored key: the factory yields nothing, so no socket and a plain status line.
+        val dialer = FakeDialer()
+        val core = CallSessionCore { LiveTranscription { _, _, _ -> null } }
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        assertNull(TranscriberWiring.sink); assertEquals(0, dialer.dials.get())
+        assertEquals("התמלול לא פעיל: אין מפתח APIPlan במכשיר", JSONObject(CallScreenState.snapshot()).getString("status"))
+        TranscriberWiring.route(PcmFrames.SIDE_FAR, ShortArray(320)) // no sink: dropped
         core.callEnded()
     }
 
@@ -203,7 +213,7 @@ class LiveTranscriptionTest {
         assertEquals("שלום", snap.getJSONObject("me").getJSONArray("turns").getJSONObject(0).getString("text"))
         assertEquals("היי", snap.getJSONObject("far").getJSONArray("turns").getJSONObject(0).getString("text"))
         assertEquals("אני", snap.getJSONObject("me").getString("label")); assertEquals("הצד השני", snap.getJSONObject("far").getString("label"))
-        assertEquals("מתמלל עכשיו – ספר לצד השני", snap.getString("notice"))
+        assertEquals("מתמלל", snap.getString("notice"))
         core.callEnded()
         assertEquals(0, CallScreenState.turnCount()) // wiped when the call ends
     }
@@ -257,7 +267,9 @@ class LiveTranscriptionTest {
     // ---------------- consent, never-list, auto-start boundaries ----------------
 
     @Test fun consentNoticeAndStopAreAlwaysVisible() {
-        assertEquals("מתמלל עכשיו – ספר לצד השני", CallScreenState.notice(gateOn = true))
+        // v0.3.1 requirement change ordered by the owner (AC95ACF5: no disclaimers): a small plain "מתמלל" chip while
+        // live; Stop stays always visible.
+        assertEquals("מתמלל", CallScreenState.notice(gateOn = true))
         assertEquals("התמלול כבוי", CallScreenState.notice(gateOn = false))
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val svc = File(main, "call/CallWatchService.kt").readText()
@@ -292,13 +304,14 @@ class LiveTranscriptionTest {
     @Test fun notThisCallButtonAndGlobalSwitchAreWired() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val act = File(main, "call/CallScreenActivity.kt").readText()
-        assertTrue(act.contains("text = \"לא בשיחה הזו\"; setOnClickListener { stopThisCall() }"))
-        assertTrue(act.contains("text = \"עצור\"; setOnClickListener { stopThisCall() }"))
-        assertEquals(1, Regex("setAction\\(CallWatchService.STOP_CALL\\)").findAll(act).count()) // one Stop intent, two buttons
+        assertTrue(act.contains("text = \"לא בשיחה הזו\"; setOnClickListener { stopThisCall(CallWatchService.NOT_THIS_CALL) }"))
+        assertTrue(act.contains("text = \"עצור\"; setOnClickListener { stopThisCall(CallWatchService.STOP_CALL) }"))
+        assertEquals(1, Regex("Intent\\(").findAll(act).count()) // one stop intent builder, two buttons
         val svc = File(main, "call/CallWatchService.kt").readText()
-        assertTrue(svc.contains("STOP_CALL -> { endCall(byStop = true); return START_STICKY }"))
+        assertTrue(svc.contains("STOP_CALL -> { endCall(byStop = true, reason = \"STOP_TAP\"); return START_STICKY }"))
+        assertTrue(svc.contains("NOT_THIS_CALL -> { endCall(byStop = true, reason = \"NOT_THIS_CALL\"); return START_STICKY }"))
         assertTrue(svc.contains("if (byStop) machine.recorderFailed()"))
-        assertTrue(svc.contains("Notification.Action.Builder(null, \"לא בשיחה הזו\", stop)"))
+        assertTrue(svc.contains("Notification.Action.Builder(null, \"לא בשיחה הזו\","))
         // The global switch can be turned back on from the app.
         val mainAct = File(main, "ui/MainActivity.kt").readText()
         assertTrue(mainAct.contains("AutoStart.setEnabled(this@MainActivity, !on)"))

@@ -62,7 +62,7 @@ jobs:
             echo 'Forbidden permission: CAPTURE_AUDIO_OUTPUT'; exit 1
           fi
           gate=app/src/main/java/com/fire17/livecalltx/ReleaseGate.kt
-          grep -Fq 'const val REAL_AUDIO_NETWORK_ENABLED = false' "$gate"
+          grep -Fq 'const val REAL_AUDIO_NETWORK_ENABLED = true' "$gate"
           grep -Fq 'const val ENROLLMENT_ENABLED = false' "$gate"
           short="${GITHUB_SHA:0:8}"
           name="livecalltx-0.3.1-$short.apk"
@@ -75,7 +75,7 @@ jobs:
             printf 'run=%s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
             printf 'package=com.fire17.livecalltx\nversion_name=0.3.1\nversion_code=12\n'
             printf 'signer_sha256=%s\n' "$actual"
-            printf 'real_audio_network=false\nenrollment=false\n'
+            printf 'real_audio_network=true\nenrollment=false\n'
             printf 'device_install=NOT_TESTED\nreal_call_transcription=NOT_PROVEN\n'
             cat "$dest/$name.sha256"
           } > "$dest/BUILD-EVIDENCE.txt"

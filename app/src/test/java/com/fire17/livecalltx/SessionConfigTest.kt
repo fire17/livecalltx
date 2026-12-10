@@ -28,7 +28,7 @@ class SessionConfigTest {
         assertEquals("custom", SessionConfig.transcriptionOnly("custom").getJSONObject("session").getJSONObject("audio")
             .getJSONObject("input").getJSONObject("transcription").getString("model"))
     }
-    @Test fun firstReleaseCannotEnrollOrStream() {
-        assertFalse(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED)
+    @Test fun gatesAreTheApprovedValues() { // v0.3.1: real audio on (owner AC95ACF5, MIND 4f6ed956); enrollment stays off
+        assertTrue(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED)
     }
 }

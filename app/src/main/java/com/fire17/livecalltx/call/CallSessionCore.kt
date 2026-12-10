@@ -23,6 +23,7 @@ class CallSessionCore(private val newTranscription: () -> LiveTranscription) {
             if (transcription === lt && e is TranscriptEvent.Turn) CallScreenState.turn(side, e)
         }
         TranscriberWiring.sink = if (opened) ({ side: Int, samples: ShortArray -> lt.append(side, samples) }) else null
+        if (!opened && lt.gateOn) CallScreenState.status("התמלול לא פעיל: אין מפתח APIPlan במכשיר")
     }
 
     /** The shell capture ended. A VoIP call ending is a normal end; anything else but our own Stop is a crash. */

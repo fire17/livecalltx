@@ -21,10 +21,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.diag.DiagStore
+import com.fire17.livecalltx.call.CaptureHub
 import com.fire17.livecalltx.shizu.Attribution
 import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
 import com.fire17.livecalltx.shizu.tap.CallAudioTap
-import com.fire17.livecalltx.shizu.tap.LevelMeter
 import com.fire17.livecalltx.shizu.tap.PcmFrames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,11 +53,10 @@ class FarSideVisualizerActivity : Activity() {
     private val running = AtomicBoolean(false)
     private var worker: Thread? = null
     private var shizuJob: Job? = null
-    @Volatile private var session: CallAudioTap.Session? = null
+    /** True when this screen started the one capture session (no call watcher session was live). */
+    @Volatile private var ownsSession = false
     /** True while the Shizuku path delivers DOWNLINK frames: both meters (far side + me) are shown. */
     @Volatile private var twoSides = false
-    /** The kind of call detected for the running Shizuku session (null before detection / app path). */
-    @Volatile private var choice: CallAudioTap.Choice? = null
     private lateinit var meter: LevelView
     private lateinit var meMeter: LevelView
     private lateinit var farTitle: TextView
@@ -69,6 +68,7 @@ class FarSideVisualizerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK); setPadding(24, 32, 24, 24) }
         root.addView(TextView(this).apply { text = "ויזואלייזר — הצד השני"; textSize = 22f; setTextColor(Color.WHITE) })
@@ -109,84 +109,60 @@ class FarSideVisualizerActivity : Activity() {
         if (!ReleaseGate.LOCAL_CALIBRATION_ENABLED) return
         if (!running.compareAndSet(false, true)) return
         startStop.text = "עצור"
-        DiagStore.vizBegin()
+        if (!CaptureHub.isLive) DiagStore.vizBegin() // never wipe the numbers of the watcher's running session
         twoSides = false
-        choice = null
         callKindLine.text = ""
         shizuJob = scope.launch {
             val state = CallAudioTap.shizukuStateWaiting(this@FarSideVisualizerActivity)
             showShizuku(state)
-            DiagStore.vizShizuku(state.name)
             if (!running.get()) return@launch
+            // The yellow app path is ONLY for "Shizuku not installed / not running".
             if (state == CallAudioTap.ShizukuState.NOT_INSTALLED || state == CallAudioTap.ShizukuState.NOT_RUNNING) {
-                startFallback(); return@launch
+                DiagStore.vizShizuku(state.name); startFallback(); return@launch
             }
-            // CONNECTED, or PERMISSION_NEEDED: binding asks Shizuku for the permission (its own dialog).
-            val picked = try { CallAudioTap.choosePlan(this@FarSideVisualizerActivity) } catch (e: Exception) { null }
-            if (picked == null) { DiagStore.vizShizukuEnd("PLAN_FAILED"); startFallback(); return@launch }
-            choice = picked
-            DiagStore.vizCall(picked.shape.callKind, picked.shape.name)
-            callKindLine.text = callKindText(picked.shape)
-            val (meSrc, farSrc) = sources(picked.shape)
-            DiagStore.vizTry(meSrc)
-            DiagStore.vizTry(farSrc)
+            // v0.3.1: ONE capture owner. If the call watcher already runs the session, this screen only ATTACHES
+            // (never a second start). With no session (e.g. auto-start off), it starts the one session itself.
             try {
-                session = CallAudioTap.start(this@FarSideVisualizerActivity, ShizuListener(meSrc, farSrc), picked)
+                val outcome = CaptureHub.startOrAttach(CaptureHub.Owner.VISUALIZER, state.name, viewer, CaptureHub.AndroidStarter(this@FarSideVisualizerActivity))
+                ownsSession = outcome == CaptureHub.Outcome.STARTED
+                CaptureHub.liveShape?.let { callKindLine.text = callKindText(it) }
                 showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
-                DiagStore.vizPath(PATH_SHIZUKU)
                 post("מתחבר לשמע השיחה דרך Shizuku…", Color.LTGRAY)
-                if (!running.get()) session?.stop()
+                if (!running.get()) stop()
             } catch (e: Exception) {
-                DiagStore.vizError(meSrc, e.javaClass.simpleName)
-                DiagStore.vizError(farSrc, e.javaClass.simpleName)
-                DiagStore.vizShizukuEnd(if (e is SecurityException) "PERMISSION_DENIED" else "START_FAILED")
                 showShizuku(CallAudioTap.shizukuState(this@FarSideVisualizerActivity))
-                startFallback()
+                running.set(false); startStop.text = "התחל"
+                post(if (e is SecurityException) "Shizuku: צריך לאשר את ההרשאה." else "פתיחת שמע השיחה דרך Shizuku נכשלה. האם יש שיחה פעילה?", Color.RED)
             }
         }
     }
 
-    /** Receives each side's frames on the pipe reader thread; reduces them to levels (other consumers get the same frame). */
-    private inner class ShizuListener(private val meSrc: Int, private val farSrc: Int) : CallAudioTap.Listener {
-        private val meters = HashMap<Int, LevelMeter>()
+    /** This screen's view of the one capture session: both meters. Levels only; no audio reaches the Activity. */
+    private val viewer = object : CaptureHub.Viewer {
         private val seen = HashSet<Int>()
-
-        override fun onFrame(frame: PcmFrames.Frame) {
-            val side = frame.side
-            if (seen.add(side)) firstFrame(side)
-            meters.getOrPut(side) { LevelMeter() }.feed(frame.samples, frame.clientSilenced) { rms, silenced ->
-                val db = DiagStore.db(rms)
-                val source = if (side == PcmFrames.SIDE_FAR) farSrc else meSrc
-                DiagStore.vizSourceLevel(source, db, silenced)
-                if (side == PcmFrames.SIDE_FAR) DiagStore.vizLevel(db, silenced)
-                main.post { (if (side == PcmFrames.SIDE_FAR) meter else meMeter).push(db, silenced) }
+        override fun onLevel(side: Int, db: Double, silenced: Boolean) {
+            main.post {
+                if (seen.add(side) && side == PcmFrames.SIDE_FAR) {
+                    twoSides = true
+                    val shape = CaptureHub.liveShape
+                    val (meSrc, farSrc) = if (shape != null) CaptureHub.sources(shape) else (0 to 0)
+                    post("מחובר לאודיו של הצד השני ישירות (${DiagStore.sourceLabel(farSrc)} דרך Shizuku). הצד שלי: ${DiagStore.sourceLabel(meSrc)}.", Color.GREEN)
+                }
+                (if (side == PcmFrames.SIDE_FAR) meter else meMeter).push(db, silenced)
             }
         }
-
-        private fun firstFrame(side: Int) {
-            if (side == PcmFrames.SIDE_FAR) {
-                DiagStore.vizOpened(farSrc)
-                DiagStore.vizChosen(farSrc, true)
-                twoSides = true
-                post("מחובר לאודיו של הצד השני ישירות (${DiagStore.sourceLabel(farSrc)} דרך Shizuku). הצד שלי: ${DiagStore.sourceLabel(meSrc)}.", Color.GREEN)
-            } else {
-                DiagStore.vizOpened(meSrc)
-            }
-        }
-
         override fun onEnded(reason: String) {
-            DiagStore.vizShizukuEnd(reason)
-            DiagStore.vizEnd()
-            session = null
-            twoSides = false
-            if (reason != CallAudioTap.END_STOPPED) post(endText(reason), Color.RED)
-            running.set(false)
-            main.post { startStop.text = "התחל" }
+            main.post {
+                seen.clear(); twoSides = false; ownsSession = false
+                if (reason != CallAudioTap.END_STOPPED) post(endText(reason), Color.RED)
+                running.set(false); startStop.text = "התחל"
+            }
         }
     }
 
     private fun startFallback() {
         if (!running.get()) return
+        DiagStore.vizBegin(); DiagStore.vizOwner(CaptureHub.Owner.VISUALIZER.name)
         DiagStore.vizPath(PATH_APP)
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             running.set(false); startStop.text = "התחל"
@@ -195,10 +171,16 @@ class FarSideVisualizerActivity : Activity() {
         worker = Thread({ loop() }, "lctx-viz").also { it.start() }
     }
 
+    /**
+     * Leaving or tapping Stop: detach from the session. Only a session THIS screen started is stopped (end reason
+     * VIEWER_PAUSE); the call watcher's session keeps running (v0.3.0 bug: onPause stopped the call's capture).
+     */
     private fun stop() {
         running.set(false)
         shizuJob?.cancel()
-        session?.stop()
+        CaptureHub.detach(viewer)
+        if (ownsSession && CaptureHub.owner == CaptureHub.Owner.VISUALIZER) { DiagStore.vizEndReason("VIEWER_PAUSE"); CaptureHub.stop(CaptureHub.Owner.VISUALIZER) }
+        ownsSession = false
         worker?.interrupt()
         startStop.text = "התחל"
     }
@@ -314,12 +296,6 @@ class FarSideVisualizerActivity : Activity() {
         fun callKindText(shape: ShellPolicy.Shape): String = when (shape) {
             ShellPolicy.Shape.UPLINK_DOWNLINK -> "סוג שיחה: שיחה רגילה"
             ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK -> "סוג שיחה: שיחת אפליקציה (וואטסאפ וכו')"
-        }
-
-        /** (me, far side) source ids for DiagStore. */
-        fun sources(shape: ShellPolicy.Shape): Pair<Int, Int> = when (shape) {
-            ShellPolicy.Shape.UPLINK_DOWNLINK -> MediaRecorder.AudioSource.VOICE_UPLINK to MediaRecorder.AudioSource.VOICE_DOWNLINK
-            ShellPolicy.Shape.VOICE_COMMUNICATION_PLAYBACK -> MediaRecorder.AudioSource.VOICE_COMMUNICATION to DiagStore.SOURCE_PLAYBACK
         }
 
         fun endText(reason: String): String = when (reason) {

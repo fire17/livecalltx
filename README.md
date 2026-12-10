@@ -6,6 +6,14 @@ tests passed. The signed v0.1.1 artifact also installed/launched in an isolated 
 synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
 layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
+## v0.3.1: live transcription on real calls
+
+Every call (regular or app) starts by itself and fills the call screen like the demo: each side gets its own live
+transcription session on the pinned APIPlan route (TLS, one host, pinned certificate chain). Only one capture runs at a
+time; every screen views that one. The APIPlan key arrives as an envelope sealed for this phone's hardware-held key,
+verified against a compiled-in sender pin, and is stored only after the person taps לקבל. No raw key crosses the
+Genie Link. Enrollment stays off.
+
 ## v0.3.1: "לא בשיחה הזו"
 
 The call screen and the call notification have a "לא בשיחה הזו" button: capture stops for this call only and the

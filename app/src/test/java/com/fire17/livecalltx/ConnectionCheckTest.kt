@@ -179,6 +179,6 @@ class ConnectionCheckTest {
         assertFalse(source.contains("ClipboardManager")); assertFalse(source.contains("useValue"))
         assertFalse(source.contains("מחובר ✓")); assertTrue(source.contains("מפתח שמור במכשיר"))
         assertTrue(source.contains("connectionCheck !== probe")); assertTrue(source.contains("override fun onDestroy"))
-        assertFalse(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED)
+        assertTrue(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED) // v0.3.1 approved gate
     }
 }

@@ -52,4 +52,5 @@ class LiveTranscription(
     }
 
     val isOpen: Boolean get() = !closed.get() && sides.isNotEmpty()
+    val gateOn: Boolean get() = gate()
 }

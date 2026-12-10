@@ -26,9 +26,10 @@ class CallTxService : Service() {
     private var finishing = false
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) {
-            UiState.status("שמע אמיתי חסום • גרסת הדגמה בלבד"); stopSelf(); return START_NOT_STICKY
-        }
+        // v0.3.1: RETIRED. This single-microphone path (one mixed track, energy-guessed speakers) is never started:
+        // live calls go through CallWatchService -> CaptureHub (Shizuku, separate sides) -> one pinned session per side.
+        // Kept compiled but refusing, so no stale intent can open a second audio path now that the gate is on.
+        if (RETIRED || !ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) { stopSelf(); return START_NOT_STICKY }
         if (intent?.action != START) { finish(); return START_NOT_STICKY }
         if (capture != null) return START_NOT_STICKY
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED || !CallAccessibilityService.bound) {
@@ -82,5 +83,8 @@ class CallTxService : Service() {
         CallMonitor.onEnd = null; capture?.stop(); transcriber?.cancel(); route?.restore(); UiState.stopped()
         main.removeCallbacksAndMessages(null); super.onDestroy()
     }
-    companion object { const val START = "com.fire17.livecalltx.START"; const val STOP = "com.fire17.livecalltx.STOP" }
+    companion object {
+        const val RETIRED = true
+        const val START = "com.fire17.livecalltx.START"; const val STOP = "com.fire17.livecalltx.STOP"
+    }
 }

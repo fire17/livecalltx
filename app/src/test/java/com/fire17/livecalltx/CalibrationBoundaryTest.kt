@@ -71,7 +71,7 @@ class CalibrationBoundaryTest {
 
     @Test fun gatesAndRegistration() {
         assertTrue(ReleaseGate.LOCAL_CALIBRATION_ENABLED)
-        assertFalse(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED)
+        assertTrue(ReleaseGate.REAL_AUDIO_NETWORK_ENABLED); assertFalse(ReleaseGate.ENROLLMENT_ENABLED) // v0.3.1 approved gate
         val manifest = File(main, "AndroidManifest.xml").readText()
         assertTrue(manifest.contains("""<activity android:name=".calibration.CalibrationActivity" android:exported="false" />"""))
         val perms = Regex("""uses-permission android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toSet()

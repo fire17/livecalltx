@@ -16,7 +16,7 @@ object UiState {
     var active = false; private set
     var source = "—"; private set
     var socket = "offline"; private set
-    var message = "גרסת הדגמה בלבד • שיחות אמיתיות חסומות"; private set
+    var message = ""; private set
     fun listen(f: () -> Unit) { listeners.add(f); main.post { f() } }
     fun unlisten(f: () -> Unit) { listeners.remove(f) }
     private fun changed() { main.post { listeners.forEach { it() } } }

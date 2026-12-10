@@ -15,7 +15,8 @@ import java.util.concurrent.CopyOnWriteArraySet
  */
 object CallScreenState {
     const val PLACEHOLDER = "תמלול ממתין לאישור"
-    const val NOTICE_ON = "מתמלל עכשיו – ספר לצד השני"
+    /** v0.3.1 (owner's order AC95ACF5: no disclaimers): a small plain chip while transcription is live. */
+    const val NOTICE_ON = "מתמלל"
     const val NOTICE_OFF = "התמלול כבוי"
     const val ME = "אני"
     const val FAR = "הצד השני"

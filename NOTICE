@@ -103,5 +103,10 @@ v0.3.0 (2026-12-10): auto-start + call screen + per-side transcription wiring (g
   stt/ApiPlanRoute, LiveTranscription; assets/call/. Modified ported file: shizu/tap/TranscriberWiring.kt (sink).
   No other ShizuCallRecorder code was copied or changed in this release.
 
+v0.3.1 (2026-12-10): one capture owner (call/CaptureHub: viewers attach, never a second CallAudioTap.start), early-stop
+  fix (call/CallSignals), end-reason labels, transcription ON to the pinned APIPlan route, sealed key delivery
+  (secure/envelope ported from this repo's :cryptoprobe; keyoffer/). New LiveCallTX code only (fire17, GPLv3+); no
+  further ShizuCallRecorder code was copied or changed.
+
 Local only (v0.2.0): no call audio, PCM or transcript is written to disk, logged, sent over a network or put in CI.
 ReleaseGate.REAL_AUDIO_NETWORK_ENABLED = false. The Genie Link "recent" verb reports numbers and fixed labels only.

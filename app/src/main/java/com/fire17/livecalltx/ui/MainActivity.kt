@@ -15,7 +15,6 @@ import android.webkit.WebViewClient
 import android.widget.*
 import com.fire17.livecalltx.ReleaseGate
 import com.fire17.livecalltx.call.CallAccessibilityService
-import com.fire17.livecalltx.service.CallTxService
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -28,14 +27,15 @@ class MainActivity : Activity() {
     private val update: () -> Unit = { render() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this) // knows when the app is on screen (key_offer)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) // no transcript in screenshots/recents
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF6F8FC.toInt()) }
         root.addView(TextView(this).apply { text = "LiveCallTX"; textSize = 23f; setTextColor(0xFF14263E.toInt()); setPadding(24, 20, 24, 4) })
-        root.addView(TextView(this).apply { text = "תמלול שיחה • מעבדה"; textSize = 13f; setPadding(24, 0, 24, 8) })
+        root.addView(TextView(this).apply { text = "תמלול שיחה"; textSize = 13f; setPadding(24, 0, 24, 8) })
         status = TextView(this).apply { textSize = 11f; setPadding(24, 4, 24, 8); setTextColor(0xFF42536B.toInt()) }
         root.addView(status)
         val controls = LinearLayout(this)
-        start = Button(this).apply { text = "התחל תמלול"; setOnClickListener { requestStart() }; isEnabled = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED }
+        start = Button(this).apply { text = "מסך שיחה חיה"; setOnClickListener { requestStart() } }
         controls.addView(start, LinearLayout.LayoutParams(0, -2, 1f))
         controls.addView(Button(this).apply { text = "Demo"; setOnClickListener {
             if (!UiState.active) { notice.remind(); demo.start() }
@@ -99,9 +99,9 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 2) {
-            // The watcher registers its phone-state listener when it starts: restart it with the new permission.
-            stopService(Intent(this, com.fire17.livecalltx.call.CallWatchService::class.java))
-            com.fire17.livecalltx.call.CallWatchService.start(this)
+            // Tell the running watcher to register its phone-state callback. Never restart it: that would stop a
+            // capture already running in a call (v0.3.0 bug).
+            runCatching { startService(Intent(this, com.fire17.livecalltx.call.CallWatchService::class.java).setAction(com.fire17.livecalltx.call.CallWatchService.PHONE_GRANTED)) }
         }
     }
 
@@ -113,23 +113,15 @@ class MainActivity : Activity() {
     override fun onDestroy() { demo.stop(); web.destroy(); super.onDestroy() }
     private fun render() {
         status.text = "${UiState.source} · ${UiState.socket} · A11Y: ${if (CallAccessibilityService.bound) "bound" else "off"}"
-        start.text = if (UiState.active) "עצור תמלול" else if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) "שמע אמיתי חסום" else "התחל תמלול"
+        start.text = "מסך שיחה חיה"
         if (UiState.active && !lastActive) notice.remind()
         lastActive = UiState.active
         if (loaded) web.evaluateJavascript("window.LiveCallTX.render(${UiState.snapshot()});", null)
     }
+    /** v0.3.1: calls start by themselves (CallWatchService, the one capture owner). This button opens the call screen;
+     * the old single-microphone CallTxService path was removed from the UI in v0.3.1. */
     private fun requestStart() {
-        if (!ReleaseGate.REAL_AUDIO_NETWORK_ENABLED) return
-        if (UiState.active) { startService(Intent(this, CallTxService::class.java).setAction(CallTxService.STOP)); return }
-        val needed = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_PHONE_STATE)
-        if (Build.VERSION.SDK_INT >= 33) needed.add(Manifest.permission.POST_NOTIFICATIONS)
-        val missing = needed.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) { requestPermissions(missing.toTypedArray(), 1); return } // tap again; no auto-start after grant
-        if (!CallAccessibilityService.bound) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); return }
-        AlertDialog.Builder(this).setTitle("להתחיל תמלול לשיחה הזו?")
-            .setMessage("שמע יישלח לשרת המוגדר. עליך ליידע את הצד השני. זיהוי דוברים אינו מובטח; אין מדידת עלות עדיין.")
-            .setNegativeButton("ביטול", null).setPositiveButton("התחל לשיחה זו") { _, _ ->
-                demo.stop(); notice.remind(); startForegroundService(Intent(this, CallTxService::class.java).setAction(CallTxService.START))
-            }.show()
+        startActivity(Intent(this, com.fire17.livecalltx.call.CallScreenActivity::class.java))
     }
+
 }

@@ -28,14 +28,15 @@ class CallScreenActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.fire17.livecalltx.keyoffer.KeyOfferHost.attach(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF6F8FC.toInt()) }
-        // The screen's only Intent: STOP_CALL to its own service (Stop and "לא בשיחה הזו" both send it).
-        val stopThisCall = { startService(Intent(this@CallScreenActivity, CallWatchService::class.java).setAction(CallWatchService.STOP_CALL)) }
+        // The screen's only Intent: a stop action to its own service. Both stop THIS call only; the next call starts by
+        // itself. Two actions so the end reason says which button (STOP_TAP / NOT_THIS_CALL).
+        val stopThisCall = { action: String -> startService(Intent(this@CallScreenActivity, CallWatchService::class.java).setAction(action)) }
         val bar = LinearLayout(this)
-        bar.addView(Button(this).apply { text = "עצור"; setOnClickListener { stopThisCall() } }, LinearLayout.LayoutParams(0, -2, 1f))
-        // v0.3.1: stop for THIS call only; the next call starts by itself (same action as Stop, said plainly).
-        bar.addView(Button(this).apply { text = "לא בשיחה הזו"; setOnClickListener { stopThisCall() } }, LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(Button(this).apply { text = "עצור"; setOnClickListener { stopThisCall(CallWatchService.STOP_CALL) } }, LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(Button(this).apply { text = "לא בשיחה הזו"; setOnClickListener { stopThisCall(CallWatchService.NOT_THIS_CALL) } }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(bar)
         web = WebView(this)
         web.settings.apply {
