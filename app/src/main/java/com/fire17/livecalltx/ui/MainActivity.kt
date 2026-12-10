@@ -45,6 +45,18 @@ class MainActivity : Activity() {
         root.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
         // v0.3.0: the live call screen (also opened from the call notification).
         root.addView(Button(this).apply { text = "מסך שיחה"; setOnClickListener { startActivity(Intent(this@MainActivity, com.fire17.livecalltx.call.CallScreenActivity::class.java)) } })
+        // Global auto-start switch (on by default). Turning it off stops the watcher; per call, use "לא בשיחה הזו".
+        root.addView(Button(this).apply {
+            fun label() { text = if (com.fire17.livecalltx.call.AutoStart.enabled(this@MainActivity)) "הפעלה אוטומטית: פועלת" else "הפעלה אוטומטית: כבויה" }
+            label()
+            setOnClickListener {
+                val on = com.fire17.livecalltx.call.AutoStart.enabled(this@MainActivity)
+                com.fire17.livecalltx.call.AutoStart.setEnabled(this@MainActivity, !on)
+                if (on) stopService(Intent(this@MainActivity, com.fire17.livecalltx.call.CallWatchService::class.java))
+                else com.fire17.livecalltx.call.CallWatchService.start(this@MainActivity)
+                label()
+            }
+        })
         // GPLv3 Section 7 (b)/(c): visible attribution + FORK notice (this app contains ShizuCallRecorder code).
         root.addView(TextView(this).apply { text = com.fire17.livecalltx.shizu.Attribution.UI_TEXT; textSize = 10f; setPadding(24, 0, 24, 4); setTextColor(0xFF5A6B82.toInt()) })
         notice = Notice(this); root.addView(notice)

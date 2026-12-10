@@ -6,6 +6,12 @@ tests passed. The signed v0.1.1 artifact also installed/launched in an isolated 
 synthetic Demo text was observed through the UI hierarchy; secure-window screenshots did not prove visual
 layout. These results do not prove the new v0.1.2 patch. See each Actions run for fresh build evidence.**
 
+## v0.3.1: "לא בשיחה הזו"
+
+The call screen and the call notification have a "לא בשיחה הזו" button: capture stops for this call only and the
+next call starts by itself again. The main screen has the global auto-start switch. The unused "never" number list
+was removed. Transcription stays off (release gate unchanged).
+
 ## v0.3.0: starts by itself on every call
 
 A visible foreground service watches for calls (phone-state callback + audio mode; no dialer role, no phone numbers)

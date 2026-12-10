@@ -30,10 +30,17 @@ class CallScreenActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFFF6F8FC.toInt()) }
-        root.addView(Button(this).apply {
+        val bar = LinearLayout(this)
+        bar.addView(Button(this).apply {
             text = "עצור"
             setOnClickListener { startService(Intent(this@CallScreenActivity, CallWatchService::class.java).setAction(CallWatchService.STOP_CALL)) }
-        })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        // v0.3.1: stop for THIS call only; the next call starts by itself (same action as Stop, said plainly).
+        bar.addView(Button(this).apply {
+            text = "לא בשיחה הזו"
+            setOnClickListener { startService(Intent(this@CallScreenActivity, CallWatchService::class.java).setAction(CallWatchService.STOP_CALL)) }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(bar)
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false

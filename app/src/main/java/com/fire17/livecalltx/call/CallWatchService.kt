@@ -207,6 +207,7 @@ class CallWatchService : Service() {
             val stop = PendingIntent.getService(this, 1, Intent(this, CallWatchService::class.java).setAction(STOP_CALL), PendingIntent.FLAG_IMMUTABLE)
             b.setContentTitle("LiveCallTX — שיחה פעילה").setContentText(CallScreenState.notice())
                 .addAction(Notification.Action.Builder(null, "עצור", stop).build())
+                .addAction(Notification.Action.Builder(null, "לא בשיחה הזו", stop).build())
         } else {
             val off = PendingIntent.getService(this, 2, Intent(this, CallWatchService::class.java).setAction(STOP_WATCH), PendingIntent.FLAG_IMMUTABLE)
             b.setContentTitle("LiveCallTX — מוכן לשיחה הבאה").setContentText("יופעל לבד בשיחה. ${CallScreenState.notice()}.")

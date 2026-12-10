@@ -1,6 +1,5 @@
 package com.fire17.livecalltx
 
-import com.fire17.livecalltx.call.AutoStart
 import com.fire17.livecalltx.call.CallScreenState
 import com.fire17.livecalltx.call.CallSessionCore
 import com.fire17.livecalltx.shizu.tap.PcmFrames
@@ -258,15 +257,43 @@ class LiveTranscriptionTest {
         assertTrue(File(main, "call/CallScreenActivity.kt").readText().contains("text = \"עצור\""))
     }
 
-    @Test fun neverListStoresOnlySaltedHashes() {
-        val salt = ByteArray(32) { it.toByte() }
-        val h = AutoStart.NeverList.hash("+972-54-123-4567", salt)
-        assertEquals(64, h.length); assertFalse(h.contains("541234567"))
-        assertEquals(h, AutoStart.NeverList.hash("054 1234567", salt))
-        assertNotEquals(h, AutoStart.NeverList.hash("054 1234567", ByteArray(32)))
-        assertTrue(AutoStart.NeverList.contains("0541234567", salt, setOf(h)))
-        assertFalse(AutoStart.NeverList.contains(null, salt, setOf(h)))
-        assertFalse(AutoStart.NeverList.contains("12", salt, setOf(h)))
+    @Test fun notThisCallStopsOnlyTheCurrentCall() {
+        // CallWatchService.STOP_CALL -> endCall(byStop = true) -> machine.recorderFailed(): this call stays off,
+        // the next call auto-starts. Same CallStateMachine instance the service uses.
+        val m = com.fire17.livecalltx.call.CallStateMachine()
+        var t = 0L
+        fun ev(e: com.fire17.livecalltx.call.CallEvent) = m.onEvent(e, t)
+        val cell = { s: com.fire17.livecalltx.call.CellState -> ev(com.fire17.livecalltx.call.CallEvent.Cellular(s)) }
+        assertTrue(cell(com.fire17.livecalltx.call.CellState.OFFHOOK).any { it is com.fire17.livecalltx.call.CallAction.Start })
+        m.recorderFailed() // "לא בשיחה הזו"
+        t += 1_000; assertTrue(cell(com.fire17.livecalltx.call.CellState.OFFHOOK).none { it is com.fire17.livecalltx.call.CallAction.Start })
+        t += 1_000; cell(com.fire17.livecalltx.call.CellState.IDLE)
+        t += 10_000; assertTrue("next cellular call starts again", cell(com.fire17.livecalltx.call.CellState.OFFHOOK).any { it is com.fire17.livecalltx.call.CallAction.Start })
+        t += 1_000; cell(com.fire17.livecalltx.call.CellState.IDLE)
+        // An app (VoIP) call: stopped for this call, back on for the next one.
+        t += 10_000; ev(com.fire17.livecalltx.call.CallEvent.AudioMode(true))
+        t += 2_000; assertTrue(ev(com.fire17.livecalltx.call.CallEvent.Tick).any { it is com.fire17.livecalltx.call.CallAction.Start })
+        m.recorderFailed()
+        t += 5_000; assertTrue(ev(com.fire17.livecalltx.call.CallEvent.Tick).none { it is com.fire17.livecalltx.call.CallAction.Start })
+        t += 1_000; ev(com.fire17.livecalltx.call.CallEvent.AudioMode(false))
+        t += 10_000; ev(com.fire17.livecalltx.call.CallEvent.AudioMode(true))
+        t += 2_000; assertTrue("next app call starts again", ev(com.fire17.livecalltx.call.CallEvent.Tick).any { it is com.fire17.livecalltx.call.CallAction.Start })
+    }
+
+    @Test fun notThisCallButtonAndGlobalSwitchAreWired() {
+        val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
+        val act = File(main, "call/CallScreenActivity.kt").readText()
+        assertTrue(act.contains("text = \"לא בשיחה הזו\""))
+        assertEquals(2, Regex("setAction\\(CallWatchService.STOP_CALL\\)").findAll(act).count()) // Stop + not-this-call
+        val svc = File(main, "call/CallWatchService.kt").readText()
+        assertTrue(svc.contains("STOP_CALL -> { endCall(byStop = true); return START_STICKY }"))
+        assertTrue(svc.contains("if (byStop) machine.recorderFailed()"))
+        assertTrue(svc.contains("Notification.Action.Builder(null, \"לא בשיחה הזו\", stop)"))
+        // The global switch can be turned back on from the app.
+        val mainAct = File(main, "ui/MainActivity.kt").readText()
+        assertTrue(mainAct.contains("AutoStart.setEnabled(this@MainActivity, !on)"))
+        // The never-list is gone (nothing unwired ships).
+        main.walkTopDown().filter { it.extension == "kt" }.forEach { assertFalse(it.name, it.readText().contains("NeverList")) }
     }
 
     @Test fun autoStartUsesNoDialerNumbersOrCallLog() {
