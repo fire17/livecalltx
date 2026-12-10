@@ -77,7 +77,7 @@ class SettingsActivity : Activity() {
         about.addView(TextView(this).apply {
             textSize = 13f; setTextColor(sub)
             text = "LiveCallTX ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""}\n\n" +
-                com.fire17.livecalltx.shizu.Attribution.UI_TEXT
+                com.fire17.livecalltx.shizu.Attribution.UI_TEXT + "\n\n" + com.fire17.livecalltx.stt.LiveCall.WEBRTC_CREDIT
         })
         val dev = section("כלים למפתחים", collapsed = true)
         dev.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@SettingsActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })

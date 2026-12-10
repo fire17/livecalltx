@@ -24,10 +24,11 @@ import com.fire17.livecalltx.secure.DeviceStore
 import com.fire17.livecalltx.shizu.services.shell.ShellPolicy
 import com.fire17.livecalltx.shizu.tap.CallAudioTap
 import com.fire17.livecalltx.stt.ApiPlanRoute
-import com.fire17.livecalltx.stt.EngineStatus
 import com.fire17.livecalltx.stt.Endpoint
+import com.fire17.livecalltx.stt.LiveCall
 import com.fire17.livecalltx.stt.LiveTranscription
 import com.fire17.livecalltx.stt.RealtimeTranscriber
+import com.fire17.livecalltx.stt.WebRtcPeer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -184,20 +185,26 @@ class CallWatchService : Service() {
     }
 
     /** Per-side transcription factory: the gate is checked inside LiveTranscription before this is ever used.
-     * v0.3.4: Live = the SAME pinned route + engine=live-1.1. A Live session that errors or never gets ready makes the
-     * call fall back to Realtime once (CallSessionCore.liveFailed), so the screen never sits silently empty. */
+     * Realtime: the pinned APIPlan socket. v0.3.5 Live: Live 1.1 over WebRTC (LiveCall + WebRtcPeer) on the same pinned
+     * host's three Live paths; a Live side ending by itself makes the call fall back to Realtime once (CallSessionCore). */
     private fun newTranscription(): LiveTranscription {
         lateinit var lt: LiveTranscription
         lt = LiveTranscription { side, onEvent, onEnd ->
             val store = DeviceStore(this); val cfg = store.config()
-            val engine = if (lt.wantLive) EngineStatus.LIVE_ENGINE else ""
-            val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe"), engine = engine) }.getOrNull()
             val key = store.key()
-            if (url == null || key == null || !ApiPlanRoute.allows(url)) null
-            else key.useValue { k ->
-                RealtimeTranscriber(url, k, onEvent, { st ->
-                    if (lt.wantLive && st.startsWith("socket_error")) main.post { core.liveFailed() }
-                }, onEnd, ApiPlanRoute)
+            if (lt.wantLive) {
+                val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
+                if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS)) null
+                else key.useValue { k ->
+                    LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this))
+                }
+            } else {
+                val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe")) }.getOrNull()
+                if (url == null || key == null || !ApiPlanRoute.allows(url)) null
+                else key.useValue { k ->
+                    // Realtime: a failed side already closes both (LiveTranscription); the state labels are not shown.
+                    RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute)
+                }
             }
         }
         return lt

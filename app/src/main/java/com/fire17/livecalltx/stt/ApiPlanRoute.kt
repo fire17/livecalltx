@@ -38,6 +38,45 @@ object ApiPlanRoute : RealtimeTranscriber.Dialer {
             u.rawPath == PATH && sha256(host) == hostSha256
     }
 
+    // ---------------- v0.3.5: Live 1.1 over WebRTC (notes/PHONE-LIVE-1.1-PROTOCOL.md) ----------------
+    // Signaling, sideband and hang-up go ONLY to these three paths on the SAME pinned host, with the same SPKI pins.
+    // The media (ICE/RTP) goes wherever the server's SDP answer says: the one exception the MIND confirmed.
+
+    const val LIVE_CALLS = "/v1/live/calls"
+    enum class LivePath { CALLS, SIDEBAND, HANGUP }
+    private const val CLC = "clc_[A-Za-z0-9_-]{1,128}"
+    private val SIDEBAND_PATH = Regex("^$LIVE_CALLS/$CLC/sideband$")
+    private val HANGUP_PATH = Regex("^$LIVE_CALLS/$CLC/hangup$")
+
+    /** True only for: https POST /v1/live/calls, wss /v1/live/calls/clc_…/sideband, https POST /v1/live/calls/clc_…/hangup
+     * on the pinned host (port 443, no user info, query or fragment). */
+    fun allowsLive(url: String, path: LivePath): Boolean = allowsLiveFor(url, HOST_SHA256, path)
+
+    /** Tests: the same rule for another host hash. */
+    internal fun allowsLiveFor(url: String, hostSha256: String, path: LivePath): Boolean {
+        val u = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = u.host?.lowercase() ?: return false
+        val p = u.rawPath ?: return false
+        val pathOk = when (path) {
+            LivePath.CALLS -> p == LIVE_CALLS
+            LivePath.SIDEBAND -> SIDEBAND_PATH.matches(p)
+            LivePath.HANGUP -> HANGUP_PATH.matches(p)
+        }
+        val scheme = if (path == LivePath.SIDEBAND) "wss" else "https"
+        return u.scheme == scheme && u.userInfo == null && u.rawQuery == null && u.fragment == null &&
+            (u.port == -1 || u.port == 443) && pathOk && sha256(host) == hostSha256
+    }
+
+    /** The Live sideband WebSocket: pinned TLS, or refused before any network. */
+    fun dialLive(url: String, key: String): RealtimeTranscriber.Dial {
+        if (!allowsLive(url, LivePath.SIDEBAND)) return RealtimeTranscriber.Dial.Failed
+        return when (val open = LiveSocket.open(url, key, spkiPins = SPKI_PINS)) {
+            is LiveSocket.Open.Ok -> RealtimeTranscriber.Dial.Ok(open.ws)
+            is LiveSocket.Open.Refused -> RealtimeTranscriber.Dial.Refused(open.status)
+            is LiveSocket.Open.Failed -> RealtimeTranscriber.Dial.Failed
+        }
+    }
+
     /** Opens the pinned socket, or refuses before any network for anything that is not the APIPlan route. */
     override fun dial(url: String, key: String): RealtimeTranscriber.Dial {
         if (!allows(url)) return RealtimeTranscriber.Dial.Failed

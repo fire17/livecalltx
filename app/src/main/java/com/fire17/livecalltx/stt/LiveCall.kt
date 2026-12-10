@@ -1,0 +1,316 @@
+package com.fire17.livecalltx.stt
+
+import com.fire17.livecalltx.ReleaseGate
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.SecureRandom
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * v0.3.5: ONE Live 1.1 session for ONE call side, over WebRTC (notes/PHONE-LIVE-1.1-PROTOCOL.md, followed exactly).
+ * Two of these run per call (me = UPLINK, far = DOWNLINK); [LiveTranscription] ends BOTH when either one ends.
+ *
+ *  1. Offer: our own RTCPeerConnection ([Rtc]): one sendrecv audio m-line fed ONLY with this side's Shizuku PCM (never
+ *     the microphone) + the `oai-events` data channel. The remote audio is never played.
+ *  2. POST https://<pinned host>/v1/live/calls (Bearer key, application/sdp, x-apiplan-live-session). 201 => answer SDP +
+ *     `Location: /v1/live/calls/clc_…` (kept in memory only, never shown, logged or reported).
+ *  3. IMMEDIATELY attach wss://<pinned host>/v1/live/calls/clc_…/sideband and send [SESSION_UPDATE] (text only, Hebrew
+ *     gpt-4o-transcribe, semantic_vad low, no responses). Audio is fed to WebRTC only AFTER `session.updated`.
+ *  4. Transcripts (`conversation.item.input_audio_transcription.delta/.completed`) from the sideband AND the data
+ *     channel, deduped by item id, go to [onEvent] as the same [TranscriptEvent.Turn]s Realtime produces.
+ *  5. Cost guard (protocol §4), per session: 5-minute cap; hang up on ANY spoken output; hang up when no
+ *     `session.updated` within 5 s; NEVER retry. Every end hangs up: POST …/hangup, then close sideband and peer.
+ *
+ * Fixed state strings only go to [onState]: "live:http:<code>", [UPDATED], [READY], "socket_error:<REASON>",
+ * "socket:stopped". REASON is a fixed label (GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT,
+ * ICE_FAILED, …). Never the key, the SDP, the clc handle or any text. Pure JVM (seams below), unit-tested with fakes.
+ */
+class LiveCall(
+    private val side: Int,
+    /** host[:port] of the APIPlan server (Endpoint.normalizeHost); every URL is checked against the pinned route. */
+    private val host: String,
+    private val key: String,
+    private val onEvent: (TranscriptEvent) -> Unit,
+    private val onState: (String) -> Unit,
+    private val onEnd: () -> Unit,
+    private val rtcFactory: Rtc.Factory,
+    private val http: Http = LiveHttp,
+    private val sideband: RealtimeTranscriber.Dialer = RealtimeTranscriber.Dialer { u, k -> ApiPlanRoute.dialLive(u, k) },
+    private val allow: (String, ApiPlanRoute.LivePath) -> Boolean = ApiPlanRoute::allowsLive,
+    private val timer: Timer = Timer.DEFAULT,
+    /** Tests only. Production never passes it (scanned by LiveTranscriptionTest). */
+    private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
+) : LiveTranscription.SideSession {
+
+    /** The peer connection (WebRtcPeer on the phone, a fake in tests). Never plays the remote audio. */
+    interface Rtc {
+        /** Builds the offer (audio sendrecv + `oai-events` channel) and returns its SDP, or null. Blocking. */
+        fun offer(): String?
+        /** Applies the answer SDP (non-blocking). False when it was refused at once. */
+        fun answer(sdp: String): Boolean
+        /** One block of this side's 16 kHz mono PCM16 into the WebRTC audio track. */
+        fun push(samples16k: ShortArray)
+        fun close()
+        interface Listener {
+            fun onConnected()
+            fun onFailed()
+            fun onChannelText(text: String)
+            /** Non-silent energy on the remote (Live's) audio track: it is speaking. */
+            fun onRemoteSpeech()
+        }
+        fun interface Factory { fun create(side: Int, listener: Listener): Rtc? }
+    }
+
+    /** One HTTPS POST to the pinned host (LiveHttp on the phone). status 0 = no connection. */
+    fun interface Http {
+        fun post(url: String, key: String, contentType: String?, headers: Map<String, String>, body: ByteArray): Resp
+    }
+    class Resp(val status: Int, val body: String, val location: String?) { override fun toString() = "Resp($status)" }
+
+    fun interface Timer {
+        /** Runs [task] after [ms]; returns its cancel. */
+        fun after(ms: Long, task: () -> Unit): () -> Unit
+        companion object {
+            val DEFAULT = Timer { ms, task ->
+                val f = TimerPool.pool.schedule(Runnable { runCatching { task() } }, ms, TimeUnit.MILLISECONDS)
+                val cancel: () -> Unit = { f.cancel(false) }
+                cancel
+            }
+        }
+    }
+
+    private enum class Channel { SIDEBAND, DATA }
+
+    private val ended = AtomicBoolean(false)
+    @Volatile private var rtc: Rtc? = null
+    @Volatile private var ws: RealtimeTranscriber.Conn? = null
+    /** The opaque `/v1/live/calls/clc_…` path. Memory only. */
+    @Volatile private var handle: String? = null
+    @Volatile private var connected = false
+    @Volatile private var updated = false
+    @Volatile private var readySent = false
+    private val timers = ArrayList<() -> Unit>()
+    private val parser = TranscriptParser()
+    private val owners = LinkedHashMap<String, Channel>()
+    private var hungUp = false; private var wsClosed = false; private var rtcClosed = false
+
+    override fun start() {
+        if (!gate()) { terminate("socket:blocked_offline_release"); return }
+        later(CAP_MS) { fail("GUARD_CAP") }
+        Thread({ run() }, "lctx-live").start()
+    }
+
+    /** Audio reaches WebRTC only once Live confirmed text-only (session.updated): before that, nothing is sent. */
+    override fun append(samples16k: ShortArray) { if (updated && !ended.get()) rtc?.push(samples16k) }
+    override fun finish() = terminate("socket:stopped")
+    override fun cancel() = terminate("socket:stopped")
+
+    private val listener = object : Rtc.Listener {
+        override fun onConnected() { connected = true; maybeReady() }
+        override fun onFailed() = fail("ICE_FAILED")
+        override fun onChannelText(text: String) = onMessage(text, Channel.DATA)
+        override fun onRemoteSpeech() = fail("GUARD_SPOKE")
+    }
+
+    private fun run() {
+        try {
+            val peer = rtcFactory.create(side, listener) ?: return fail("RTC_FAILED")
+            rtc = peer
+            if (ended.get()) return cleanup()
+            val offer = peer.offer()
+            if (offer == null || !offer.startsWith("v=0") || offer.length > MAX_SDP) return fail("RTC_FAILED")
+            if (ended.get()) return cleanup()
+
+            val calls = callsUrl(host)
+            if (!allow(calls, ApiPlanRoute.LivePath.CALLS)) return fail("ROUTE_REFUSED")
+            val resp = http.post(calls, key, "application/sdp", mapOf(SESSION_HEADER to sessionHeader(newSessionId())),
+                offer.toByteArray(Charsets.UTF_8))
+            onState("live:http:${resp.status}")
+            if (resp.status == 0) return fail("CONNECT_FAILED")
+            if (resp.status != 201) return fail("HTTP_${resp.status}")
+            val loc = callPath(resp.location) ?: return fail("BAD_ANSWER")
+            handle = loc
+            if (ended.get()) return cleanup() // the call ended while the POST was in flight: hang up what was opened
+            if (!resp.body.startsWith("v=0")) return fail("BAD_ANSWER")
+
+            // §2: the sideband right after the 201, in parallel with ICE; srv2 ends the call if it is not attached in 30 s.
+            later(SIDEBAND_MS) { if (ws == null) fail("SIDEBAND_TIMEOUT") }
+            later(ICE_MS) { if (!connected) fail("ICE_FAILED") }
+            if (!peer.answer(resp.body)) return fail("ICE_FAILED")
+            val sb = "wss://$host$loc/sideband"
+            if (!allow(sb, ApiPlanRoute.LivePath.SIDEBAND)) return fail("ROUTE_REFUSED")
+            val conn = when (val d = sideband.dial(sb, key)) {
+                is RealtimeTranscriber.Dial.Ok -> d.conn
+                is RealtimeTranscriber.Dial.Refused -> return fail("HTTP_${d.status}")
+                RealtimeTranscriber.Dial.Failed -> return fail("SIDEBAND_TIMEOUT")
+            }
+            ws = conn
+            if (ended.get()) return cleanup()
+            // §3: text-only + input transcription, at once. No session.updated within 5 s => hang up (§4.3).
+            conn.sendText(SESSION_UPDATE)
+            later(UPDATE_MS) { if (!updated) fail("GUARD_NO_UPDATE") }
+            while (!ended.get()) {
+                val raw = conn.read() ?: break
+                onMessage(raw, Channel.SIDEBAND)
+            }
+            if (!ended.get()) fail("SIDEBAND_CLOSED")
+        } catch (_: Exception) {
+            fail("IO_ERROR")
+        }
+    }
+
+    /** One event from the sideband or the data channel: guards first, then session.updated, then transcripts. */
+    private fun onMessage(raw: String, channel: Channel) {
+        if (ended.get()) return
+        val j = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val type = j.optString("type")
+        if (spoke(type, j)) return fail("GUARD_SPOKE")
+        when {
+            type == "session.updated" -> if (!updated) { updated = true; onState(UPDATED); maybeReady() }
+            // The update was refused: Live would act as a voice agent (billed). Hang up (§3 / §4.3).
+            type == "error" -> if (!updated) fail("GUARD_NO_UPDATE")
+            type.startsWith(TRANSCRIPTION) -> transcript(j, type, raw, channel)
+        }
+    }
+
+    /** Dedupe by item id: deltas only from the channel that delivered the item first; a final from either (once). */
+    private fun transcript(j: JSONObject, type: String, raw: String, channel: Channel) {
+        val id = j.optString("item_id").takeIf { it.isNotBlank() } ?: return
+        val e = synchronized(owners) {
+            val owner = owners.getOrPut(id) { channel }
+            if (type.endsWith(".delta") && owner != channel) return
+            while (owners.size > 400) owners.remove(owners.keys.first())
+            parser.parse(raw)
+        }
+        if (e != null && (e is TranscriptEvent.Turn || e is TranscriptEvent.Failed)) onEvent(e)
+    }
+
+    /** `Location`: the path `/v1/live/calls/clc_…`, or the same as an absolute URL on OUR host. Anything else: refused. */
+    private fun callPath(location: String?): String? {
+        val l = location?.trim() ?: return null
+        val path = if (l.startsWith("/")) l else runCatching { java.net.URI(l) }.getOrNull()
+            ?.takeIf { it.scheme == "https" && it.rawAuthority.equals(host, ignoreCase = true) && it.rawQuery == null && it.fragment == null }
+            ?.rawPath ?: return null
+        return path.takeIf { CLC_PATH.matches(it) }
+    }
+
+    private fun maybeReady() {
+        if (connected && updated && !readySent && !ended.get()) { readySent = true; onState(READY) }
+    }
+
+    private fun later(ms: Long, task: () -> Unit) {
+        val cancel = timer.after(ms) { if (!ended.get()) task() }
+        synchronized(timers) { timers += cancel }
+        if (ended.get()) cancel()
+    }
+
+    private fun fail(reason: String) {
+        if (!ended.compareAndSet(false, true)) return
+        onState("socket_error:$reason")
+        stop()
+    }
+
+    private fun terminate(state: String) {
+        if (!ended.compareAndSet(false, true)) return
+        onState(state)
+        stop()
+    }
+
+    private fun stop() {
+        synchronized(timers) { timers.forEach { c -> runCatching { c() } }; timers.clear() }
+        cleanup()
+        onEnd()
+    }
+
+    /** §5: POST …/hangup, then close the sideband and the peer. Idempotent; safe to call again as resources appear. */
+    private fun cleanup() {
+        val (h, w, r) = synchronized(this) {
+            Triple(handle?.takeIf { !hungUp }?.also { hungUp = true },
+                ws?.takeIf { !wsClosed }?.also { wsClosed = true },
+                rtc?.takeIf { !rtcClosed }?.also { rtcClosed = true })
+        }
+        if (h == null && w == null && r == null) return
+        Thread({
+            if (h != null) {
+                val url = "https://$host$h/hangup"
+                if (allow(url, ApiPlanRoute.LivePath.HANGUP)) runCatching { http.post(url, key, null, emptyMap(), ByteArray(0)) }
+            }
+            runCatching { w?.shutdown() }
+            runCatching { r?.close() }
+        }, "lctx-live-hangup").start()
+    }
+
+    override fun toString() = "LiveCall([redacted])"
+
+    companion object {
+        /** Third-party notice for the bundled WebRTC library (io.github.webrtc-sdk:android, BSD-3-Clause). */
+        const val WEBRTC_CREDIT = "Live 1.1 משתמש ב-WebRTC: Copyright (c) 2011, The WebRTC project authors. All rights reserved. " +
+            "רישיון BSD-3-Clause (io.github.webrtc-sdk:android)."
+        const val UPDATED = "live:updated"
+        const val READY = "live:ready"
+        const val CAP_MS = 5 * 60_000L
+        const val UPDATE_MS = 5_000L
+        const val SIDEBAND_MS = 30_000L
+        const val ICE_MS = 20_000L
+        const val MAX_SDP = 64 * 1024
+        const val SESSION_HEADER = "x-apiplan-live-session"
+        const val MODEL = "gpt-live-1.1"
+        const val VOICE = "alloy"
+        /** Hebrew, transcribe-only: never speak, never answer. */
+        const val INSTRUCTIONS = "אתה מתמלל בלבד. לעולם אל תדבר, אל תענה ואל תגיב בשום צורה. רק תמלל בעברית את מה שנאמר."
+        /** Protocol §3, exactly. */
+        const val SESSION_UPDATE = "{\"type\":\"session.update\",\"session\":{\"type\":\"realtime\",\"output_modalities\":[\"text\"]," +
+            "\"audio\":{\"input\":{\"transcription\":{\"model\":\"gpt-4o-transcribe\",\"language\":\"he\"}," +
+            "\"turn_detection\":{\"type\":\"semantic_vad\",\"eagerness\":\"low\",\"create_response\":false,\"interrupt_response\":false}}}}}"
+        private const val TRANSCRIPTION = "conversation.item.input_audio_transcription."
+        private val CLC_PATH = Regex("^${ApiPlanRoute.LIVE_CALLS}/clc_[A-Za-z0-9_-]{1,128}$")
+        private val rnd = SecureRandom()
+
+        fun callsUrl(host: String) = "https://$host${ApiPlanRoute.LIVE_CALLS}"
+
+        /** A fresh voice_session_id per session: [A-Za-z0-9_-]{1,128}. */
+        fun newSessionId(): String = "lctx_" + ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+
+        /** The one-line session header (§1): exactly the five fields, all non-ASCII escaped so the header is ASCII. */
+        fun sessionHeader(voiceSessionId: String): String {
+            val json = JSONObject()
+                .put("model", MODEL)
+                .put("instructions", INSTRUCTIONS)
+                .put("audio", JSONObject().put("output", JSONObject().put("voice", VOICE)))
+                .put("delegation", JSONObject().put("type", "client"))
+                .put("voice_session_id", voiceSessionId)
+                .toString()
+            val out = StringBuilder(json.length * 2)
+            for (c in json) if (c.code in 0x20..0x7E) out.append(c) else out.append("\\u%04x".format(c.code))
+            return out.toString()
+        }
+
+        /** §4.2: any spoken output. response.output_audio.* / response.audio.*, or a response.created/done carrying audio. */
+        fun spoke(type: String, j: JSONObject): Boolean =
+            type.startsWith("response.output_audio") || type.startsWith("response.audio") ||
+                // WebRTC: the server announces audio it starts sending on the media track.
+                type == "output_audio_buffer.started" ||
+                ((type == "response.created" || type == "response.done") && carriesAudio(j.opt("response")))
+
+        private fun carriesAudio(v: Any?): Boolean = when (v) {
+            is JSONObject -> v.keys().asSequence().any { k ->
+                val x = v.opt(k)
+                (k == "type" && (x == "output_audio" || x == "audio")) ||
+                    ((k == "output_modalities" || k == "modalities") && x is JSONArray && (0 until x.length()).any { x.opt(it) == "audio" }) ||
+                    carriesAudio(x)
+            }
+            is JSONArray -> (0 until v.length()).any { carriesAudio(v.opt(it)) }
+            else -> false
+        }
+    }
+}
+
+/** One daemon thread for every Live timer (cap, update, sideband, ICE). */
+private object TimerPool {
+    val pool: ScheduledExecutorService by lazy {
+        Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "lctx-live-timer").apply { isDaemon = true } }
+    }
+}

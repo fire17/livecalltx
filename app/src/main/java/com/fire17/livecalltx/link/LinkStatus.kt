@@ -81,6 +81,9 @@ object LinkStatus {
         .put("path", str(v.path)).put("shizuku_state", str(v.shizukuState)).put("shizuku_end", str(v.shizukuEnd))
         .put("call_kind", str(v.callKind)).put("plan_shape", str(v.planShape))
         .put("owner", str(v.owner)).put("viewer", str(v.viewer)).put("end_reason", str(v.endReason)).put("engine_active", str(v.engineActive))
+        // v0.3.5 Live 1.1: a fixed label, a number and a boolean. Never the key, the SDP, the call handle or any text.
+        .put("live_end_reason", str(v.liveEndReason)).put("live_http_status", v.liveHttpStatus ?: JSONObject.NULL)
+        .put("live_updated", v.liveUpdated ?: JSONObject.NULL)
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

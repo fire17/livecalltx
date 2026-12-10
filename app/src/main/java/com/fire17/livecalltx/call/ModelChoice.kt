@@ -50,6 +50,9 @@ enum class ModelChoice(val label: String, val available: Boolean) {
         /** Every end of a call (hang-up, Stop, "לא בשיחה הזו", crash, service stop): back to Realtime. */
         fun callEnded() { current = REALTIME }
 
+        /** v0.3.5: Live ended by itself (guard trip / failure): this call runs Realtime, and the toggle shows it. */
+        fun fellBack() { current = REALTIME }
+
         /** First run after v0.3.4: delete the persisted choice (it may say LIVE). */
         fun migrate(ctx: Context) {
             if (migrated) return

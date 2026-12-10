@@ -16,7 +16,7 @@ class RealtimeTranscriber(private val url: String, private val key: String,
     private val dialer: Dialer = ApiPlanRoute,
     /** v0.3.0 seam: tests only. Production never passes it (scanned by LiveTranscriptionTest). */
     private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
-    private val readyTimeoutMs: Long = 20_000, private val settleMs: Long = 12_000) {
+    private val readyTimeoutMs: Long = 20_000, private val settleMs: Long = 12_000) : LiveTranscription.SideSession {
     /** The live connection the transcriber needs (LiveSocket in production, a fake in tests). */
     interface Conn { fun sendBinary(b: ByteArray); fun sendText(s: String); fun read(): String?; fun shutdown() }
     sealed interface Dial { class Ok(val conn: Conn) : Dial; class Refused(val status: Int) : Dial; data object Failed : Dial }
@@ -33,13 +33,13 @@ class RealtimeTranscriber(private val url: String, private val key: String,
     @Volatile private var ready = false
     private val parser = TranscriptParser()
 
-    fun start() {
+    override fun start() {
         if (!gate()) { terminate("socket:blocked_offline_release"); return }
         Thread({ run() }, "lctx-ws").start()
     }
     /** Batches 16 kHz PCM16 into ~100 ms chunks. When the queue is full (network hiccup), the OLDEST audio of this side
      * is dropped and the session goes on; real socket errors still close it. */
-    @Synchronized fun append(samples16k: ShortArray) {
+    @Synchronized override fun append(samples16k: ShortArray) {
         if (finishing || ended.get()) return
         batch.write(Pcm.bytes(samples16k))
         if (batch.size() >= BATCH_BYTES) flushBatch()
@@ -49,8 +49,8 @@ class RealtimeTranscriber(private val url: String, private val key: String,
         val chunk = batch.toByteArray(); batch.reset()
         while (!queue.offer(chunk)) { queue.poll()?.fill(0); droppedChunks++ }
     }
-    fun finish() { synchronized(this) { flushBatch() }; finishing = true }
-    fun cancel() { terminate("socket:stopped"); finishing = true }
+    override fun finish() { synchronized(this) { flushBatch() }; finishing = true }
+    override fun cancel() { terminate("socket:stopped"); finishing = true }
     private fun fail(code: String) { terminate(code) }
     private fun terminate(state: String) {
         if (!ended.compareAndSet(false, true)) return

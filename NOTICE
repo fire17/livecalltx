@@ -110,3 +110,9 @@ v0.3.1 (2026-12-10): one capture owner (call/CaptureHub: viewers attach, never a
 
 Local only (v0.2.0): no call audio, PCM or transcript is written to disk, logged, sent over a network or put in CI.
 ReleaseGate.REAL_AUDIO_NETWORK_ENABLED = false. The Genie Link "recent" verb reports numbers and fixed labels only.
+
+Third-party library (v0.3.5): WebRTC Android SDK, io.github.webrtc-sdk:android:144.7559.15 (Maven Central,
+AAR sha256 fc7c8d027eb33860ccbb7847988f7f942d44a92d1f575348bba6c0250cde4071), https://github.com/webrtc-sdk/android.
+Copyright (c) 2011, The WebRTC project authors. All rights reserved. Licensed under the 3-Clause BSD License
+(GPL-compatible); its copyright notice is also shown in the app (Settings -> אודות). Used only for the opt-in
+"Live 1.1" mode: the input is the call side's Shizuku PCM (never the microphone) and the remote audio is never played.

@@ -17,14 +17,18 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class LiveTranscription(
     private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
-    /** Builds one side's transcriber (null = no key/config: nothing opens). Never called while the gate is off. */
-    private val factory: (side: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit) -> RealtimeTranscriber?,
+    /** Builds one side's session (null = no key/config: nothing opens). Never called while the gate is off.
+     * v0.3.5: a [RealtimeTranscriber] (Realtime) or a [LiveCall] (Live 1.1 over WebRTC). */
+    private val factory: (side: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit) -> SideSession?,
 ) {
-    /** v0.3.4: how the factory should open the sessions (Live adds engine=live-1.1). Set before [open]. */
+    /** One side's session. When ANY side ends by itself, every side is closed (Close.ERROR). */
+    interface SideSession { fun start(); fun append(samples16k: ShortArray); fun finish(); fun cancel() }
+
+    /** v0.3.5: true = the factory opens Live 1.1 over WebRTC ([LiveCall]); false = Realtime. Set before [open]. */
     @Volatile var wantLive: Boolean = false
     enum class Close { CALL_ENDED, ERROR, CAPTURE_CRASHED, STOPPED, PROCESS_DEATH }
 
-    private val sides = ConcurrentHashMap<Int, RealtimeTranscriber>()
+    private val sides = ConcurrentHashMap<Int, SideSession>()
     private val closed = AtomicBoolean(false)
     @Volatile var closeReason: Close? = null; private set
     private val hook = Thread({ close(Close.PROCESS_DEATH) }, "lctx-live-shutdown")

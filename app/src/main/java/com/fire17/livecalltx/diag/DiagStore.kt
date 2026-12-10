@@ -55,6 +55,8 @@ object DiagStore {
         val path: String? = null, val shizukuState: String? = null, val shizukuEnd: String? = null,
         val perSource: List<VizSource> = emptyList(), val callKind: String? = null, val planShape: String? = null,
         val owner: String? = null, val viewer: String? = null, val endReason: String? = null, val engineActive: String? = null,
+        /** v0.3.5 Live 1.1: fixed end label, the signaling HTTP status (a number), whether session.updated came. */
+        val liveEndReason: String? = null, val liveHttpStatus: Int? = null, val liveUpdated: Boolean? = null,
     )
 
     /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
@@ -88,6 +90,9 @@ object DiagStore {
     private var vizOwnerLabel: String? = null
     private var vizEndReasonLabel: String? = null
     private var vizEngineLabel: String? = null
+    private var vizLiveEndLabel: String? = null
+    private var vizLiveHttp: Int? = null
+    private var vizLiveUpdated: Boolean? = null
     private var vizViewerLabel: String? = null
     private var vizPlanShapeLabel: String? = null
 
@@ -115,6 +120,7 @@ object DiagStore {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null; vizEngineLabel = null
+        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -139,6 +145,13 @@ object DiagStore {
     @Synchronized fun vizEndReason(reason: String) { vizEndReasonLabel = fixedLabel(reason) }
     /** v0.3.4: the transcription engine ACTUALLY running (REALTIME / LIVE, confirmed by the server). */
     @Synchronized fun vizEngine(engine: String) { vizEngineLabel = fixedLabel(engine) }
+    /** v0.3.5: a Live 1.1 attempt starts (fresh live_* fields; live_updated = false until session.updated). */
+    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false }
+    /** The signaling POST's HTTP status: a number only (0 = no connection). */
+    @Synchronized fun vizLiveHttp(status: Int) { vizLiveHttp = status.coerceIn(0, 999) }
+    @Synchronized fun vizLiveUpdated(updated: Boolean) { vizLiveUpdated = updated }
+    /** First end reason wins: GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, ICE_FAILED, HUNG_UP… */
+    @Synchronized fun vizLiveEnd(reason: String) { if (vizLiveEndLabel == null) vizLiveEndLabel = fixedLabel(reason) }
     /** v0.2.1: CELLULAR or VOIP, and the plan shape (UPLINK_DOWNLINK / VOICE_COMMUNICATION_PLAYBACK). Fixed labels. */
     @Synchronized fun vizCall(kind: String, shape: String) { vizCallKindLabel = fixedLabel(kind); vizPlanShapeLabel = fixedLabel(shape) }
     /** v0.2.0: one 50 ms block level of ONE source. At most 4 sources are tracked. */
@@ -201,7 +214,8 @@ object DiagStore {
                 if (vizBlocks > 0) round1(vizMax) else null, if (vizBlocks > 0) round1(vizDbSum / vizBlocks) else null,
                 stride, (levels + partial).takeLast(MAX_LEVELS),
                 vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) },
-                vizCallKindLabel, vizPlanShapeLabel, vizOwnerLabel, vizViewerLabel, vizEndReasonLabel, vizEngineLabel)
+                vizCallKindLabel, vizPlanShapeLabel, vizOwnerLabel, vizViewerLabel, vizEndReasonLabel, vizEngineLabel,
+                vizLiveEndLabel, vizLiveHttp, vizLiveUpdated)
         }
         return Snapshot(viz, lastCalibration)
     }

@@ -6,7 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.fire17.livecalltx"
         minSdk = 29; targetSdk = 35
-        versionCode = 15; versionName = "0.3.4"
+        versionCode = 16; versionName = "0.3.5"
         // iroh-android ships native code; Tami's phone is arm64 (same filter as Storage Genie).
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -51,6 +51,9 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("androidx.annotation:annotation:1.9.1")
+    // v0.3.5: Live 1.1 over WebRTC. Exact pin from Maven Central (BSD-3-Clause; AAR sha256
+    // fc7c8d027eb33860ccbb7847988f7f942d44a92d1f575348bba6c0250cde4071). Its manifest declares no permissions.
+    implementation("io.github.webrtc-sdk:android:144.7559.15")
     // Compile-time only (hidden IContentProvider); the real framework class is used at runtime, never packaged.
     compileOnly(project(":android-framework-hidden-stubs"))
     testImplementation("junit:junit:4.13.2")

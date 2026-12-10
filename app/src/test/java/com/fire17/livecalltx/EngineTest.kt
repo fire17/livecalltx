@@ -21,14 +21,16 @@ import java.security.MessageDigest
 class EngineTest {
     @After fun clean() { CallScreenState.clear(); DiagStore.reset() }
 
-    @Test fun liveAddsOneQueryArgAndKeepsThePin() {
+    /** v0.3.5 (coordinator: "remove that arg from Endpoint"): Live 1.1 is its own WebRTC path (LiveCallTest), so the
+     * Realtime URL never carries an engine arg; the pin is unchanged. */
+    @Test fun realtimeUrlHasNoEngineArgAndKeepsThePin() {
         val rt = Endpoint.live("apiplan.example.test")
-        val live = Endpoint.live("apiplan.example.test", engine = EngineStatus.LIVE_ENGINE)
         assertFalse(rt.contains("engine="))
-        assertEquals("$rt&engine=live-1.1", live)
+        val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
+        assertFalse(File(main, "stt/Endpoint.kt").readText().contains("engine"))
         val h = MessageDigest.getInstance("SHA-256").digest("apiplan.example.test".toByteArray()).joinToString("") { "%02x".format(it) }
-        assertTrue(ApiPlanRoute.allowsFor(rt, h)); assertTrue(ApiPlanRoute.allowsFor(live, h)) // query args do not touch the pinned path
-        assertFalse(ApiPlanRoute.allowsFor(live.replace("/live?", "/live-1.1?"), h))
+        assertTrue(ApiPlanRoute.allowsFor(rt, h))
+        assertFalse(ApiPlanRoute.allowsFor(rt.replace("/live?", "/live-1.1?"), h))
     }
 
     @Test fun readyWithoutEchoShowsRealtimeAndTheLine() {
@@ -65,11 +67,11 @@ class EngineTest {
     @Test fun fallbackAndSwitchAreWired() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val svc = File(main, "call/CallWatchService.kt").readText()
-        assertTrue(svc.contains("if (lt.wantLive && st.startsWith(\"socket_error\")) main.post { core.liveFailed() }"))
+        // v0.3.5: Live = LiveCall over WebRTC; every Live state goes to the session, which falls back to Realtime once.
+        assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this))"))
         assertTrue(svc.contains("ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }"))
-        assertTrue(svc.contains("val engine = if (lt.wantLive) EngineStatus.LIVE_ENGINE else \"\""))
         val core = File(main, "call/CallSessionCore.kt").readText()
-        assertTrue(core.contains("CallScreenState.engine(EngineStatus.Engine.REALTIME.label, EngineStatus.NOT_AVAILABLE)"))
+        assertTrue(core.contains("CallScreenState.engine(EngineStatus.Engine.REALTIME.label, fallbackLine)"))
         assertTrue(core.contains("val live = wantLive() && !liveFailedThisCall"))
         // No new host, path or model string in the network code.
         listOf("stt/ApiPlanRoute.kt", "stt/LiveSocket.kt").forEach { assertFalse(it, File(main, it).readText().contains("live-1.1")) }

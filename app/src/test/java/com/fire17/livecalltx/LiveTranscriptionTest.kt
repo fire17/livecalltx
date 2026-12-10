@@ -261,9 +261,9 @@ class LiveTranscriptionTest {
             assertFalse(f.name, Regex("gate\\s*=\\s*\\{\\s*true").containsMatchIn(f.readText()))
         }
         val svc = File(main, "call/CallWatchService.kt").readText()
-        // v0.3.4 label move: the state callback now carries the Live->Realtime fallback hook; the dialer is still ApiPlanRoute.
-        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, { st ->"))
-        assertTrue(svc.contains("}, onEnd, ApiPlanRoute)"))
+        // v0.3.5 label move: the Live->Realtime fallback hook moved to LiveCall (CallSessionCore.liveState), so the Realtime
+        // state callback is empty again (the v0.3.3 form); the dialer is still ApiPlanRoute.
+        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute)"))
         assertTrue(svc.contains("!ApiPlanRoute.allows(url)"))
     }
 
