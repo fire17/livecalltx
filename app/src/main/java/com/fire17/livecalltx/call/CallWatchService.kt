@@ -53,7 +53,7 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ newTranscription() }, { ModelChoice.get(this) == ModelChoice.LIVE })
+    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null

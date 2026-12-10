@@ -45,7 +45,7 @@ class EngineTest {
 
     private fun screenWith(readyJson: String, wantLive: Boolean): JSONObject {
         // No socket in a JVM test: the factory opens nothing; the ready event is fed through the session's own path.
-        val core = CallSessionCore({ LiveTranscription(gate = { true }) { _, _, _ -> null } }, { wantLive })
+        val core = CallSessionCore({ wantLive }) { LiveTranscription(gate = { true }) { _, _, _ -> null } }
         core.callStarted(CallScreenState.Kind.CELLULAR)
         assertEquals(wantLive, core.transcription!!.wantLive)
         core.deliverForTest(0, TranscriptParser().parse(readyJson)!!)

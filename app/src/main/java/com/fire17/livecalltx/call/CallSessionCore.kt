@@ -14,9 +14,10 @@ import com.fire17.livecalltx.stt.TranscriptEvent
  *   JVM shutdown hook closes them on process death. Every end also wipes the screen's transcript from memory.
  */
 class CallSessionCore(
-    private val newTranscription: () -> LiveTranscription,
-    /** v0.3.4: the person's choice (persisted setting). Read at every (re)open. */
+    /** v0.3.4: the person's choice (persisted setting). Read at every (re)open. First, so `CallSessionCore { ... }`
+     * still means the transcription factory. */
     private val wantLive: () -> Boolean = { false },
+    private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
     /** v0.3.4: Live failed in THIS call (error / no ready): stay on Realtime until the call ends. */
