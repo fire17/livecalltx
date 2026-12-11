@@ -64,7 +64,7 @@ class CallSessionCore(
             DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
             val rMe = liveRoute(PcmFrames.SIDE_ME); val rFar = liveRoute(PcmFrames.SIDE_FAR)
             val chip = when {
-                engineKind() == "realtime21" -> engineLabel()
+                engineKind() == "realtime21" || engineKind() == "4o_stream" -> engineLabel()
                 rMe.isBlank() && rFar.isBlank() -> engineLabel()
                 rMe == rFar -> "${engineLabel()} · $rMe"
                 else -> "${engineLabel()} · אני: ${rMe.substringBefore(" (")} · הצד השני: ${rFar.substringBefore(" (")}"
@@ -75,7 +75,7 @@ class CallSessionCore(
                 CallScreenState.instructionsChip(LiveInstructions.chip(ins))
                 DiagStore.vizLiveInstructions(ins.length, LiveInstructions.preset(ins))
             }
-            if (engineKind() != "realtime21") {
+            if (engineKind() == "live11") {
                 routeLabel(rMe)?.let { DiagStore.vizLiveSide("ME", route = it) }
                 routeLabel(rFar)?.let { DiagStore.vizLiveSide("FAR", route = it) }
             }
@@ -129,6 +129,10 @@ class CallSessionCore(
             state.startsWith(LiveCall.WARN + "RT_") -> { DiagStore.vizLiveError(n, state.removePrefix(LiveCall.WARN)); synchronized(s.warns) { s.warns += state.removePrefix(LiveCall.WARN) } }
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
             state.startsWith(LiveCall.UNWARN) -> { val w = state.removePrefix(LiveCall.UNWARN); if (!synchronized(s.warns) { s.warns.remove(w) }) return }
+            state.startsWith(com.fire17.livecalltx.stt.Stream4oCall.COUNT) -> {
+                val p = state.removePrefix(com.fire17.livecalltx.stt.Stream4oCall.COUNT).split(":")
+                DiagStore.vizLiveCount(n, p[0], p.getOrNull(1)?.toIntOrNull() ?: 1); return
+            }
             state == com.fire17.livecalltx.stt.Realtime21Call.REPLY_DELTA -> { DiagStore.vizLiveCount(n, "reply_deltas"); return }
             state == com.fire17.livecalltx.stt.Realtime21Call.TOOL_CALL -> { DiagStore.vizLiveCount(n, "tool_calls"); return }
             state.startsWith(LiveCall.FRAME) -> {
@@ -152,7 +156,7 @@ class CallSessionCore(
     }
 
     private fun showBanner() {
-        val rt21 = engineKind() == "realtime21"
+        val rt21 = engineKind() != "live11"
         val v = LiveBanner.view(liveMe, liveFar, liveCutByUser,
             if (rt21) "" else liveRoute(PcmFrames.SIDE_ME).substringBefore(" ("), if (rt21) "" else liveRoute(PcmFrames.SIDE_FAR).substringBefore(" ("))
         CallScreenState.banner(CallScreenState.Banner(v.lines, v.canDisconnect, v.problem))

@@ -16,6 +16,8 @@ enum class ModelChoice(val label: String, val available: Boolean) {
     TRANSCRIBE_4O("4o Transcribe", true),
     /** v0.3.12 (owner AC6964BF / AC3CBB3F): gpt-realtime-2.1 through APIPlan's generic /v1/realtime proxy. */
     REALTIME21("Realtime 2.1", true),
+    /** v0.3.13 (owner AC86FF06): streaming, self-correcting gpt-4o-transcribe (ticks + sliding windows, Stream4oCall). */
+    TRANSCRIBE_4O_STREAM("4o Transcribe זורם", true),
     LIVE("Live 1.1", true);
 
     companion object {

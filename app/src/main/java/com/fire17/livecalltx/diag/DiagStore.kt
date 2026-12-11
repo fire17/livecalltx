@@ -102,6 +102,7 @@ object DiagStore {
     /** v0.3.10: per side, every sideband frame counted: type histogram, transcripts, text length, roles. Numbers only. */
     class LiveFrames {
         var frames = 0; var transcripts = 0; var textChars = 0L; var replyDeltas = 0; var toolCalls = 0
+        var ticks = 0; var windows = 0; var replacedChars = 0L
         val errors = java.util.TreeMap<String, Int>()
         val types = java.util.TreeMap<String, Int>(); val roles = java.util.TreeMap<String, Int>()
     }
@@ -178,7 +179,7 @@ object DiagStore {
         vizLiveSides[side] = LiveSide(step?.let { fixedLabel(it) } ?: o.step, http?.coerceIn(0, 999) ?: o.http,
             if (o.end == null) e else o.end, warn?.let { fixedLabel(it) } ?: o.warn,
             modality?.takeIf { it == "text" || it == "audio" }?.uppercase() ?: o.modality,
-            engine?.takeIf { it == "appserver" || it == "realtime21" }?.uppercase() ?: o.engine,
+            engine?.takeIf { it == "appserver" || it == "realtime21" || it == "4o_stream" }?.uppercase() ?: o.engine,
             route?.takeIf { it == "MAC" || it == "APIPLAN" } ?: o.route,
             home?.takeIf { it == "1" || it == "2" }?.let { "HOME_$it" } ?: o.home)
         if (e != null && e != "HUNG_UP" && vizLiveFirstFail == null) vizLiveFirstFail = fixedLabel("${side}_${vizLiveSides[side]?.step ?: "START"}")
@@ -192,10 +193,13 @@ object DiagStore {
         "input_audio_buffer_committed", "response_created", "response_done", "response_function_call_arguments_done",
         "reply_delta", "reply_done")
     /** v0.3.12: a per-side counter ("reply_deltas" / "tool_calls"). */
-    @Synchronized fun vizLiveCount(side: String, what: String) {
+    @Synchronized fun vizLiveCount(side: String, what: String, n: Int = 1) {
         if (side != "ME" && side != "FAR") return
         val f = vizLiveFrames.getOrPut(side) { LiveFrames() }
-        when (what) { "reply_deltas" -> f.replyDeltas++; "tool_calls" -> f.toolCalls++ }
+        when (what) {
+            "reply_deltas" -> f.replyDeltas++; "tool_calls" -> f.toolCalls++
+            "ticks" -> f.ticks++; "windows" -> f.windows++; "replaced_chars" -> f.replacedChars += n.coerceIn(0, 99_999)
+        }
     }
     /** v0.3.12: a provider error code as a fixed label (RT_<CODE>), counted per side. */
     @Synchronized fun vizLiveError(side: String, code: String) {
@@ -219,7 +223,8 @@ object DiagStore {
     }
     @Synchronized fun liveFrames(side: String): LiveFrames? = vizLiveFrames[side]?.let { o ->
         LiveFrames().also { it.frames = o.frames; it.transcripts = o.transcripts; it.textChars = o.textChars; it.types.putAll(o.types); it.roles.putAll(o.roles)
-            it.replyDeltas = o.replyDeltas; it.toolCalls = o.toolCalls; it.errors.putAll(o.errors) }
+            it.replyDeltas = o.replyDeltas; it.toolCalls = o.toolCalls; it.errors.putAll(o.errors)
+            it.ticks = o.ticks; it.windows = o.windows; it.replacedChars = o.replacedChars }
     }
 
     /** First end reason wins: GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, ICE_FAILED, HUNG_UP… */

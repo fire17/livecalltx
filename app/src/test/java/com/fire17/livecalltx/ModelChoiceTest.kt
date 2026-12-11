@@ -51,7 +51,7 @@ class ModelChoiceTest {
     }
 
     @Test fun threeEngines_oldRealtimePickMigratesTo4oTranscribe_andStaysRemembered() {
-        assertEquals(listOf("4o Transcribe", "Realtime 2.1", "Live 1.1"), ModelChoice.values().map { it.label })
+        assertEquals(listOf("4o Transcribe", "Realtime 2.1", "4o Transcribe זורם", "Live 1.1"), ModelChoice.values().map { it.label })   // v0.3.13: 4 engines
         val old = Prefs(mutableMapOf("choice" to "REALTIME"))                       // a v0.3.11 phone
         assertEquals(ModelChoice.TRANSCRIBE_4O, ModelChoice.get(old))
         assertEquals("TRANSCRIBE_4O", old.map["choice"])                             // migrated in place
@@ -108,7 +108,7 @@ class ModelChoiceTest {
         val svc = File(main, "call/CallWatchService.kt").readText()
         // v0.3.7/v0.3.9: the service also passes each side's Live route label; the pick itself is still ModelChoice.get(this).
         // v0.3.12 label move: Live-style engines are Live 1.1 AND Realtime 2.1; the pick is still ModelChoice.get(this).
-        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this).let { it == ModelChoice.LIVE || it == ModelChoice.REALTIME21 } }, { side -> LiveRoute.get(this, side).label },"))
+        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this).let { it == ModelChoice.LIVE || it == ModelChoice.REALTIME21 || it == ModelChoice.TRANSCRIBE_4O_STREAM } }, { side -> LiveRoute.get(this, side).label },"))
         assertFalse(svc.contains("ModelChoice.migrate"))
     }
 }

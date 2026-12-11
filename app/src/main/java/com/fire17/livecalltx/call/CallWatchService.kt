@@ -55,9 +55,9 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.get(this).let { it == ModelChoice.LIVE || it == ModelChoice.REALTIME21 } }, { side -> LiveRoute.get(this, side).label },
+    private val core = CallSessionCore({ ModelChoice.get(this).let { it == ModelChoice.LIVE || it == ModelChoice.REALTIME21 || it == ModelChoice.TRANSCRIBE_4O_STREAM } }, { side -> LiveRoute.get(this, side).label },
         { LiveInstructions.showReplies(this) || CallScreenState.showReplies }, { LiveInstructions.get(this) },
-        { ModelChoice.get(this).label }, { if (ModelChoice.get(this) == ModelChoice.REALTIME21) "realtime21" else "live11" }) { newTranscription() }
+        { ModelChoice.get(this).label }, { when (ModelChoice.get(this)) { ModelChoice.REALTIME21 -> "realtime21"; ModelChoice.TRANSCRIBE_4O_STREAM -> "4o_stream"; else -> "live11" } }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -198,7 +198,17 @@ class CallWatchService : Service() {
             val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
             // v0.3.9 (owner AC56E29E): each side has its own route (default: me -> APIPlan, far -> Mac), so two accounts
             // serve the two sides in parallel. An unavailable route fails ONLY its side (shown in the banner).
-            if (lt.wantLive && lt.engine == "realtime21") {
+            if (lt.wantLive && lt.engine == "4o_stream") {
+                // v0.3.13: streaming 4o over the same pinned proxy URL as Realtime 2.1, client-controlled session.
+                val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
+                val url = host?.let { ApiPlanRoute.realtime21Url(it) }
+                if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url))
+                    com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { st -> main.post { core.liveState(lt, side, st) } }
+                else key.useValue { k ->
+                    com.fire17.livecalltx.stt.Stream4oCall(side, url, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd,
+                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+                }
+            } else if (lt.wantLive && lt.engine == "realtime21") {
                 // v0.3.12: gpt-realtime-2.1 through APIPlan's generic proxy, one socket per side, staggered.
                 val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
                 val url = host?.let { ApiPlanRoute.realtime21Url(it) }

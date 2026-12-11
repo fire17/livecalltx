@@ -30,8 +30,8 @@ object CallScreenView {
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
-    /** Segmented "4o Transcribe | Realtime 2.1 | Live 1.1" (v0.3.12: three engines). Remembered across calls; repainted
-     * on every render. */
+    /** Segmented "4o Transcribe | Realtime 2.1 | 4o Transcribe זורם | Live 1.1" (v0.3.13: four engines). Remembered
+     * across calls; repainted on every render. */
     private fun modelToggle(a: Activity, dark: Boolean, ink: Int, sub: Int): Toggle {
         val accent = if (dark) 0xFF3D7DD8.toInt() else 0xFF16498C.toInt()
         val track = if (dark) 0xFF253140.toInt() else 0xFFDCE4F0.toInt()
