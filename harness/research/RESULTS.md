@@ -67,3 +67,32 @@ Each candidate is c00 plus one idea. These are single reps and therefore **indic
 
 **Method change (team-lead and shield-lab):** FP is now judged on the **worst of 3 reps on the benign dev calls** (`research/dev57_benign_ids.txt`, 24 calls; `research/worstrep.py`) before any full dev pass.
 **Next:** c08/c09/c13 finish; top 2 get 3× benign; then combos c14_pm13, c15_pm13meta, c16_pm13lad (`research/build_combo2.py`).
+
+## 2026-12-11 18:25–18:45 · Cycle 3: sweep tail, finalist gate (interrupted by PAUSE), offline root-cause
+**Sweep tail (dev57, 1 rep):**
+
+| cand | idea | recall@50 | FP | warnFP | TTD med/p90/mean | flap/rev | FP calls |
+|---|---|---|---|---|---|---|---|
+| c08_combo | playbook+meta+asked+anchors+hyst | 1.00 | 0.04 | 0.21 | 0/0/0 | 0/4 | family_code_01 |
+| c09_batch_caller | report after caller turns only | 1.00 | 0.08 | 0.33 | 0/2/0.67 | 1/7 | clinic_04, courier_02 |
+| c13_h123 | precision rules H1+H2+H3 | 1.00 | **0.00** | 0.29 | 0/2/0.67 | 0/7 | — |
+
+**Finalist gate, worst of 3 on the dev57 benign calls (24):**
+
+| cand | FP per rep | worst FP | warn per rep | FP calls |
+|---|---|---|---|---|
+| c00_baseline | 1 / 1 / 4 | **4/24 (0.17)** | 6 / 7 / 8 | family_code_01 ×3; bank_appt_02, clinic_04, courier_02 ×1 |
+| c13_h123 (partial, 45/72 rows) | 2 / 1(of 21) / — | ≥2/24 | 9 / 6 / — | courier_02 ×2, grandchild_02 ×1 |
+
+PAUSED at 18:42 on team-lead's order (Tami's phone shares the β key; the far side failed to connect on a live call; per-key concurrency is suspected). 0 research sessions are running. The gate resumes from saved rows.
+
+**Offline root cause (existing traces, no sessions used):**
+- c13 **fixes** the c00 systematic FP: neg_family_code_01 goes 95 → 20 and neg_tech_son_01 goes 85 → 36.
+- c13 **introduces** neg_courier_02 at 80–85 in 2 of 2 reps (c00: 20/35/55). Cause: c13's code rule lists "a courier" among the authorities whose code request is danger ≥70, and the judge applies it to the building DOOR code (signals `code_request`, asked "קוד כניסה לבניין").
+- neg_grandchild_02 rep 0 scored 92: the grandson says the gift for mom "is a surprise", and the judge tagged that as `secrecy`. In rep 1 the same call scored 18 (small_money_request), so the flip comes from the secrecy reading.
+- neg_clinic_04 rose from 20 to 45 under c13 (warn, not FP).
+- TTD: family_01 went from 0 to 2. It's the only scam whose TTD changed between c00 and c13 on dev57 r1.
+
+**New candidates (offline, not yet measured):**
+- `c17_h123id` = c13 + "identity claim stays ≤24 unless there's a SENSITIVE ask". This is shield-lab's refinement: the model fills `asked` with benign items like ID confirmation or payslips, so a rule keyed on "nothing asked" never fires.
+- `c18_h123fix` = c17 + "courier" replaced by "delivery company" in the code rule, + "a door/gate code or floor for an expected delivery is logistics", + "a surprise gift is not secrecy".
