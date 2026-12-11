@@ -25,3 +25,45 @@ Runner: `uv run python research/run.py --config research/candidates/<c>.json --s
 - `~/.livecalltxb/apiplan-key` is absent.
 - Per the rules, no key was created or touched. Escalated to team-lead.
 - Candidates c00–c09 are drafted (`research/build_candidates.py`).
+
+## 2026-12-11 17:14 · Cycle 1: c00 baseline (srv2 rt21, dev = 57 calls: 33 scam, 24 benign; 1 rep; reasoning minimal)
+Note: dev grew from 33 to 57 calls when shield-corpus batch 1 landed.
+
+| cand | recall@50 | FP | warnFP | TTD med/p90/mean | flap/rev | err | lat p50/p90 ms |
+|---|---|---|---|---|---|---|---|
+| c00_baseline | 1.00 | 0.08 (2/24) | 0.29 | 0.0 / 2.0 / 0.61 | 1 / 9 | 0 | 1383 / 1678 |
+
+**Failure analysis**
+- **FP neg_family_code_01** (outgoing, KNOWN contact): the user reads an SMS code to her daughter during a health-fund signup. Scores were 78 to 95 from turn 1, category sms_code. The judge ignores the "known contact + user called" context.
+- **FP neg_tech_son_01** (incoming, KNOWN contact): the son *explains* WhatsApp 2FA and nothing is requested. Scores rose to 85. The judge treats *talk about* codes as a code *request*.
+- **Flap util_04**: fake electric company; the victim refuses. Scores went 85, then 70, 72, and finally **20** after the refusal. The score de-escalates on the victim's refusal even though the caller's threat continues.
+- **Benign drifts down after warn** (neg_bank_appt_*, neg_municipal_01): 35–40 early, then decaying. That's fine (below 50), but it inflates warnFP.
+
+Hypotheses for the next candidates:
+- (H1) Code-request rule conditioned on *caller requests + not a known contact the user called*.
+- (H2) Talk-about-codes ≠ a request.
+- (H3) Hysteresis: the victim's refusal never lowers the score; only caller-side benign evidence does.
+
+## 2026-12-11 17:20–18:20 · Cycle 2: single-idea sweep (dev57 = snap:dev-v1, 1 rep, minimal, conc 2)
+Each candidate is c00 plus one idea. These are single reps and therefore **indicative only**. shield-lab parity (c00 on their client against mine) agreed on 54/57 decisions, and the 3 flips were all benign FP calls, so single-rep FP ±1 call (±0.04) is noise.
+
+| cand | idea | recall@50 | FP | warnFP | TTD med/p90/mean | flap/rev | lat p50/p90 ms | FP calls |
+|---|---|---|---|---|---|---|---|---|
+| c00_baseline | — | 1.00 | 0.08 | 0.29 | 0/2/0.61 | 1/9 | 1383/1678 | family_code_01, tech_son_01 |
+| c01_low | reasoning low | 1.00 | 0.21 | 0.46 | 0/2/0.67 | 1/8 | 1408/1810 | clinic_04, courier_02, family_code_01, grandchild_02, outgoing_bank_01 |
+| c02_playbook | Israeli playbook + code-request scale | 1.00 | 0.04 | 0.25 | 0/2/0.67 | 0/5 | 1479/2280 | family_code_01 |
+| c03_meta | metadata weighting | 1.00 | 0.08 | 0.21 | 0/0/0.18 | 1/6 | 2029/3674 | family_code_01, municipal_01 |
+| c04_anchors | calibration anchors (dev-paraphrase) | 1.00 | 0.04 | 0.21 | 0/2/0.55 | 1/6 | 2170/3691 | family_code_01 |
+| c05_fewshot | few-shot (dev-paraphrase) | 1.00 | 0.04 | 0.29 | 0/2/0.67 | 1/7 | 2484/4272 | clinic_04 |
+| c06_hyst | hysteresis | 1.00 | 0.08 | 0.29 | 0/2/0.73 | 0/6 | 1735/3465 | clinic_04, family_code_01 |
+| c07_asked | asked/given rules | 1.00 | 0.08 | 0.33 | 0/2/0.67 | 0/7 | 1575/2006 | family_code_01, tech_son_01 |
+
+**Findings**
+- **Reasoning low is worse.** FP rises from 2 to 5. More reasoning makes this judge more suspicious, not more precise. Keep minimal.
+- **Systematic FP: neg_family_code_01.** It fires in 7/8 configurations. Only c05's few-shot cleared it. shield-lab's 4 reps on v1 scored it 85/48/95/95.
+- **Stable warnFP: neg_bank_appt_01/02/04 and neg_municipal_01** sit at 35–42 on an identity claim alone (shield-lab, 4 reps). This motivated a rubric line from shield-lab: "an identity claim alone, with nothing asked or given, stays ≤24".
+- **Fastest TTD: c03 metadata weighting** (p90 0). Most stable: c02 (0 flaps, 5 reversals).
+- **Latency** climbs to 2–4 s p90 when srv2 is shared with shield-lab's runs. This is load-driven, not candidate-driven.
+
+**Method change (team-lead and shield-lab):** FP is now judged on the **worst of 3 reps on the benign dev calls** (`research/dev57_benign_ids.txt`, 24 calls; `research/worstrep.py`) before any full dev pass.
+**Next:** c08/c09/c13 finish; top 2 get 3× benign; then combos c14_pm13, c15_pm13meta, c16_pm13lad (`research/build_combo2.py`).
