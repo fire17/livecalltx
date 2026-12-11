@@ -81,15 +81,40 @@ async def run_call(judge: Judge, call: Call, threshold: int, per_turn: list | No
     return score_call(call.id, call.label, call.category, call.onset, scores, threshold, lats, errs, peak)
 
 
+def load_checkpoint(path: Path) -> tuple[list[CallResult], list[dict]]:
+    """Read a partial.jsonl checkpoint: one line per finished call {"result": CallResult, "turns": [rows]}.
+    A torn last line (killed mid-write) is ignored."""
+    results, rows = [], []
+    if not path.exists():
+        return results, rows
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        results.append(CallResult(**d["result"]))
+        rows.extend(d["turns"])
+    return results, rows
+
+
 async def run_set(judge: Judge, calls: list[Call], threshold: int, concurrency: int = 4,
-                  per_turn: list | None = None, progress: bool = False) -> list[CallResult]:
+                  per_turn: list | None = None, progress: bool = False,
+                  checkpoint: Path | None = None) -> list[CallResult]:
+    """Run calls concurrently. With `checkpoint`, every finished call is appended (result + its turn rows) as one
+    flushed JSON line, so a killed run loses at most the calls in flight and can be resumed."""
     sem = asyncio.Semaphore(max(1, concurrency))
     done = 0
 
     async def one(c):
         nonlocal done
         async with sem:
-            r = await run_call(judge, c, threshold, per_turn)
+            mine: list = []
+            r = await run_call(judge, c, threshold, mine)
+        if per_turn is not None:
+            per_turn.extend(mine)
+        if checkpoint is not None:
+            with checkpoint.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"result": r.to_dict(), "turns": mine}, ensure_ascii=False) + "\n")
         done += 1
         if progress:
             flag = ("✓" if r.detected else "✗") if r.label == "scam" else ("FP" if r.fp else "·")
@@ -153,6 +178,8 @@ def main(argv=None) -> int:
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--judge-config", type=Path, help="candidate judge.json (default: app assets shield/judge.json)")
     ap.add_argument("--usage-log", type=Path, help="append usage here (default harness/research/USAGE.md for live)")
+    ap.add_argument("--resume", action="store_true",
+                    help="with --out DIR: skip calls already finished in DIR/partial.jsonl (a killed run's checkpoint)")
     a = ap.parse_args(argv)
 
     calls = load(a.set)
@@ -170,12 +197,23 @@ def main(argv=None) -> int:
     threshold = a.threshold or (int(spec["thresholds"]["alert"]) if spec and spec.get("thresholds") else
                                 default_threshold())
     conc = a.concurrency or (16 if a.judge in ("l0", "oracle") else 4)
-    per_turn: list = []
-    t0 = time.perf_counter()
-    results = asyncio.run(run_set(judge, calls, threshold, conc, per_turn, progress=not a.quiet))
-    wall = time.perf_counter() - t0
-    m = aggregate(results)
     out = a.out or RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{a.judge}-{a.set}"
+    out.mkdir(parents=True, exist_ok=True)
+    ckpt = out / "partial.jsonl"
+    prior, per_turn = load_checkpoint(ckpt) if a.resume else ([], [])
+    if not a.resume and ckpt.exists():
+        ckpt.unlink()  # fresh run into an existing dir: never mix old partial results in
+    have = {r.id for r in prior}
+    todo = [c for c in calls if c.id not in have]
+    if prior:
+        print(f"resume: {len(prior)} calls from {ckpt}, {len(todo)} to run", file=sys.stderr)
+    t0 = time.perf_counter()
+    results = prior + asyncio.run(run_set(judge, todo, threshold, conc, per_turn, progress=not a.quiet,
+                                          checkpoint=ckpt))
+    wall = time.perf_counter() - t0
+    order = {c.id: i for i, c in enumerate(calls)}
+    results = sorted((r for r in results if r.id in order), key=lambda r: order[r.id])
+    m = aggregate(results)
     write_run(out, judge, a.set, threshold, results, m, per_turn, wall)
     print(table(m, f"{a.judge} on {a.set} ({len(calls)} calls, threshold {threshold}, {wall:.1f}s)"))
     print(f"\nrun dir: {out}")
