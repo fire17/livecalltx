@@ -104,6 +104,11 @@ class LiveCall(
     @Volatile private var appserver = false
     private val folds = HashMap<String, String>()
     private val assistantItems = HashSet<String>()
+    /** v0.3.10: transcript frames seen on this side's sideband, and ms of voiced audio fed after `started`. */
+    @Volatile private var transcriptFrames = 0
+    @Volatile private var voicedMs = 0L
+    @Volatile private var startedSeen = false
+    private var genSeq = 0
     /** Audio flows to WebRTC: after session.updated, or after [UPDATE_MS] without it. */
     @Volatile private var feeding = false
     private val warned = HashSet<String>()
@@ -120,7 +125,11 @@ class LiveCall(
     }
 
     /** Audio reaches WebRTC once Live confirmed text-only (session.updated) or 5 s passed without it. */
-    override fun append(samples16k: ShortArray) { if (feeding && !ended.get()) rtc?.push(samples16k) }
+    override fun append(samples16k: ShortArray) {
+        if (ended.get()) return
+        if (startedSeen && voiced(samples16k)) voicedMs += samples16k.size / 16L
+        if (feeding) rtc?.push(samples16k)
+    }
     override fun finish() = terminate("socket:stopped")
     override fun cancel() = terminate("socket:stopped")
 
@@ -228,25 +237,51 @@ class LiveCall(
      * Live 1.1 answers in audio; the phone keeps it muted).
      */
     private fun appserverFrame(type: String, j: JSONObject) {
+        // v0.3.10: count EVERY frame (fixed type label, role, text length: numbers only) so the Genie Link proves where
+        // transcripts stop. Never the text itself.
+        val role = j.optString("role", "\u0000").let { if (it == "\u0000") "none" else if (it.isEmpty()) "empty" else if (it == "user" || it == "assistant") it else "other" }
+        val text = when (type) {
+            "transcript" -> j.optString("text")
+            INPUT_DELTA, OUTPUT_DELTA -> j.optString("delta")
+            INPUT_DONE, OUTPUT_DONE -> j.optString("transcript")
+            else -> ""
+        }
+        onState("$FRAME${frameLabel(type)}:$role:${text.length.coerceAtMost(99_999)}")
         when (type) {
-            "started" -> onState(STEP + "STARTED")
-            "transcript" -> {
-                val item = j.optString("itemId").take(80).ifBlank { return }
-                val text = j.optString("text").take(16_000)
-                val final = j.optBoolean("final")
-                val e = synchronized(folds) {
-                    if (j.optString("role") == "assistant") assistantItems += item
-                    if (item in assistantItems) null
-                    else {
-                        val t = if (final) text.ifEmpty { folds[item].orEmpty() } else (folds[item].orEmpty() + text).take(16_000)
-                        if (final) folds.remove(item) else folds[item] = t
-                        while (folds.size > 400) folds.remove(folds.keys.first())
-                        TranscriptEvent.Turn(item, t, final, 0L)
-                    }
-                }
-                if (e == null) warn("SPOKE") else onEvent(e)
-            }
+            "started" -> { startedSeen = true; onState(STEP + "STARTED"); watchForTranscripts() }
+            // §8: role user (or empty / absent) is THIS session's input = this side's speech; role assistant is Live
+            // talking (a visible, non-fatal warning, never shown as the caller's words).
+            "transcript" -> if (role == "assistant") { synchronized(folds) { assistantItems += j.optString("itemId") }; warn("SPOKE") }
+                else input(j.optString("itemId"), text, j.optBoolean("final"))
+            INPUT_DELTA -> input(j.optString("item_id"), text, false)
+            INPUT_DONE -> input(j.optString("item_id"), text, true)
+            OUTPUT_DELTA, OUTPUT_DONE -> warn("SPOKE")
             "ended" -> fail(endLabel(j.optString("reason")))
+        }
+    }
+
+    /** One input-transcript piece of this side. Deltas fold per item, the final replaces; a missing id gets one. */
+    private fun input(itemId: String, text: String, final: Boolean) {
+        val e = synchronized(folds) {
+            val item = itemId.take(80).ifBlank { "gen-$side-$genSeq" }
+            if (item in assistantItems) return
+            transcriptFrames++
+            val t = if (final) text.ifEmpty { folds[item].orEmpty() } else (folds[item].orEmpty() + text).take(16_000)
+            if (final) { folds.remove(item); if (itemId.isBlank()) genSeq++ } else folds[item] = t
+            while (folds.size > 400) folds.remove(folds.keys.first())
+            TranscriptEvent.Turn(item, t.take(16_000), final, 0L)
+        }
+        onState(UNWARN + "NO_TRANSCRIPT")
+        onEvent(e)
+    }
+
+    /** v0.3.10: `started` but no transcript for 10 s while this side's audio has speech => one plain line. Rechecked
+     * every 10 s; cleared as soon as a transcript arrives. */
+    private fun watchForTranscripts() {
+        val v0 = voicedMs
+        later(NO_TRANSCRIPT_MS) {
+            if (transcriptFrames == 0 && voicedMs - v0 >= VOICED_MS) warn("NO_TRANSCRIPT", once = false)
+            if (transcriptFrames == 0) watchForTranscripts()
         }
     }
 
@@ -266,9 +301,9 @@ class LiveCall(
     }
 
     /** A visible warning, once per kind. Never a hang-up (v0.3.6). */
-    private fun warn(kind: String) {
+    private fun warn(kind: String, once: Boolean = true) {
         if (ended.get()) return
-        if (synchronized(warned) { warned.add(kind) }) onState(WARN + kind)
+        if (synchronized(warned) { warned.add(kind) } || !once) onState(WARN + kind)
     }
 
     private fun later(ms: Long, task: () -> Unit) {
@@ -322,6 +357,28 @@ class LiveCall(
             "רישיון BSD-3-Clause (io.github.webrtc-sdk:android)."
         const val STEP = "live:step:"
         const val ENGINE = "live:engine:"
+        const val FRAME = "live:frame:"
+        const val UNWARN = "live:unwarn:"
+        const val NO_TRANSCRIPT_MS = 10_000L
+        const val VOICED_MS = 1_000L
+        const val INPUT_DELTA = "conversation.item.input_audio_transcription.delta"
+        const val INPUT_DONE = "conversation.item.input_audio_transcription.completed"
+        const val OUTPUT_DELTA = "response.output_audio_transcript.delta"
+        const val OUTPUT_DONE = "response.output_audio_transcript.done"
+        /** A sideband frame type as a FIXED label (never free text). */
+        fun frameLabel(type: String): String = when (type) {
+            "started" -> "started"; "transcript" -> "transcript"; "ended" -> "ended"
+            INPUT_DELTA -> "input_delta"; INPUT_DONE -> "input_done"
+            OUTPUT_DELTA, OUTPUT_DONE -> "output_transcript"
+            else -> "other"
+        }
+        /** 20 ms of 16 kHz PCM16 above -45 dBFS counts as speech. */
+        fun voiced(s: ShortArray): Boolean {
+            if (s.isEmpty()) return false
+            var sq = 0.0; for (x in s) sq += x.toDouble() * x
+            val rms = Math.sqrt(sq / s.size)
+            return rms > 0 && 20 * Math.log10(rms / 32768.0) > -45.0
+        }
         const val APPSERVER = "appserver"
         /** A server end reason as a fixed label ("END_<REASON>"); free text never reaches the screen or the diag. */
         fun endLabel(reason: String?): String {

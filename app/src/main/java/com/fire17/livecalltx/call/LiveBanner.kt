@@ -14,6 +14,7 @@ object LiveBanner {
     const val SPOKE = "Live מדבר"
     const val NO_TEXT_ONLY = "Live לא אישר מצב טקסט בלבד"
     const val ONE_SIDE = "Live פתוח רק לצד אחד"
+    const val NO_TRANSCRIPT = "Live מחובר אבל לא מגיע תמלול מהשרת"
     const val NONE_OPEN = "Live לא פועל בשיחה הזו. אפשר לבחור Realtime במתג למעלה."
     const val BY_YOU = "Live נותק לבקשתך. אפשר לבחור Realtime או Live במתג למעלה."
 
@@ -60,6 +61,7 @@ object LiveBanner {
     fun warn(w: String): String = when (w) {
         "SPOKE" -> SPOKE
         "NO_UPDATE" -> NO_TEXT_ONLY
+        "NO_TRANSCRIPT" -> NO_TRANSCRIPT
         else -> "אזהרה ($w)"
     }
 

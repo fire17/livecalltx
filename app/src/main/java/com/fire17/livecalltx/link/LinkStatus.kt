@@ -99,11 +99,20 @@ object LinkStatus {
         // v0.3.9: each side's route (MAC / APIPLAN) and, on the Mac route, which Codex home served it (HOME_1 / HOME_2).
         .put("live_me_route", str(v.liveMe?.route)).put("live_far_route", str(v.liveFar?.route))
         .put("live_me_home", str(v.liveMe?.home)).put("live_far_home", str(v.liveFar?.home))
+        // v0.3.10: sideband frame counters per side (numbers + fixed labels only; never text).
+        .also { o -> listOf("me" to "ME", "far" to "FAR").forEach { (k, side) -> frames(o, k, DiagStore.liveFrames(side)) } }
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)
                 .put("levels_db", JSONArray(it.levelsDb.takeLast(DiagStore.MAX_SOURCE_LEVELS).map { l -> num(l) }))
         }))
+
+    private fun frames(o: JSONObject, k: String, f: DiagStore.LiveFrames?) {
+        val types = JSONObject(); f?.types?.forEach { (t, n) -> types.put(t, n) }
+        val roles = JSONObject(); f?.roles?.forEach { (r, n) -> roles.put(r, n) }
+        o.put("live_${k}_frames", f?.frames ?: 0).put("live_${k}_transcripts", f?.transcripts ?: 0)
+            .put("live_${k}_text_chars", f?.textChars ?: 0L).put("live_${k}_types", types).put("live_${k}_roles", roles)
+    }
 
     private fun calibration(c: DiagStore.CalibrationRun): JSONObject {
         val o = JSONObject().put("at_ms", c.atMs)

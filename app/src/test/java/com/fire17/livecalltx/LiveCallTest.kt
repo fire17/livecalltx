@@ -483,6 +483,87 @@ class LiveCallTest {
         core.callEnded()
     }
 
+    // ---------------- v0.3.10: frame counters, robust §8 transcripts, one demo-style chat, "no transcript" line ----
+
+    @Test fun frameCountersShowEveryFrameAsNumbersAndLabelsOnly() {
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        val far = sideband.conns[1]
+        far.inbox += """{"type":"started"}"""
+        far.inbox += """{"type":"transcript","role":"user","itemId":"f1","text":"SENTINEL far words","final":true}"""
+        far.inbox += """{"type":"transcript","role":"assistant","itemId":"a1","text":"SENTINEL live talking","final":false}"""
+        far.inbox += """{"type":"transcript","role":"","itemId":"f2","text":"שלום","final":true}"""
+        far.inbox += """{"type":"unknown.kind","SENTINEL":"x"}"""
+        waitFor("counted") { viz().optInt("live_far_frames") == 5 }
+        val v = viz()
+        assertEquals(3, v.getInt("live_far_transcripts"))
+        assertEquals("SENTINEL far words".length + "SENTINEL live talking".length + "שלום".length, v.getInt("live_far_text_chars"))
+        val types = v.getJSONObject("live_far_types")
+        assertEquals(1, types.getInt("started")); assertEquals(3, types.getInt("transcript")); assertEquals(1, types.getInt("other"))
+        val roles = v.getJSONObject("live_far_roles")
+        assertEquals(1, roles.getInt("user")); assertEquals(1, roles.getInt("assistant")); assertEquals(1, roles.getInt("empty"))
+        assertEquals(0, v.getInt("live_me_frames"))
+        val reply = LinkStatus.recent(DiagStore.snapshot()).toString()
+        assertFalse(reply.contains("SENTINEL")); assertFalse(reply.contains("שלום"))
+        core.callEnded()
+    }
+
+    @Test fun inputTranscriptVariantsAreShown_outputIsAWarning_missingIdGetsOne() {
+        http.engine = "appserver"
+        val c = call(); c.start()
+        waitFor("sideband") { sideband.conns.isNotEmpty() }
+        val w = sideband.conns[0]
+        w.inbox += """{"type":"transcript","itemId":"n1","text":"בלי תפקיד","final":true}"""                      // no role: input
+        w.inbox += """{"type":"conversation.item.input_audio_transcription.delta","item_id":"i9","delta":"מה "}"""
+        w.inbox += """{"type":"conversation.item.input_audio_transcription.completed","item_id":"i9","transcript":"מה נשמע"}"""
+        w.inbox += """{"type":"transcript","role":"user","text":"בלי מזהה","final":true}"""                       // no itemId
+        w.inbox += """{"type":"response.output_audio_transcript.delta","delta":"Live talking"}"""
+        waitFor("events") { events.size == 4 }
+        val turns = events.map { it.second as com.fire17.livecalltx.stt.TranscriptEvent.Turn }
+        assertEquals(listOf("בלי תפקיד", "מה ", "מה נשמע", "בלי מזהה"), turns.map { it.text })
+        assertTrue(turns[3].itemId.startsWith("gen-"))
+        waitFor("spoke") { states.contains(LiveCall.WARN + "SPOKE") }
+        assertTrue(states.none { it.startsWith("socket_error") })
+        c.cancel()
+    }
+
+    @Test fun bothSidesLandInOneDemoStyleChat() {
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        val meWs = sideband.conns.first { it === sideband.conns[0] }
+        sideband.conns[0].inbox += """{"type":"transcript","role":"user","itemId":"m1","text":"היי, מה שלומך היום","final":true}"""
+        waitFor("me bubble") { CallScreenState.turnCount() == 1 }
+        sideband.conns[1].inbox += """{"type":"transcript","role":"user","itemId":"f1","text":"מצוין תודה ששאלת","final":true}"""
+        waitFor("far bubble") { CallScreenState.turnCount() == 2 }
+        val chat = snap().getJSONArray("chat")
+        assertEquals(2, chat.length())                                         // ONE timeline, both sides, in order
+        val speakers = (0 until 2).map { chat.getJSONObject(it).getString("speaker") }
+        assertEquals(setOf("me", "them"), speakers.toSet())
+        assertEquals(setOf("אני", "הצד השני"), (0 until 2).map { chat.getJSONObject(it).getString("label") }.toSet())
+        assertTrue(meWs.sent.isEmpty())
+        core.callEnded()
+    }
+
+    @Test fun startedButNoTranscriptWhileSpeakingShowsOnePlainLine() {
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        rtcs.forEach { it.listener.onConnected() }
+        sideband.conns.forEach { it.inbox += """{"type":"started"}""" }
+        waitFor("started") { states.size >= 0 && viz().optString("live_me_step") == "STARTED" }
+        val loud = ShortArray(320) { if (it % 2 == 0) 8000 else -8000 }
+        repeat(100) { TranscriberWiring.sink!!(PcmFrames.SIDE_ME, loud) }              // 2 s of speech on "me"
+        timers.fire(LiveCall.NO_TRANSCRIPT_MS)
+        waitFor("line") { bannerLines().any { it.endsWith(LiveBanner.NO_TRANSCRIPT) && it.startsWith("אני") } }
+        assertTrue(bannerLines().none { it.startsWith("הצד השני") && it.endsWith(LiveBanner.NO_TRANSCRIPT) })  // far was silent
+        // A transcript clears it.
+        sideband.conns[0].inbox += """{"type":"transcript","role":"user","itemId":"m1","text":"עכשיו זה עובד","final":true}"""
+        waitFor("cleared") { bannerLines().none { it.endsWith(LiveBanner.NO_TRANSCRIPT) } }
+        core.callEnded()
+    }
+
     // ---------------- 7. the route ----------------
 
     @Test fun routeAllowsOnlyTheThreeLivePathsOnThePinnedHost() {

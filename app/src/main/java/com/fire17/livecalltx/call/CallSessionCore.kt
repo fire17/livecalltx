@@ -108,6 +108,12 @@ class CallSessionCore(
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.HOME) -> DiagStore.vizLiveSide(n, home = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.HOME))
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.MOD) -> DiagStore.vizLiveSide(n, modality = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.MOD))
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
+            state.startsWith(LiveCall.UNWARN) -> { val w = state.removePrefix(LiveCall.UNWARN); if (!synchronized(s.warns) { s.warns.remove(w) }) return }
+            state.startsWith(LiveCall.FRAME) -> {
+                val parts = state.removePrefix(LiveCall.FRAME).split(":")
+                DiagStore.vizLiveFrame(n, parts.getOrNull(0) ?: "other", parts.getOrNull(1) ?: "none", parts.getOrNull(2)?.toIntOrNull() ?: 0)
+                return // counters only: the banner does not change
+            }
             state.startsWith("socket_error:") -> {
                 val reason = state.removePrefix("socket_error:")
                 if (s.end == null) { s.end = reason; DiagStore.vizLiveSide(n, end = reason); DiagStore.vizLiveEnd(reason) }

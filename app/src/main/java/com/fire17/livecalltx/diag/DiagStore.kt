@@ -99,6 +99,12 @@ object DiagStore {
     private var vizLiveHttp: Int? = null
     private var vizLiveUpdated: Boolean? = null
     private val vizLiveSides = HashMap<String, LiveSide>()
+    /** v0.3.10: per side, every sideband frame counted: type histogram, transcripts, text length, roles. Numbers only. */
+    class LiveFrames {
+        var frames = 0; var transcripts = 0; var textChars = 0L
+        val types = java.util.TreeMap<String, Int>(); val roles = java.util.TreeMap<String, Int>()
+    }
+    private val vizLiveFrames = HashMap<String, LiveFrames>()
     private var vizLiveFirstFail: String? = null
     private var vizViewerLabel: String? = null
     private var vizPlanShapeLabel: String? = null
@@ -127,7 +133,7 @@ object DiagStore {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null; vizEngineLabel = null
-        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null; vizLiveSides.clear(); vizLiveFirstFail = null
+        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear()
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -153,7 +159,7 @@ object DiagStore {
     /** v0.3.4: the transcription engine ACTUALLY running (REALTIME / LIVE, confirmed by the server). */
     @Synchronized fun vizEngine(engine: String) { vizEngineLabel = fixedLabel(engine) }
     /** v0.3.5: a Live 1.1 attempt starts (fresh live_* fields; live_updated = false until session.updated). */
-    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false; vizLiveSides.clear(); vizLiveFirstFail = null }
+    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear() }
     /** v0.3.6: one side's Live status (side = ME / FAR). Only the given fields change. The first non-HUNG_UP end is
      * recorded as live_first_fail = "<SIDE>_<STEP>" (which step failed first). */
     @Synchronized fun vizLiveSide(side: String, step: String? = null, http: Int? = null, end: String? = null, warn: String? = null,
@@ -172,6 +178,24 @@ object DiagStore {
     /** The signaling POST's HTTP status: a number only (0 = no connection). */
     @Synchronized fun vizLiveHttp(status: Int) { vizLiveHttp = status.coerceIn(0, 999) }
     @Synchronized fun vizLiveUpdated(updated: Boolean) { vizLiveUpdated = updated }
+    private val FRAME_TYPES = setOf("started", "transcript", "ended", "input_delta", "input_done", "output_transcript", "other")
+    private val FRAME_ROLES = setOf("user", "assistant", "empty", "none", "other")
+    /** v0.3.10: one sideband frame of [side]: its fixed type label, its role label and its text LENGTH (never the text). */
+    @Synchronized fun vizLiveFrame(side: String, type: String, role: String, chars: Int) {
+        if (side != "ME" && side != "FAR") return
+        val f = vizLiveFrames.getOrPut(side) { LiveFrames() }
+        val t = if (type in FRAME_TYPES) type else "other"
+        f.frames++; f.types[t] = (f.types[t] ?: 0) + 1
+        if (t == "transcript" || t == "input_delta" || t == "input_done" || t == "output_transcript") {
+            f.transcripts++; f.textChars += chars.coerceIn(0, 99_999)
+            val r = if (role in FRAME_ROLES) role else "other"
+            f.roles[r] = (f.roles[r] ?: 0) + 1
+        }
+    }
+    @Synchronized fun liveFrames(side: String): LiveFrames? = vizLiveFrames[side]?.let { o ->
+        LiveFrames().also { it.frames = o.frames; it.transcripts = o.transcripts; it.textChars = o.textChars; it.types.putAll(o.types); it.roles.putAll(o.roles) }
+    }
+
     /** First end reason wins: GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, ICE_FAILED, HUNG_UP… */
     @Synchronized fun vizLiveEnd(reason: String) { if (vizLiveEndLabel == null) vizLiveEndLabel = fixedLabel(reason) }
     /** v0.2.1: CELLULAR or VOIP, and the plan shape (UPLINK_DOWNLINK / VOICE_COMMUNICATION_PLAYBACK). Fixed labels. */
