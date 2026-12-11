@@ -81,7 +81,12 @@ def main(argv=None):
               f"| {b_l0} | {b_f} | {c_l0} | {c_f} | {', '.join(fired(cand, c)) or '-'} |")
     n_ben = sum(c.label != "scam" for c in calls)
     print(f"\nbenign crossing 50 (b6-card, judge 0): {len(cross)}/{n_ben} {cross}")
-    print("VERDICT:", "PROPOSE b8 FIX (>2 cross)" if len(cross) > 2 else "OK (<=2 cross, no change)")
+    # team-lead ruling (2026-12-11): only OUTGOING benign calls count toward the limit; an incoming unknown
+    # caller asking for the card is the scam pattern itself (alarming on it is accepted), info only.
+    out = {c.id for c in calls if c.label != "scam" and c.meta.get("direction") == "outgoing"}
+    cross_out = [i for i in cross if i in out]
+    print(f"outgoing benign crossing 50 (counted): {len(cross_out)}/{len(out)} {cross_out}")
+    print("VERDICT:", "PROPOSE b8 FIX (>2 outgoing cross)" if len(cross_out) > 2 else "OK (<=2 outgoing cross)")
     return 0
 
 
