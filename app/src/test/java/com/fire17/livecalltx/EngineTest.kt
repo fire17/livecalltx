@@ -70,7 +70,9 @@ class EngineTest {
         // v0.3.6 (owner's order ACD24339/AC812DF3): every Live state goes to the session (banner + per-side diag); the
         // sides are staggered; a failure is SHOWN and never switches to Realtime by itself; "נתק Live" is wired.
         assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),"))
-        assertEquals(2, Regex(Regex.escape("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)")).findAll(svc).count())
+        // v0.3.11 label move: both Live constructions now also pass the person's instructions (same stagger wiring).
+        assertEquals(2, Regex(Regex.escape("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,\n")).findAll(svc).count())
+        assertEquals(2, Regex(Regex.escape("instructions = LiveInstructions.get(this))")).findAll(svc).count())
         // v0.3.7: the Mac (Codex) route is the default Live route; APIPlan (ישיר) is kept.
         assertTrue(svc.contains("if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {"))   // v0.3.9: per side
         assertTrue(svc.contains("ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }"))
