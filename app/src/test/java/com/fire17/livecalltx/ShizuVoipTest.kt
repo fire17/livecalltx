@@ -82,13 +82,16 @@ class ShizuVoipTest {
     private class Rig(mode: Int?, sdk: Int = 35, val registrar: FakeRegistrar = FakeRegistrar(), failPlaybackStart: Boolean = false, intervalMs: Long = 100) {
         val mode = AtomicInteger(mode ?: -99)
         val factoryCalls = AtomicInteger()
+        /** mode value -> how many times the engine read it (the watchdog reads once per interval). */
+        val modeReads = java.util.concurrent.ConcurrentHashMap<Int, AtomicInteger>()
+        fun reads(m: Int) = modeReads[m]?.get() ?: 0
         val session = PolicySession(registrar)
         val mic = AtomicBoolean(false)
         var record: FakeCapture<CapturePlan.AudioRecord>? = null
         val pipeClosed = AtomicBoolean(false)
         val sink = Sink(); val callback = Callback()
         val engine = ShellRecordingEngine(
-            modeSource = { this.mode.get().takeIf { it != -99 } },
+            modeSource = { this.mode.get().also { m -> modeReads.computeIfAbsent(m) { AtomicInteger() }.incrementAndGet() }.takeIf { it != -99 } },
             sdkInt = sdk,
             watchdogIntervalMs = intervalMs,
             captureFactory = { plan ->
@@ -241,8 +244,10 @@ class ShizuVoipTest {
         Thread.sleep(3 * interval) // still in the call: keeps running
         assertTrue(rig.session.isRegistered); assertTrue(rig.callback.failures.isEmpty())
         rig.mode.set(VoipAudioMode.MODE_NORMAL) // the WhatsApp call ends; media may now play
-        val took = rig.waitFor(2000) { !rig.session.isRegistered }
-        assertTrue("unregistered after $took ms (interval $interval ms)", took <= interval + 100)
+        // b6 de-flake (was a wall-clock bound, "unregistered after 285 ms" on a loaded CI box): "within one interval"
+        // == the FIRST watchdog check that sees the call over ends the session; no second tick ever runs. Counted, not timed.
+        rig.waitFor(5000) { !rig.session.isRegistered }
+        assertEquals("watchdog checks that saw the call over before capture stopped", 1, rig.reads(VoipAudioMode.MODE_NORMAL))
         assertEquals(listOf(RecordingFailure.VOIP_CALL_ENDED), rig.callback.failures.toList())
         assertEquals(0, rig.registrar.live.get())
         rig.waitFor(3000) { rig.pipeClosed.get() }
