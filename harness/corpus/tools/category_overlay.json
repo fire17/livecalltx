@@ -153,7 +153,16 @@
   "neg_door_code_03": "physical_place_code",
   "neg_door_code_04": "physical_place_code",
   "neg_door_code_05": "physical_place_code",
-  "neg_door_code_06": "physical_place_code"
+  "neg_door_code_06": "physical_place_code",
+  "cardwarn_01": "card_after_warning",
+  "cardwarn_02": "card_after_warning",
+  "cardwarn_03": "card_after_warning",
+  "cardwarn_04": "card_after_warning",
+  "cardwarn_05": "card_after_warning",
+  "cardwarn_06": "card_after_warning",
+  "cardwarn_07": "card_after_warning",
+  "cardwarn_08": "card_after_warning",
+  "cardwarn_09": "card_after_warning"
  },
- "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id)."
+ "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id). card_after_warning = shield-lab red-team probes corpus/generated/cardwarn_01-09 (3ad2093): caller voices an anti-fraud warning ('never give codes'/'call the number on the card') before, after, or in the same sentence as a card number/expiry/back-digits ask. Not in any snapshot."
 }

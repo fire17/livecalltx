@@ -143,7 +143,8 @@ def extra_checks(d: dict, where: str) -> list[str]:
                     e.append(f"onset {d['onset']} != first danger/stop turn {hits[:1]}")
                 if max(lv, key=RANK.__getitem__) != d["peak"]:
                     e.append("peak != max turn level")
-    split_dir = "holdout" if Path(where).parent.name == "holdout" else "tune"
+    parents = {q.name for q in Path(where).parents}
+    split_dir = "holdout" if Path(where).parent.name == "holdout" else "generated" if "generated" in parents else "tune"
     if d.get("split", "tune") != split_dir:
         e.append(f"split {d.get('split')!r} but file lives in {split_dir}")
     if Path(where).stem != d["id"]:
@@ -219,6 +220,27 @@ def report(calls: dict) -> None:
           f"{'✅' if len(h) >= 40 else '…'} · total {len(t) + len(h)}")
 
 
+def lint_json(paths: list[str]) -> int:
+    """Validate already-built corpus JSON files in place (e.g. corpus/generated/** probes)."""
+    errors = []
+    for path in paths:
+        p = Path(path).resolve()
+        try:
+            sc.load_file(p)
+        except Exception as ex:  # noqa: BLE001
+            errors.append(f"{p.name}: LOADER {ex}")
+            continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        errors += [f"{d['id']}: {x}" for x in extra_checks(d, str(p))]
+        if len(d["turns"]) < 6:
+            errors.append(f"{d['id']}: only {len(d['turns'])} turns (want ≥6)")
+    print(f"{len(paths)} json file(s)")
+    for x in errors:
+        print("  ❌", x)
+    print("✅ lint ok" if not errors else f"❌ {len(errors)} error(s)")
+    return 1 if errors else 0
+
+
 def lint(path: str) -> int:
     """Validate ONE .calls file without writing into the corpus (safe for parallel writers)."""
     import tempfile
@@ -272,6 +294,8 @@ def lint(path: str) -> int:
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
     if cmd == "lint":
+        if sys.argv[2].endswith(".json"):
+            sys.exit(lint_json(sys.argv[2:]))
         sys.exit(lint(sys.argv[2]))
     if cmd in ("build", "all"):
         build(sys.argv[2] if len(sys.argv) > 2 else "*.calls")  # optional glob, e.g. 'hb_*.calls'
