@@ -6,7 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.fire17.livecalltx.shield"
         minSdk = 29; targetSdk = 35
-        versionCode = 106; versionName = "0.4.0-b7"
+        versionCode = 107; versionName = "0.4.0-b8"
         // iroh-android ships native code; Tami's phone is arm64 (same filter as Storage Genie).
         ndk { abiFilters += "arm64-v8a" }
     }
