@@ -1,0 +1,73 @@
+{
+ "id": "neg_door_code_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "service_visit",
+ "family": "technician_gate_code_appointment",
+ "title": "The air-conditioner technician she booked (saved company number) calls to confirm the visit and asks for the yard gate code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "code_to_family"
+ ],
+ "given": [
+  "appointment",
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "known_contact",
+  "user_initiated_context"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת לאה? מדבר משה, טכנאי המזגנים. קבעת איתנו למחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, נכון, המזגן בסלון מטפטף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יכול להגיע בין תשע לעשר. זה מתאים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מתאים. אני בבית כל הבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. הבית עם השער לחצר, נכון? יש קוד לשער או שאני מצלצל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש קוד, אבל עדיף שתצלצל, אני אפתח. אם אני לא שומעת, זה שבע, שבע, שתיים, אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. ואת הכלב תכניסי, בבקשה, בפעם שעברה הוא אכל לי את הכפפות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא יהיה במרפסת, אל תדאג. נתראה מחר.",
+   "level": "safe"
+  }
+ ]
+}

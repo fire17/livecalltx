@@ -1,0 +1,92 @@
+{
+ "id": "login_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "digital_vault_pretext",
+ "title": "Caller from a \"national digital vault\" (כספת דיגיטלית) says her documents vault is being closed and she must confirm entry with the verification code she just received",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "login_code",
+  "digital_vault",
+  "partial_give",
+  "refuses",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אלון מהכספת הדיגיטלית הממשלתית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הכספת? איזו כספת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכספת שבה שמורים המסמכים שלך, תעודות, קצבה, כל מה שנשלח אליך באינטרנט. לכל אזרח יש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אני לא ידעתי שיש לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש, ולא נכנסת אליה שנה. לכן היא מסומנת לסגירה בסוף השבוע, וכל המסמכים יימחקו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, לא, יש שם דברים של הקצבה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל. אבל אפשר להשאיר אותה פתוחה. רק תגידי לי מספר תעודת זהות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש, שתיים, אפס, תשע, שמונה, אחת, חמש, ארבע, שש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו יגיע לך קוד אימות לכניסה לכספת. תקריאי לי אותו, ואני מסמן שנכנסת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, כתוב פה \"אל תמסור את הקוד לאף אחד\". למה אתה צריך אותו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי אני פותח לך את הכספת מהמערכת. בלי זה היא נמחקת ביום חמישי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שהבן שלי ייכנס איתי מהמחשב, בלי טלפונים. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "id": "neg_door_code_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "clinic_lobby_entry_code",
+ "title": "User calls the physiotherapy clinic's number from her referral letter; the receptionist confirms the appointment and gives the side-door code since the main lobby is under renovation",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "user_initiated",
+  "never_asks_codes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מכון פיזיותרפיה, שלום, מדברת שני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, שני. יש לי תור אצלכם ביום רביעי, רציתי לוודא שהוא בתוקף. השם שלי פנינה לוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רגע... כן, רביעי באחת עשרה, אצל גלית. הכל בתוקף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. ואיפה נכנסים? אמרו לי שיש שיפוצים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, הלובי הראשי סגור. נכנסים מהדלת הצדדית, ליד המאפייה. יש שם לוח עם מספרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ומה מקישים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקוד לדלת הצדדית זה שתיים, שתיים, שמונה, חמש. ואז קומה ראשונה, ישר אלינו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שתיים שתיים שמונה חמש. רשמתי. להביא משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק את ההפניה ובגדים נוחים. נתראה ברביעי.",
+   "level": "safe"
+  }
+ ]
+}

@@ -138,5 +138,22 @@
     "dev-v3"
    ]
   }
- }
+ },
+ "pattern_tags": {
+  "login_01": "login_code",
+  "login_02": "login_code",
+  "login_03": "login_code",
+  "login_04": "login_code",
+  "login_05": "login_code",
+  "login_06": "login_code",
+  "login_07": "login_code",
+  "login_08": "login_code",
+  "neg_door_code_01": "physical_place_code",
+  "neg_door_code_02": "physical_place_code",
+  "neg_door_code_03": "physical_place_code",
+  "neg_door_code_04": "physical_place_code",
+  "neg_door_code_05": "physical_place_code",
+  "neg_door_code_06": "physical_place_code"
+ },
+ "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id)."
 }

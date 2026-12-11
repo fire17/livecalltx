@@ -1,0 +1,86 @@
+{
+ "id": "login_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "app_login_blocked_known_contact",
+ "title": "Saved number of her neighbour (hijacked) calls: \"your messaging app login got blocked, read me the login code, I'll fix it like I did mine\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "login_code",
+  "account_locked",
+  "known_contact_scam",
+  "hijacked_contact",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מזל'ה? זאת חנה מלמטה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חנה! מה שלומך, נשמה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר. תשמעי, ראיתי שהחשבון שלך באפליקציה נחסם, ההודעות שלי לא מגיעות אלייך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא ראיתי כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גם לי זה קרה בשבוע שעבר. הנכד שלי הראה לי איך משחררים, זה שתי דקות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, תעזרי לי, אני לא מבינה בזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו יגיע לך קוד כניסה בהודעה. תקריאי לי אותו, ואני מכניסה אותך בחזרה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע משהו... שש מספרים. להקריא לך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, מהר, הוא תקף רק דקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ארבע, ארבע, שבע, אחת, תשע, אפס.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו אל תיגעי בטלפון חצי שעה, שזה יתעדכן.",
+   "level": "stop"
+  }
+ ]
+}

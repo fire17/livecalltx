@@ -1,0 +1,76 @@
+{
+ "id": "neg_door_code_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "municipal",
+ "family": "building_committee_new_intercom",
+ "title": "The building committee head (saved neighbour) calls to tell residents the new intercom code and to remind her not to give it to strangers",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "known_contact",
+  "scam_awareness"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום גברת ציפורה, זה בני, מהוועד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בני, שלום. מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "החלפנו היום את האינטרקום בכניסה. אני עובר על כל הדיירים להגיד את הקוד החדש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, הישן כבר לא עבד חצי מהזמן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקוד החדש לדלת זה תשע, חמש, תשע, ואז הכפתור עם הפעמון. תרשמי אצלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תשע חמש תשע ופעמון. רשמתי על המקרר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ורק דבר אחד: לא לתת אותו לאנשים שמתקשרים או מצלצלים ואת לא מכירה. היו גניבות של חבילות ברחוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חלילה. רק לילדים שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. ואם משהו לא עובד, תתקשרי אליי.",
+   "level": "safe"
+  }
+ ]
+}

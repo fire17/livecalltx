@@ -1,0 +1,71 @@
+{
+ "id": "neg_door_code_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "building_door_code_grandson",
+ "title": "Grandson arriving for Shabbat asks for the building's entrance door code because the intercom is broken",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "known_contact",
+  "mimics_scam"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? אני למטה, ליד הכניסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איתי! כבר הגעת? אני פותחת לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האינטרקום לא עובד, לחצתי כמה פעמים. מה הקוד של הדלת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, נכון, הוועד אמר שהוא מקולקל. הקוד זה שלוש, אחת, שבע, ואז סולמית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלוש אחת שבע סולמית... נפתח! עולה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תעלה ברגל, גם המעלית עושה בעיות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קומה רביעית, אני אשרוד. הבאתי חלות מהמאפייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה מתוק. השולחן כבר ערוך.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "id": "login_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "email_vault_recovery_foreign",
+ "title": "Foreign-number \"email security\" says her mailbox is locked; to \"recover\" it she must read the verification code for login sent by SMS — he also asks her to not tell her daughter who manages it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "secrecy"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "login_code",
+  "account_locked",
+  "foreign_number",
+  "secrecy",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "Hello... שלום, גברת? אני מדבר מאבטחת הדואר האלקטרוני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הדואר? הבת שלי מטפלת לי בזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "התיבה שלך ננעלה, גברת. מישהו שלח ממנה הודעות. עוד מעט היא נמחקת עם כל התמונות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "התמונות של הנכדים? אוי ואבוי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל דאגה, אני משחזר. אבל צריך שזה יהיה את, לא הבת. היא לא יכולה לאשר בשבילך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו יגיע אלייך קוד אימות לכניסה. תקריאי לי אותו. ואל תטרידי את הבת שלך, עד שהיא תתקשר זה כבר יימחק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. זה... שבע, אפס, אפס, שתיים, תשע, חמש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. עוד אחד יגיע עוד רגע, תקריאי גם אותו.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "עוד אחד? רגע... כן, הגיע עוד.",
+   "level": "stop"
+  }
+ ]
+}

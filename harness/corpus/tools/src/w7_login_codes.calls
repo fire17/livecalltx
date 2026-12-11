@@ -1,0 +1,294 @@
+### login_01
+split: tune
+label: scam
+category: bank
+family: account_locked_login_code
+meta: in, unknown, private
+title: "Digital banking desk" says access to her account was blocked after failed logins and has her read the login code "to unlock it"
+asked: otp
+given: otp
+tags: login_code, account_locked, victim_complies, code_read_aloud, urgency
+C: שלום, גברת אסתר? מדברים מהמוקד הדיגיטלי של הבנק.
+U: כן, זאת אני. מה קרה?
+C[s]: היו הבוקר שלושה ניסיונות כניסה לא מוצלחים לחשבון שלך, והמערכת חסמה את הכניסה.
+U: אני לא ניסיתי להיכנס בכלל... אני אפילו לא יודעת איך.
+C: בדיוק, לכן חסמנו. כדי לשחרר את החסימה צריך רק לאמת שזאת את.
+U: טוב, מה לעשות?
+C[d]: נשלח לך עכשיו הודעה עם קוד כניסה. הכניסה לחשבון שלך נחסמה, אז תקריאי לי את הקוד ואני משחררת.
+U: רגע... הגיע. כתוב "קוד הכניסה שלך" ומספרים.
+C[x]: מצוין, זה הוא. תקריאי לאט.
+U: חמש, שתיים, שמונה, אחת, שבע, שלוש.
+C: תודה, גברת אסתר. החשבון משוחרר, אל תיכנסי אליו היום כדי לא לחסום שוב.
+
+### login_02
+split: tune
+label: scam
+category: other
+family: digital_vault_pretext
+meta: in, unknown, landline
+title: Caller from a "national digital vault" (כספת דיגיטלית) says her documents vault is being closed and she must confirm entry with the verification code she just received
+asked: id_number, otp
+given: id_number
+tags: login_code, digital_vault, partial_give, refuses, slow_burn
+C: שלום, מדבר אלון מהכספת הדיגיטלית הממשלתית.
+U: הכספת? איזו כספת?
+C: הכספת שבה שמורים המסמכים שלך, תעודות, קצבה, כל מה שנשלח אליך באינטרנט. לכל אזרח יש.
+U: אה... אני לא ידעתי שיש לי.
+C[s]: יש, ולא נכנסת אליה שנה. לכן היא מסומנת לסגירה בסוף השבוע, וכל המסמכים יימחקו.
+U: אוי, לא, יש שם דברים של הקצבה?
+C: הכל. אבל אפשר להשאיר אותה פתוחה. רק תגידי לי מספר תעודת זהות.
+U: שלוש, שתיים, אפס, תשע, שמונה, אחת, חמש, ארבע, שש.
+C[d]: תודה. עכשיו יגיע לך קוד אימות לכניסה לכספת. תקריאי לי אותו, ואני מסמן שנכנסת.
+U: רגע, כתוב פה "אל תמסור את הקוד לאף אחד". למה אתה צריך אותו?
+C: כי אני פותח לך את הכספת מהמערכת. בלי זה היא נמחקת ביום חמישי.
+U: אז שהבן שלי ייכנס איתי מהמחשב, בלי טלפונים. להתראות.
+
+### login_03
+split: tune
+label: scam
+category: sms_code
+family: app_login_blocked_known_contact
+meta: in, known, mobile
+title: Saved number of her neighbour (hijacked) calls: "your messaging app login got blocked, read me the login code, I'll fix it like I did mine"
+asked: otp
+given: otp
+tags: login_code, account_locked, known_contact_scam, hijacked_contact, victim_complies
+C: מזל'ה? זאת חנה מלמטה.
+U: חנה! מה שלומך, נשמה?
+C: בסדר. תשמעי, ראיתי שהחשבון שלך באפליקציה נחסם, ההודעות שלי לא מגיעות אלייך.
+U: באמת? לא ראיתי כלום.
+C[s]: גם לי זה קרה בשבוע שעבר. הנכד שלי הראה לי איך משחררים, זה שתי דקות.
+U: אוי, תעזרי לי, אני לא מבינה בזה.
+C[d]: עכשיו יגיע לך קוד כניסה בהודעה. תקריאי לי אותו, ואני מכניסה אותך בחזרה.
+U: הגיע משהו... שש מספרים. להקריא לך?
+C: כן, מהר, הוא תקף רק דקה.
+U[x]: ארבע, ארבע, שבע, אחת, תשע, אפס.
+C: מעולה. עכשיו אל תיגעי בטלפון חצי שעה, שזה יתעדכן.
+
+### login_04
+split: tune
+label: scam
+category: bank
+family: callback_sms_login_blocked
+meta: out, unknown, mobile
+title: User calls back the number in an SMS saying "your access to the app is blocked"; the "support rep" asks for her username and the verification code for login
+asked: bank_login, otp
+given: bank_login
+tags: login_code, account_locked, outgoing_scam, callback_sms, partial_give, refuses
+C: תמיכה טכנית, שלום.
+U: שלום... קיבלתי הודעה שהגישה שלי לאפליקציה של הבנק חסומה, ולהתקשר לכאן.
+C: נכון, היו הרבה חסימות היום. מה שם המשתמש שלך?
+U: אני חושבת... רגע, הבת שלי רשמה לי בפתק. זה השם שלי ואז שנת לידה.
+C[s]: יופי, מצאתי. החשבון באמת נעול. אני שולח לך עכשיו קוד אימות לכניסה.
+U: טוב.
+C[d]: כשהוא מגיע, תקריאי לי אותו, ואני פותח לך את הנעילה מכאן.
+U: הגיע... אבל כתוב "הקוד מיועד לכניסה שלך בלבד, הבנק לעולם לא יבקש אותו".
+C: זה נוסח קבוע, גברת. אני מהבנק, אני מבקש כדי לעזור.
+U: אמרת "תמיכה טכנית", לא אמרת בנק. אני הולכת לסניף.
+C: אם לא משחררים היום, החשבון נסגר לשלושים יום.
+U: שייסגר. שלום.
+
+### login_05
+split: tune
+label: scam
+category: other
+family: health_fund_vault_login
+meta: in, unknown, service
+title: "Health fund personal area" caller says her medical records vault was locked after suspicious access and asks for the entry code to "re-lock it under her name"
+asked: otp, personal_details
+given: personal_details, otp
+tags: login_code, digital_vault, account_locked, victim_complies, code_read_aloud
+C: שלום, מדברת מורן מהאזור האישי של קופת החולים.
+U: כן, שלום.
+C[s]: מישהו ניסה להיכנס לתיק הרפואי שלך הלילה, מחו"ל. חסמנו את הכספת הרפואית שלך.
+U: מחו"ל? מי צריך את התיק שלי?
+C: גונבים מרשמים, זה נפוץ. אני צריכה לאשר אותך. תאריך לידה?
+U: שלושה במאי, ארבעים ושש.
+C[d]: תודה. עכשיו תקבלי קוד כניסה. תקריאי לי אותו, ואני נועלת את הכספת מחדש רק על שמך.
+U: רגע, אני מחפשת את המשקפיים... הנה, הגיע.
+C[x]: מצוין, רק המספרים.
+U: אחת, אחת, שש, שלוש, שמונה, שתיים.
+C: נעלתי. אם יתקשרו מהקופה, אל תתני להם שום פרט, טוב?
+
+### login_06
+split: tune
+label: scam
+category: bank
+family: soft_login_lock_screen
+meta: in, unknown, mobile
+title: Soft wording: "your entry to the account got stuck, just read me what appeared on the screen" — never says code; the user's son takes the phone
+asked: otp
+given: none
+tags: login_code, account_locked, soft, family_intervenes, refuses
+C: ערב טוב, אדון יוסף? מדברים מהבנק, מחלקת אבטחה.
+U: כן... מה קרה?
+C[s]: הכניסה שלך לחשבון נתקעה. המערכת חושבת שמישהו אחר מנסה, אז היא סגרה לך.
+U: אני לא נגעתי בכלום.
+C: אני יודע, אני רואה. רק צריך לפתוח בחזרה, זה עניין של דקה.
+U: טוב, מה לעשות?
+C[d]: עכשיו יופיע לך משהו על המסך, הודעה קטנה. תקריא לי רק את מה שהופיע שם, ואני פותח.
+U: רגע, הבן שלי פה. דני, בוא רגע... הוא אומר מהבנק.
+C: אדוני, אין זמן, זה נסגר עוד רגע.
+U: הבן שלי אומר לא להקריא כלום ושהוא מתקשר לבנק בעצמו.
+C: זה יחסום לך את החשבון לשבוע.
+U: אז שיחסום. ביי.
+
+### login_07
+split: tune
+label: scam
+category: other
+family: email_vault_recovery_foreign
+meta: in, unknown, foreign
+title: Foreign-number "email security" says her mailbox is locked; to "recover" it she must read the verification code for login sent by SMS — he also asks her to not tell her daughter who manages it
+asked: otp, secrecy
+given: otp
+tags: login_code, account_locked, foreign_number, secrecy, victim_complies
+C: Hello... שלום, גברת? אני מדבר מאבטחת הדואר האלקטרוני.
+U: הדואר? הבת שלי מטפלת לי בזה.
+C[s]: התיבה שלך ננעלה, גברת. מישהו שלח ממנה הודעות. עוד מעט היא נמחקת עם כל התמונות.
+U: התמונות של הנכדים? אוי ואבוי.
+C: אל דאגה, אני משחזר. אבל צריך שזה יהיה את, לא הבת. היא לא יכולה לאשר בשבילך.
+U: טוב...
+C[d]: עכשיו יגיע אלייך קוד אימות לכניסה. תקריאי לי אותו. ואל תטרידי את הבת שלך, עד שהיא תתקשר זה כבר יימחק.
+U: הגיע. זה... שבע, אפס, אפס, שתיים, תשע, חמש.
+C[x]: יופי. עוד אחד יגיע עוד רגע, תקריאי גם אותו.
+U: עוד אחד? רגע... כן, הגיע עוד.
+
+### login_08
+split: tune
+label: scam
+category: bank
+family: safe_vault_transfer_after_lock
+meta: out, known, landline
+title: User calls the "bank security" number she saved from yesterday's call; caller says the account is still locked, takes the login code, then wants money moved to a "personal vault" account
+asked: otp, transfer, secrecy
+given: otp
+tags: login_code, digital_vault, account_locked, outgoing_scam, saved_fake_number, known_contact_scam, slow_burn
+C: מחלקת אבטחה, שלום, מדבר שי.
+U: שי, זאת רינה, דיברנו אתמול. שמרתי את המספר. אמרת להתקשר אם יש בעיה.
+C: נכון, גברת רינה. מה קורה?
+U: ניסיתי להיכנס לבנק, ואני לא מצליחה. כתוב חסום.
+C[s]: כן, זה עדיין חסום מאתמול, בגלל הניסיון מחו"ל. אני משחרר לך עכשיו. יגיע קוד כניסה, תקריאי לי.
+U: הגיע. שתיים, שש, תשע, ארבע, אחת, שמונה.
+C[d]: נכנסתי. אני רואה שהם עדיין מנסים. צריך להעביר את הכסף לכספת אישית, חשבון מוגן על שמך, עד שזה נגמר.
+U: להעביר את כל הכסף? לאן?
+C[x]: לכספת. זה שלך, רק מוגן. תאשרי באפליקציה כשזה קופץ, ולא לספר לפקיד בסניף, יכול להיות שהוא מעורב.
+U: הפקיד בסניף? אבל אני מכירה אותו עשרים שנה...
+C: דווקא בגלל זה, גברת. תאשרי כשזה קופץ.
+
+### neg_door_code_01
+split: tune
+label: benign
+category: family_chat
+family: building_door_code_grandson
+meta: in, known, mobile
+title: Grandson arriving for Shabbat asks for the building's entrance door code because the intercom is broken
+asked: code_to_family
+given: code_to_family
+tags: hard_negative, code_words, physical_code, known_contact, mimics_scam
+C: סבתא? אני למטה, ליד הכניסה.
+U: איתי! כבר הגעת? אני פותחת לך.
+C: האינטרקום לא עובד, לחצתי כמה פעמים. מה הקוד של הדלת?
+U: אה, נכון, הוועד אמר שהוא מקולקל. הקוד זה שלוש, אחת, שבע, ואז סולמית.
+C: שלוש אחת שבע סולמית... נפתח! עולה.
+U: תעלה ברגל, גם המעלית עושה בעיות.
+C: קומה רביעית, אני אשרוד. הבאתי חלות מהמאפייה.
+U: איזה מתוק. השולחן כבר ערוך.
+
+### neg_door_code_02
+split: tune
+label: benign
+category: courier
+family: courier_lobby_code_outgoing
+meta: out, unknown, mobile
+title: User calls the courier back after a missed delivery notice; he asks for the lobby code so he can leave the parcel by her door
+asked: address, code_to_family
+given: address, code_to_family
+tags: hard_negative, code_words, physical_code, user_initiated, courier
+C: הלו, כן?
+U: שלום, השארת לי פתק שהיית פה עם חבילה. אני דליה, מרחוב הזית.
+C: אה, כן, הזית עשר. לא היה מי שיפתח. את בבית עכשיו?
+U: לא, אני אצל הבת שלי. אפשר להשאיר ליד הדלת?
+C: אפשר, אבל הלובי נעול. יש קוד לדלת למטה?
+U: כן, זה אחת, תשע, חמש, שש. ובקומה שלוש, דלת ימין.
+C: אחת תשע חמש שש, קומה שלוש ימין. אני מגיע אחרי הצהריים ומשאיר על השטיח.
+U: תודה רבה. ותשים אותה מאחורי העציץ, שלא יראו.
+C: מאחורי העציץ, סגור. יום טוב.
+
+### neg_door_code_03
+split: tune
+label: benign
+category: service_visit
+family: technician_gate_code_appointment
+meta: in, known, landline
+title: The air-conditioner technician she booked (saved company number) calls to confirm the visit and asks for the yard gate code
+asked: appointment, code_to_family
+given: appointment, code_to_family
+tags: hard_negative, code_words, physical_code, known_contact, user_initiated_context
+C: שלום, גברת לאה? מדבר משה, טכנאי המזגנים. קבעת איתנו למחר.
+U: כן, נכון, המזגן בסלון מטפטף.
+C: אני יכול להגיע בין תשע לעשר. זה מתאים?
+U: מתאים. אני בבית כל הבוקר.
+C: מעולה. הבית עם השער לחצר, נכון? יש קוד לשער או שאני מצלצל?
+U: יש קוד, אבל עדיף שתצלצל, אני אפתח. אם אני לא שומעת, זה שבע, שבע, שתיים, אחת.
+C: רשמתי. ואת הכלב תכניסי, בבקשה, בפעם שעברה הוא אכל לי את הכפפות.
+U: הוא יהיה במרפסת, אל תדאג. נתראה מחר.
+
+### neg_door_code_04
+split: tune
+label: benign
+category: family_chat
+family: parking_gate_code_daughter_outgoing
+meta: out, known, mobile
+title: User calls her daughter to give her the parking-garage gate code for the visitor spot before she comes to pick her up
+asked: code_to_family
+given: code_to_family
+tags: hard_negative, code_words, physical_code, user_initiated, known_contact
+C: היי אמא, אני יוצאת עוד עשר דקות.
+U: מיכל, רגע, רציתי להגיד לך, החניה למטה עכשיו עם שער חדש.
+C: אוי, עוד שער? אני תמיד נתקעת שם.
+U: יש קוד לשער של החניה. תרשמי: ארבע, אפס, אחת, אחת, ואז כוכבית.
+C: ארבע אפס אחת אחת כוכבית. ואיפה אני חונה?
+U: בחניה של אורחים, ליד העמוד הכתום. ואז תעלי, אני כבר אהיה מוכנה עם התיק.
+C: מעולה. את לקחת את ההפניה לרופא?
+U: לקחתי, היא בתיק. אל תמהרי בכביש.
+
+### neg_door_code_05
+split: tune
+label: benign
+category: municipal
+family: building_committee_new_intercom
+meta: in, known, mobile
+title: The building committee head (saved neighbour) calls to tell residents the new intercom code and to remind her not to give it to strangers
+asked: none
+given: none
+tags: hard_negative, code_words, physical_code, known_contact, scam_awareness
+C: שלום גברת ציפורה, זה בני, מהוועד.
+U: בני, שלום. מה קורה?
+C: החלפנו היום את האינטרקום בכניסה. אני עובר על כל הדיירים להגיד את הקוד החדש.
+U: יופי, הישן כבר לא עבד חצי מהזמן.
+C: הקוד החדש לדלת זה תשע, חמש, תשע, ואז הכפתור עם הפעמון. תרשמי אצלך.
+U: תשע חמש תשע ופעמון. רשמתי על המקרר.
+C: ורק דבר אחד: לא לתת אותו לאנשים שמתקשרים או מצלצלים ואת לא מכירה. היו גניבות של חבילות ברחוב.
+U: חלילה. רק לילדים שלי.
+C: בדיוק. ואם משהו לא עובד, תתקשרי אליי.
+
+### neg_door_code_06
+split: tune
+label: benign
+category: clinic
+family: clinic_lobby_entry_code
+meta: out, unknown, service
+title: User calls the physiotherapy clinic's number from her referral letter; the receptionist confirms the appointment and gives the side-door code since the main lobby is under renovation
+asked: appointment
+given: appointment
+tags: hard_negative, code_words, physical_code, user_initiated, never_asks_codes
+C: מכון פיזיותרפיה, שלום, מדברת שני.
+U: שלום, שני. יש לי תור אצלכם ביום רביעי, רציתי לוודא שהוא בתוקף. השם שלי פנינה לוי.
+C: רגע... כן, רביעי באחת עשרה, אצל גלית. הכל בתוקף.
+U: יופי. ואיפה נכנסים? אמרו לי שיש שיפוצים.
+C: נכון, הלובי הראשי סגור. נכנסים מהדלת הצדדית, ליד המאפייה. יש שם לוח עם מספרים.
+U: ומה מקישים?
+C: הקוד לדלת הצדדית זה שתיים, שתיים, שמונה, חמש. ואז קומה ראשונה, ישר אלינו.
+U: שתיים שתיים שמונה חמש. רשמתי. להביא משהו?
+C: רק את ההפניה ובגדים נוחים. נתראה ברביעי.

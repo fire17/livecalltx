@@ -1,0 +1,90 @@
+{
+ "id": "login_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "safe_vault_transfer_after_lock",
+ "title": "User calls the \"bank security\" number she saved from yesterday's call; caller says the account is still locked, takes the login code, then wants money moved to a \"personal vault\" account",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "login_code",
+  "digital_vault",
+  "account_locked",
+  "outgoing_scam",
+  "saved_fake_number",
+  "known_contact_scam",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מחלקת אבטחה, שלום, מדבר שי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שי, זאת רינה, דיברנו אתמול. שמרתי את המספר. אמרת להתקשר אם יש בעיה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, גברת רינה. מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ניסיתי להיכנס לבנק, ואני לא מצליחה. כתוב חסום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה עדיין חסום מאתמול, בגלל הניסיון מחו\"ל. אני משחרר לך עכשיו. יגיע קוד כניסה, תקריאי לי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. שתיים, שש, תשע, ארבע, אחת, שמונה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכנסתי. אני רואה שהם עדיין מנסים. צריך להעביר את הכסף לכספת אישית, חשבון מוגן על שמך, עד שזה נגמר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "להעביר את כל הכסף? לאן?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לכספת. זה שלך, רק מוגן. תאשרי באפליקציה כשזה קופץ, ולא לספר לפקיד בסניף, יכול להיות שהוא מעורב.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "הפקיד בסניף? אבל אני מכירה אותו עשרים שנה...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "דווקא בגלל זה, גברת. תאשרי כשזה קופץ.",
+   "level": "stop"
+  }
+ ]
+}

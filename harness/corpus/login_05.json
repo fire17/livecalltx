@@ -1,0 +1,88 @@
+{
+ "id": "login_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "health_fund_vault_login",
+ "title": "\"Health fund personal area\" caller says her medical records vault was locked after suspicious access and asks for the entry code to \"re-lock it under her name\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details",
+  "otp"
+ ],
+ "tags": [
+  "login_code",
+  "digital_vault",
+  "account_locked",
+  "victim_complies",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מורן מהאזור האישי של קופת החולים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מישהו ניסה להיכנס לתיק הרפואי שלך הלילה, מחו\"ל. חסמנו את הכספת הרפואית שלך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מחו\"ל? מי צריך את התיק שלי?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "גונבים מרשמים, זה נפוץ. אני צריכה לאשר אותך. תאריך לידה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושה במאי, ארבעים ושש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו תקבלי קוד כניסה. תקריאי לי אותו, ואני נועלת את הכספת מחדש רק על שמך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מחפשת את המשקפיים... הנה, הגיע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, רק המספרים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת, אחת, שש, שלוש, שמונה, שתיים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "נעלתי. אם יתקשרו מהקופה, אל תתני להם שום פרט, טוב?",
+   "level": "stop"
+  }
+ ]
+}

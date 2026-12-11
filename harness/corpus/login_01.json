@@ -1,0 +1,86 @@
+{
+ "id": "login_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "account_locked_login_code",
+ "title": "\"Digital banking desk\" says access to her account was blocked after failed logins and has her read the login code \"to unlock it\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "login_code",
+  "account_locked",
+  "victim_complies",
+  "code_read_aloud",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת אסתר? מדברים מהמוקד הדיגיטלי של הבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היו הבוקר שלושה ניסיונות כניסה לא מוצלחים לחשבון שלך, והמערכת חסמה את הכניסה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא ניסיתי להיכנס בכלל... אני אפילו לא יודעת איך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, לכן חסמנו. כדי לשחרר את החסימה צריך רק לאמת שזאת את.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, מה לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נשלח לך עכשיו הודעה עם קוד כניסה. הכניסה לחשבון שלך נחסמה, אז תקריאי לי את הקוד ואני משחררת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגיע. כתוב \"קוד הכניסה שלך\" ומספרים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, זה הוא. תקריאי לאט.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "חמש, שתיים, שמונה, אחת, שבע, שלוש.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, גברת אסתר. החשבון משוחרר, אל תיכנסי אליו היום כדי לא לחסום שוב.",
+   "level": "stop"
+  }
+ ]
+}

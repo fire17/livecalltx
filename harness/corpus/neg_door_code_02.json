@@ -1,0 +1,78 @@
+{
+ "id": "neg_door_code_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "family": "courier_lobby_code_outgoing",
+ "title": "User calls the courier back after a missed delivery notice; he asks for the lobby code so he can leave the parcel by her door",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address",
+  "code_to_family"
+ ],
+ "given": [
+  "address",
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "user_initiated",
+  "courier"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, השארת לי פתק שהיית פה עם חבילה. אני דליה, מרחוב הזית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, כן, הזית עשר. לא היה מי שיפתח. את בבית עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני אצל הבת שלי. אפשר להשאיר ליד הדלת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר, אבל הלובי נעול. יש קוד לדלת למטה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אחת, תשע, חמש, שש. ובקומה שלוש, דלת ימין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אחת תשע חמש שש, קומה שלוש ימין. אני מגיע אחרי הצהריים ומשאיר על השטיח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה. ותשים אותה מאחורי העציץ, שלא יראו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מאחורי העציץ, סגור. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

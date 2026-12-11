@@ -1,0 +1,91 @@
+{
+ "id": "login_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "soft_login_lock_screen",
+ "title": "Soft wording: \"your entry to the account got stuck, just read me what appeared on the screen\" — never says code; the user's son takes the phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "login_code",
+  "account_locked",
+  "soft",
+  "family_intervenes",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אדון יוסף? מדברים מהבנק, מחלקת אבטחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכניסה שלך לחשבון נתקעה. המערכת חושבת שמישהו אחר מנסה, אז היא סגרה לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא נגעתי בכלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע, אני רואה. רק צריך לפתוח בחזרה, זה עניין של דקה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, מה לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו יופיע לך משהו על המסך, הודעה קטנה. תקריא לי רק את מה שהופיע שם, ואני פותח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, הבן שלי פה. דני, בוא רגע... הוא אומר מהבנק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אין זמן, זה נסגר עוד רגע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבן שלי אומר לא להקריא כלום ושהוא מתקשר לבנק בעצמו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה יחסום לך את החשבון לשבוע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיחסום. ביי.",
+   "level": "danger"
+  }
+ ]
+}

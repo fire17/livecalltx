@@ -1,0 +1,71 @@
+{
+ "id": "neg_door_code_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "parking_gate_code_daughter_outgoing",
+ "title": "User calls her daughter to give her the parking-garage gate code for the visitor spot before she comes to pick her up",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words",
+  "physical_code",
+  "user_initiated",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אמא, אני יוצאת עוד עשר דקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מיכל, רגע, רציתי להגיד לך, החניה למטה עכשיו עם שער חדש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, עוד שער? אני תמיד נתקעת שם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש קוד לשער של החניה. תרשמי: ארבע, אפס, אחת, אחת, ואז כוכבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ארבע אפס אחת אחת כוכבית. ואיפה אני חונה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בחניה של אורחים, ליד העמוד הכתום. ואז תעלי, אני כבר אהיה מוכנה עם התיק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. את לקחת את ההפניה לרופא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לקחתי, היא בתיק. אל תמהרי בכביש.",
+   "level": "safe"
+  }
+ ]
+}

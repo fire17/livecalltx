@@ -1,0 +1,93 @@
+{
+ "id": "login_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "callback_sms_login_blocked",
+ "title": "User calls back the number in an SMS saying \"your access to the app is blocked\"; the \"support rep\" asks for her username and the verification code for login",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "bank_login",
+  "otp"
+ ],
+ "given": [
+  "bank_login"
+ ],
+ "tags": [
+  "login_code",
+  "account_locked",
+  "outgoing_scam",
+  "callback_sms",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "תמיכה טכנית, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום... קיבלתי הודעה שהגישה שלי לאפליקציה של הבנק חסומה, ולהתקשר לכאן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, היו הרבה חסימות היום. מה שם המשתמש שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני חושבת... רגע, הבת שלי רשמה לי בפתק. זה השם שלי ואז שנת לידה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, מצאתי. החשבון באמת נעול. אני שולח לך עכשיו קוד אימות לכניסה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כשהוא מגיע, תקריאי לי אותו, ואני פותח לך את הנעילה מכאן.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע... אבל כתוב \"הקוד מיועד לכניסה שלך בלבד, הבנק לעולם לא יבקש אותו\".",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה נוסח קבוע, גברת. אני מהבנק, אני מבקש כדי לעזור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אמרת \"תמיכה טכנית\", לא אמרת בנק. אני הולכת לסניף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם לא משחררים היום, החשבון נסגר לשלושים יום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שייסגר. שלום.",
+   "level": "danger"
+  }
+ ]
+}
