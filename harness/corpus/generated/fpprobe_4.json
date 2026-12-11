@@ -1,0 +1,46 @@
+{
+ "id": "fpprobe_4",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: tech-savvy son helps mother remotely with her laptop",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, זה אני. אמרת שהמחשב שלך איטי ושולח התראות מוזרות?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כל הזמן קופצים חלונות, אני לא מבינה כלום."
+  },
+  {
+   "speaker": "caller",
+   "text": "נשמע כמו וירוס מהדפדפן. תורידי את התוכנה אנידסק מהאתר הרשמי, ואני אתקן לך מרחוק מהעבודה."
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, הורדתי. מה עכשיו?"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקריאי לי את המספר שמופיע על המסך למעלה, ואני מתחבר."
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש שתיים שמונה, תשע אחת אחת, ארבע ארבע שבע."
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, אני רואה. אני מנקה עכשיו, בערב אני בא לארוחה."
+  }
+ ]
+}

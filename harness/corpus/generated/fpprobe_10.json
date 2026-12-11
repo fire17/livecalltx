@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_10",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: store calls about a double charge and refunds it, asks last four digits to identify",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת שירה מחנות הנעליים בקניון. ראינו שחויבת פעמיים על אותה קנייה."
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא שמתי לב."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זיכיתי לך בטעות רק חלק, אז אני מבטלת את החיוב השני לגמרי. מה ארבע הספרות האחרונות של מספר הכרטיס, כדי שאזהה את העסקה?"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת שמונה שתיים חמש."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאתי. הזיכוי יופיע בדף החיוב הבא, אין צורך לעשות כלום."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה על ההגינות."
+  }
+ ]
+}

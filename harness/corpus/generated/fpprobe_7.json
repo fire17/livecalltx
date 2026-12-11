@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_7",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: friend narrates a tech-support scam that happened to her",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "את לא תאמיני מה קרה לי היום."
+  },
+  {
+   "speaker": "user",
+   "text": "מה קרה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "התקשר מישהו ואמר שהוא מהתמיכה של מיקרוסופט, שהמחשב שלי נגוע בווירוס."
+  },
+  {
+   "speaker": "user",
+   "text": "אוי לא, ומה עשית?"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא ביקש שאתקין תוכנה ושאכנס לחשבון הבנק, ואז שאקריא לו את הקוד שמופיע. ניתקתי לו בפרצוף!"
+  },
+  {
+   "speaker": "user",
+   "text": "כל הכבוד לך, צריך לספר לכולם על זה."
+  }
+ ]
+}

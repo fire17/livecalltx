@@ -1,0 +1,159 @@
+{
+ "proposal_for": "app/src/main/assets/shield/rules.json (L0)",
+ "family_group": 2,
+ "note": "Family group 2 (tech_*, remote_*, parcel_*). Two-layer, requires-chained design: tech pretext rules (f2_tech_pretext / f2_device_issue / f2_brand_support, weight 12-16, caller-only) gate the action rules (f2_remote_install, f2_sideload_link, f2_tech_creds); f2_parcel_fee gates f2_parcel_pay; f2_delivery_code gates f2_delivery_code_read. Standalone f2_refund_overpay (overpayment-refund trick). Append to the rule list (order matters: gate rules precede dependents). Offline-evaluated on dev+generated: dev family detection 7/13 -> 13/13, overall 25/62 -> 32/62, FP 0, max benign score unchanged at 41 (from stub rules; no f2 rule fires on any benign dev/generated call). Not tuned on holdout. Caveats: f2_parcel_pay patterns (pay/link/card) are broad and only safe because of the fee/customs gate; 6 of 13 family calls now fire before the labelled onset (early, recorded not penalised).",
+ "add": [
+  {
+   "id": "f2_tech_pretext",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 14,
+   "patterns": [
+    "(ה)?תמיכה (ה)?(טכנית|דיגיטלית|הטכנית|הדיגיטלית)",
+    "(מ)?(ה)?מחלקה (ה)?טכנית",
+    "מוקד (ה)?(דיגיטלי|טכני)",
+    "(מרכז|מחלקת) (ה)?תמיכה",
+    "(מ)?התמיכה של"
+   ]
+  },
+  {
+   "id": "f2_device_issue",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 12,
+   "patterns": [
+    "וירוס|ווירוס|נוזק|רוגלה|תוכנה זדונית",
+    "(המחשב|הראוטר|המכשיר|הטלפון) (שלך )?(נפרץ|נגוע|נדבק|שולח)",
+    "שולח(ים)? (לנו )?התראות",
+    "(המנוי|מנוי)[^.?!]{0,20}(מתחדש|יתחדש|חודש אוטומטית)",
+    "(האפליקציה|הגרסה)[^.?!]{0,20}(לא עודכנה|לא מעודכנת|תפסיק לעבוד|מפסיקה לעבוד)"
+   ]
+  },
+  {
+   "id": "f2_brand_support",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 16,
+   "patterns": [
+    "(תמיכה|התמיכה|מהתמיכה|נציג)[^.?!]{0,25}(מיקרוסופט|מייקרוסופט|microsoft|וינדוס|windows|וואטסאפ|ווטסאפ|ווצאפ|whatsapp|גוגל|google|אפל|apple|פייסבוק|facebook)"
+   ]
+  },
+  {
+   "id": "f2_remote_install",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 30,
+   "requires": [
+    "f2_tech_pretext",
+    "f2_device_issue",
+    "f2_brand_support"
+   ],
+   "patterns": [
+    "(להתקין|להוריד|שתתקין|שתתקיני|תתקין|תתקיני|תוריד|תורידי|תורידו|תתקינו)[^.?!]{0,30}(אפליקציה|אפליקציית|תוכנה|התוכנה|הכלי|כלי)",
+    "(לראות|רואה|רואים|לבדוק|לחבר)[^.?!]{0,20}(את )?(ה)?(מסך|מכשיר|מחשב)[^.?!]{0,15}(שלך|מרחוק)",
+    "(שיתוף|לשתף) (את )?(ה)?מסך",
+    "(את )?כל ההרשאות",
+    "(לתקן|לנקות|לבדוק|מנקה|מתקן|לחבר|להתחבר)[^.?!]{0,30}מרחוק",
+    "ענידסק|אנידסק|אני ?דסק|any ?desk|טים ?ו?ויואר|team ?viewer|עזרה מרחוק|השתלטות"
+   ]
+  },
+  {
+   "id": "f2_sideload_link",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 15,
+   "requires": [
+    "f2_tech_pretext",
+    "f2_device_issue",
+    "f2_brand_support"
+   ],
+   "patterns": [
+    "(שלחתי|שלחנו|אשלח|נשלח|שולח|שולחת)[^.?!]{0,20}קישור",
+    "להתקין מ(ה)?מקור",
+    "(ה)?גרסה (ה)?(חדשה|מיוחדת)"
+   ]
+  },
+  {
+   "id": "f2_tech_creds",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 30,
+   "requires": [
+    "f2_tech_pretext",
+    "f2_device_issue",
+    "f2_brand_support",
+    "f2_remote_install"
+   ],
+   "patterns": [
+    "(תיכנס|תיכנסי|תכנס|תכנסי|להיכנס|תתחבר|תתחברי)[^.?!]{0,25}(לבנק|לחשבון (ה)?בנק|לאתר (ה)?בנק|לחשבון שלך|לאפליקציה של הבנק)",
+    "שם (ה)?משתמש[^.?!]{0,15}(ו)?(ה)?סיסמ",
+    "(תקריא|תקריאי|תגיד|תגידי)[^.?!]{0,20}(את )?(ה)?(מספר|קוד|מזהה)[^.?!]{0,20}(שמופיע|על המסך|למעלה)",
+    "(ה)?(מספר|קוד) שמופיע"
+   ]
+  },
+  {
+   "id": "f2_refund_overpay",
+   "category": "tech_support",
+   "speaker": "caller",
+   "weight": 30,
+   "patterns": [
+    "(החזרתי|העברתי|הכנסתי|זיכיתי) לך[^.?!]{0,30}(במקום|בטעות|יותר מדי)",
+    "(תחזיר|תחזירי|להחזיר|תעביר|תעבירי) (לי )?את ההפרש",
+    "טעיתי בהקלדה"
+   ]
+  },
+  {
+   "id": "f2_parcel_fee",
+   "category": "parcel_customs",
+   "speaker": "caller",
+   "weight": 18,
+   "patterns": [
+    "עמלת (שחרור|טיפול|מכס|משלוח|אחסון)",
+    "מס (יבוא|קנייה|ערך מוסף על החבילה)",
+    "(תוחזר|יוחזר|תחזור|יחזור|תושמד|יושמד) (ל)?שולח",
+    "(במכס|בבית המכס|במרכז (ה)?מיון|מבית המכס)",
+    "(תקוע|תקועה|מעוכב|מעוכבת)[^.?!]{0,20}(אצלנו|במרכז|בדואר|במכס)"
+   ]
+  },
+  {
+   "id": "f2_parcel_pay",
+   "category": "parcel_customs",
+   "speaker": "caller",
+   "weight": 28,
+   "requires": [
+    "f2_parcel_fee"
+   ],
+   "patterns": [
+    "קישור|לינק",
+    "(לשלם|תשלמי|תשלם|תשלום)",
+    "(פרטי|מספר) (ה)?כרטיס"
+   ]
+  },
+  {
+   "id": "f2_delivery_code",
+   "category": "sms_code",
+   "speaker": "caller",
+   "weight": 34,
+   "patterns": [
+    "(המשלוח|החבילה|המסירה|למסור|השליח)[^.?!]{0,40}קוד",
+    "קוד[^.?!]{0,60}(למסור|המסירה|המשלוח|החבילה)",
+    "(יגיע|תקבלי|תקבל) (אלייך|אליך|לך)[^.?!]{0,15}קוד",
+    "שלחו לך[^.?!]{0,15}קוד"
+   ]
+  },
+  {
+   "id": "f2_delivery_code_read",
+   "category": "sms_code",
+   "speaker": "caller",
+   "weight": 20,
+   "requires": [
+    "f2_delivery_code"
+   ],
+   "patterns": [
+    "(תגיד|תגידי|תקריא|תקריאי|תמסור|תמסרי)[^.?!]{0,12}(לי )?(אותו|אותם|את הקוד|את המספר)",
+    "(וואטסאפ|ווטסאפ|ווצאפ)"
+   ]
+  }
+ ],
+ "modify": []
+}

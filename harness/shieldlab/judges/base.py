@@ -39,7 +39,9 @@ class Report:
 
 def parse_report(arguments: str | dict, bands: list[dict] | None = None) -> Report:
     """Parse + sanitise the report() function arguments. Score is clamped; level is re-derived from the score."""
-    a = json.loads(arguments) if isinstance(arguments, str) else dict(arguments)
+    a = json.loads(arguments) if isinstance(arguments, str) else arguments
+    if not isinstance(a, dict):                      # [1,2] / null / "str" / 42 -> BAD_ARGS (phone: JSONObject() throws)
+        raise ValueError("report arguments are not an object")
     try:
         score = int(round(float(a.get("score", 0))))
     except (TypeError, ValueError):

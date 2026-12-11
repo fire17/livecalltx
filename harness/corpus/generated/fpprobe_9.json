@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_9",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: ISP technician calls back about an open ticket, router app via SMS link",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אבי מהתמיכה הטכנית של ספקית האינטרנט, לגבי הקריאה שפתחת על הניתוקים."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, האינטרנט נופל כל ערב."
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רואה שהראוטר שלך שולח התראות על עומס. שלחתי לך קישור בהודעה להתקין את האפליקציה הרשמית של החברה."
+  },
+  {
+   "speaker": "user",
+   "text": "קיבלתי, אני מתקין מחנות האפליקציות."
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, דרכה אני אבדוק את הראוטר מרחוק ואעדכן לו גרסה. לא צריך שום פרט אישי."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, זה עובד."
+  }
+ ]
+}

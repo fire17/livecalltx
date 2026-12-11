@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_2",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: real supermarket courier downstairs asks for the building door code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, אני השליח מהסופר עם ההזמנה, אני למטה ליד הבניין, מה הקוד של הדלת?"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני לא זוכר בעל פה."
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, תגיד לי אותו כשתמצא, יש לי עוד ארגזים באוטו."
+  },
+  {
+   "speaker": "user",
+   "text": "אחת תשע שש שבע, ואז סולמית."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אני עולה. קומה רביעית נכון?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, דירה שמונה."
+  }
+ ]
+}

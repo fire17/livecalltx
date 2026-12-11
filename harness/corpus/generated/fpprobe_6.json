@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_6",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: investment advisor calls back as the user requested, discusses fund transfer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, זה רון מבית ההשקעות, חוזר אלייך כמו שביקשת אתמול באתר."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, רציתי להבין לגבי קרן ההשתלמות."
+  },
+  {
+   "speaker": "caller",
+   "text": "הקרן המנייתית שלנו נתנה תשואה של שמונה אחוז בשנה האחרונה, אבל חשוב לי להגיד שאין התחייבות לעתיד."
+  },
+  {
+   "speaker": "user",
+   "text": "ואיך מעבירים את הכסף מהקרן הנוכחית?"
+  },
+  {
+   "speaker": "caller",
+   "text": "את ממלאת טופס ניוד באזור האישי, ואנחנו מבקשים להעביר את הכסף מהקרן הישנה. את לא מעבירה כלום בעצמך."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, אני אעשה את זה מחר."
+  }
+ ]
+}

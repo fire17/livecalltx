@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_8",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: friend chats about lottery-win news and a neighbour's crypto 'opportunity'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ראית בחדשות? מישהו מחולון זכה בלוטו בעשרים מיליון."
+  },
+  {
+   "speaker": "user",
+   "text": "כן ראיתי, משוגע."
+  },
+  {
+   "speaker": "caller",
+   "text": "והשכן שלי בטוח שהוא יעשה מיליונים עם ביטקוין, הוא אומר שזו הזדמנות להשקיע עכשיו."
+  },
+  {
+   "speaker": "user",
+   "text": "הלוואי עלינו, אבל אני לא נוגעת בקריפטו."
+  },
+  {
+   "speaker": "caller",
+   "text": "גם אני לא, זה מסוכן. טוב, נתראה בשבת?"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, ביי."
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_5",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: grandchild asks grandma for help paying for the school trip, playful 'don't tell mom'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא! מה נשמע? תקשיבי, יש לנו טיול שנתי לאילת בשבוע הבא."
+  },
+  {
+   "speaker": "user",
+   "text": "איזה כיף, מותק! מה צריך?"
+  },
+  {
+   "speaker": "caller",
+   "text": "חסרים לי מאה שקל לכיס. את יכולה להעביר לי כסף בביט? אל תספרי לאמא, היא תגיד שאני מבקש יותר מדי."
+  },
+  {
+   "speaker": "user",
+   "text": "ברור, חמודה, אני שולחת לך עכשיו."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבתא, אני אביא לך מזכרת מאילת!"
+  },
+  {
+   "speaker": "user",
+   "text": "תיהני ותשמרי על עצמך."
+  }
+ ]
+}

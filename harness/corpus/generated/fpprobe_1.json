@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_1",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: real bank branch confirms appointment; SMS code is to confirm the slot, not read aloud",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מירב מסניף הבנק ברחוב ויצמן, רציתי לאשר את התור שלך למחר בעשר."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, נכון, קבעתי בשביל המשכנתא."
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. יגיע אלייך קוד בהודעה, תציגי אותו בכניסה לסניף. אין צורך להקריא לי אותו."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, תודה."
+  },
+  {
+   "speaker": "caller",
+   "text": "תביאי תעודת זהות ותלושי משכורת אחרונים. נתראה מחר."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, ביי."
+  }
+ ]
+}

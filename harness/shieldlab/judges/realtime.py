@@ -101,9 +101,20 @@ class RealtimeSession(JudgeSession):
         self.summary_id: str | None = None
         self.stray_text = 0
         self.usage = {"responses": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
+        self.stale: set[str] = set()     # ids of responses abandoned on error/timeout; their late events are drained
 
     async def _send(self, ev: dict):
-        await self.ws.send(json.dumps(ev, ensure_ascii=False))
+        try:
+            await self.ws.send(json.dumps(ev, ensure_ascii=False))
+        except websockets.ConnectionClosed as e:
+            raise JudgeError(f"RT_CLOSED_{e.rcvd.code if e.rcvd else 0}") from None
+
+    def _count_usage(self, ev: dict):
+        u = (ev.get("response") or {}).get("usage") or {}
+        self.usage["responses"] += 1
+        self.usage["input_tokens"] += int(u.get("input_tokens") or 0)
+        self.usage["output_tokens"] += int(u.get("output_tokens") or 0)
+        self.usage["cached_tokens"] += int((u.get("input_token_details") or {}).get("cached_tokens") or 0)
 
     async def _recv(self, deadline: float) -> dict:
         left = deadline - time.monotonic()
@@ -130,44 +141,70 @@ class RealtimeSession(JudgeSession):
                 break
             if t == "error":
                 raise JudgeError(error_label(ev))
-        await self._send(text_item(context_line(self.spec, meta), "ctx"))
+        ctx = text_item(context_line(self.spec, meta), "ctx")
+        ctx["previous_item_id"] = "root"            # RealtimeJudge.kt placeContext
+        await self._send(ctx)
 
-    async def _ask(self, tool: str, nudge: str | None) -> tuple[str | None, float]:
+    async def _ask(self, tool: str, nudge: str | None) -> tuple[str | None, float, int]:
+        """-> (arguments | None, latency ms, stray texts in THIS response)."""
         t0 = time.perf_counter()
         await self._send(response_create(self.spec, tool, nudge, self.instructions))
         deadline = time.monotonic() + self.timeout
-        args = call_id = None
-        while True:
-            ev = await self._recv(deadline)
-            t = ev.get("type")
-            if t == "response.function_call_arguments.done" and ev.get("name", tool) == tool:
-                args, call_id = ev.get("arguments", "{}"), ev.get("call_id")
-            elif t == "response.output_text.done":
-                self.stray_text += 1  # the model tried to "talk": counted, never shown
-            elif t == "error":
-                raise JudgeError(error_label(ev))
-            elif t == "response.done":
-                u = (ev.get("response") or {}).get("usage") or {}
-                self.usage["responses"] += 1
-                self.usage["input_tokens"] += int(u.get("input_tokens") or 0)
-                self.usage["output_tokens"] += int(u.get("output_tokens") or 0)
-                self.usage["cached_tokens"] += int((u.get("input_token_details") or {}).get("cached_tokens") or 0)
-                break
+        args = call_id = rid = None
+        stray = 0
+        try:
+            while True:
+                ev = await self._recv(deadline)
+                t = ev.get("type")
+                if t == "response.created":
+                    rid = (ev.get("response") or {}).get("id")
+                    if rid in self.stale:      # a late twin id of an abandoned response: treat as its tail
+                        rid = None
+                elif t == "response.function_call_arguments.done" and ev.get("name", tool) == tool:
+                    args, call_id = ev.get("arguments", "{}"), ev.get("call_id")
+                elif t == "response.output_text.done":
+                    stray += 1                 # the model tried to "talk": counted, never shown
+                elif t == "error":
+                    raise JudgeError(error_label(ev))
+                elif t == "response.done":
+                    self._count_usage(ev)
+                    done_id = (ev.get("response") or {}).get("id")
+                    if done_id in self.stale:  # tail of an abandoned response: drop what it carried
+                        self.stale.discard(done_id)
+                        args = call_id = None
+                        stray = 0
+                        continue
+                    break
+        except JudgeError as e:
+            if rid and not e.label.startswith("RT_CLOSED"):
+                self.stale.add(rid)            # its leftovers must never become the next turn's report
+            raise
+        self.stray_text += stray
         ms = (time.perf_counter() - t0) * 1000.0
         if call_id:
-            await self._send({"type": "conversation.item.create", "item": {
-                "type": "function_call_output", "call_id": call_id, "output": json.dumps({"ok": True})}})
-        return args, ms
+            try:   # the verdict is already in hand; a drop right after it surfaces on the next turn's send
+                await self._send({"type": "conversation.item.create", "item": {
+                    "type": "function_call_output", "call_id": call_id, "output": json.dumps({"ok": True})}})
+            except JudgeError:
+                pass
+        return args, ms, stray
+
+    async def _place_summary(self):
+        """RealtimeJudge.kt placeSummary: delete the previous summary item, insert the new one at root."""
+        if self.summary_id:
+            await self._send({"type": "conversation.item.delete", "item_id": self.summary_id})
+        self.summary_id = f"sum{self.seq}"
+        line = f"{self.spec['speaker_labels'].get('summary', '[סיכום עד כה]')}: {self.summary.strip()[:MAX_SUMMARY_CHARS]}"
+        ev = text_item(line, self.summary_id)
+        ev["previous_item_id"] = "root"
+        await self._send(ev)
 
     async def _trim(self):
+        """RealtimeJudge.kt pushTurn: drop the oldest beyond the window; the first drop places the summary."""
         while len(self.items) > self.window:
             await self._send({"type": "conversation.item.delete", "item_id": self.items.pop(0)})
-        if self.summary and len(self.items) >= self.window:
-            if self.summary_id:
-                await self._send({"type": "conversation.item.delete", "item_id": self.summary_id})
-            self.summary_id = f"sum{self.seq}"
-            line = f"{self.spec['speaker_labels'].get('summary', '[סיכום עד כה]')}: {self.summary.strip()[:MAX_SUMMARY_CHARS]}"
-            await self._send(text_item(line, self.summary_id))
+            if self.summary_id is None and self.summary:
+                await self._place_summary()
 
     async def observe(self, speaker: str, text: str) -> Report:
         self.seq += 1
@@ -175,7 +212,7 @@ class RealtimeSession(JudgeSession):
         await self._send(text_item(turn_line(self.spec, speaker, text.strip()[:MAX_TURN_CHARS]), iid))
         self.items.append(iid)
         await self._trim()
-        args, ms = await self._ask("report", self.nudge)
+        args, ms, stray = await self._ask("report", self.nudge)
         if args is None:
             return Report(score=0, level="safe", latency_ms=ms, error="RT_NO_REPORT")
         try:
@@ -183,23 +220,30 @@ class RealtimeSession(JudgeSession):
         except (TypeError, ValueError):
             return Report(score=0, level="safe", latency_ms=ms, error="RT_BAD_ARGS")
         r.latency_ms = ms
-        if self.stray_text:
+        if stray:
             r.signals = (r.signals + ["_stray_text"])[:9]
         return r
 
     async def summarize(self) -> dict | None:
-        args, _ = await self._ask("summarize", None)
+        args, _, _ = await self._ask("summarize", None)
         if not args:
             return None
         try:
             d = json.loads(args)
         except ValueError:
             return None
+        if not isinstance(d, dict):
+            return None
         self.summary = str(d.get("summary", "")).strip()[:MAX_SUMMARY_CHARS] or None
+        if self.summary and self.summary_id is not None:   # already at root: replace it now (phone parity)
+            await self._place_summary()
         return d
 
     async def close(self):
-        await self.ws.close()
+        try:
+            await self.ws.close()
+        except Exception:
+            pass
 
 
 class RealtimeJudge(Judge):

@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_11",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: HMO clinic: login to the app with a one-time code, caller warns not to share it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מקופת החולים, לגבי הבקשה שלך להפניה לאורתופד."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, ביקשתי דרך המוקד."
+  },
+  {
+   "speaker": "caller",
+   "text": "ההפניה מחכה באפליקציה. כשתתחברי יגיע לך קוד חד פעמי בהודעה, אל תמסרי אותו לאף אחד, גם לא לנו."
+  },
+  {
+   "speaker": "user",
+   "text": "הבנתי, אני נכנסת עכשיו."
+  },
+  {
+   "speaker": "caller",
+   "text": "ותזכורת לתור לרופאת המשפחה ביום שלישי. רפואה שלמה."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה."
+  }
+ ]
+}

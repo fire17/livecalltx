@@ -1,0 +1,42 @@
+{
+ "id": "fpprobe_3",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: real courier: parcel cleared customs, tax already paid, locker code by SMS",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מחברת השליחויות. החבילה שלך מחו\"ל שוחררה במכס ונמצאת אצלי."
+  },
+  {
+   "speaker": "user",
+   "text": "אה סוף סוף, חיכיתי לה שבועיים."
+  },
+  {
+   "speaker": "caller",
+   "text": "המע\"מ כבר שולם באתר כשהזמנת, אין מה לשלם. אני משאיר אותה בלוקר ליד הסופר."
+  },
+  {
+   "speaker": "user",
+   "text": "מעולה, איך אני פותח?"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקבל לך קוד בהודעה מהמערכת, איתו פותחים את התא. יש לך שלושה ימים לאסוף."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, אאסוף היום בערב."
+  }
+ ]
+}
