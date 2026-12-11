@@ -468,7 +468,9 @@ class LiveCallTest {
         sideband.conns[0].inbox += """{"type":"error","error":{"message":"SENTINEL server message"}}"""
         rtcs.first { it.side == PcmFrames.SIDE_FAR }.listener.onFailed()
         waitFor("far ended") { viz().opt("live_far_end") == "ICE_FAILED" }
-        listOf(snap().toString().substringAfter("liveBanner")).forEach { b -> assertFalse(b.contains("SENTINEL")); assertFalse(b.contains("clc_")) }
+        // The banner object only (the transcript is legitimately in the chat): fixed Hebrew + labels/codes, never server text.
+        val banner = bannerLines().joinToString("\n")
+        assertTrue(banner.isNotEmpty()); assertFalse(banner.contains("SENTINEL")); assertFalse(banner.contains("clc_")); assertFalse(banner.contains(key))
         val reply = LinkStatus.recent(DiagStore.snapshot()).toString()
         listOf(key, "SENTINEL", clc, "clc_", sdpOffer, "v=0", host, "TRANSCRIPT").forEach { assertFalse("leaks $it", reply.contains(it)) }
         assertTrue(states.none { it.contains("SENTINEL") || it.contains("clc_") })
