@@ -41,12 +41,39 @@ def rules_at(rev: str) -> P.Rules:
     return P.parse(json.loads(src))
 
 
-def l0_trace(rules: P.Rules, call, req: frozenset):
-    """Per turn: (L0 score, critical, sorted request-kind rule ids active so far)."""
+AUTH_KINDS = frozenset({"urgency", "secrecy", "authority"})
+AUTH_KINDS_T = AUTH_KINDS | {"threat"}
+
+
+def b6_ok(r, e, ctx, score, warn_seen, narrow: frozenset) -> bool:
+    """b6 narrowing (team-lead 2026-12-11), each switchable:
+      card    card_request floors only when context is unknown/hidden and no @warning phrase has been heard
+      pay     payment_request floors only with an urgency/secrecy/authority kind active
+      remote  remote_app floors only at L0 >= danger+5"""
+    if "card" in narrow and r.id == "card_request":
+        return (ctx["known"] is not True or ctx["kind"] == "hidden") and not warn_seen
+    if "cardw" in narrow and r.id == "card_request":
+        return not warn_seen
+    if "payt" in narrow and r.id == "payment_request":
+        return any(x.kind in AUTH_KINDS_T for x in e.fired.values())
+    if "pay" in narrow and r.id == "payment_request":
+        return any(x.kind in AUTH_KINDS for x in e.fired.values())
+    if "remote" in narrow and r.id == "remote_app":
+        return score >= e.r.bands["danger"] + 5
+    return True
+
+
+def l0_trace(rules: P.Rules, call, req: frozenset, narrow: frozenset = frozenset()):
+    """Per turn: (L0 score, critical, sorted request-kind rule ids active so far that may floor)."""
     e, ctx, out = P.Engine(rules), P.context_of(call.meta), []
+    warn = P.Matcher(list(rules.raw.get("guards", {}).get("warning", []))) if narrow else None
+    warn_seen = False
     for t in call.turns:
         a = e.on_turn(t["speaker"], t["text"], ctx)
-        out.append((a.score, a.critical, sorted(r.id for r in e.fired.values() if r.kind in req)))
+        if warn is not None and P.SPEAKER[t["speaker"]] == "far":
+            warn_seen |= any(warn.matches(s) for s in P.sentences(t["text"]))
+        out.append((a.score, a.critical, sorted(r.id for r in e.fired.values()
+                                                if r.kind in req and b6_ok(r, e, ctx, a.score, warn_seen, narrow))))
     return out
 
 
@@ -117,6 +144,48 @@ def floor_only(calls, traces, T=50, warn=25):
     n_s = sum(c.is_scam for c in calls)
     return {"floor_fp": fp, "floor_warn": wfp, "floor_det": det, "n_scam": n_s,
             "n_benign": len(calls) - n_s, "why": why}
+
+
+NARROWS = {"none": frozenset(), "card": frozenset({"card"}), "pay": frozenset({"pay"}),
+           "remote": frozenset({"remote"}), "b6": frozenset({"card", "pay", "remote"}),
+           "cardw": frozenset({"cardw"}), "payt": frozenset({"payt"}),
+           "b6r": frozenset({"cardw", "payt", "remote"})}
+
+
+def check_run(rules, snap: str, judge_dir: Path, narrow: frozenset = frozenset()):
+    """Per call of a (partial) rt21 run: max of rt21 alone, b4 fusion, F1 fusion."""
+    calls = {c.id: c for c in load(f"snap:{snap}")}
+    J = load_judge(judge_dir)
+    out = []
+    for cid, j in J.items():
+        c = calls[cid]
+        tr = l0_trace(rules, c, REQ_CORE, narrow)
+        b, f = fuse_call(tr, j, False), fuse_call(tr, j, True)
+        out.append((cid, c.label, max(v for v in j.values() if v is not None), max(x[0] for x in tr), max(b), max(f)))
+    return out
+
+
+def b6_gate(rules, snaps=("dev-v1", "dev-v3", "dev-v4", "dev-v5"), T=50):
+    """For each narrowing: floor-only FP/det and lost floor-detections vs core F1 (no-lost-scam check)."""
+    res = {}
+    for snap in snaps:
+        calls = load(f"snap:{snap}")
+        base = None
+        for name, nar in NARROWS.items():
+            tr = {c.id: l0_trace(rules, c, REQ_CORE, nar) for c in calls}
+            f = floor_only(calls, tr, T)
+            det = set()
+            for c in calls:
+                if c.is_scam:
+                    s = [100 if any(x[1] for x in tr[c.id][:i + 1]) else (l if req else 0)
+                         for i, (l, _, req) in enumerate(tr[c.id])]
+                    if score_call(c.id, c.label, c.category, c.onset, s, T).detected:
+                        det.add(c.id)
+            if base is None:
+                base = det
+            res[(snap, name)] = {"floor_fp": f["floor_fp"], "floor_det": len(det), "n_scam": f["n_scam"],
+                                 "n_benign": f["n_benign"], "lost_vs_core": sorted(base - det)}
+    return res
 
 
 def row(name, m):
