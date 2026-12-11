@@ -187,7 +187,7 @@ object DiagStore {
     @Synchronized fun vizLiveHttp(status: Int) { vizLiveHttp = status.coerceIn(0, 999) }
     @Synchronized fun vizLiveUpdated(updated: Boolean) { vizLiveUpdated = updated }
     private val FRAME_TYPES = setOf("started", "transcript", "ended", "input_delta", "input_done", "output_transcript", "other",
-        // v0.3.12 Realtime 2.1 event labels (Realtime21Call.label)
+        // v0.3.12 Realtime 2.1 event labels (fixed names from Realtime21Call)
         "session_created", "session_updated", "error", "input_audio_buffer_speech_started", "input_audio_buffer_speech_stopped",
         "input_audio_buffer_committed", "response_created", "response_done", "response_function_call_arguments_done",
         "reply_delta", "reply_done")
