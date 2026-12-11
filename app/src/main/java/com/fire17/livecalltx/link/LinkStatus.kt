@@ -115,6 +115,8 @@ object LinkStatus {
         val roles = JSONObject(); f?.roles?.forEach { (r, n) -> roles.put(r, n) }
         o.put("live_${k}_frames", f?.frames ?: 0).put("live_${k}_transcripts", f?.transcripts ?: 0)
             .put("live_${k}_text_chars", f?.textChars ?: 0L).put("live_${k}_types", types).put("live_${k}_roles", roles)
+            .put("live_${k}_reply_deltas", f?.replyDeltas ?: 0).put("live_${k}_tool_calls", f?.toolCalls ?: 0)
+            .put("live_${k}_errors", JSONObject().also { e -> f?.errors?.forEach { (c, n) -> e.put(c, n) } })
     }
 
     private fun calibration(c: DiagStore.CalibrationRun): JSONObject {

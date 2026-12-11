@@ -27,6 +27,8 @@ class LiveTranscription(
     /** v0.3.5: true = the factory opens Live 1.1 over WebRTC ([LiveCall]); false = Realtime. Set before [open].
      * v0.3.6: in Live, one side ending does NOT close the other (half-success stays visible, owner's order). */
     @Volatile var wantLive: Boolean = false
+    /** v0.3.12: the per-side engine when [wantLive]: "live11" (Live 1.1) or "realtime21" (gpt-realtime-2.1 proxy). */
+    @Volatile var engine: String = "live11"
     /** v0.3.6: the Live stagger between the two sides of THIS call. */
     val liveTurn = LiveTurn()
     enum class Close { CALL_ENDED, ERROR, CAPTURE_CRASHED, STOPPED, PROCESS_DEATH }

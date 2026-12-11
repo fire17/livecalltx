@@ -12,13 +12,17 @@ import android.content.SharedPreferences
  * switches the pick back: the person decides with the toggle.
  */
 enum class ModelChoice(val label: String, val available: Boolean) {
-    REALTIME("Realtime", true),
-    LIVE("Live", true);
+    /** v0.3.12: APIPlan's /v1/audio/transcriptions/live?model=gpt-4o-transcribe (was "REALTIME" up to v0.3.11). */
+    TRANSCRIBE_4O("4o Transcribe", true),
+    /** v0.3.12 (owner AC6964BF / AC3CBB3F): gpt-realtime-2.1 through APIPlan's generic /v1/realtime proxy. */
+    REALTIME21("Realtime 2.1", true),
+    LIVE("Live 1.1", true);
 
     companion object {
         private const val PREFS = "livecalltx.model"
         private const val KEY = "choice"
         private const val DISCLOSED = "live_disclosed"
+        private const val LEGACY_REALTIME = "REALTIME"
         /** Shown once, on the first pick of Live (owner AC812DF3). */
         const val DISCLOSURE = "ב-Live הקול של השיחה עובר ישר ל-OpenAI ועלול להישמר שם."
 
@@ -30,8 +34,12 @@ enum class ModelChoice(val label: String, val available: Boolean) {
         fun needsDisclosure(ctx: Context): Boolean = needsDisclosure(prefs(ctx))
         fun disclosed(ctx: Context) = disclosed(prefs(ctx))
 
-        internal fun get(p: SharedPreferences): ModelChoice =
-            runCatching { valueOf(p.getString(KEY, REALTIME.name) ?: REALTIME.name) }.getOrDefault(REALTIME).takeIf { it.available } ?: REALTIME
+        internal fun get(p: SharedPreferences): ModelChoice {
+            val stored = p.getString(KEY, TRANSCRIBE_4O.name) ?: TRANSCRIBE_4O.name
+            // v0.3.12 migration: the old "REALTIME" pick IS the 4o Transcribe path; it stays remembered.
+            if (stored == LEGACY_REALTIME) { p.edit().putString(KEY, TRANSCRIBE_4O.name).apply(); return TRANSCRIBE_4O }
+            return runCatching { valueOf(stored) }.getOrDefault(TRANSCRIBE_4O).takeIf { it.available } ?: TRANSCRIBE_4O
+        }
         internal fun set(p: SharedPreferences, c: ModelChoice): Boolean {
             if (!c.available) return false
             p.edit().putString(KEY, c.name).apply(); return true

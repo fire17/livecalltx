@@ -43,6 +43,29 @@ object ApiPlanRoute : RealtimeTranscriber.Dialer {
     // The media (ICE/RTP) goes wherever the server's SDP answer says: the one exception the MIND confirmed.
 
     const val LIVE_CALLS = "/v1/live/calls"
+    /** v0.3.12: APIPlan's generic realtime proxy (api.ts:4035-4074), for gpt-realtime-2.1 only. */
+    const val REALTIME = "/v1/realtime"
+    const val REALTIME21_MODEL = "gpt-realtime-2.1"
+
+    /** True only for wss://<pinned host>[:443]/v1/realtime?model=gpt-realtime-2.1 (exactly that query). */
+    fun allowsRealtime21(url: String): Boolean = allowsRealtime21For(url, HOST_SHA256)
+    internal fun allowsRealtime21For(url: String, hostSha256: String): Boolean {
+        val u = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = u.host?.lowercase() ?: return false
+        return u.scheme == "wss" && u.userInfo == null && u.fragment == null && (u.port == -1 || u.port == 443) &&
+            u.rawPath == REALTIME && u.rawQuery == "model=$REALTIME21_MODEL" && sha256(host) == hostSha256
+    }
+    fun realtime21Url(host: String) = "wss://$host$REALTIME?model=$REALTIME21_MODEL"
+
+    /** The Realtime 2.1 socket: pinned TLS, or refused before any network. */
+    val realtime21: RealtimeTranscriber.Dialer = RealtimeTranscriber.Dialer { url, key ->
+        if (!allowsRealtime21(url)) RealtimeTranscriber.Dial.Failed
+        else when (val open = LiveSocket.open(url, key, spkiPins = SPKI_PINS)) {
+            is LiveSocket.Open.Ok -> RealtimeTranscriber.Dial.Ok(open.ws)
+            is LiveSocket.Open.Refused -> RealtimeTranscriber.Dial.Refused(open.status)
+            is LiveSocket.Open.Failed -> RealtimeTranscriber.Dial.Failed
+        }
+    }
     enum class LivePath { CALLS, SIDEBAND, HANGUP }
     private const val CLC = "clc_[A-Za-z0-9_-]{1,128}"
     private val SIDEBAND_PATH = Regex("^$LIVE_CALLS/$CLC/sideband$")

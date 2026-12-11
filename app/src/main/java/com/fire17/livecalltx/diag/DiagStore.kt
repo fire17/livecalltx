@@ -101,7 +101,8 @@ object DiagStore {
     private val vizLiveSides = HashMap<String, LiveSide>()
     /** v0.3.10: per side, every sideband frame counted: type histogram, transcripts, text length, roles. Numbers only. */
     class LiveFrames {
-        var frames = 0; var transcripts = 0; var textChars = 0L
+        var frames = 0; var transcripts = 0; var textChars = 0L; var replyDeltas = 0; var toolCalls = 0
+        val errors = java.util.TreeMap<String, Int>()
         val types = java.util.TreeMap<String, Int>(); val roles = java.util.TreeMap<String, Int>()
     }
     private val vizLiveFrames = HashMap<String, LiveFrames>()
@@ -177,7 +178,7 @@ object DiagStore {
         vizLiveSides[side] = LiveSide(step?.let { fixedLabel(it) } ?: o.step, http?.coerceIn(0, 999) ?: o.http,
             if (o.end == null) e else o.end, warn?.let { fixedLabel(it) } ?: o.warn,
             modality?.takeIf { it == "text" || it == "audio" }?.uppercase() ?: o.modality,
-            engine?.takeIf { it == "appserver" }?.uppercase() ?: o.engine,
+            engine?.takeIf { it == "appserver" || it == "realtime21" }?.uppercase() ?: o.engine,
             route?.takeIf { it == "MAC" || it == "APIPLAN" } ?: o.route,
             home?.takeIf { it == "1" || it == "2" }?.let { "HOME_$it" } ?: o.home)
         if (e != null && e != "HUNG_UP" && vizLiveFirstFail == null) vizLiveFirstFail = fixedLabel("${side}_${vizLiveSides[side]?.step ?: "START"}")
@@ -185,7 +186,24 @@ object DiagStore {
     /** The signaling POST's HTTP status: a number only (0 = no connection). */
     @Synchronized fun vizLiveHttp(status: Int) { vizLiveHttp = status.coerceIn(0, 999) }
     @Synchronized fun vizLiveUpdated(updated: Boolean) { vizLiveUpdated = updated }
-    private val FRAME_TYPES = setOf("started", "transcript", "ended", "input_delta", "input_done", "output_transcript", "other")
+    private val FRAME_TYPES = setOf("started", "transcript", "ended", "input_delta", "input_done", "output_transcript", "other",
+        // v0.3.12 Realtime 2.1 event labels (Realtime21Call.label)
+        "session_created", "session_updated", "error", "input_audio_buffer_speech_started", "input_audio_buffer_speech_stopped",
+        "input_audio_buffer_committed", "response_created", "response_done", "response_function_call_arguments_done",
+        "reply_delta", "reply_done")
+    /** v0.3.12: a per-side counter ("reply_deltas" / "tool_calls"). */
+    @Synchronized fun vizLiveCount(side: String, what: String) {
+        if (side != "ME" && side != "FAR") return
+        val f = vizLiveFrames.getOrPut(side) { LiveFrames() }
+        when (what) { "reply_deltas" -> f.replyDeltas++; "tool_calls" -> f.toolCalls++ }
+    }
+    /** v0.3.12: a provider error code as a fixed label (RT_<CODE>), counted per side. */
+    @Synchronized fun vizLiveError(side: String, code: String) {
+        if (side != "ME" && side != "FAR") return
+        val f = vizLiveFrames.getOrPut(side) { LiveFrames() }
+        val c = fixedLabel(code) ?: "OTHER"
+        f.errors[c] = (f.errors[c] ?: 0) + 1
+    }
     private val FRAME_ROLES = setOf("user", "assistant", "empty", "none", "other")
     /** v0.3.10: one sideband frame of [side]: its fixed type label, its role label and its text LENGTH (never the text). */
     @Synchronized fun vizLiveFrame(side: String, type: String, role: String, chars: Int) {
@@ -193,14 +211,15 @@ object DiagStore {
         val f = vizLiveFrames.getOrPut(side) { LiveFrames() }
         val t = if (type in FRAME_TYPES) type else "other"
         f.frames++; f.types[t] = (f.types[t] ?: 0) + 1
-        if (t == "transcript" || t == "input_delta" || t == "input_done" || t == "output_transcript") {
+        if (t == "transcript" || t == "input_delta" || t == "input_done" || t == "output_transcript" || t == "reply_delta" || t == "reply_done") {
             f.transcripts++; f.textChars += chars.coerceIn(0, 99_999)
             val r = if (role in FRAME_ROLES) role else "other"
             f.roles[r] = (f.roles[r] ?: 0) + 1
         }
     }
     @Synchronized fun liveFrames(side: String): LiveFrames? = vizLiveFrames[side]?.let { o ->
-        LiveFrames().also { it.frames = o.frames; it.transcripts = o.transcripts; it.textChars = o.textChars; it.types.putAll(o.types); it.roles.putAll(o.roles) }
+        LiveFrames().also { it.frames = o.frames; it.transcripts = o.transcripts; it.textChars = o.textChars; it.types.putAll(o.types); it.roles.putAll(o.roles)
+            it.replyDeltas = o.replyDeltas; it.toolCalls = o.toolCalls; it.errors.putAll(o.errors) }
     }
 
     /** First end reason wins: GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, ICE_FAILED, HUNG_UP… */

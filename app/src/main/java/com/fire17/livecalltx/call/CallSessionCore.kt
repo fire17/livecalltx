@@ -26,6 +26,10 @@ class CallSessionCore(
     private val showReplies: () -> Boolean = { false },
     /** v0.3.11: the active instructions (only their chip, length and preset label leave this class; never on the link). */
     private val instructions: () -> String = { "" },
+    /** v0.3.12: the chosen engine's label for the chip ("Live 1.1" / "Realtime 2.1"), when a Live-style engine runs. */
+    private val engineLabel: () -> String = { EngineStatus.LIVE_CHIP },
+    /** v0.3.12: "realtime21" when the pick is Realtime 2.1 (else Live 1.1). */
+    private val engineKind: () -> String = { "live11" },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
@@ -51,6 +55,7 @@ class CallSessionCore(
         val live = wantLive() && !liveCutByUser
         val lt = newTranscription()
         lt.wantLive = live
+        lt.engine = engineKind()
         transcription = lt
         liveMe.reset(); liveFar.reset()
         if (live) {
@@ -59,9 +64,10 @@ class CallSessionCore(
             DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
             val rMe = liveRoute(PcmFrames.SIDE_ME); val rFar = liveRoute(PcmFrames.SIDE_FAR)
             val chip = when {
-                rMe.isBlank() && rFar.isBlank() -> EngineStatus.LIVE_CHIP
-                rMe == rFar -> "${EngineStatus.LIVE_CHIP} · $rMe"
-                else -> "${EngineStatus.LIVE_CHIP} · אני: ${rMe.substringBefore(" (")} · הצד השני: ${rFar.substringBefore(" (")}"
+                engineKind() == "realtime21" -> engineLabel()
+                rMe.isBlank() && rFar.isBlank() -> engineLabel()
+                rMe == rFar -> "${engineLabel()} · $rMe"
+                else -> "${engineLabel()} · אני: ${rMe.substringBefore(" (")} · הצד השני: ${rFar.substringBefore(" (")}"
             }
             CallScreenState.engine(chip, null)
             val ins = instructions()
@@ -69,8 +75,10 @@ class CallSessionCore(
                 CallScreenState.instructionsChip(LiveInstructions.chip(ins))
                 DiagStore.vizLiveInstructions(ins.length, LiveInstructions.preset(ins))
             }
-            routeLabel(rMe)?.let { DiagStore.vizLiveSide("ME", route = it) }
-            routeLabel(rFar)?.let { DiagStore.vizLiveSide("FAR", route = it) }
+            if (engineKind() != "realtime21") {
+                routeLabel(rMe)?.let { DiagStore.vizLiveSide("ME", route = it) }
+                routeLabel(rFar)?.let { DiagStore.vizLiveSide("FAR", route = it) }
+            }
             showBanner()
         } else {
             CallScreenState.banner(null)
@@ -118,8 +126,11 @@ class CallSessionCore(
             state.startsWith(LiveCall.ENGINE) -> DiagStore.vizLiveSide(n, engine = state.removePrefix(LiveCall.ENGINE))
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.HOME) -> DiagStore.vizLiveSide(n, home = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.HOME))
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.MOD) -> DiagStore.vizLiveSide(n, modality = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.MOD))
+            state.startsWith(LiveCall.WARN + "RT_") -> { DiagStore.vizLiveError(n, state.removePrefix(LiveCall.WARN)); synchronized(s.warns) { s.warns += state.removePrefix(LiveCall.WARN) } }
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
             state.startsWith(LiveCall.UNWARN) -> { val w = state.removePrefix(LiveCall.UNWARN); if (!synchronized(s.warns) { s.warns.remove(w) }) return }
+            state == com.fire17.livecalltx.stt.Realtime21Call.REPLY_DELTA -> { DiagStore.vizLiveCount(n, "reply_deltas"); return }
+            state == com.fire17.livecalltx.stt.Realtime21Call.TOOL_CALL -> { DiagStore.vizLiveCount(n, "tool_calls"); return }
             state.startsWith(LiveCall.FRAME) -> {
                 val parts = state.removePrefix(LiveCall.FRAME).split(":")
                 DiagStore.vizLiveFrame(n, parts.getOrNull(0) ?: "other", parts.getOrNull(1) ?: "none", parts.getOrNull(2)?.toIntOrNull() ?: 0)
@@ -141,8 +152,9 @@ class CallSessionCore(
     }
 
     private fun showBanner() {
+        val rt21 = engineKind() == "realtime21"
         val v = LiveBanner.view(liveMe, liveFar, liveCutByUser,
-            liveRoute(PcmFrames.SIDE_ME).substringBefore(" ("), liveRoute(PcmFrames.SIDE_FAR).substringBefore(" ("))
+            if (rt21) "" else liveRoute(PcmFrames.SIDE_ME).substringBefore(" ("), if (rt21) "" else liveRoute(PcmFrames.SIDE_FAR).substringBefore(" ("))
         CallScreenState.banner(CallScreenState.Banner(v.lines, v.canDisconnect, v.problem))
     }
 
