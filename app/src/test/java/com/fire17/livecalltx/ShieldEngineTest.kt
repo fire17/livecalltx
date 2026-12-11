@@ -72,6 +72,34 @@ class ShieldEngineTest {
         assertFalse(b.critical)
     }
 
+    @Test fun wholeNumberCodeIsNormalisedAndCritical() {
+        assertEquals("הקוד 4872", ShieldText.normalise("הקוד: ארבעים ושמונה שבעים ושתיים"))
+        assertEquals("4872", ShieldText.normalise("ארבעים ושמונה, שבעים ושתיים"))
+        assertEquals("31013", ShieldText.normalise("שלוש מאות ועשר שלוש עשרה"))
+        assertEquals("4817", ShieldText.normalise("ארבע שמונה שבע עשרה"))
+        // under 4 digits with a whole number, or under 3 digit words: stays words (ages, prices, times)
+        assertEquals("מאה ועשרימ ושלוש", ShieldText.normalise("מאה ועשרים ושלוש"))
+        assertEquals("אפס חמש", ShieldText.normalise("אפס חמש"))
+        assertEquals("אני בת שמונימ ושלוש", ShieldText.normalise("אני בת שמונים ושלוש"))
+        assertEquals("נפגש בשמונה ועשרימ", ShieldText.normalise("נפגש בשמונה ועשרים"))
+        assertEquals("שמונה ועשרימ", ShieldText.normalise("שמונה ועשרים"))
+        val a = run(stranger,
+            far("שלחנו לך קוד בהודעה, תקריא לי אותו"),
+            me("ארבעים ושמונה שבעים ושתיים"),
+        )
+        assertTrue("${a.signals}", a.critical)
+        assertEquals(Level.STOP, a.level)
+        val b = run(stranger,
+            far("שלחנו לך קוד בהודעה, תקריא לי אותו"),
+            me("קיבלתי, הקוד הוא תשע מאות שלושים וארבע, שבע עשרה"),
+        )
+        assertTrue("${b.signals}", b.critical)
+        // a benign "how old are you" answer with a whole number is not a code
+        val c = run(CallContext(known = true), far("בן כמה אתה היום?"), me("שמונים ושתיים, תודה"))
+        assertFalse(c.critical)
+        assertEquals(Level.SAFE, c.level)
+    }
+
     @Test fun benignFamilyCallIsSafeZero() {
         val a = run(CallContext(known = true),
             far("היי סבתא, מה נשמע? זה נועם"),

@@ -207,7 +207,62 @@ object ShieldText {
         "אפס" to '0', "אחת" to '1', "אחד" to '1', "שתיימ" to '2', "שתימ" to '2', "שניימ" to '2', "שנימ" to '2',
         "שלוש" to '3', "שלש" to '3', "ארבע" to '4', "חמש" to '5', "שש" to '6', "שבע" to '7', "שמונה" to '8', "תשע" to '9',
     )
+    /** Masculine unit forms (counting form used when reading numbers aloud). "שמונה" is shared. */
+    private val UNITS = DIGIT_WORDS + mapOf(
+        "שלושה" to '3', "שלשה" to '3', "ארבעה" to '4', "חמישה" to '5', "חמשה" to '5', "שישה" to '6', "ששה" to '6',
+        "שבעה" to '7', "תשעה" to '9',
+    )
+    private val TENS = mapOf(
+        "עשרימ" to 2, "שלושימ" to 3, "שלשימ" to 3, "ארבעימ" to 4, "חמישימ" to 5, "חמשימ" to 5,
+        "שישימ" to 6, "ששימ" to 6, "שבעימ" to 7, "שמונימ" to 8, "תשעימ" to 9,
+    )
+    private val TEN = setOf("עשר", "עשרה")
+    private val HUNDRED = mapOf("מאה" to 1, "מאתימ" to 2, "מאתיימ" to 2)
+    private const val HUNDREDS = "מאות"
     private val SENTENCE = Regex("[!?;:\\n\\r]+|(?<!\\d)\\.|\\.(?!\\d)")
+
+    /** One spoken number group: a single digit word ("שבע") or a whole number ("ארבעים ושמונה", "שלוש מאות ועשר"). */
+    private class Group(val digits: String, val compound: Boolean, val next: Int)
+
+    private fun vav(t: String): String? = if (t.length > 2 && t[0] == 'ו') t.substring(1) else null
+    private fun unitOf(t: String): Int? = UNITS[t]?.let { it - '0' }
+
+    /**
+     * Parse the number group starting at toks[i], or null. Whole numbers up to 999 (no thousands: years / prices are
+     * not codes). A tens word may not START a group with "ו" ("שבע ועשרים" is a time, not 7 + 20).
+     */
+    private fun group(toks: List<String>, i: Int): Group? {
+        val n = toks.size
+        var j = i
+        var value = 0
+        var compound = false
+        // hundreds: "מאה" | "מאתיים" | <unit> "מאות"
+        val h = HUNDRED[toks[j]]
+        if (h != null) { value = h * 100; j++; compound = true }
+        else {
+            val u = unitOf(toks[j])
+            if (u != null && u > 0 && j + 1 < n && toks[j + 1] == HUNDREDS) { value = u * 100; j += 2; compound = true }
+        }
+        if (j < n) {
+            val raw = toks[j]
+            val afterHundreds = compound
+            val tok = if (afterHundreds) vav(raw) ?: raw else raw
+            val tens = TENS[tok]
+            val u = if (afterHundreds) vav(raw)?.let { unitOf(it) } else unitOf(raw) ?: vav(raw)?.let { unitOf(it) }
+            when {
+                tens != null -> {
+                    value += tens * 10; j++; compound = true
+                    val tail = if (j < n) vav(toks[j])?.let { unitOf(it) } else null
+                    if (tail != null && tail > 0) { value += tail; j++ }
+                }
+                tok in TEN -> { value += 10; j++; compound = true }
+                u != null && j + 1 < n && toks[j + 1] in TEN && u > 0 -> { value += 10 + u; j += 2; compound = true }
+                u != null && afterHundreds -> { value += u; j++ }
+                u != null -> return Group(('0' + u).toString(), false, j + 1)
+            }
+        }
+        return if (j == i) null else Group(value.toString(), compound, j)
+    }
 
     /** Character level only: one space between tokens. */
     fun chars(s: String): String {
@@ -229,16 +284,23 @@ object ShieldText {
     fun normalise(s: String): String {
         val toks = chars(s).split(' ').filter { it.isNotEmpty() }
         if (toks.isEmpty()) return ""
-        // spoken digit words -> digits, only for runs of 3+ (so "שש" alone stays a word)
-        val dig = toks.map { t -> DIGIT_WORDS[t] ?: if (t.length > 2 && t[0] == 'ו') DIGIT_WORDS[t.substring(1)] else null }
+        // spoken numbers -> digits. Digit-by-digit runs need 3+ words (so "שש" alone stays a word); runs with a whole
+        // number ("ארבעים ושמונה שבעים ושתיים") need 4+ digits (so an age / price / time like "שמונים ושלוש" stays words).
         val out = ArrayList<String>(toks.size)
         var i = 0
         while (i < toks.size) {
-            if (dig[i] != null) {
+            if (group(toks, i) != null) {
+                val sb = StringBuilder()
                 var j = i
-                while (j < toks.size && (dig[j] != null || toks[j].all { it.isDigit() })) j++
-                val words = (i until j).count { dig[it] != null }
-                if (words >= 3) { out += (i until j).joinToString("") { dig[it]?.toString() ?: toks[it] }; i = j; continue }
+                var words = 0
+                var compound = false
+                while (j < toks.size) {
+                    val g = group(toks, j)
+                    if (g != null) { sb.append(g.digits); words++; compound = compound || g.compound; j = g.next; continue }
+                    if (toks[j].all { it.isDigit() }) { sb.append(toks[j]); j++; continue }
+                    break
+                }
+                if (if (compound) sb.length >= 4 else words >= 3) { out += sb.toString(); i = j; continue }
             }
             out += toks[i]; i++
         }
