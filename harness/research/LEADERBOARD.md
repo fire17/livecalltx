@@ -2,7 +2,9 @@
 
 Incumbent: **c00_baseline** (judge.json v1). Ranked by FP@50, then warnFP, then TTD (team-lead order). Single-rep dev57 rows are indicative only (±1 benign call is noise). Acceptance needs worst-of-3 benign + holdout-v2-blind + known/outgoing slice + a full dev pass.
 
-Queued, unmeasured: c18_h123fix, c17_h123id, c14p_pm13, c10p/c11p/c12p, c15, c16. **Paused 18:42 (team-lead).**
+**Benign worst-of-3 (dev57 24×3):** c18_h123fix 0/24 FP (warn 2/5/2) · c13_h123 2/24 (9/6/6) · c00 4/24 (6/7/8). c18 = provisional pick; blind and slice pending (HELD 01:30).
+
+Queued, unmeasured: c17_h123id, c14p_pm13, c10p/c11p/c12p, c15, c16. 
 
 | rank | cand | set | recall@50 | FP | warnFP | TTD med/p90/mean | flap/rev | status |
 |---|---|---|---|---|---|---|---|---|

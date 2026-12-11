@@ -96,3 +96,17 @@ PAUSED at 18:42 on team-lead's order (Tami's phone shares the β key; the far si
 **New candidates (offline, not yet measured):**
 - `c17_h123id` = c13 + "identity claim stays ≤24 unless there's a SENSITIVE ask". This is shield-lab's refinement: the model fills `asked` with benign items like ID confirmation or payslips, so a rule keyed on "nothing asked" never fires.
 - `c18_h123fix` = c17 + "courier" replaced by "delivery company" in the code rule, + "a door/gate code or floor for an expected delivery is logistics", + "a surprise gift is not secrecy".
+
+## 2026-12-12 01:06–01:30 · Cycle 4: gate2 at 1 session (HOLD-guarded); HELD 01:30
+Benign worst-of-3 (dev57's 24 benign calls × 3 repeats, minimal reasoning):
+
+| cand | FP per rep | worst FP@50 | warn per rep | warnFP pooled | flap | FP calls |
+|---|---|---|---|---|---|---|
+| c18_h123fix | 0/0/0 | **0/24** | 2/5/2 | 0.12 | 0 | — |
+| c13_h123 | 2/1/2 | 2/24 | 9/6/6 | 0.29 | 1 | courier_02 ×2, grandchild_02, bank_appt_02, clinic_04 |
+| c00_baseline | 1/1/4 | 4/24 | 6/7/8 | ~0.29 | — | family_code_01 ×3, bank_appt_02, clinic_04, courier_02 |
+
+c18's offline root-cause fixes (door code = logistics, surprise ≠ secrecy, identity claim needs a sensitive ask) removed every c13 FP in 3 of 3 repeats.
+HELD at 01:30:28: scratch/HOLD appeared (Tami's phone off-hook) during c00_baseline_blind_r1, with 14/34 rows done. Resume = `research/gate2.sh`.
+Still to run: holdout-v2-blind (c00 rest, c18, c13) and slice-known-outgoing-v1 (c00, c18, c13).
+**Provisional pick: c18_h123fix**. It isn't accepted until blind and slice confirm recall ≥ c00 with no missed gap scam.
