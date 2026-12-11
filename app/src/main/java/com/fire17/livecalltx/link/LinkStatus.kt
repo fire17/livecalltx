@@ -63,10 +63,15 @@ object LinkStatus {
         .put("speakerphone_on", f.speakerphoneOn)
         .put("link_uptime_s", (f.linkUptimeMs / 1000).coerceAtLeast(0))
         .put("apiplan_key_present", f.apiplanKeyPresent)
+        // b5: the shield chain is always on the link, with or without a diag run (numbers only, never words)
+        .put("shield", shield())
 
     fun recent(s: DiagStore.Snapshot): JSONObject = JSONObject()
         .put("ok", true).put("app", APP)
         .put("visualizer", s.viz?.let { viz(it) } ?: JSONObject.NULL)
+        // b5: the last CALL run, even after a visualizer run replaced "visualizer"
+        .put("last_call", s.lastCall?.let { viz(it) } ?: JSONObject.NULL)
+        .put("shield", shield())
         .put("calibration", s.calibration?.let { calibration(it) } ?: JSONObject.NULL)
 
     private fun viz(v: DiagStore.VizRun): JSONObject = JSONObject()
@@ -105,17 +110,26 @@ object LinkStatus {
         .put("live_instructions_len", DiagStore.liveInstructionsLen ?: JSONObject.NULL)
         .put("live_instructions_preset", str(DiagStore.liveInstructionsPreset))
         // v0.4.0-b2: the shield chain, numbers only (never words): final turns that reached L0 per side + the top score.
-        .put("shield_turns_far", com.fire17.livecalltx.shield.Shield.turnsFar)
-        .put("shield_turns_me", com.fire17.livecalltx.shield.Shield.turnsMe)
-        .put("shield_partials_scored", com.fire17.livecalltx.shield.Shield.peeks)
-        .put("shield_commits_by_timeout", com.fire17.livecalltx.shield.Shield.commitsByTimeout)
-        .put("shield_commits_by_next_item", com.fire17.livecalltx.shield.Shield.commitsByNextItem)
-        .put("shield_score_max", com.fire17.livecalltx.shield.Shield.scoreMax)
+        .also { o -> shield().let { sh -> sh.keys().forEach { k -> o.put(k, sh.get(k)) } } }
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)
                 .put("levels_db", JSONArray(it.levelsDb.takeLast(DiagStore.MAX_SOURCE_LEVELS).map { l -> num(l) }))
         }))
+
+    /** b5: the shield chain, numbers and fixed labels only (never words from the call). */
+    fun shield(): JSONObject {
+        val sh = com.fire17.livecalltx.shield.Shield
+        val a = sh.assessment
+        return JSONObject()
+            .put("shield_turns_far", sh.turnsFar).put("shield_turns_me", sh.turnsMe)
+            .put("shield_partials_scored", sh.peeks)
+            .put("shield_commits_by_timeout", sh.commitsByTimeout).put("shield_commits_by_next_item", sh.commitsByNextItem)
+            .put("shield_score_max", sh.scoreMax).put("shield_l0_peak", sh.l0Peak)
+            .put("shield_score", a.score).put("shield_level", a.level.id).put("shield_critical", a.critical)
+            .put("shield_category", a.category.ifBlank { "none" }.filter { it.isLetterOrDigit() || it == '_' }.take(32))
+            .put("shield_judge_verdicts", sh.judgeVerdicts).put("shield_judge_last_score", sh.judgeLastScore)
+    }
 
     private fun frames(o: JSONObject, k: String, f: DiagStore.LiveFrames?) {
         val types = JSONObject(); f?.types?.forEach { (t, n) -> types.put(t, n) }

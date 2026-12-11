@@ -55,10 +55,17 @@ class ShieldEngine(private val rules: Rules) {
      * so re-peeking the growing text every second never stacks repeat hits. The real turn commits via [onTurn].
      */
     @Synchronized
-    fun peek(turn: ShieldTurn, ctx: CallContext): Assessment {
+    fun peek(turn: ShieldTurn, ctx: CallContext): Assessment = peek(listOf(turn), ctx)
+
+    /**
+     * b5 (owner live miss: the far side's code ask and my digits were BOTH still open utterances, so "digits after a code
+     * ask" never fired): peek several open utterances in the order they began (e.g. the far side's ask, then my reply).
+     */
+    @Synchronized
+    fun peek(turns: List<ShieldTurn>, ctx: CallContext): Assessment {
         val h = HashMap(hits); val k = HashMap(lastKindTurn); val f = LinkedHashMap(firedRules)
         val ti = turnIndex; val ca = criticalAdvice; val l = last; val ps = prevSentences
-        return try { onTurn(turn, ctx) } finally {
+        return try { var a = last; for (t in turns) a = onTurn(t, ctx); a } finally {
             hits.clear(); hits.putAll(h); lastKindTurn.clear(); lastKindTurn.putAll(k); firedRules.clear(); firedRules.putAll(f)
             turnIndex = ti; criticalAdvice = ca; last = l; prevSentences = ps
         }
@@ -130,7 +137,7 @@ class ShieldEngine(private val rules: Rules) {
             level == Level.SAFE -> ""
             else -> info?.advice ?: ""
         }
-        return Assessment(score, level, category, info?.he ?: "", top, critical, advice)
+        return Assessment(score, level, category, info?.he ?: "", top, critical, advice, kinds)
     }
 
     private fun contextFactor(ctx: CallContext): Double {

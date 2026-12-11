@@ -92,6 +92,8 @@ object Shield {
                 if (ask.isNotEmpty()) { asked.addAll(ask); lastAskAt = turnNo }
                 given.addAll(give)
             }
+            fusion.committed()
+            l0Peak = maxOf(l0Peak, a.score)
             assessment = fusion.l0(a)
             scoreMax = maxOf(scoreMax, assessment.score)
             if (judge == null && judgeWanted) {
@@ -113,21 +115,31 @@ object Shield {
     @Volatile var commitsByNextItem = 0; private set
     /** Called by CallScreenState right before it commits a final-less utterance through [onTurn]. */
     fun countCommit(byTimeout: Boolean) { if (byTimeout) commitsByTimeout++ else commitsByNextItem++ }
-    private fun zeroCounters() { turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0 }
+    /** b5 Genie Link counters (numbers only): L0's own peak this call, judge verdicts received + the last one's score (-1 = none). */
+    @Volatile var l0Peak = 0; private set
+    @Volatile var judgeVerdicts = 0; private set
+    @Volatile var judgeLastScore = -1; private set
+    private fun zeroCounters() { turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
+        l0Peak = 0; judgeVerdicts = 0; judgeLastScore = -1 }
 
     /**
      * b3 (owner ACC72D2D: threat detection must be continuous, in real time): an utterance STILL BEING SPOKEN. Scored with
      * [ShieldEngine.peek] (no evidence committed, no judge, no chips), so the meter moves while the person talks; the
      * same words are committed later by [onTurn] (its final, or CallScreenState committing a final-less item).
      */
-    fun onPartial(turn: ShieldTurn) {
-        if (turn.text.isBlank()) return
+    fun onPartial(turn: ShieldTurn) = onPartial(listOf(turn))
+
+    /** b5: every still-open utterance (both sides), oldest first, so "my digits right after their code ask" fires live. */
+    fun onPartial(turns: List<ShieldTurn>) {
+        val open = turns.filter { it.text.isNotBlank() }
+        if (open.isEmpty()) return
         val changed = synchronized(this) {
             val e = engine ?: return
             peeks++
             val before = assessment
-            val a = runCatching { e.peek(turn, context) }.getOrNull() ?: return
+            val a = runCatching { e.peek(open, context) }.getOrNull() ?: return
             if (a.score <= e.current().score && !a.critical) return@synchronized false
+            l0Peak = maxOf(l0Peak, a.score)
             assessment = fusion.l0(a)
             scoreMax = maxOf(scoreMax, assessment.score)
             assessment != before
@@ -138,6 +150,7 @@ object Shield {
     private fun onVerdict(gen: Int, v: JudgeVerdict) {
         synchronized(this) {
             if (gen != generation) return
+            judgeVerdicts++; judgeLastScore = v.score.coerceIn(0, 100)
             assessment = fusion.judge(v)
             scoreMax = maxOf(scoreMax, assessment.score)
             asked.addAll(v.asked.filter { it.isNotBlank() }.map { it.take(24) })

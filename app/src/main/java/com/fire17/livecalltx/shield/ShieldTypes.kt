@@ -39,6 +39,7 @@ data class Assessment(
     val signals: List<Signal>,      // strongest first
     val critical: Boolean,          // e.g. I am reading a one-time code aloud
     val advice: String,             // one short Hebrew instruction for the user, "" when safe
+    val kinds: Set<String> = emptySet(), // b5: rule kinds behind the score (rules.json "kind"), for the F1 floor
 ) {
     companion object {
         val SAFE = Assessment(0, Level.SAFE, "", "", emptyList(), false, "")

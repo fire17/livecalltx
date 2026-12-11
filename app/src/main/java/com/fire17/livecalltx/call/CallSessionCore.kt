@@ -48,7 +48,7 @@ class CallSessionCore(
         this.kind = kind; liveCutByUser = false
         // Every auto-started call has its own diag run from the first moment, so engine_active / call_kind / per_source
         // are always on the Genie Link (before v0.3.4 fix: a call before any visualizer run had no run at all).
-        DiagStore.vizBegin()
+        DiagStore.vizBegin(call = true)
         CallScreenState.begin(kind)
         openTranscription()
     }

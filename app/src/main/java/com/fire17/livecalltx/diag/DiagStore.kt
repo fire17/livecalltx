@@ -139,7 +139,11 @@ object DiagStore {
     /** v0.3.4: opens a run unless one is already open for this call (keeps call_kind / engine_active recorded so far). */
     @Synchronized fun vizEnsure(now: Long = System.currentTimeMillis()) { if (!vizRunOpen()) vizBegin(now) }
 
-    @Synchronized fun vizBegin(now: Long = System.currentTimeMillis()) {
+    @Synchronized fun vizBegin(now: Long = System.currentTimeMillis(), call: Boolean = false) {
+        // b5 (lead: the visualizer replaced the call run on Tami's phone): the last CALL run is kept aside, so the Genie
+        // Link still shows what the call did after a visualizer run (numbers and fixed labels only, same as the run).
+        if (hasViz && isCallRun()) lastCallRun = buildViz()
+        vizIsCall = call
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null; vizEngineLabel = null
@@ -294,10 +298,20 @@ object DiagStore {
         probeBegin()
     }
 
-    data class Snapshot(val viz: VizRun?, val calibration: CalibrationRun?)
+    data class Snapshot(val viz: VizRun?, val calibration: CalibrationRun?, val lastCall: VizRun? = null)
+
+    private var vizIsCall = false
+    private var lastCallRun: VizRun? = null
+    private fun isCallRun() = vizIsCall || vizOwnerLabel == "WATCHER" || vizCallKindLabel != null
 
     @Synchronized fun snapshot(): Snapshot {
-        val viz = if (!hasViz) null else {
+        val viz = buildViz()
+        // the current run IS the last call while it is one; else the one kept aside
+        return Snapshot(viz, lastCalibration, if (hasViz && isCallRun()) viz else lastCallRun)
+    }
+
+    private fun buildViz(): VizRun? {
+        return if (!hasViz) null else {
             val attempts = vizTried.map { (src, err) ->
                 VizAttempt(sourceLabel(src), err, err == null && (src == vizChosenSource || src in vizOpenedSources)) }
             val partial = if (bucketN > 0) listOf(round1(bucketSum / bucketN)) else emptyList()
@@ -308,9 +322,8 @@ object DiagStore {
                 vizCallKindLabel, vizPlanShapeLabel, vizOwnerLabel, vizViewerLabel, vizEndReasonLabel, vizEngineLabel,
                 vizLiveEndLabel, vizLiveHttp, vizLiveUpdated, vizLiveSides["ME"], vizLiveSides["FAR"], vizLiveFirstFail)
         }
-        return Snapshot(viz, lastCalibration)
     }
 
     /** Tests only. */
-    @Synchronized fun reset() { hasViz = false; vizBegin(0); hasViz = false; lastCalibration = null; probeBegin() }
+    @Synchronized fun reset() { hasViz = false; vizBegin(0); hasViz = false; lastCalibration = null; lastCallRun = null; probeBegin() }
 }

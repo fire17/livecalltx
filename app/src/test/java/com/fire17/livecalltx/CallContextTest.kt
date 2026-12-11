@@ -74,6 +74,38 @@ class CallContextTest {
         val g = Fusion(); g.l0(l0(0)); assertEquals(Level.SAFE, g.judge(v(30)).level)
     }
 
+    private fun l0k(score: Int, vararg kinds: String) =
+        Assessment(score, Level.forScore(score), "account_takeover", "", emptyList(), false, "", kinds.toSet())
+
+    @Test fun coreRequestIsNeverPulledBelowL0ByTheJudge() {
+        // b5 F1 (owner live miss: L0 81 on the SMS-code ask, judge at 0 -> blend 24): a CORE request kind floors at L0
+        for (k in Fusion.CORE_REQUESTS) {
+            val f = Fusion(); f.l0(l0k(81, k, "authority")); f.committed()
+            val a = f.judge(v(0)); assertEquals(k, 81, a.score); assertEquals(k, Level.STOP, a.level)
+            assertEquals(k, 81, f.judge(v(100)).score)      // EMA 50: blend 59 < 81, the floor holds
+            val g = Fusion(); g.l0(l0k(81, k)); assertEquals(k, 94, g.judge(v(100)).score) // the judge may LIFT: 24.3 + 70
+        }
+    }
+
+    @Test fun idRequestOrInstallAloneIsStillBlended() {
+        // shield-lab gate_f1: the WIDE set (id_request, install) added a false positive in every dev-v1 run
+        for (k in listOf("id_request", "install")) {
+            val f = Fusion(); f.l0(l0k(52, k)); f.committed()
+            val a = f.judge(v(0)); assertEquals(k, 16, a.score); assertEquals(k, Level.SAFE, a.level)
+        }
+    }
+
+    @Test fun aStaleOrMissingJudgeDoesNotCount() {
+        val f = Fusion(); f.l0(l0k(40, "id_request")); f.committed()
+        assertEquals(12, f.judge(v(0)).score)               // fresh verdict: blended 0.3·40
+        repeat(Fusion.STALE_TURNS) { f.committed() }
+        assertEquals(12, f.fuse().score)                    // 3 turns behind: still counts
+        f.committed()
+        assertEquals("4 committed turns without a verdict: L0 alone", 40, f.fuse().score)
+        assertEquals("rules", f.source())
+        assertEquals(40, Fusion().l0(l0k(40, "id_request")).score) // never answered: L0 alone
+    }
+
     @Test fun criticalPinsStopForTheRestOfTheCall() {
         val f = Fusion()
         val a = f.l0(l0(40, critical = true))

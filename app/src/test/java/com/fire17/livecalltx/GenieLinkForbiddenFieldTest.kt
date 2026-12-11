@@ -109,7 +109,13 @@ class GenieLinkForbiddenFieldTest {
         assertEquals(JSONObject.NULL, r[2].get("genie")) // sentinel-bearing genie id is dropped, not echoed
         val st = r[4]
         assertEquals(setOf("ok", "app", "version", "versionCode", "gates", "permissions", "accessibility_bound",
-            "call_state", "speakerphone_on", "link_uptime_s", "apiplan_key_present"), st.keyNames())
+            "call_state", "speakerphone_on", "link_uptime_s", "apiplan_key_present", "shield"), st.keyNames())
+        // v0.4.0-b5 (lead: shield chain on the link): numbers, booleans and fixed [A-Za-z0-9_] labels only, never words
+        for (o in listOf(st.getJSONObject("shield"), r[6].getJSONObject("shield"))) o.keys().forEach { k ->
+            assertTrue(k, k.startsWith("shield_"))
+            val v = o.get(k)
+            assertTrue("$k=$v", v is Number || v is Boolean || (v is String && Regex("^[A-Za-z0-9_]{1,32}$").matches(v)))
+        }
         // v0.3.1: a boolean ONLY (never the key, its length, prefix or host).
         assertTrue(st.get("apiplan_key_present") is Boolean)
         assertEquals("unknown", st.getString("version"))

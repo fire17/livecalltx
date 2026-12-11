@@ -56,7 +56,7 @@ jobs:
           actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/lctx-signature.txt" | tr '[:upper:]' '[:lower:]')
           test "$actual" = "$EXPECTED_SIGNER_SHA256" || { echo 'Unexpected signer'; exit 1; }
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/lctx-badging.txt"
-          grep -Fq "package: name='com.fire17.livecalltx.shield' versionCode='103' versionName='0.4.0-b4'" "$RUNNER_TEMP/lctx-badging.txt"
+          grep -Fq "package: name='com.fire17.livecalltx.shield' versionCode='104' versionName='0.4.0-b5'" "$RUNNER_TEMP/lctx-badging.txt"
           "$tools/aapt" dump permissions "$apk" > "$RUNNER_TEMP/lctx-permissions.txt"
           # v0.3.5 (MIND f4fe4b79): the merged manifest must hold EXACTLY the approved permissions (WebRTC adds none).
           # v0.4.0: 11 -> 13 (READ_CALL_LOG + READ_CONTACTS for the caller card); the count is pinned too.
@@ -77,7 +77,7 @@ jobs:
           grep -Fq 'const val REAL_AUDIO_NETWORK_ENABLED = true' "$gate"
           grep -Fq 'const val ENROLLMENT_ENABLED = false' "$gate"
           short="${GITHUB_SHA:0:8}"
-          name="livecalltx-shield-0.4.0-b4-$short.apk"
+          name="livecalltx-shield-0.4.0-b5-$short.apk"
           dest="$RUNNER_TEMP/lctx-artifact"
           mkdir -p "$dest"
           cp "$apk" "$dest/$name"
@@ -85,7 +85,7 @@ jobs:
           {
             printf 'commit=%s\n' "$GITHUB_SHA"
             printf 'run=%s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-            printf 'package=com.fire17.livecalltx.shield\nversion_name=0.4.0-b4\nversion_code=103\n'
+            printf 'package=com.fire17.livecalltx.shield\nversion_name=0.4.0-b5\nversion_code=104\n'
             printf 'signer_sha256=%s\n' "$actual"
             printf 'real_audio_network=true\nenrollment=false\n'
             printf 'device_install=NOT_TESTED\nreal_call_transcription=NOT_PROVEN\n'

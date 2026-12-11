@@ -75,6 +75,8 @@ object CallScreenState {
     const val PEEK_MS = 1_200L
     /** b3: on an engine that sends no finals, an utterance with no new words for this long counts as finished. */
     const val COMMIT_IDLE_MS = 4_000L
+    /** b5: on an engine that DOES send finals, an open utterance whose final never came counts as finished after this. */
+    const val FINAL_GRACE_MS = 8_000L
     /** v0.4.0: the built-in demo (Settings → הדגמה) is running instead of a real call. */
     @Volatile var demo = false; private set
     /** b2: [SelfTestSetting] mirror (set by the service and by Settings). My turns are scored as the far side's. */
@@ -119,7 +121,7 @@ object CallScreenState {
     @Synchronized fun turn(side: Int, e: TranscriptEvent.Turn) {
         if (side !in sides) return
         chat.event(side, e)
-        if (side != PcmFrames.SIDE_LIVE) shield(side, e) // never Live's own replies
+        if (side != PcmFrames.SIDE_LIVE) { handOff(side, e); shield(side, e) } // never Live's own replies
         sweep()
         changed()
     }
@@ -132,7 +134,32 @@ object CallScreenState {
      *  - an engine that never sends finals (Live 1.1) still builds evidence: on a side that has sent no final this call,
      *    its open item is COMMITTED when the same side starts a new item, or after [COMMIT_IDLE_MS] without new words.
      */
-    private fun shield(side: Int, e: TranscriptEvent.Turn) {
+    /**
+     * b5 F2 (owner live miss: the far side's code ask stayed an uncommitted partial, so my digits that followed it were
+     * scored as if nobody had asked): when a side finishes or starts a new utterance, the OTHER side's open utterance
+     * is committed FIRST, so the order of evidence is the order of speech.
+     */
+    private fun handOff(side: Int, e: TranscriptEvent.Turn) {
+        if (e.text.isBlank()) return
+        // only at an utterance boundary (its final, or the first words of a new item): overlapping speech must not
+        // chop both sides into fragments on every partial
+        if (!e.final && lastItem.put(side, e.itemId) == e.itemId) return
+        for ((o, q) in pending.entries.filter { it.key != side }) commit(o, q, byTimeout = false, force = true)
+    }
+
+    private fun shield(side: Int, event: TranscriptEvent.Turn) {
+        var e = event
+        val key = "$side:${e.itemId}"
+        if (key in scored) {
+            // b5: an utterance committed early (silence / hand-off) that keeps going: its NEW words are a continuation
+            val done = continued[key] ?: return
+            val t = e.text.trim()
+            if (!t.startsWith(done) || t.length <= done.length) return
+            e = TranscriptEvent.Turn("${e.itemId}~${done.length}", t.substring(done.length).trim(), e.final, e.startMs, e.endMs)
+            if (e.text.isBlank()) return
+            baseOf[e.itemId] = key
+            fullText[key] = t
+        }
         val p = pending[side]
         if (e.final) {
             if (p?.itemId == e.itemId) pending.remove(side)
@@ -145,12 +172,19 @@ object CallScreenState {
         if (e.text.isBlank() || "$side:${e.itemId}" in scored) return
         if (p != null && p.itemId != e.itemId) commit(side, p, byTimeout = false)
         val now = clock()
-        val q = (if (p?.itemId == e.itemId) p else Pending(e.itemId)).also { it.text = e.text; it.at = now; it.dirty = true }
+        val q = (if (p?.itemId == e.itemId) p else Pending(e.itemId, now)).also { it.text = e.text; it.at = now; it.dirty = true }
         pending[side] = q
         if (now - (lastPeek[side] ?: Long.MIN_VALUE / 2) >= PEEK_MS) peek(side, q, now)
     }
 
-    private class Pending(val itemId: String) { var text = ""; var at = 0L; var dirty = false }
+    private class Pending(val itemId: String, val began: Long) { var text = ""; var at = 0L; var dirty = false }
+    /** "side:itemId" of an utterance committed before it ended -> the text committed so far (b5 continuations). */
+    private val continued = HashMap<String, String>()
+    /** continuation item id -> its base "side:itemId"; base -> the item's latest full text. */
+    private val baseOf = HashMap<String, String>()
+    private val fullText = HashMap<String, String>()
+    /** the item each side spoke last (F2 hand-off happens once per new item). */
+    private val lastItem = HashMap<Int, String>()
     private val pending = HashMap<Int, Pending>()
     private val lastPeek = HashMap<Int, Long>()
     private val finalSides = HashSet<Int>()
@@ -161,14 +195,21 @@ object CallScreenState {
 
     private fun peek(side: Int, q: Pending, now: Long) {
         lastPeek[side] = now; q.dirty = false
-        Shield.onPartial(shieldTurn(side, q.itemId, q.text))
+        // b5 (owner live miss): peek EVERY open utterance, oldest first: the far side's still-open code ask + my
+        // still-open digits must be seen together, or "digits after a code ask" (critical) can never fire live.
+        val open = pending.entries.sortedBy { it.value.began }.map { (s, o) -> shieldTurn(s, o.itemId, o.text) }
+        Shield.onPartial(open.ifEmpty { listOf(shieldTurn(side, q.itemId, q.text)) })
     }
 
-    private fun commit(side: Int, q: Pending, byTimeout: Boolean) {
+    private fun commit(side: Int, q: Pending, byTimeout: Boolean, force: Boolean = false) {
+        // this engine sends finals: the item's own final commits it, unless it never comes (b5: owner live miss, a long
+        // utterance stayed a partial for the whole call and its words never became evidence)
+        if (!force && side in finalSides && !(byTimeout && clock() - q.at >= FINAL_GRACE_MS)) { if (!byTimeout) pending.remove(side); return }
         pending.remove(side)
-        if (side in finalSides) return // this engine sends finals: the item's own final commits it
         if (scored.add("$side:${q.itemId}")) {
             if (byTimeout) idleCommitted[side] = q.text.trim()
+            val base = baseOf.remove(q.itemId)
+            if (base == null) continued["$side:${q.itemId}"] = q.text.trim() else continued[base] = fullText[base] ?: return
             Shield.countCommit(byTimeout)
             Shield.onTurn(shieldTurn(side, q.itemId, q.text))
         }
@@ -192,7 +233,8 @@ object CallScreenState {
     @Synchronized fun instructionsChip(text: String) { instructionsChip = text; changed() }
     /** The banner's ✕: hidden until its text changes (or the call ends). */
     @Synchronized fun dismissBanner() { dismissedText = banner?.lines?.joinToString("\n"); changed() }
-    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear(); deadSides.clear(); pending.clear(); lastPeek.clear(); finalSides.clear(); idleCommitted.clear() }
+    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear(); deadSides.clear(); pending.clear(); lastPeek.clear(); finalSides.clear(); idleCommitted.clear()
+        continued.clear(); baseOf.clear(); fullText.clear(); lastItem.clear() }
 
     /** For the call screen's WebView only. With no transcript yet (gate off), each side shows the fixed placeholder. */
     @Synchronized fun snapshot(gateOn: Boolean = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED): String {
