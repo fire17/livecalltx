@@ -76,7 +76,8 @@ class LiveCall(
     fun interface Http {
         fun post(url: String, key: String, contentType: String?, headers: Map<String, String>, body: ByteArray): Resp
     }
-    class Resp(val status: Int, val body: String, val location: String?) { override fun toString() = "Resp($status)" }
+    /** [engine]: the `x-apiplan-live-engine` header of the 201 (e.g. "appserver", protocol §8), or null. */
+    class Resp(val status: Int, val body: String, val location: String?, val engine: String? = null) { override fun toString() = "Resp($status)" }
 
     fun interface Timer {
         /** Runs [task] after [ms]; returns its cancel. */
@@ -99,6 +100,10 @@ class LiveCall(
     @Volatile private var handle: String? = null
     @Volatile private var connected = false
     @Volatile private var updated = false
+    /** v0.3.8: srv2's Codex app-server engine (protocol §8): READ-ONLY sideband, no session.update, audio on connect. */
+    @Volatile private var appserver = false
+    private val folds = HashMap<String, String>()
+    private val assistantItems = HashSet<String>()
     /** Audio flows to WebRTC: after session.updated, or after [UPDATE_MS] without it. */
     @Volatile private var feeding = false
     private val warned = HashSet<String>()
@@ -120,7 +125,7 @@ class LiveCall(
     override fun cancel() = terminate("socket:stopped")
 
     private val listener = object : Rtc.Listener {
-        override fun onConnected() { connected = true; maybeReady() }
+        override fun onConnected() { connected = true; if (appserver) feeding = true; maybeReady() }
         override fun onFailed() = fail("ICE_FAILED")
         override fun onChannelText(text: String) = onMessage(text, Channel.DATA)
         override fun onRemoteSpeech() = warn("SPOKE")
@@ -147,6 +152,8 @@ class LiveCall(
             if (resp.status != 201) return fail("HTTP_${resp.status}")
             val loc = callPath(resp.location) ?: return fail("BAD_ANSWER")
             handle = loc
+            appserver = resp.engine?.trim()?.equals(APPSERVER, ignoreCase = true) == true
+            if (appserver) onState(ENGINE + APPSERVER)
             if (ended.get()) return cleanup() // the call ended while the POST was in flight: hang up what was opened
             if (!resp.body.startsWith("v=0")) return fail("BAD_ANSWER")
 
@@ -165,11 +172,18 @@ class LiveCall(
             ws = conn
             releaseTurn?.release() // the far side may POST now
             if (ended.get()) return cleanup()
-            // §3: text-only + input transcription, at once. No session.updated within 5 s => a visible warning, and the
-            // audio starts anyway (owner AC812DF3: otherwise nothing would ever be sent).
-            conn.sendText(SESSION_UPDATE)
-            onState(STEP + "UPDATE")
-            later(UPDATE_MS) { if (!updated) { warn("NO_UPDATE"); feeding = true; maybeReady() } }
+            if (appserver) {
+                // §8: the sideband is a READ-ONLY feed; Codex holds the provider's control channel. No session.update,
+                // no waiting for session.updated: audio flows as soon as ICE connects.
+                if (connected) feeding = true
+                maybeReady()
+            } else {
+                // §3: text-only + input transcription, at once. No session.updated within 5 s => a visible warning, and
+                // the audio starts anyway (owner AC812DF3: otherwise nothing would ever be sent).
+                conn.sendText(SESSION_UPDATE)
+                onState(STEP + "UPDATE")
+                later(UPDATE_MS) { if (!updated) { warn("NO_UPDATE"); feeding = true; maybeReady() } }
+            }
             while (!ended.get()) {
                 val raw = conn.read() ?: break
                 onMessage(raw, Channel.SIDEBAND)
@@ -185,6 +199,7 @@ class LiveCall(
         if (ended.get()) return
         val j = runCatching { JSONObject(raw) }.getOrNull() ?: return
         val type = j.optString("type")
+        if (appserver && channel == Channel.SIDEBAND) return appserverFrame(type, j)
         if (spoke(type, j)) warn("SPOKE")
         when {
             type == "session.updated" -> if (!updated) { updated = true; feeding = true; onState(UPDATED); maybeReady() }
@@ -204,6 +219,35 @@ class LiveCall(
             parser.parse(raw)
         }
         if (e != null && (e is TranscriptEvent.Turn || e is TranscriptEvent.Failed)) onEvent(e)
+    }
+
+    /**
+     * §8 frames: {"type":"started"}, {"type":"transcript","role","itemId","text","final"}, {"type":"ended","reason"}.
+     * Non-final texts are deltas of their item; the final text replaces them. The model's own speech (role assistant)
+     * is never shown as the caller's words: it is the visible, non-fatal "Live מדבר" warning (TEXT-ONLY-FINDINGS:
+     * Live 1.1 answers in audio; the phone keeps it muted).
+     */
+    private fun appserverFrame(type: String, j: JSONObject) {
+        when (type) {
+            "started" -> onState(STEP + "STARTED")
+            "transcript" -> {
+                val item = j.optString("itemId").take(80).ifBlank { return }
+                val text = j.optString("text").take(16_000)
+                val final = j.optBoolean("final")
+                val e = synchronized(folds) {
+                    if (j.optString("role") == "assistant") assistantItems += item
+                    if (item in assistantItems) null
+                    else {
+                        val t = if (final) text.ifEmpty { folds[item].orEmpty() } else (folds[item].orEmpty() + text).take(16_000)
+                        if (final) folds.remove(item) else folds[item] = t
+                        while (folds.size > 400) folds.remove(folds.keys.first())
+                        TranscriptEvent.Turn(item, t, final, 0L)
+                    }
+                }
+                if (e == null) warn("SPOKE") else onEvent(e)
+            }
+            "ended" -> fail(endLabel(j.optString("reason")))
+        }
     }
 
     /** `Location`: the path `/v1/live/calls/clc_…`, or the same as an absolute URL on OUR host. Anything else: refused. */
@@ -277,6 +321,13 @@ class LiveCall(
         const val WEBRTC_CREDIT = "Live 1.1 משתמש ב-WebRTC: Copyright (c) 2011, The WebRTC project authors. All rights reserved. " +
             "רישיון BSD-3-Clause (io.github.webrtc-sdk:android)."
         const val STEP = "live:step:"
+        const val ENGINE = "live:engine:"
+        const val APPSERVER = "appserver"
+        /** A server end reason as a fixed label ("END_<REASON>"); free text never reaches the screen or the diag. */
+        fun endLabel(reason: String?): String {
+            val r = reason.orEmpty().uppercase().replace(Regex("[^A-Z0-9_]"), "_").trim('_').take(27)
+            return if (r.isEmpty()) "END_UNKNOWN" else "END_$r"
+        }
         const val WARN = "live:warn:"
         const val STAGGER_MS = 3_000L
         const val UPDATED = "live:updated"

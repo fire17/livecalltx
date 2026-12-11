@@ -79,6 +79,7 @@ object LiveBanner {
             end == "BAD_ANSWER" -> "תשובה לא תקינה מהשרת"
             end == "ROUTE_REFUSED" -> "כתובת השרת לא מאושרת"
             end == "IO_ERROR" -> "שגיאת תקשורת"
+            end.startsWith("END_") -> "השרת סיים את השיחה (${end.removePrefix("END_")})"
             end == "MAC_OFFLINE" -> "המק לא זמין (live-host לא מחובר)"
             end == "MAC_TIMEOUT" -> "המק לא ענה בזמן"
             end == "NOT_LOGGED_IN" -> "Codex במק לא מחובר לחשבון"

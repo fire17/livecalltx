@@ -97,6 +97,7 @@ class CallSessionCore(
             state.startsWith(LiveCall.STEP) -> { val step = state.removePrefix(LiveCall.STEP); s.step = step; if (step == "OK") s.ok = true; DiagStore.vizLiveSide(n, step = step) }
             state.startsWith("live:http:") -> state.removePrefix("live:http:").toIntOrNull()?.let { s.http = it; DiagStore.vizLiveHttp(it); DiagStore.vizLiveSide(n, http = it) }
             state == LiveCall.UPDATED -> { s.updated = true; if (liveMe.updated && liveFar.updated) DiagStore.vizLiveUpdated(true) }
+            state.startsWith(LiveCall.ENGINE) -> DiagStore.vizLiveSide(n, engine = state.removePrefix(LiveCall.ENGINE))
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.MOD) -> DiagStore.vizLiveSide(n, modality = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.MOD))
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
             state.startsWith("socket_error:") -> {

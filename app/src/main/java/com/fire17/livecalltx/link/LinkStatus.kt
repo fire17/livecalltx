@@ -94,6 +94,8 @@ object LinkStatus {
         .put("live_first_fail", str(v.liveFirstFail))
         // v0.3.7: the Mac route's output modality per side (TEXT or AUDIO), as the Mac host reported it.
         .put("live_me_modality", str(v.liveMe?.modality)).put("live_far_modality", str(v.liveFar?.modality))
+        // v0.3.8: APPSERVER when srv2's 201 said x-apiplan-live-engine: appserver (protocol §8).
+        .put("live_me_engine", str(v.liveMe?.engine)).put("live_far_engine", str(v.liveFar?.engine))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

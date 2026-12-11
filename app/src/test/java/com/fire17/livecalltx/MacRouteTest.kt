@@ -38,8 +38,14 @@ class MacRouteTest {
     private val rtcFactory = LiveCall.Rtc.Factory { side, l -> FakeRtc(side, l).also { rtcs += it } }
     private val noTimers = LiveCall.Timer { _, _ -> {} }
 
-    @Before fun setUp() { MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear() }
-    @After fun clean() { MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear() }
+    /** Every fake-Mac thread of a test is stopped and joined before the next test (they share MacRelay). */
+    private val macThreads = CopyOnWriteArrayList<Thread>()
+    @Volatile private var macRunning = true
+    @Before fun setUp() { macRunning = true; MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear() }
+    @After fun clean() {
+        macRunning = false; macThreads.forEach { it.join(2_000) }; macThreads.clear()
+        MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear()
+    }
 
     private fun waitFor(what: String, ms: Long = 3_000, cond: () -> Boolean) {
         val end = System.nanoTime() + ms * 1_000_000
@@ -49,13 +55,14 @@ class MacRouteTest {
     /** The Mac host, as the phone sees it: live_poll / live_answer / live_event through the real MacRelay verbs. */
     private fun macAnswers(modality: String = "text", error: String? = null): Thread = Thread {
         repeat(4) {
+            if (!macRunning) return@Thread
             val r = MacRelay.poll(300)
             if (r.optString("op") == "offer") {
                 MacRelay.answer(if (error == null) JSONObject().put("id", r.getString("id")).put("sdp", answerSdp).put("modality", modality)
                     else JSONObject().put("id", r.getString("id")).put("error", error).put("status", 502))
             }
         }
-    }.apply { isDaemon = true; start() }
+    }.apply { isDaemon = true; macThreads += this; start() }
 
     @Test fun relayVerbsCarryOfferAnswerAndEventsOnly() {
         MacRelay.poll(0) // the host is alive

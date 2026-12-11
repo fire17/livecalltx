@@ -95,7 +95,7 @@ class SettingsActivity : Activity() {
             }
         }
         // v0.3.7 (owner ACC4D8B5): the Live 1.1 route. Mac (Codex) is the default until APIPlan confirms its own route.
-        label("מסלול Live 1.1")
+        label("מסלול Live 1.1 — בחר כאן לפני שיחה (ברירת מחדל: Mac)")
         val routes = android.widget.RadioGroup(this)
         com.fire17.livecalltx.call.LiveRoute.values().forEach { r ->
             routes.addView(android.widget.RadioButton(this).apply {
@@ -105,7 +105,7 @@ class SettingsActivity : Activity() {
             })
         }
         root.addView(routes)
-        label("Mac (Codex): ה-Mac מריץ live-host ומחובר דרך הג'יני. APIPlan (ישיר): ישירות לשרת APIPlan.")
+        label("Mac (Codex): ה-Mac מריץ live-host ומחובר דרך הג'יני. APIPlan (ישיר): ישירות לשרת APIPlan. המסלול שנבחר מוצג למעלה במסך השיחה.")
         label("מפתח ידני ובדיקת חיבור ללא שמע. בדרך כלל אין צורך: המפתח מגיע לבד.")
         val host = field("שרת APIPlan (host בלבד, ללא מפתח)", cfg.optString("host"))
         keyInput = field("מפתח APIPlan — הקלד או הדבק ביוזמתך", "").apply {

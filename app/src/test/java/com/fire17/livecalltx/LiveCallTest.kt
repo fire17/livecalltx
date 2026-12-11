@@ -48,12 +48,12 @@ class LiveCallTest {
     }
 
     private class Post(val url: String, val key: String, val contentType: String?, val headers: Map<String, String>, val body: String)
-    private inner class FakeHttp(var status: Int = 201, var location: String? = "/v1/live/calls/$clc") : LiveCall.Http {
+    private inner class FakeHttp(var status: Int = 201, var location: String? = "/v1/live/calls/$clc", var engine: String? = null) : LiveCall.Http {
         val posts = CopyOnWriteArrayList<Post>()
         override fun post(url: String, key: String, contentType: String?, headers: Map<String, String>, body: ByteArray): LiveCall.Resp {
             posts += Post(url, key, contentType, headers, String(body))
             return if (url.endsWith("/hangup")) LiveCall.Resp(200, "{\"status\":\"ended\"}", null)
-            else LiveCall.Resp(status, if (status == 201) sdpAnswer else "{\"error\":{}}", location)
+            else LiveCall.Resp(status, if (status == 201) sdpAnswer else "{\"error\":{}}", location, engine)
         }
         val hangups get() = posts.count { it.url.endsWith("/hangup") }
     }
@@ -411,6 +411,72 @@ class LiveCallTest {
         timers.fire(LiveCall.SIDEBAND_MS)
         assertTrue(states.contains("socket_error:SIDEBAND_TIMEOUT"))
         waitFor("hangup 2") { http.hangups == 1 }
+    }
+
+    // ---------------- v0.3.8: srv2's Codex app-server engine (protocol §8) ----------------
+
+    @Test fun appserverEngine_readOnlySideband_noSessionUpdate_audioOnConnect() {
+        http.engine = "appserver"
+        val c = call(); c.start()
+        waitFor("sideband") { sideband.conns.isNotEmpty() }
+        val w = sideband.conns[0]
+        Thread.sleep(150)
+        assertTrue("no session.update on the appserver engine", w.sent.isEmpty())
+        assertTrue(states.contains(LiveCall.ENGINE + "appserver"))
+        c.append(ShortArray(160)); assertEquals(0, rtcs[0].pushed.get())           // not before ICE connects
+        rtcs[0].listener.onConnected()
+        waitFor("ready") { states.contains(LiveCall.READY) }
+        c.append(ShortArray(160)); assertEquals(160, rtcs[0].pushed.get())         // audio as soon as ICE connects
+        timers.fire(LiveCall.UPDATE_MS)
+        assertTrue("no NO_UPDATE warning on this engine", states.none { it == LiveCall.WARN + "NO_UPDATE" })
+        assertTrue(timers.all.none { it.ms == LiveCall.UPDATE_MS })
+        c.cancel()
+    }
+
+    @Test fun appserverEngine_transcriptsFoldIntoTheSidesBubbles_andEndedShowsALabel() {
+        http.engine = "appserver"
+        val c = call(); c.start()
+        waitFor("sideband") { sideband.conns.isNotEmpty() }
+        val w = sideband.conns[0]
+        w.inbox += """{"type":"started"}"""
+        w.inbox += """{"type":"transcript","role":"user","itemId":"t1","text":"שלום ","final":false}"""
+        w.inbox += """{"type":"transcript","role":"user","itemId":"t1","text":"מה נשמע","final":false}"""
+        w.inbox += """{"type":"transcript","role":"user","itemId":"t1","text":"שלום, מה נשמע?","final":true}"""
+        w.inbox += """{"type":"transcript","role":"assistant","itemId":"a1","text":"אני כאן לעזור","final":false}"""
+        w.inbox += """{"type":"transcript","role":"","itemId":"t2","text":"תודה","final":true}"""
+        waitFor("events") { events.size == 4 }
+        val turns = events.map { it.second as com.fire17.livecalltx.stt.TranscriptEvent.Turn }
+        assertEquals(listOf("שלום ", "שלום מה נשמע", "שלום, מה נשמע?", "תודה"), turns.map { it.text })
+        assertEquals(listOf("t1", "t1", "t1", "t2"), turns.map { it.itemId })
+        assertEquals(listOf(false, false, true, true), turns.map { it.final })
+        waitFor("spoke") { states.contains(LiveCall.WARN + "SPOKE") }                 // the model's speech: a warning only
+        assertTrue(states.contains(LiveCall.STEP + "STARTED"))
+        assertTrue(states.none { it.startsWith("socket_error") })
+        w.inbox += """{"type":"ended","reason":"provider closed: SENTINEL free text"}"""
+        waitFor("ended") { states.any { it.startsWith("socket_error:END_") } }
+        val end = states.first { it.startsWith("socket_error:END_") }.removePrefix("socket_error:")
+        assertTrue(Regex("^END_[A-Z0-9_]{1,27}$").matches(end))
+        assertTrue(com.fire17.livecalltx.call.LiveBanner.reason(end, "OK").startsWith("השרת סיים את השיחה ("))
+        waitFor("hangup") { http.hangups == 1 }
+    }
+
+    @Test fun withoutTheHeaderTheOldBehaviourStays() {
+        val c = call(); c.start(); val w = ws()
+        assertEquals(listOf(LiveCall.SESSION_UPDATE), w.sent)
+        assertTrue(states.none { it.startsWith(LiveCall.ENGINE) })
+        c.cancel()
+    }
+
+    @Test fun appserverEngineOnTheGenieLinkAndInTheCallScreen() {
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR); bothUp()
+        rtcs.forEach { it.listener.onConnected() }
+        waitFor("both ok") { bannerLines() == listOf("אני: Live מחובר", "הצד השני: Live מחובר") }
+        val v = viz()
+        assertEquals("APPSERVER", v.getString("live_me_engine")); assertEquals("APPSERVER", v.getString("live_far_engine"))
+        sideband.conns[0].inbox += """{"type":"transcript","role":"user","itemId":"x","text":"שלום מה נשמע","final":true}"""
+        waitFor("bubble") { CallScreenState.turnCount() == 1 }
+        core.callEnded()
     }
 
     // ---------------- 7. the route ----------------

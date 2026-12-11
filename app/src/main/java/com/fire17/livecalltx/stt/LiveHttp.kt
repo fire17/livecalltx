@@ -66,7 +66,7 @@ object LiveHttp : LiveCall.Http {
                 h["content-length"] != null -> fixed(inp, h["content-length"]?.toIntOrNull() ?: throw IOException("length"))
                 else -> untilClose(inp)
             }
-            LiveCall.Resp(status, String(bytes, Charsets.UTF_8), h["location"])
+            LiveCall.Resp(status, String(bytes, Charsets.UTF_8), h["location"], h["x-apiplan-live-engine"]?.take(32))
         } catch (_: Exception) {
             NONE
         } finally {
