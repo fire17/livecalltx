@@ -94,6 +94,18 @@ class SettingsActivity : Activity() {
                 root.addView(this)
             }
         }
+        // v0.3.7 (owner ACC4D8B5): the Live 1.1 route. Mac (Codex) is the default until APIPlan confirms its own route.
+        label("מסלול Live 1.1")
+        val routes = android.widget.RadioGroup(this)
+        com.fire17.livecalltx.call.LiveRoute.values().forEach { r ->
+            routes.addView(android.widget.RadioButton(this).apply {
+                text = r.label; id = View.generateViewId()
+                isChecked = com.fire17.livecalltx.call.LiveRoute.get(this@SettingsActivity) == r
+                setOnClickListener { com.fire17.livecalltx.call.LiveRoute.set(this@SettingsActivity, r) }
+            })
+        }
+        root.addView(routes)
+        label("Mac (Codex): ה-Mac מריץ live-host ומחובר דרך הג'יני. APIPlan (ישיר): ישירות לשרת APIPlan.")
         label("מפתח ידני ובדיקת חיבור ללא שמע. בדרך כלל אין צורך: המפתח מגיע לבד.")
         val host = field("שרת APIPlan (host בלבד, ללא מפתח)", cfg.optString("host"))
         keyInput = field("מפתח APIPlan — הקלד או הדבק ביוזמתך", "").apply {

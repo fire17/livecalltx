@@ -146,8 +146,8 @@ class WebRtcPeer private constructor(private val ctx: Context, private val liste
             override fun onSetFailure(e: String?) { set.countDown() }
         }, local)
         if (!set.await(5, TimeUnit.SECONDS) || !ok) return null
-        // Host candidates only (no STUN/TURN), so gathering is quick; the offer then carries them.
-        gathered.await(2, TimeUnit.SECONDS)
+        // New Live's iceComplete(conn, 1500): the offer goes out after full gathering or 1.5 s, whichever is first.
+        gathered.await(1500, TimeUnit.MILLISECONDS)
         return p.localDescription?.description ?: local.description
     }
 

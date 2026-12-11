@@ -63,10 +63,14 @@ object LiveBanner {
     }
 
     /** The end reason in plain Hebrew; [step] says where (POST = opening the call, SIDEBAND = the control channel). */
+    private val KNOWN = setOf("MAC_OFFLINE", "MAC_TIMEOUT", "NOT_LOGGED_IN", "NO_ANSWER", "REALTIME_ERROR", "REALTIME_CLOSED",
+        "REMOTE_CLOSED", "START_FAILED", "IO_ERROR", "ICE_FAILED", "RTC_FAILED", "GUARD_CAP")
+
     fun reason(end: String, step: String?): String {
         val http = Regex("^HTTP_(\\d{3})$").find(end)?.groupValues?.get(1)
         return when {
             http != null -> "שגיאת שרת $http " + if (step == "SIDEBAND") "בחיבור ערוץ הבקרה" else "בפתיחת השיחה"
+            step == "MAC" && Regex("^[A-Z_]{1,32}$").matches(end) && end !in KNOWN -> "המק החזיר שגיאה ($end)"
             end == "SIDEBAND_TIMEOUT" -> "ערוץ הבקרה לא נפתח"
             end == "SIDEBAND_CLOSED" -> "השרת סגר את ערוץ הבקרה"
             end == "ICE_FAILED" -> "חיבור השמע (WebRTC) נכשל"
@@ -75,6 +79,12 @@ object LiveBanner {
             end == "BAD_ANSWER" -> "תשובה לא תקינה מהשרת"
             end == "ROUTE_REFUSED" -> "כתובת השרת לא מאושרת"
             end == "IO_ERROR" -> "שגיאת תקשורת"
+            end == "MAC_OFFLINE" -> "המק לא זמין (live-host לא מחובר)"
+            end == "MAC_TIMEOUT" -> "המק לא ענה בזמן"
+            end == "NOT_LOGGED_IN" -> "Codex במק לא מחובר לחשבון"
+            end == "NO_ANSWER" -> "Codex לא החזיר תשובה"
+            end == "REALTIME_ERROR" || end == "REALTIME_CLOSED" || end == "REMOTE_CLOSED" -> "Codex סגר את השיחה"
+            end == "START_FAILED" -> "Codex לא הצליח לפתוח את Live"
             else -> "שגיאה ($end)"
         }
     }

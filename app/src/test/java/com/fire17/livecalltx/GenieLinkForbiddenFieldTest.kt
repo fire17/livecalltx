@@ -103,7 +103,9 @@ class GenieLinkForbiddenFieldTest {
         // sealed key_offer/key_status (keyoffer/KeyOffer.kt, KeyOfferTest).
         assertEquals(listOf("ping", "status", "recent"), LinkStatus.READ_VERBS)
         assertEquals(listOf("device_key", "key_offer", "key_status"), LinkStatus.KEY_VERBS)
-        assertEquals(LinkStatus.READ_VERBS + LinkStatus.KEY_VERBS, LinkStatus.VERBS)
+        // v0.3.7 (owner ACC4D8B5): + the "Mac (Codex)" Live route verbs, exactly these three (MacRelayTest).
+        assertEquals(listOf("live_poll", "live_answer", "live_event"), LinkStatus.LIVE_VERBS)
+        assertEquals(LinkStatus.READ_VERBS + LinkStatus.KEY_VERBS + LinkStatus.LIVE_VERBS, LinkStatus.VERBS)
         assertEquals(JSONObject.NULL, r[2].get("genie")) // sentinel-bearing genie id is dropped, not echoed
         val st = r[4]
         assertEquals(setOf("ok", "app", "version", "versionCode", "gates", "permissions", "accessibility_bound",
@@ -150,7 +152,7 @@ class GenieLinkForbiddenFieldTest {
         val link = File(main, "link/Link.kt").readText()
         assertTrue(link.contains("\"livecalltx/1\""))
         val verbs = Regex(""""([a-z_]+)" ->""").findAll(link).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("ping", "status", "recent", "device_key", "key_offer", "key_status"), verbs)
+        assertEquals(setOf("ping", "status", "recent", "device_key", "key_offer", "key_status", "live_poll", "live_answer", "live_event"), verbs)
         linkSources().forEach { f ->
             val s = f.readText()
             Regex("""Log\.[a-z]\([^\n]*""").findAll(s).forEach { m ->

@@ -15,11 +15,13 @@ import org.json.JSONObject
  */
 object LinkStatus {
     const val APP = "livecalltx"
-    val VERBS = listOf("ping", "status", "recent", "device_key", "key_offer", "key_status")
+    val VERBS = listOf("ping", "status", "recent", "device_key", "key_offer", "key_status", "live_poll", "live_answer", "live_event")
     /** The read-only status verbs: every reply of these is built here from numbers and fixed labels only. */
     val READ_VERBS = listOf("ping", "status", "recent")
     /** device_key: PUBLIC key material only (SPKI, its hash, a request id). key_offer/key_status: KeyOffer. */
     val KEY_VERBS = listOf("device_key", "key_offer", "key_status")
+    /** v0.3.7: the "Mac (Codex)" Live route (stt/MacRelay.kt): SDP offer/answer + transcript events, nothing else. */
+    val LIVE_VERBS = listOf("live_poll", "live_answer", "live_event")
     private val VERSION = Regex("""^\d{1,3}\.\d{1,3}\.\d{1,3}$""")
     private val GENIE_ID = Regex("""^agent:[A-Za-z0-9._-]{1,72}$""")
 
@@ -90,6 +92,8 @@ object LinkStatus {
         .put("live_far_step", str(v.liveFar?.step)).put("live_far_http", v.liveFar?.http ?: JSONObject.NULL)
         .put("live_far_end", str(v.liveFar?.end)).put("live_far_warn", str(v.liveFar?.warn))
         .put("live_first_fail", str(v.liveFirstFail))
+        // v0.3.7: the Mac route's output modality per side (TEXT or AUDIO), as the Mac host reported it.
+        .put("live_me_modality", str(v.liveMe?.modality)).put("live_far_modality", str(v.liveFar?.modality))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

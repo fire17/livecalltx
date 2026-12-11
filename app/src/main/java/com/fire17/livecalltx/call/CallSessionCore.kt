@@ -20,6 +20,8 @@ class CallSessionCore(
     /** The person's choice, read at every (re)open. v0.3.6 (owner's order): the REMEMBERED pick (ModelChoice); a Live
      * pick starts every call in Live. First, so `CallSessionCore { ... }` still means the transcription factory. */
     private val wantLive: () -> Boolean = { false },
+    /** v0.3.7: the Live route's label ("Mac (Codex)" / "APIPlan (ישיר)"), shown next to the Live chip. */
+    private val liveRoute: () -> String = { "" },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
@@ -51,7 +53,8 @@ class CallSessionCore(
             // v0.3.6: Live 1.1 over WebRTC. The chip says "Live 1.1" while it is the pick; the banner says how each side is.
             DiagStore.vizLiveBegin()
             DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
-            CallScreenState.engine(EngineStatus.LIVE_CHIP, null)
+            val route = liveRoute()
+            CallScreenState.engine(if (route.isBlank()) EngineStatus.LIVE_CHIP else "${EngineStatus.LIVE_CHIP} · $route", null)
             showBanner()
         } else {
             CallScreenState.banner(null)
@@ -94,6 +97,7 @@ class CallSessionCore(
             state.startsWith(LiveCall.STEP) -> { val step = state.removePrefix(LiveCall.STEP); s.step = step; if (step == "OK") s.ok = true; DiagStore.vizLiveSide(n, step = step) }
             state.startsWith("live:http:") -> state.removePrefix("live:http:").toIntOrNull()?.let { s.http = it; DiagStore.vizLiveHttp(it); DiagStore.vizLiveSide(n, http = it) }
             state == LiveCall.UPDATED -> { s.updated = true; if (liveMe.updated && liveFar.updated) DiagStore.vizLiveUpdated(true) }
+            state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.MOD) -> DiagStore.vizLiveSide(n, modality = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.MOD))
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
             state.startsWith("socket_error:") -> {
                 val reason = state.removePrefix("socket_error:")

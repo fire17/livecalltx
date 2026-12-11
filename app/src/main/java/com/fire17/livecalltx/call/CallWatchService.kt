@@ -27,6 +27,7 @@ import com.fire17.livecalltx.stt.ApiPlanRoute
 import com.fire17.livecalltx.stt.Endpoint
 import com.fire17.livecalltx.stt.LiveCall
 import com.fire17.livecalltx.stt.LiveTranscription
+import com.fire17.livecalltx.stt.MacLiveCall
 import com.fire17.livecalltx.stt.RealtimeTranscriber
 import com.fire17.livecalltx.stt.WebRtcPeer
 import kotlinx.coroutines.CoroutineScope
@@ -54,7 +55,7 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }) { newTranscription() }
+    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { LiveRoute.get(this).label }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -192,13 +193,17 @@ class CallWatchService : Service() {
         lt = LiveTranscription { side, onEvent, onEnd ->
             val store = DeviceStore(this); val cfg = store.config()
             val key = store.key()
-            if (lt.wantLive) {
+            val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
+            if (lt.wantLive && LiveRoute.get(this) == LiveRoute.MAC) {
+                // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
+                MacLiveCall(side, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+            } else if (lt.wantLive) {
                 val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
                 if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS)) null
                 else key.useValue { k ->
                     // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
                     // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
-                    val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
                     LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
                         waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
                 }

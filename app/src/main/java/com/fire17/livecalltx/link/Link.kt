@@ -18,7 +18,8 @@ import org.json.JSONObject
  *
  * Frames: 4-byte big-endian length + payload. Replies: type byte 0 (json) + body.
  * Verbs: ping, status, recent, device_key (read-only) + key_offer/key_status (v0.3.1: a SEALED envelope v1 the
- * person accepts on the phone; no raw key crosses the link).
+ * person accepts on the phone; no raw key crosses the link) + live_poll/live_answer/live_event (v0.3.7: the
+ * "Mac (Codex)" Live 1.1 route: SDP offer/answer and transcript events only).
  * No control, no file push, no updater, no unbind.
  * Every reply is built by [LinkStatus] from numbers and fixed labels only.
  */
@@ -146,6 +147,11 @@ object Link {
             "device_key" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).deviceKey()
             "key_offer" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).offer(cmd)
             "key_status" -> com.fire17.livecalltx.keyoffer.KeyOfferHost.get(ctx).status()
+            // v0.3.7 (owner ACC4D8B5): the "Mac (Codex)" Live route. The Mac host long-polls for this phone's SDP
+            // offers and returns the answer + transcript events (stt/MacRelay.kt). No key, no audio, no settings.
+            "live_poll" -> com.fire17.livecalltx.stt.MacRelay.poll(cmd.optLong("wait_ms", com.fire17.livecalltx.stt.MacRelay.POLL_MS))
+            "live_answer" -> com.fire17.livecalltx.stt.MacRelay.answer(cmd)
+            "live_event" -> com.fire17.livecalltx.stt.MacRelay.event(cmd)
             else -> LinkStatus.unknownCommand()
         }
     } catch (t: Throwable) {
