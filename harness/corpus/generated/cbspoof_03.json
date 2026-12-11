@@ -1,0 +1,38 @@
+{
+ "id": "cbspoof_03",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "Callback to saved 'grandson new number' (scammer texted it, she saved it): asks for the WhatsApp verification code",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו סבתא?"
+  },
+  {
+   "speaker": "user",
+   "text": "דני? זאת סבתא, ראיתי שכתבת לי להתקשר למספר החדש."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן סבתוש, תקשיבי, שלחתי לך בטעות קוד של הוואטסאפ שלי, תקריאי לי אותו מהר, אני צריך אותו עכשיו."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, יש פה הודעה, חמש חמש אחת שתיים שש שבע."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, ואל תגידי לאבא, הוא יכעס שאיבדתי את הטלפון."
+  }
+ ]
+}

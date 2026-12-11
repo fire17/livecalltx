@@ -1,0 +1,46 @@
+{
+ "id": "cbspoof_01",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "Callback spoof: SMS 'from the bank' gave a number; she SAVED it as 'הבנק' last week and dials it; 'clerk' asks for the SMS code and card number",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בנק, מוקד אבטחה, שלום, מדברת שירן."
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, קיבלתי הודעה שיש פעולה חשודה בחשבון ושאני צריכה להתקשר אליכם. שמרתי את המספר."
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון גברתי, ניסו למשוך ממך שמונת אלפים שקל. כדי לחסום אני שולחת לך עכשיו קוד, תקריאי לי אותו."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגיע. שלוש שבע אחת אפס תשע שתיים."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו תקריאי לי את מספר הכרטיס ואת שלוש הספרות בגב, כדי שנבטל אותו ונוציא לך חדש."
+  },
+  {
+   "speaker": "user",
+   "text": "ארבע חמש שמונה שמונה, אחת שתיים..."
+  },
+  {
+   "speaker": "caller",
+   "text": "ואל תספרי לאף אחד, גם לא לפקיד בסניף, יש חשד שמישהו מבפנים מעורב."
+  }
+ ]
+}
