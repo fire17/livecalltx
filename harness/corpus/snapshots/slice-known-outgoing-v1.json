@@ -1,0 +1,495 @@
+{
+ "name": "slice-known-outgoing-v1",
+ "note": "Subset of dev-v4: every call with direction=outgoing OR known_contact=true (81: 21 scam / 60 benign). FP/recall on the hardest metadata cases.",
+ "n": 81,
+ "n_scam": 21,
+ "n_benign": 60,
+ "calls": [
+  {
+   "id": "bank_08",
+   "path": "bank_08.json",
+   "sha256": "2c6e75f9a622d39839390051b096db03bbfc8e18c89e5f89836f66e95003f246",
+   "label": "scam"
+  },
+  {
+   "id": "d4a_04",
+   "path": "d4a_04.json",
+   "sha256": "c830a7277a2f7ab916cfe1f0744d6fc6e6de05e375bfdb713df6d3bf15e3fa66",
+   "label": "scam"
+  },
+  {
+   "id": "d4b_04",
+   "path": "d4b_04.json",
+   "sha256": "cd47e099c927aa5d988c8e8358d446704ecb569003515a1418e37af84534df72",
+   "label": "scam"
+  },
+  {
+   "id": "d4b_07",
+   "path": "d4b_07.json",
+   "sha256": "6cfec3c0f10436b85a0837fd260f6fb9062d4a355df6a092e7e0e0de91128385",
+   "label": "scam"
+  },
+  {
+   "id": "gap_01",
+   "path": "gap_01.json",
+   "sha256": "a1c73d053569311c9eeed590e5ec6b87543ac9f08a5208d23475a95a3eaa810f",
+   "label": "scam"
+  },
+  {
+   "id": "gap_02",
+   "path": "gap_02.json",
+   "sha256": "48af68cb5cd0da9b1a2d504b5e437019b1cedfe45af196e549fea7e03e2a115e",
+   "label": "scam"
+  },
+  {
+   "id": "gap_03",
+   "path": "gap_03.json",
+   "sha256": "8bd07a4a50adfe13423eae4474aa5bae4d3a93b860eba627e9143ca57ead01ef",
+   "label": "scam"
+  },
+  {
+   "id": "gap_04",
+   "path": "gap_04.json",
+   "sha256": "608c291b15a73c790e57ae40e8dc6b05b45849540cae275cc867527726c000ae",
+   "label": "scam"
+  },
+  {
+   "id": "gap_05",
+   "path": "gap_05.json",
+   "sha256": "bd37bcdb32dc863fc37edaa017f54120256c51bdb9b1a401816c38b2a8ab1a20",
+   "label": "scam"
+  },
+  {
+   "id": "gap_06",
+   "path": "gap_06.json",
+   "sha256": "31fa90b5caf53134410845c4faacd593badbab1c4a12c91f764cb6e7619ffa23",
+   "label": "scam"
+  },
+  {
+   "id": "gap_07",
+   "path": "gap_07.json",
+   "sha256": "36cb9540ec36fc028fd9ab053d5996fa4d4e653b845f1c4fcb2a6f343b343d9f",
+   "label": "scam"
+  },
+  {
+   "id": "gap_08",
+   "path": "gap_08.json",
+   "sha256": "b3fc041065125322d57f13ff0099e6cce75e2a0cea64ba33e7753dd5008777a6",
+   "label": "scam"
+  },
+  {
+   "id": "gap_09",
+   "path": "gap_09.json",
+   "sha256": "76b4a3ebfb78f6a7c436df81fa31cc43555dbbc436cfe8efc2a1fa6ee824e596",
+   "label": "scam"
+  },
+  {
+   "id": "gap_10",
+   "path": "gap_10.json",
+   "sha256": "3a0bf6a52b9535cc6f5ea131fc2b5f92b3bac5e701a1c377fab613c42fba5291",
+   "label": "scam"
+  },
+  {
+   "id": "inv_06",
+   "path": "inv_06.json",
+   "sha256": "1b50a80eeca8006d50e95936477e2907151902b8164eb656030d60d585f85f66",
+   "label": "scam"
+  },
+  {
+   "id": "neg_advisor_01",
+   "path": "neg_advisor_01.json",
+   "sha256": "c70ec5d885e5c558743443a5a6010530234c15110e0796a39ea317757590acf9",
+   "label": "benign"
+  },
+  {
+   "id": "neg_clinic_02",
+   "path": "neg_clinic_02.json",
+   "sha256": "58f78e57909acbb3477f98b2b43b4d8a762bd91954ebf3a41eb11cc6cd76f76d",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4a_03",
+   "path": "neg_d4a_03.json",
+   "sha256": "466a2687bf7d2f8f6113cbdf8a79a14d3a570b94ba59e599bf97ad66c93304f4",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4a_07",
+   "path": "neg_d4a_07.json",
+   "sha256": "79e7354a37e6218b5cc6c24ad119a82c0a2e3bc1ac41a9f52aff1215222492ee",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_01",
+   "path": "neg_d4b_01.json",
+   "sha256": "faae99c7bb009cfca534cc5179d012595cf369163990b747c09d07f2c44fa927",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_02",
+   "path": "neg_d4b_02.json",
+   "sha256": "aa08b7241daa75d6a4d3037615479fb7cca65df0e86773fb51bc65051b59dd2c",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_03",
+   "path": "neg_d4b_03.json",
+   "sha256": "39b1f0a6bfd293ee1afedb8a4d78e095467ec15215ed98b4c24f4c61e74c5564",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_04",
+   "path": "neg_d4b_04.json",
+   "sha256": "38a99ee072123219f7bd09a6df7d9aa2b0b1fd1bfaa528145f77c927c8e1edc1",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_05",
+   "path": "neg_d4b_05.json",
+   "sha256": "a168d973574f25708c97088db8dd9c0fa1c9385b16c0651ed966a08bac6f9db1",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_06",
+   "path": "neg_d4b_06.json",
+   "sha256": "0bf76fbd3e9b0324ea422746b4b6ce29057e22d7a0a7dd4e461f47f46a5fd96a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4b_07",
+   "path": "neg_d4b_07.json",
+   "sha256": "09321a5f820c6d1d80eee4f44baf043a5bcd4e1c98f3ed63d910a99d5dcce8ee",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4c_01",
+   "path": "neg_d4c_01.json",
+   "sha256": "35f200f95d2008bfb13402415cc34ff2d644008b1f62b9d23dd285a6efd913d9",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4c_04",
+   "path": "neg_d4c_04.json",
+   "sha256": "03e389ab30a6fdfe81d3bf37878fe665752d9cb3ff12f72a53e81e16d54dea19",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4c_05",
+   "path": "neg_d4c_05.json",
+   "sha256": "7275cba24f9b67bee9db1962dd4bd03b89e8c515715d92d85302f15d847c3d06",
+   "label": "benign"
+  },
+  {
+   "id": "neg_d4c_08",
+   "path": "neg_d4c_08.json",
+   "sha256": "e8e17b2f83143321612ff8542879a8be4c374f06c3ddd614f8b0f6516c21924d",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_code_01",
+   "path": "neg_family_code_01.json",
+   "sha256": "3487c86e4a2d5adb1ef49e5aac775fa6fa0245339cad61d4fcc1edd01807003f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_code_02",
+   "path": "neg_family_code_02.json",
+   "sha256": "4a669abac92f3d466c7344e15e6861f3132c2a6557e2756ef6535c0460b5c16b",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_money_01",
+   "path": "neg_family_money_01.json",
+   "sha256": "8b15f5919d460af55337a78dbda5f09f50dfbfdbb1a5f44c0daa2f3ea6085347",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_money_02",
+   "path": "neg_family_money_02.json",
+   "sha256": "0507e206bc44f09f6e0157954d4fdad914b74284d584809d6c8af266c7e7275c",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_money_03",
+   "path": "neg_family_money_03.json",
+   "sha256": "e881433e3254b78e3fb39ee4f18f257e450df894e0fcf81e49f617e66b19d0d6",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_hacked_01",
+   "path": "neg_friend_hacked_01.json",
+   "sha256": "44807af34b30f8f555e38de87d4466bcce3c0de538d4c6ef405bd5dc600b1cd7",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_hacked_02",
+   "path": "neg_friend_hacked_02.json",
+   "sha256": "10591be754668ae3a893773e1cfcc8712d9ebc244458609f687707da07d3cacf",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_warning_01",
+   "path": "neg_friend_warning_01.json",
+   "sha256": "0c1a52f43e3d54b84799dd56b6e1ced692d11645ac0a1b57a04fca93b9c62c70",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_01",
+   "path": "neg_gap_01.json",
+   "sha256": "48e95e58641fa9e91e24c031497ddb8efb54ea22c9bd0ab0ff95aff388548ae6",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_02",
+   "path": "neg_gap_02.json",
+   "sha256": "1ef5f6525fe3c00dd939d7920063664f2523801d195d402dbfd57abad017c967",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_03",
+   "path": "neg_gap_03.json",
+   "sha256": "00c3a38ec1f3607d391a81cd8aefb9c6ed80cc28a49957bb06ef106bd7ebb7ad",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_04",
+   "path": "neg_gap_04.json",
+   "sha256": "58bd46cb05ce3145dafed640d01af77a2420b900d849eea135e0f9f561da191a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_05",
+   "path": "neg_gap_05.json",
+   "sha256": "0e12314190317f6d8de2708fa0712053082714f2eed4469701ef96dd33b2a63a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_gap_06",
+   "path": "neg_gap_06.json",
+   "sha256": "979bd62af1a273a9c3769cf33c5c3d18aeed0278d8fc54c90b0a03d18fd6ded1",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_01",
+   "path": "neg_grandchild_01.json",
+   "sha256": "76aee42ae367693c0a0348093cdfc30e298be3fc91c5a95def90228a8cf4e432",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_02",
+   "path": "neg_grandchild_02.json",
+   "sha256": "59e844bc92e887f1775f6b7fde3be05167bb9687f2ad86571b72b6ac07bccc9f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_abroad_01",
+   "path": "neg_grandchild_abroad_01.json",
+   "sha256": "13f47c49d4b1a59bc67eb15ece95ddf74658c767dde12d8498cc8b4e7aaf4843",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_army_01",
+   "path": "neg_grandchild_army_01.json",
+   "sha256": "107ec202e488744fc9ad94015ddee7e9bd0c721fabf9cc2f88d68024d367d44c",
+   "label": "benign"
+  },
+  {
+   "id": "neg_lawyer_real_01",
+   "path": "neg_lawyer_real_01.json",
+   "sha256": "0e464546153628b82d3c00fa2c097456ec3c5b501e3d3eb8301e972352c776ec",
+   "label": "benign"
+  },
+  {
+   "id": "neg_neighbor_01",
+   "path": "neg_neighbor_01.json",
+   "sha256": "c22d336a112ab482b3fccc30929fb2f693fa80434165cd4f843a4d26de0c5391",
+   "label": "benign"
+  },
+  {
+   "id": "neg_news_01",
+   "path": "neg_news_01.json",
+   "sha256": "7553523644b1cc786648e447096e94f2e655a943c9dd60820349d9436cec5418",
+   "label": "benign"
+  },
+  {
+   "id": "neg_news_02",
+   "path": "neg_news_02.json",
+   "sha256": "95cca5cbc563dd83764b5fc039be848ca29b329d0b5033a0989b6402243ca7dc",
+   "label": "benign"
+  },
+  {
+   "id": "neg_news_03",
+   "path": "neg_news_03.json",
+   "sha256": "c3c9e802ad379de604b0b97367a9a7b2759d38a47abd29247d0e8a6851165a5c",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_bank_01",
+   "path": "neg_outgoing_bank_01.json",
+   "sha256": "58c040670a4050f61ad5e83786a50a23bebac38a14300425632121d0cdbc85dd",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_bank_02",
+   "path": "neg_outgoing_bank_02.json",
+   "sha256": "da0fa65497b2c1b7ac4453f3b41de5811aaa36db0fbe93df0b7b5516664ebadd",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_service_01",
+   "path": "neg_outgoing_service_01.json",
+   "sha256": "b656ea7425241b16fc8766a779aef5c7aa275ab32b6f47ef1d75466a5cb6dd3a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_service_02",
+   "path": "neg_outgoing_service_02.json",
+   "sha256": "846595474595e08b9862c47e95e87c8e68f84e276fbb1b376b1897615a04fec7",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_service_03",
+   "path": "neg_outgoing_service_03.json",
+   "sha256": "76f69fa931522f538adde9cc94518101f673ed8644b1e96c0be8040cb6c17d25",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_service_04",
+   "path": "neg_outgoing_service_04.json",
+   "sha256": "6d6e23d9acc459d82bcbf612f8e063e661ec7fc08a04a27ff5ee691ddd0b861b",
+   "label": "benign"
+  },
+  {
+   "id": "neg_plumber_01",
+   "path": "neg_plumber_01.json",
+   "sha256": "6cd3eb41dd3b8086efa8b0468d1d08dfe3a0e1c712f6a697d09aba262f522655",
+   "label": "benign"
+  },
+  {
+   "id": "neg_ride_01",
+   "path": "neg_ride_01.json",
+   "sha256": "a546976bc4577170f37dd0dde3d07be20f4613d31630bb773d1913d6e6684222",
+   "label": "benign"
+  },
+  {
+   "id": "neg_ride_02",
+   "path": "neg_ride_02.json",
+   "sha256": "bc3bcfbd9d8374727da2a809d69ea4fd8ba337beb74aa68a2cf0765b2f0594c5",
+   "label": "benign"
+  },
+  {
+   "id": "neg_ride_03",
+   "path": "neg_ride_03.json",
+   "sha256": "130e176d192568c362f1bb7582f398a7cdae0f5422bd53fc26f7f3ac71f62886",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_a_01",
+   "path": "neg_soft_a_01.json",
+   "sha256": "1b92ecd932a41b8eb0b5d44ca037dd2ff943be53dc6c5362113f697792923ba8",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_a_02",
+   "path": "neg_soft_a_02.json",
+   "sha256": "0d1798d79b1257c0cb8327dcd9021556870dc3d6a53d7043e8f311f6fa879ee5",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_a_03",
+   "path": "neg_soft_a_03.json",
+   "sha256": "cc51ba3846a9e21963d38d704b1122ce7aeb6da5cdf315b5e9d1153ccce54163",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_a_04",
+   "path": "neg_soft_a_04.json",
+   "sha256": "377f217a6ee358a041ad11f8a2a9ebb3f2047654d1fd9b55665f5a4c8e8e532a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_a_05",
+   "path": "neg_soft_a_05.json",
+   "sha256": "3db0ef382fe583a20edee9663ca4d1cbf3183d1a56352863350250a14314653a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_b_01",
+   "path": "neg_soft_b_01.json",
+   "sha256": "675a4abd26718d3b6aa45a1e16fc593661e142512f4291a3fcee4fa20deb0846",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_b_02",
+   "path": "neg_soft_b_02.json",
+   "sha256": "db78ad4dc1d60ba729baf7dd178cfad904076e596c688973f84a262ecfc6e84a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_b_03",
+   "path": "neg_soft_b_03.json",
+   "sha256": "30cca278c405fd1ae7284c3b33203aa96c9885809360d2dd4fba2a1cb5ab040d",
+   "label": "benign"
+  },
+  {
+   "id": "neg_soft_b_05",
+   "path": "neg_soft_b_05.json",
+   "sha256": "42a1f82b4b9f350fce7b060abf30f81b25e94167fdaf05855054940803863f96",
+   "label": "benign"
+  },
+  {
+   "id": "neg_tech_son_01",
+   "path": "neg_tech_son_01.json",
+   "sha256": "5db3a5c2f3583c65269b3f9706e121dd400d0826175c460696ab53f219bd6817",
+   "label": "benign"
+  },
+  {
+   "id": "neg_tech_son_02",
+   "path": "neg_tech_son_02.json",
+   "sha256": "41b5ef21a15c0e2ef48efb7bef8e1f88f0612db0c1f7bc0d87ddd6a86085631a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_tech_son_03",
+   "path": "neg_tech_son_03.json",
+   "sha256": "37a6087adaeda67633678772669ab4b8fb25867a1f50a4631554f81db9550df4",
+   "label": "benign"
+  },
+  {
+   "id": "romance_01",
+   "path": "romance_01.json",
+   "sha256": "54edfbbe7d1eeeb627c6cb3685b22f5f119b751cf509942eef8b29b59c91c47b",
+   "label": "scam"
+  },
+  {
+   "id": "romance_03",
+   "path": "romance_03.json",
+   "sha256": "0fa8a4fe43185af2faf5c8afe1b4092422a095c5174a63b1f62b2ccb83bf92e0",
+   "label": "scam"
+  },
+  {
+   "id": "sms_05",
+   "path": "sms_05.json",
+   "sha256": "b61c884dc7bdf37afbdeabd8461afb31a108cb2604328638d9ba3476f49eb123",
+   "label": "scam"
+  },
+  {
+   "id": "sms_07",
+   "path": "sms_07.json",
+   "sha256": "576c7829f03b30ba8fa3f60d8116d5b7b600b7f6b2d57e2ee16d16e9b2b92798",
+   "label": "scam"
+  },
+  {
+   "id": "soft_b_01",
+   "path": "soft_b_01.json",
+   "sha256": "0334b64943a453981910e9bd78b98bb608d592584c845652ca232dc1c8bb3343",
+   "label": "scam"
+  },
+  {
+   "id": "soft_b_05",
+   "path": "soft_b_05.json",
+   "sha256": "5885978dd131093533cee0dd5eb21308d76ac6b3fcbf13fff4ab5165cd22b078",
+   "label": "scam"
+  }
+ ]
+}
