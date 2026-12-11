@@ -69,6 +69,13 @@ object CallScreenView {
             setPadding(dp(a, 18), dp(a, 2), dp(a, 18), dp(a, 6))
         }
         root.addView(note)
+        // v0.4.0-b2 (owner ACED184E): the transcription state, big and native, never silent: no key / connecting /
+        // reconnecting / Shizuku / audio failure. Fixed Hebrew lines from CallScreenState (never call words).
+        val sttLine = TextView(a).apply {
+            textSize = 17f; paint.isFakeBoldText = true; gravity = Gravity.CENTER; visibility = View.GONE
+            setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12))
+        }
+        root.addView(sttLine, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(a, 14), dp(a, 2), dp(a, 14), dp(a, 6)) })
 
         web = WebView(a)
         web.setBackgroundColor(bg)
@@ -119,8 +126,19 @@ object CallScreenView {
             bar.visibility = if (CallScreenState.active) View.VISIBLE else View.GONE
             notThis.visibility = if (CallScreenState.demo) View.GONE else View.VISIBLE
             stop.text = if (CallScreenState.demo) "סיים הדגמה" else "עצור"
-            val n = if (CallScreenState.active) com.fire17.livecalltx.shield.Shield.judgeNote else ""
+            val self = CallScreenState.active && !CallScreenState.demo && CallScreenState.selfTest
+            val n = if (!CallScreenState.active) "" else listOfNotNull(if (self) "🧪 " + SelfTestSetting.CHIP else null,
+                com.fire17.livecalltx.shield.Shield.judgeNote.ifBlank { null }).joinToString("  ·  ")
             note.text = n; note.visibility = if (n.isBlank()) View.GONE else View.VISIBLE
+            val st = if (CallScreenState.active && !CallScreenState.demo) CallScreenState.status else ""
+            sttLine.text = st; sttLine.visibility = if (st.isBlank()) View.GONE else View.VISIBLE
+            if (st.isNotBlank()) {
+                val calm = st == CallScreenState.CONNECTING || st == LiveBanner.RECONNECTING
+                val fill = when { calm && dark -> 0xFF1C2638.toInt(); calm -> 0xFFEEF2F8.toInt(); dark -> 0xFF4A1518.toInt(); else -> 0xFFFDE8E8.toInt() }
+                sttLine.setTextColor(if (calm) ink else if (dark) 0xFFFFB4B4.toInt() else 0xFFB4232A.toInt())
+                sttLine.textSize = if (calm) 15f else 19f
+                sttLine.background = GradientDrawable().apply { cornerRadius = dp(a, 16).toFloat(); setColor(fill) }
+            }
             if (loaded) web.evaluateJavascript("window.CallScreen.render(${snapshot()}, '$theme');", null)
         }
         return Handle(root, web, bar, render)

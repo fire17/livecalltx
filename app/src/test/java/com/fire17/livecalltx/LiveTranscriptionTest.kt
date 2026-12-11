@@ -105,7 +105,8 @@ class LiveTranscriptionTest {
         val core = CallSessionCore { LiveTranscription { _, _, _ -> null } }
         core.callStarted(CallScreenState.Kind.CELLULAR)
         assertNull(TranscriberWiring.sink); assertEquals(0, dialer.dials.get())
-        assertEquals("התמלול לא פעיל: אין מפתח APIPlan במכשיר", JSONObject(CallScreenState.snapshot()).getString("status"))
+        // v0.4.0-b2 (owner ACED184E): the plain line names the consequence too (no words = no judging).
+        assertEquals(CallScreenState.NO_KEY, JSONObject(CallScreenState.snapshot()).getString("status"))
         TranscriberWiring.route(PcmFrames.SIDE_FAR, ShortArray(320)) // no sink: dropped
         core.callEnded()
     }

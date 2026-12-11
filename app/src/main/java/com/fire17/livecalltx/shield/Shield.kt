@@ -16,6 +16,7 @@ object Shield {
     private var fusion = Fusion()
     private var judgeFactory: ((Judge.Listener) -> Judge?)? = null
     private var judge: Judge? = null
+    private var judgeWanted = false
     private var generation = 0
     private val asked = LinkedHashSet<String>()
     private val given = LinkedHashSet<String>()
@@ -23,6 +24,12 @@ object Shield {
     private var summaryText = ""
     private var lastAskAt = -1
     private var turnNo = 0
+
+    /** Genie Link counters (numbers only): FINAL turns that reached the engine per side + the highest score this call.
+     * Reset when a call begins, kept after it ends so the link can still show where the chain broke. */
+    @Volatile var turnsFar = 0; private set
+    @Volatile var turnsMe = 0; private set
+    @Volatile var scoreMax = 0; private set
 
     @Volatile var context: CallContext = CallContext.NONE; private set
     @Volatile var assessment: Assessment = Assessment.SAFE; private set
@@ -58,11 +65,13 @@ object Shield {
     fun begin(ctx: CallContext) {
         synchronized(this) {
             resetLocked()
+            turnsFar = 0; turnsMe = 0; scoreMax = 0
             context = ctx
             val gen = generation
             judgeNote = ""
-            judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
-                .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
+            // b2: the judge opens LAZILY on the first scored turn: by then both STT sides are connected, so the judge's
+            // socket never competes with the two STT dials on the same key.
+            judgeWanted = judgeFactory != null
         }
         onChange?.invoke()
     }
@@ -76,6 +85,7 @@ object Shield {
         val changed = synchronized(this) {
             val e = engine ?: return
             turnNo++
+            if (turn.speaker == Speaker.ME) turnsMe++ else turnsFar++
             val before = assessment
             val a = runCatching { e.onTurn(turn, context) }.getOrNull() ?: return
             Chips.read(turn, asked.isNotEmpty() && turnNo - lastAskAt <= 3, a.critical)?.let { (ask, give) ->
@@ -83,6 +93,13 @@ object Shield {
                 given.addAll(give)
             }
             assessment = fusion.l0(a)
+            scoreMax = maxOf(scoreMax, assessment.score)
+            if (judge == null && judgeWanted) {
+                judgeWanted = false
+                val gen = generation
+                judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
+                    .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
+            }
             runCatching { judge?.onTurn(turn, context) }
             assessment != before
         }
@@ -93,6 +110,7 @@ object Shield {
         synchronized(this) {
             if (gen != generation) return
             assessment = fusion.judge(v)
+            scoreMax = maxOf(scoreMax, assessment.score)
             asked.addAll(v.asked.filter { it.isNotBlank() }.map { it.take(24) })
             given.addAll(v.given.filter { it.isNotBlank() }.map { it.take(24) })
             judgeNow = v.now.take(120)
@@ -120,7 +138,7 @@ object Shield {
 
     private fun resetLocked() {
         generation++
-        runCatching { judge?.close() }; judge = null
+        runCatching { judge?.close() }; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0
     }
@@ -150,7 +168,7 @@ object Shield {
     @Synchronized fun diag(): String = "shield=${assessment.score}/${assessment.level.id}/${assessment.category.ifBlank { "none" }}"
 
     /** Tests only. */
-    @Synchronized fun resetForTests() { resetLocked(); context = CallContext.NONE; judgeFactory = null; engine = null }
+    @Synchronized fun resetForTests() { resetLocked(); turnsFar = 0; turnsMe = 0; scoreMax = 0; context = CallContext.NONE; judgeFactory = null; engine = null }
 }
 
 /**

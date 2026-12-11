@@ -20,6 +20,32 @@ import java.util.concurrent.CopyOnWriteArraySet
  */
 object CallScreenState {
     const val PLACEHOLDER = "תמלול ממתין לאישור"
+    /** v0.4.0-b2 (owner ACED184E): the call screen's big line when there is no transcription key. */
+    const val NO_KEY = "אין מפתח תמלול – אין תמלול ואין שיפוט"
+    const val CONNECTING = "מתחבר לתמלול…"
+    /** b2: "התמלול נותק (הצד השני · HTTP_401)": the side + a fixed label (never free text from a server). */
+    fun dropped(side: Int, reason: String): String {
+        val label = reason.uppercase().replace(Regex("[^A-Z0-9_]"), "_").take(32).ifBlank { "ERROR" }
+        return "התמלול נותק (" + (if (side == PcmFrames.SIDE_ME) "אני" else "הצד השני") + " · " + label + ")"
+    }
+    /** b2 (owner: Tami saw "ממתין" while his far side was dead): the feed's empty line during a problem. Never empty. */
+    const val FEED_DEAD = "התמלול לא פעיל"
+    const val FEED_FAR_DEAD = "הצד השני לא מחובר"
+    const val FEED_ME_DEAD = "הצד שלי לא מחובר"
+    /** b2: sides whose transcription failed in THIS call (Live keeps the other side running). */
+    private val deadSides = HashSet<Int>()
+    @Synchronized fun sideDead(side: Int) { if (side == PcmFrames.SIDE_ME || side == PcmFrames.SIDE_FAR) { if (deadSides.add(side)) changed() } }
+    private fun calm(s: String) = s.isBlank() || s == CONNECTING || s == com.fire17.livecalltx.call.LiveBanner.RECONNECTING
+    /** The feed's empty-state line: "" = the page's own "waiting for speech" (only when nothing is wrong). */
+    private fun feedLine(gateOn: Boolean): String = when {
+        !gateOn -> PLACEHOLDER
+        !active || demo -> ""
+        !calm(status) -> FEED_DEAD
+        deadSides.size >= 2 -> FEED_DEAD
+        PcmFrames.SIDE_FAR in deadSides -> FEED_FAR_DEAD
+        PcmFrames.SIDE_ME in deadSides -> FEED_ME_DEAD
+        else -> ""
+    }
     /** v0.3.1 (owner's order AC95ACF5: no disclaimers): a small plain chip while transcription is live. */
     const val NOTICE_ON = "מתמלל"
     const val NOTICE_OFF = "התמלול כבוי"
@@ -47,6 +73,8 @@ object CallScreenState {
     private val scored = HashSet<String>()
     /** v0.4.0: the built-in demo (Settings → הדגמה) is running instead of a real call. */
     @Volatile var demo = false; private set
+    /** b2: [SelfTestSetting] mirror (set by the service and by Settings). My turns are scored as the far side's. */
+    @Volatile var selfTest = false
     init { Shield.onChange = { changed() } }
     var active = false; private set
     var kind: Kind? = null; private set
@@ -79,6 +107,8 @@ object CallScreenState {
     }
     @Synchronized fun kind(kind: Kind) { this.kind = kind; changed() }
     @Synchronized fun status(text: String) { status = text; changed() }
+    /** v0.4.0-b2: the first word / ready arrived: the "מתחבר" line goes (a no-key or other line stays). */
+    @Synchronized fun connected() { if (status == CONNECTING || status == com.fire17.livecalltx.call.LiveBanner.RECONNECTING) { status = ""; changed() } }
     @Synchronized fun level(side: Int, db: Double) { if (side in sides) { levelDb[side] = if (db.isFinite()) db.coerceIn(-90.0, 0.0) else -90.0; changed() } }
 
     /** One transcript event of ONE side (from that side's own session), folded into the conversation. */
@@ -87,7 +117,7 @@ object CallScreenState {
         chat.event(side, e)
         // v0.4.0: every FINAL turn of either person goes through the shield (never Live's own replies).
         if (e.final && side != PcmFrames.SIDE_LIVE && scored.add("$side:${e.itemId}"))
-            Shield.onTurn(ShieldTurn(e.itemId, if (side == PcmFrames.SIDE_ME) Speaker.ME else Speaker.FAR, e.text, clock()))
+            Shield.onTurn(ShieldTurn(e.itemId, if (side == PcmFrames.SIDE_ME && !(selfTest && !demo)) Speaker.ME else Speaker.FAR, e.text, clock()))
         changed()
     }
 
@@ -100,20 +130,20 @@ object CallScreenState {
     @Synchronized fun instructionsChip(text: String) { instructionsChip = text; changed() }
     /** The banner's ✕: hidden until its text changes (or the call ends). */
     @Synchronized fun dismissBanner() { dismissedText = banner?.lines?.joinToString("\n"); changed() }
-    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear() }
+    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear(); deadSides.clear() }
 
     /** For the call screen's WebView only. With no transcript yet (gate off), each side shows the fixed placeholder. */
     @Synchronized fun snapshot(gateOn: Boolean = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED): String {
         fun side(id: Int, label: String, cls: String) = JSONObject().put("label", label).put("cls", cls)
             .put("levelDb", levelDb[id] ?: -90.0)
             .put("turns", JSONArray(chat.all.filter { it.side == id }.map { bubble(it) }))
-            .put("placeholder", if (gateOn) "" else PLACEHOLDER)
+            .put("placeholder", feedLine(gateOn))
         return JSONObject().put("active", active).put("kind", kind?.hebrew ?: "").put("notice", notice(gateOn))
             .put("status", status)
             .put("far", side(PcmFrames.SIDE_FAR, FAR, "them")).put("me", side(PcmFrames.SIDE_ME, ME, "me"))
             // v0.3.3: the conversation, in order (newest last): one bubble per speaker turn.
             .put("chat", JSONArray(chat.all.map { bubble(it) }))
-            .put("placeholder", if (gateOn) "" else PLACEHOLDER)
+            .put("placeholder", feedLine(gateOn))
             .put("startedAt", startedAt).put("idle", IDLE)
             .put("engine", engineLabel).put("engineLine", engineLine ?: "")
             .put("liveBanner", JSONArray(visibleBanner()?.lines ?: emptyList<String>()))

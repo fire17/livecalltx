@@ -25,7 +25,8 @@ enum class LiveRoute(val label: String, val short: String) {
         private const val ME = "route_me"
         private const val FAR = "route_far"
         val DEFAULT_ME = APIPLAN
-        val DEFAULT_FAR = MAC
+        // v0.4.0-b2 (owner ACBF9DFE, מגן שיחות): both sides on APIPlan by default; the Mac route stays a choice in Settings.
+        val DEFAULT_FAR = APIPLAN
 
         private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         /** [side]: PcmFrames.SIDE_ME (0) or SIDE_FAR (1). */

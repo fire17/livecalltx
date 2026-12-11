@@ -215,7 +215,9 @@ class RolloverSide(
         const val KEEPALIVE_MS = 20_000L
         const val SILENCE = 320                         // 20 ms of 16 kHz
         const val MAX_BUFFER = 30 * 16_000              // 30 s of 16 kHz audio
-        val TERMINAL = setOf("HTTP_401", "HTTP_403", "NO_APIPLAN_KEY", "ROUTE_REFUSED", "BAD_OFFER")
+        // b2 (lead, APIPlan source): 502 "the realtime upstream did not open" caps only that member for 2 min, so it
+        // retries on the ladder (lands on another member); 429 is a quota answer: terminal, never hammered.
+        val TERMINAL = setOf("HTTP_401", "HTTP_403", "HTTP_429", "NO_APIPLAN_KEY", "ROUTE_REFUSED", "BAD_OFFER")
 
         /** Documented limits (80% of them): APIPlan transcribe-live.ts:28-29 "60-minute calls … the vendor's own session
          * limit is 60 min" (MAX_SECONDS = 61 * 60; docs/TRANSCRIBE-LIVE.md:69). Live 1.1: no call maximum is documented

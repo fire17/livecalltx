@@ -112,6 +112,12 @@ class SettingsActivity : Activity() {
             setOnCheckedChangeListener { _, on -> com.fire17.livecalltx.call.ShieldJudgeSetting.set(this@SettingsActivity, on) }
         })
         tx.addView(TextView(this).apply { text = com.fire17.livecalltx.call.ShieldJudgeSetting.EXPLAIN; textSize = 13f; setTextColor(sub) })
+        // b2: self-test (my words judged as the other side's; the transcript still says "אני").
+        tx.addView(Switch(this).apply {
+            text = com.fire17.livecalltx.call.SelfTestSetting.LABEL; textSize = 15f; setTextColor(ink)
+            isChecked = com.fire17.livecalltx.call.SelfTestSetting.get(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> com.fire17.livecalltx.call.SelfTestSetting.set(this@SettingsActivity, on) }
+        })
         val about = section("אודות")
         about.addView(TextView(this).apply {
             textSize = 13f; setTextColor(sub)

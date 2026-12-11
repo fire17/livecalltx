@@ -74,7 +74,7 @@ class EngineTest {
         assertTrue(svc.contains("LiveCall(side, host, k, onEvent, onState, onEnd, WebRtcPeer.factory(this),"))
         assertTrue(svc.contains("{ st -> main.post { core.liveState(lt, side, st) } }, onEnd, LiveCall.Timer.DEFAULT,"))
         // v0.3.11 label move: both Live constructions now also pass the person's instructions (same stagger wiring).
-        assertEquals(2, Regex(Regex.escape("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,\n")).findAll(svc).count())
+        assertEquals(2, Regex(Regex.escape("waitTurn = if (me) lt.liveTurn else null, releaseTurn = if (me) null else lt.liveTurn,\n")).findAll(svc).count())
         assertEquals(2, Regex(Regex.escape("instructions = LiveInstructions.get(this))")).findAll(svc).count())
         // v0.3.7: the Mac (Codex) route is the default Live route; APIPlan (ישיר) is kept.
         assertTrue(svc.contains("if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {"))   // v0.3.9: per side

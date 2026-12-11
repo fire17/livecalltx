@@ -4,7 +4,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * v0.4.0: shown risk = max(L0, smoothed L1) with hysteresis, so the meter never flickers down mid-call.
+ * v0.4.0: shown risk = L0 alone, or 0.3·L0 + 0.7·smoothed L1 when a judge runs (b2), with hysteresis, so the meter never flickers down mid-call.
  *  - L0 (rules) is already cumulative per call; it is taken as-is.
  *  - L1 (judge) scores are smoothed with an EMA so one odd verdict doesn't swing the screen.
  *  - Level goes UP immediately; it comes DOWN only when the fused score drops [margin] points below the current band.
@@ -47,7 +47,13 @@ class Fusion(
 
     fun fuse(): Assessment {
         val js = ema?.roundToInt() ?: 0
-        val score = if (critical) max(100, l0.score).coerceAtMost(100) else max(l0.score, js).coerceIn(0, 100)
+        // v0.4.0-b2 (shield-lab dev-v1: max-fusion took FP 3 -> 10, the blend kept 3): with a judge running, the meter is
+        // L0_WEIGHT·L0 + (1-L0_WEIGHT)·judge; without one, L0 alone. A critical L0 hit always pins עצור.
+        val score = when {
+            critical -> 100
+            ema == null -> l0.score.coerceIn(0, 100)
+            else -> (L0_WEIGHT * l0.score + (1 - L0_WEIGHT) * js).roundToInt().coerceIn(0, 100)
+        }
         val raw = if (critical) Level.STOP else levelFor(score)
         shown = when {
             raw.ordinal > shown.ordinal -> raw
@@ -72,6 +78,8 @@ class Fusion(
     }
 
     companion object {
+        /** b2: the rules' share of the blended score when a judge runs (0.3·L0 + 0.7·judge). */
+        const val L0_WEIGHT = 0.3
         const val CRITICAL_ADVICE = "עצור! אל תמסור את הקוד"
         fun genericAdvice(level: Level) = when (level) {
             Level.STOP -> "עצור! זו כנראה הונאה. אל תמסור שום פרט – נתק עכשיו ותתקשר בעצמך למספר הרשמי."

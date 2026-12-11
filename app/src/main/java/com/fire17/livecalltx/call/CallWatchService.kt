@@ -58,7 +58,8 @@ class CallWatchService : Service() {
     private var modeListener: AudioManager.OnModeChangedListener? = null
     private val core = CallSessionCore({ ModelChoice.get(this).let { it == ModelChoice.LIVE || it == ModelChoice.REALTIME21 || it == ModelChoice.TRANSCRIBE_4O_STREAM } }, { side -> LiveRoute.get(this, side).label },
         { LiveInstructions.showReplies(this) || CallScreenState.showReplies }, { LiveInstructions.get(this) },
-        { ModelChoice.get(this).label }, { when (ModelChoice.get(this)) { ModelChoice.REALTIME21 -> "realtime21"; ModelChoice.TRANSCRIBE_4O_STREAM -> "4o_stream"; else -> "live11" } }) { newTranscription() }
+        { ModelChoice.get(this).label }, { when (ModelChoice.get(this)) { ModelChoice.REALTIME21 -> "realtime21"; ModelChoice.TRANSCRIBE_4O_STREAM -> "4o_stream"; else -> "live11" } },
+        { runCatching { DeviceStore(this).key() != null }.getOrDefault(false) }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -67,6 +68,7 @@ class CallWatchService : Service() {
         super.onCreate()
         com.fire17.livecalltx.shield.Shield.ensure(applicationContext) // v0.4.0: the fraud shield's rules (local file)
         attachJudge()
+        CallScreenState.selfTest = SelfTestSetting.get(this) // b2: remembered across calls
         goForeground(inCall = false)
         machine.autoRecord = true
         listen()
@@ -222,7 +224,9 @@ class CallWatchService : Service() {
             val url = host?.let { ApiPlanRoute.realtime21Url(it) }
             val key = store.key()
             if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url)) {
-                com.fire17.livecalltx.shield.Shield.judgeNote(ShieldJudgeSetting.NO_KEY); return@attachJudge null
+                // Default-on with no key: the big "אין מפתח תמלול" line already says it; a note only if the person chose it.
+                if (ShieldJudgeSetting.explicit(app)) com.fire17.livecalltx.shield.Shield.judgeNote(ShieldJudgeSetting.NO_KEY)
+                return@attachJudge null
             }
             val cfg = app.assets.open(ShieldJudgeSetting.CONFIG_ASSET).bufferedReader(Charsets.UTF_8).use {
                 com.fire17.livecalltx.shield.JudgeProtocol.Config.parse(it.readText())
@@ -251,7 +255,7 @@ class CallWatchService : Service() {
                 com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY", onState)
             else key.useValue { k ->
                 com.fire17.livecalltx.stt.Stream4oCall(side, url, k, onEvent, onState, onEnd,
-                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+                    waitTurn = if (me) lt.liveTurn else null, releaseTurn = if (me) null else lt.liveTurn)
             }
         } else if (lt.wantLive && lt.engine == "realtime21") {
             // v0.3.12: gpt-realtime-2.1 through APIPlan's generic proxy, one socket per side, staggered.
@@ -262,12 +266,12 @@ class CallWatchService : Service() {
             else key.useValue { k ->
                 com.fire17.livecalltx.stt.Realtime21Call(side, url, k, onEvent, onState, onEnd,
                     ApiPlanRoute.realtime21, LiveInstructions.get(this), { LiveInstructions.showReplies(this) || CallScreenState.showReplies },
-                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+                    waitTurn = if (me) lt.liveTurn else null, releaseTurn = if (me) null else lt.liveTurn)
             }
         } else if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {
             // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
             MacLiveCall(side, onEvent, onState, onEnd, WebRtcPeer.factory(this),
-                waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                waitTurn = if (me) lt.liveTurn else null, releaseTurn = if (me) null else lt.liveTurn,
                 instructions = LiveInstructions.get(this))
         } else if (lt.wantLive) {
             val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
@@ -275,9 +279,9 @@ class CallWatchService : Service() {
                 com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY", onState)
             else key.useValue { k ->
                 // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
-                // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
+                // (v0.4.0-b2, owner ACBF9DFE: the FAR side opens first; me follows) at most 3 s later. Never two POSTs at once on the same account.
                 LiveCall(side, host, k, onEvent, onState, onEnd, WebRtcPeer.factory(this),
-                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                    waitTurn = if (me) lt.liveTurn else null, releaseTurn = if (me) null else lt.liveTurn,
                     instructions = LiveInstructions.get(this))
             }
         } else {

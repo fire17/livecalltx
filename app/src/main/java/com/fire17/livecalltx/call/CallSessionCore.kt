@@ -30,6 +30,8 @@ class CallSessionCore(
     private val engineLabel: () -> String = { EngineStatus.LIVE_CHIP },
     /** v0.3.12: "realtime21" when the pick is Realtime 2.1 (else Live 1.1). */
     private val engineKind: () -> String = { "live11" },
+    /** v0.4.0-b2: whether an APIPlan key is stored (the call screen says so plainly when it is not). */
+    private val hasKey: () -> Boolean = { true },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
@@ -87,12 +89,15 @@ class CallSessionCore(
         }
         val opened = lt.open(callActive = true) { side, e -> synchronized(this) { lastSide = side; onEvent(lt, live, e) {} } }
         TranscriberWiring.sink = if (opened) ({ side: Int, samples: ShortArray -> lt.append(side, samples) }) else null
-        if (!opened && lt.gateOn) CallScreenState.status("התמלול לא פעיל: אין מפתח APIPlan במכשיר")
+        // v0.4.0-b2 (owner ACED184E): never silent. No key = no words = no judging; say exactly that, in big text.
+        if (lt.gateOn && (!opened || !hasKey())) CallScreenState.status(CallScreenState.NO_KEY)
+        else if (opened) CallScreenState.status(CallScreenState.CONNECTING)
     }
 
     private fun onEvent(lt: LiveTranscription, live: Boolean, e: TranscriptEvent, echo: () -> Unit) {
         if (transcription !== lt) return // late words after a reopen/end are dropped (the screen moved on)
         // (a closed transcription with nothing opened still belongs to this call; only a newer one replaces it)
+        if (e is TranscriptEvent.Turn || e is TranscriptEvent.ReadyEngine || e == TranscriptEvent.Ready) CallScreenState.connected()
         when (e) {
             is TranscriptEvent.Turn -> CallScreenState.turn(lastSide, e)
             // v0.3.11: Live's replies: never on אני / הצד השני; the separate "Live" speaker only when turned on.
@@ -119,7 +124,12 @@ class CallSessionCore(
     @Synchronized fun liveState(lt: LiveTranscription, side: Int, state: String) {
         if (transcription !== lt) return
         if (state.startsWith(com.fire17.livecalltx.stt.RolloverSide.ROLL)) return rollState(lt, side, state.removePrefix(com.fire17.livecalltx.stt.RolloverSide.ROLL))
-        if (!lt.wantLive) return
+        if (!lt.wantLive) {
+            // v0.4.0-b2 (owner ACBF9DFE): on Realtime/4o a side's socket error closes both sides: say so, in red, with
+            // the fixed label only (HTTP_401, RT_…; anything else is shown as a generic error, never server text).
+            if (state.startsWith("socket_error:")) { CallScreenState.sideDead(side); CallScreenState.status(CallScreenState.dropped(side, state.removePrefix("socket_error:"))) }
+            return
+        }
         val s = sideOf(side); val n = sideName(side)
         when {
             state.startsWith(LiveCall.STEP) -> { val step = state.removePrefix(LiveCall.STEP); s.step = step; if (step == "OK") s.ok = true; DiagStore.vizLiveSide(n, step = step) }
@@ -145,6 +155,7 @@ class CallSessionCore(
             state.startsWith("socket_error:") -> {
                 val reason = state.removePrefix("socket_error:")
                 if (s.end == null) { s.end = reason; DiagStore.vizLiveSide(n, end = reason); DiagStore.vizLiveEnd(reason) }
+                CallScreenState.sideDead(side)
             }
             else -> return
         }

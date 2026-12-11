@@ -168,10 +168,12 @@ class MacRouteTest {
                 override fun apply() = Unit
             }
         }
-        // v0.3.9 (owner AC56E29E): a route PER SIDE; default "מעורב": me -> APIPlan, far -> Mac (two accounts in parallel).
-        assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))
-        assertEquals(LiveRoute.Preset.MIXED, LiveRoute.preset(p))
-        assertEquals("אני: APIPlan · הצד השני: Mac", LiveRoute.summary(p))
+        // v0.3.9 (owner AC56E29E): a route PER SIDE. v0.4.0-b2 (owner ACBF9DFE, מגן שיחות): default both -> APIPlan
+        // (the far side never depends on a Mac live-host by default); Mac stays a per-side choice.
+        assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 0)); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 1))
+        assertEquals(LiveRoute.Preset.BOTH_APIPLAN, LiveRoute.preset(p))
+        assertEquals("אני: APIPlan · הצד השני: APIPlan", LiveRoute.summary(p))
+        LiveRoute.set(p, 1, LiveRoute.MAC); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1)); assertEquals(LiveRoute.Preset.MIXED, LiveRoute.preset(p))
         LiveRoute.set(p, 1, LiveRoute.APIPLAN); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 1)); assertEquals(LiveRoute.Preset.BOTH_APIPLAN, LiveRoute.preset(p))
         LiveRoute.apply(p, LiveRoute.Preset.BOTH_MAC); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))
         LiveRoute.apply(p, LiveRoute.Preset.MIXED); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))

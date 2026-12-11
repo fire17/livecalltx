@@ -104,6 +104,10 @@ object LinkStatus {
         // v0.3.11: the person's instructions: a number and a fixed label only (never the text).
         .put("live_instructions_len", DiagStore.liveInstructionsLen ?: JSONObject.NULL)
         .put("live_instructions_preset", str(DiagStore.liveInstructionsPreset))
+        // v0.4.0-b2: the shield chain, numbers only (never words): final turns that reached L0 per side + the top score.
+        .put("shield_turns_far", com.fire17.livecalltx.shield.Shield.turnsFar)
+        .put("shield_turns_me", com.fire17.livecalltx.shield.Shield.turnsMe)
+        .put("shield_score_max", com.fire17.livecalltx.shield.Shield.scoreMax)
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

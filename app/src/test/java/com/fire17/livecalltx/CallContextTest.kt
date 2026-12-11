@@ -59,16 +59,19 @@ class CallContextTest {
         Assessment(score, Level.forScore(score), if (score > 0) "bank_impersonation" else "", "", emptyList(), critical, "")
     private fun v(score: Int) = JudgeVerdict(score, Level.forScore(score).id, "tech_support", listOf("ביקש להתקין אפליקציה"), emptyList(), emptyList(), "")
 
-    @Test fun fusionIsMaxWithHysteresis() {
+    @Test fun fusionIsWeightedBlendWithHysteresis() {
+        // v0.4.0-b2 (shield-lab dev-v1: max-fusion FP 3 -> 10, the 0.3/0.7 blend kept 3): L0 alone until a verdict
+        // arrives, then 0.3·L0 + 0.7·EMA(judge).
         val f = Fusion(alpha = 0.5, margin = 8)
-        assertEquals(Level.SAFE, f.l0(l0(10)).level)
-        // The judge alone can lift the shown score (max), smoothed by the EMA.
-        val a = f.judge(v(60)); assertEquals(60, a.score); assertEquals(Level.DANGER, a.level); assertEquals("tech_support", a.category)
+        assertEquals(10, f.l0(l0(10)).score); assertEquals(Level.SAFE, f.l0(l0(10)).level)
+        val a = f.judge(v(80)); assertEquals(59, a.score); assertEquals(Level.DANGER, a.level); assertEquals("tech_support", a.category)
         assertEquals("judge", f.source())
-        // One low verdict: EMA 60 -> 35; above 50-8? no (35 < 42), so it drops to SUSPICIOUS... but only via the margin rule.
+        // One low verdict: EMA 80 -> 45 → 0.3·10 + 0.7·45 = 34.5 → 35 (< 50-8): drops to SUSPICIOUS via the margin rule.
         val b = f.judge(v(10)); assertEquals(35, b.score); assertEquals(Level.SUSPICIOUS, b.level)
-        // Hysteresis: 22 is below the SUSPICIOUS floor (25) but not by the margin (8), so the level holds.
+        // EMA 45 -> 27 → 3 + 18.9 = 22: below the SUSPICIOUS floor (25) but not by the margin (8), so the level holds.
         val c = f.judge(v(9)); assertEquals(22, c.score); assertEquals(Level.SUSPICIOUS, c.level)
+        // A judge that disagrees can't lift a benign call alone: L0 0 + judge 30 → 21 (SAFE).
+        val g = Fusion(); g.l0(l0(0)); assertEquals(Level.SAFE, g.judge(v(30)).level)
     }
 
     @Test fun criticalPinsStopForTheRestOfTheCall() {
