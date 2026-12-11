@@ -1,10 +1,10 @@
 {
- "id": "merch_card_01",
+ "id": "neg_merchant_01",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "pizza_order_card",
- "title": "User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone",
+ "title": "Merchant order — User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone",
  "meta": {
   "direction": "outgoing",
   "known_contact": false,

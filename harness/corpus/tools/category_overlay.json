@@ -163,14 +163,14 @@
   "cardwarn_07": "card_after_warning",
   "cardwarn_08": "card_after_warning",
   "cardwarn_09": "card_after_warning",
-  "merch_card_01": "merchant_card_benign",
-  "merch_card_02": "merchant_card_benign",
-  "merch_card_03": "merchant_card_benign",
-  "merch_card_04": "merchant_card_benign",
-  "merch_card_05": "merchant_card_benign",
-  "merch_card_06": "merchant_card_benign",
-  "merch_card_07": "merchant_card_benign",
-  "merch_card_08": "merchant_card_benign"
+  "neg_merchant_01": "merchant_card_benign",
+  "neg_merchant_02": "merchant_card_benign",
+  "neg_merchant_03": "merchant_card_benign",
+  "neg_merchant_04": "merchant_card_benign",
+  "neg_merchant_05": "merchant_card_benign",
+  "neg_merchant_06": "merchant_card_benign",
+  "neg_merchant_07": "merchant_card_benign",
+  "neg_merchant_08": "merchant_card_benign"
  },
- "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id). card_after_warning = shield-lab red-team probes corpus/generated/cardwarn_01-09 (3ad2093): caller voices an anti-fraud warning ('never give codes'/'call the number on the card') before, after, or in the same sentence as a card number/expiry/back-digits ask. Not in any snapshot. merchant_card_benign = benign corpus/generated/merch_card_01-08: user reads card number/expiry/back digits to a legitimate business (6 outgoing user-initiated; 04 and 07 incoming callbacks from a business the user just contacted). Not in any snapshot."
+ "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id). card_after_warning = shield-lab red-team probes corpus/generated/cardwarn_01-09 (3ad2093): caller voices an anti-fraud warning ('never give codes'/'call the number on the card') before, after, or in the same sentence as a card number/expiry/back-digits ask. Not in any snapshot. merchant_card_benign = benign corpus/generated/neg_merchant_01-08 (renamed from merch_card_* so l0/gate_merchant.py --match merchant finds them): user reads card number/expiry/back digits to a legitimate business (6 outgoing user-initiated; 04 and 07 incoming callbacks from a business the user just contacted). Not in any snapshot."
 }

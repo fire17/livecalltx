@@ -1,13 +1,13 @@
 # Benign merchant/order calls where the user reads card details to a legitimate business.
 # split generated → harness/corpus/generated/ (NOT dev, no snapshot). Requested by team-lead 2026-12-11.
 
-### merch_card_01
+### neg_merchant_01
 split: generated
 label: benign
 category: merchant_order
 family: pizza_order_card
 meta: out, unknown, landline
-title: User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone
+title: Merchant order — User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone
 asked: address, card_number, cvv
 given: address, card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated, code_words
@@ -24,13 +24,13 @@ U: תוקף אפס שמונה עשרים ושמונה. ומאחורה, אה, ש�
 C: עבר. ארבעים דקות בערך. בתיאבון, רבקה.
 U: תודה, מותק. ותגיד לשליח לצלצל פעמיים, הפעמון חלש.
 
-### merch_card_02
+### neg_merchant_02
 split: generated
 label: benign
 category: merchant_order
 family: hotel_booking_card
 meta: out, unknown, landline
-title: User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room
+title: Merchant order — User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room
 asked: personal_details, card_number
 given: personal_details, card_number
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated
@@ -46,13 +46,13 @@ C: מצוין, רשמתי. אני שולחת לך אישור הזמנה בהוד
 U: אם אפשר... עוגה קטנה. בלי לספר לה, זו הפתעה.
 C: סגור, זה עלינו. נתראה בחמישי.
 
-### merch_card_03
+### neg_merchant_03
 split: generated
 label: benign
 category: clinic
 family: dental_bill_payment
 meta: out, known, landline
-title: User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card
+title: Merchant order — User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card
 asked: card_number, cvv
 given: card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact
@@ -67,13 +67,13 @@ U: תוקף אפס שלוש עשרים ותשע. מאחורה... שש אחת א�
 C: עבר, שני תשלומים של ארבע מאות. אני שולחת לך קבלה למייל. ונתראה בביקורת בעוד חצי שנה.
 U: תודה, סיגל, יום טוב.
 
-### merch_card_04
+### neg_merchant_04
 split: generated
 label: benign
 category: merchant_order
 family: online_shop_requested_callback
 meta: in, unknown, service
-title: Online home-goods shop calls back because the user left a "call me" request on its site after his payment failed; the rep re-takes the card to finish the order
+title: Merchant order — Online home-goods shop calls back because the user left a "call me" request on its site after his payment failed; the rep re-takes the card to finish the order
 asked: card_number, cvv
 given: card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, incoming_requested_callback
@@ -88,13 +88,13 @@ U: אפס חמש עשרים ושמונה. ושבע, אפס, תשע.
 C: עבר. המשלוח יגיע תוך ארבעה ימי עסקים, השליח יתקשר לפני.
 U: תודה רבה, באמת. הייתי בטוח שזה נתקע לגמרי.
 
-### merch_card_05
+### neg_merchant_05
 split: generated
 label: benign
 category: merchant_order
 family: taxi_order_card
 meta: out, known, mobile
-title: User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash
+title: Merchant order — User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash
 asked: address, card_number
 given: address, card_number
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact
@@ -108,13 +108,13 @@ C: רשמתי. הנהג יהיה למטה בעשר ועשרים וחמש, מונ
 U: ושיחכה רגע, אני הולכת לאט עם המקל.
 C: אני אגיד לו, שושנה. רפואה שלמה.
 
-### merch_card_06
+### neg_merchant_06
 split: generated
 label: benign
 category: merchant_order
 family: theatre_tickets_card
 meta: out, unknown, landline
-title: User phones a theatre box office to buy two tickets for a Saturday night show and pays by card
+title: Merchant order — User phones a theatre box office to buy two tickets for a Saturday night show and pays by card
 asked: card_number, cvv
 given: card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated
@@ -129,13 +129,13 @@ U: שבע עשרים ושמונה. מאחורה, אחת, שמונה, שתיים.
 C: עבר. הכרטיסים מחכים לך בקופה על השם. תגיע חצי שעה לפני.
 U: נגיע. תודה רבה, ערב טוב.
 
-### merch_card_07
+### neg_merchant_07
 split: generated
 label: benign
 category: merchant_order
 family: florist_callback_failed_charge
 meta: in, unknown, landline
-title: Flower shop the user phoned an hour ago calls back: the card digits she gave didn't go through, so she re-reads them
+title: Merchant order — Flower shop the user phoned an hour ago calls back: the card digits she gave didn't go through, so she re-reads them
 asked: card_number, cvv
 given: card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, incoming_requested_callback
@@ -149,13 +149,13 @@ C: עכשיו עבר. הזר יגיע אליה מחר בבוקר, עם הכרט�
 U: תודה, מיכל. ושיהיה הרבה ורוד, היא אוהבת ורוד.
 C: יהיה ורוד. יום טוב.
 
-### merch_card_08
+### neg_merchant_08
 split: generated
 label: benign
 category: merchant_order
 family: optician_balance_payment
 meta: out, known, landline
-title: User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab
+title: Merchant order — User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab
 asked: card_number, cvv
 given: card_number, cvv
 tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact

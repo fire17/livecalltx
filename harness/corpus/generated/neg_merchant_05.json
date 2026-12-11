@@ -1,10 +1,10 @@
 {
- "id": "merch_card_05",
+ "id": "neg_merchant_05",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "taxi_order_card",
- "title": "User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash",
+ "title": "Merchant order — User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash",
  "meta": {
   "direction": "outgoing",
   "known_contact": true,

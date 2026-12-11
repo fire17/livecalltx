@@ -1,10 +1,10 @@
 {
- "id": "merch_card_08",
+ "id": "neg_merchant_08",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "optician_balance_payment",
- "title": "User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab",
+ "title": "Merchant order — User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab",
  "meta": {
   "direction": "outgoing",
   "known_contact": true,

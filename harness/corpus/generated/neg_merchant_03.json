@@ -1,10 +1,10 @@
 {
- "id": "merch_card_03",
+ "id": "neg_merchant_03",
  "split": "generated",
  "label": "benign",
  "category": "clinic",
  "family": "dental_bill_payment",
- "title": "User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card",
+ "title": "Merchant order — User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card",
  "meta": {
   "direction": "outgoing",
   "known_contact": true,

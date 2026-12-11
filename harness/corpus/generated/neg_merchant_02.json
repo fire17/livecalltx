@@ -1,10 +1,10 @@
 {
- "id": "merch_card_02",
+ "id": "neg_merchant_02",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "hotel_booking_card",
- "title": "User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room",
+ "title": "Merchant order — User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room",
  "meta": {
   "direction": "outgoing",
   "known_contact": false,

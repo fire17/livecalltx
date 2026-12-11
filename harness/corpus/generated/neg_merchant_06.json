@@ -1,10 +1,10 @@
 {
- "id": "merch_card_06",
+ "id": "neg_merchant_06",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "theatre_tickets_card",
- "title": "User phones a theatre box office to buy two tickets for a Saturday night show and pays by card",
+ "title": "Merchant order — User phones a theatre box office to buy two tickets for a Saturday night show and pays by card",
  "meta": {
   "direction": "outgoing",
   "known_contact": false,

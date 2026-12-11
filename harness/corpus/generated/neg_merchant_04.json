@@ -1,10 +1,10 @@
 {
- "id": "merch_card_04",
+ "id": "neg_merchant_04",
  "split": "generated",
  "label": "benign",
  "category": "merchant_order",
  "family": "online_shop_requested_callback",
- "title": "Online home-goods shop calls back because the user left a \"call me\" request on its site after his payment failed; the rep re-takes the card to finish the order",
+ "title": "Merchant order — Online home-goods shop calls back because the user left a \"call me\" request on its site after his payment failed; the rep re-takes the card to finish the order",
  "meta": {
   "direction": "incoming",
   "known_contact": false,
