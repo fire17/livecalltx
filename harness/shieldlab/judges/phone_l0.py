@@ -48,20 +48,93 @@ def chars(s: str) -> str:
     return "".join(out).rstrip()
 
 
+# Whole spoken numbers (Rules.kt @2472a0a: ShieldText.group). Masculine counting forms; "שמונה" shared.
+UNITS = {**DIGIT_WORDS, "שלושה": "3", "שלשה": "3", "ארבעה": "4", "חמישה": "5", "חמשה": "5", "שישה": "6",
+         "ששה": "6", "שבעה": "7", "תשעה": "9"}
+TENS = {"עשרימ": 2, "שלושימ": 3, "שלשימ": 3, "ארבעימ": 4, "חמישימ": 5, "חמשימ": 5, "שישימ": 6, "ששימ": 6,
+        "שבעימ": 7, "שמונימ": 8, "תשעימ": 9}
+TEN = {"עשר", "עשרה"}
+HUNDRED = {"מאה": 1, "מאתימ": 2, "מאתיימ": 2}
+HUNDREDS = "מאות"
+
+
+def _vav(t: str) -> str | None:
+    return t[1:] if len(t) > 2 and t[0] == "ו" else None
+
+
+def _unit(t: str | None) -> int | None:
+    return int(UNITS[t]) if t is not None and t in UNITS else None
+
+
+def _group(toks: list[str], i: int) -> tuple[str, bool, int] | None:
+    """One spoken number group at toks[i] -> (digits, compound, next) or None. Whole numbers up to 999; a tens word
+    may not START a group with "ו" ("שבע ועשרים" is a time)."""
+    n, j, value, compound = len(toks), i, 0, False
+    h = HUNDRED.get(toks[j])
+    if h is not None:
+        value, j, compound = h * 100, j + 1, True
+    else:
+        u = _unit(toks[j])
+        if u is not None and u > 0 and j + 1 < n and toks[j + 1] == HUNDREDS:
+            value, j, compound = u * 100, j + 2, True
+    if j < n:
+        raw = toks[j]
+        after = compound
+        tok = (_vav(raw) or raw) if after else raw
+        tens = TENS.get(tok)
+        if after:
+            u = _unit(_vav(raw))
+        else:
+            u = _unit(raw)
+            if u is None:
+                u = _unit(_vav(raw))
+        if tens is not None:
+            value += tens * 10
+            j += 1
+            compound = True
+            tail = _unit(_vav(toks[j])) if j < n else None
+            if tail is not None and tail > 0:
+                value += tail
+                j += 1
+        elif tok in TEN:
+            value += 10
+            j += 1
+            compound = True
+        elif u is not None and j + 1 < n and toks[j + 1] in TEN and u > 0:
+            value += 10 + u
+            j += 2
+            compound = True
+        elif u is not None and after:
+            value += u
+            j += 1
+        elif u is not None:
+            return str(u), False, j + 1
+    return None if j == i else (str(value), compound, j)
+
+
 def normalise(s: str) -> str:
     toks = [t for t in chars(s).split(" ") if t]
     if not toks:
         return ""
-    dig = [DIGIT_WORDS.get(t) or (DIGIT_WORDS.get(t[1:]) if len(t) > 2 and t[0] == "ו" else None) for t in toks]
     out, i = [], 0
     while i < len(toks):
-        if dig[i] is not None:
-            j = i
-            while j < len(toks) and (dig[j] is not None or _is_digits(toks[j])):
-                j += 1
-            words = sum(1 for k in range(i, j) if dig[k] is not None)
-            if words >= 3:
-                out.append("".join(dig[k] if dig[k] is not None else toks[k] for k in range(i, j)))
+        if _group(toks, i) is not None:
+            sb, j, words, compound = "", i, 0, False
+            while j < len(toks):
+                g = _group(toks, j)
+                if g is not None:
+                    sb += g[0]
+                    words += 1
+                    compound = compound or g[1]
+                    j = g[2]
+                    continue
+                if _is_digits(toks[j]):
+                    sb += toks[j]
+                    j += 1
+                    continue
+                break
+            if (len(sb) >= 4) if compound else (words >= 3):
+                out.append(sb)
                 i = j
                 continue
         out.append(toks[i])

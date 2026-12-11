@@ -116,3 +116,25 @@ def test_corpus_context_mapping():
     assert P.context_of({"direction": "incoming", "known_contact": False, "number_kind": "private"})["kind"] == "hidden"
     assert P.context_of({"direction": "outgoing", "known_contact": True, "number_kind": "service"}) == \
         {"direction": "outgoing", "known": True, "kind": "local"}
+
+
+def test_whole_number_code_is_normalised_and_critical(rules):
+    """Mirrors ShieldEngineTest.wholeNumberCodeIsNormalisedAndCritical (Rules.kt @2472a0a)."""
+    n = P.normalise
+    assert n("הקוד: ארבעים ושמונה שבעים ושתיים") == "הקוד 4872"
+    assert n("ארבעים ושמונה, שבעים ושתיים") == "4872"
+    assert n("שלוש מאות ועשר שלוש עשרה") == "31013"
+    assert n("ארבע שמונה שבע עשרה") == "4817"
+    assert n("מאה ועשרים ושלוש") == "מאה ועשרימ ושלוש"
+    assert n("אפס חמש") == "אפס חמש"
+    assert n("אני בת שמונים ושלוש") == "אני בת שמונימ ושלוש"
+    assert n("נפגש בשמונה ועשרים") == "נפגש בשמונה ועשרימ"
+    assert n("שמונה ועשרים") == "שמונה ועשרימ"
+    a = run(rules, STRANGER, far("שלחנו לך קוד בהודעה, תקריא לי אותו"), me("ארבעים ושמונה שבעים ושתיים"))
+    assert a.critical and a.level == "stop", a.signals
+    b = run(rules, STRANGER, far("שלחנו לך קוד בהודעה, תקריא לי אותו"),
+            me("קיבלתי, הקוד הוא תשע מאות שלושים וארבע, שבע עשרה"))
+    assert b.critical, b.signals
+    c = run(rules, {"direction": "incoming", "known": True, "kind": "local"},
+            far("בן כמה אתה היום?"), me("שמונים ושתיים, תודה"))
+    assert not c.critical and c.level == "safe"
