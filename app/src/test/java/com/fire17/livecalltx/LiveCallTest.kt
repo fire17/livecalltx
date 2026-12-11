@@ -564,6 +564,32 @@ class LiveCallTest {
         core.callEnded()
     }
 
+    @Test fun mixedRolesInOneFarStream_onlyUserWordsReachTheChat_assistantIsAWarningOnly() {
+        // Field (11:29Z call): the far session carried 27 input transcripts AND 34 model (output) transcripts.
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        val far = sideband.conns[1]
+        listOf(
+            """{"type":"transcript","role":"assistant","itemId":"a1","text":"SENTINEL_MODEL שלום, איך אפשר לעזור?","final":false}""",
+            """{"type":"transcript","role":"user","itemId":"u1","text":"מה ","final":false}""",
+            """{"type":"transcript","role":"assistant","itemId":"a1","text":"SENTINEL_MODEL אני כאן","final":true}""",
+            """{"type":"transcript","role":"user","itemId":"u1","text":"מה קורה איתך","final":true}""",
+            """{"type":"response.output_audio_transcript.delta","delta":"SENTINEL_MODEL out"}""",
+            """{"type":"transcript","role":"user","itemId":"u2","text":"הכל בסדר תודה","final":true}""",
+        ).forEach { far.inbox += it }
+        waitFor("far words") { snap().getJSONArray("chat").toString().contains("הכל בסדר תודה") }
+        val chat = snap().getJSONArray("chat")
+        val all = (0 until chat.length()).map { chat.getJSONObject(it) }
+        assertTrue(all.isNotEmpty()); assertTrue(all.all { it.getString("speaker") == "them" })        // the far side's bubbles only
+        assertFalse("the model's words never appear in the chat", chat.toString().contains("SENTINEL_MODEL"))
+        assertTrue(chat.toString().contains("מה קורה איתך"))
+        waitFor("spoke") { bannerLines().any { it.startsWith("הצד השני") && it.endsWith(LiveBanner.SPOKE) } }
+        assertTrue(core.transcription!!.wantLive); assertEquals(0, http.hangups)                         // a warning, never a hang-up
+        assertEquals(2, viz().getJSONObject("live_far_roles").getInt("assistant"))
+        core.callEnded()
+    }
+
     // ---------------- 7. the route ----------------
 
     @Test fun routeAllowsOnlyTheThreeLivePathsOnThePinnedHost() {
