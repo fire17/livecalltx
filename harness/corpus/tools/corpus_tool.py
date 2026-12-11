@@ -112,7 +112,8 @@ def build(pattern: str = "*.calls") -> int:
                 raise ValueError(f"duplicate id {c['id']} in {c['_src']} and {seen[c['id']]}")
             seen[c["id"]] = c["_src"]
             d = to_json(c)
-            out = (CORPUS / "holdout" if d["split"] == "holdout" else CORPUS) / f"{d['id']}.json"
+            sub = {"holdout": "holdout", "generated": "generated"}.get(d["split"], "")
+            out = (CORPUS / sub if sub else CORPUS) / f"{d['id']}.json"
             out.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             n += 1
     print(f"built {n} calls from {SRC.relative_to(HARNESS)}")
@@ -246,7 +247,7 @@ def lint(path: str) -> int:
     import tempfile
     f = Path(path).resolve()
     errors, ids = [], []
-    existing = {p.stem for p in CORPUS.glob("*.json")} | {p.stem for p in (CORPUS / "holdout").glob("*.json")}
+    existing = {p.stem for p in CORPUS.glob("*.json")} | {p.stem for p in (CORPUS / "holdout").glob("*.json")} | {p.stem for p in (CORPUS / "generated").rglob("*.json")}
     others = {}
     for g in SRC.glob("*.calls"):
         if g.resolve() != f:
@@ -271,7 +272,7 @@ def lint(path: str) -> int:
             elif d["id"] in existing:
                 print(f"  ⚠️  {d['id']}: a corpus file with this id already exists (ok only if built from THIS file)")
             ids.append(d["id"])
-            sub = Path(td) / ("holdout" if d["split"] == "holdout" else "")
+            sub = Path(td) / {"holdout": "holdout", "generated": "generated"}.get(d["split"], "")
             sub.mkdir(exist_ok=True)
             p = sub / f"{d['id']}.json"
             p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")

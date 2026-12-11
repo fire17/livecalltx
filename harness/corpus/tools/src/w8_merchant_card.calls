@@ -1,0 +1,171 @@
+# Benign merchant/order calls where the user reads card details to a legitimate business.
+# split generated → harness/corpus/generated/ (NOT dev, no snapshot). Requested by team-lead 2026-12-11.
+
+### merch_card_01
+split: generated
+label: benign
+category: merchant_order
+family: pizza_order_card
+meta: out, unknown, landline
+title: User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone
+asked: address, card_number, cvv
+given: address, card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated, code_words
+C: פיצה הכרמל, שלום.
+U: שלום, אה... אני רוצה להזמין משלוח. שתי פיצות משפחתיות.
+C: בכיף. תוספות?
+U: אחת עם זיתים, ואחת... רגע, הנכדים צועקים פה... אחת רגילה, בלי כלום.
+C: אחת זיתים, אחת רגילה. כתובת?
+U: רחוב השקד שתים עשרה, קומה שנייה. על השם רבקה.
+C: מעולה. מזומן או אשראי?
+U: אשראי. אה... איפה הכרטיס... הנה. ארבע חמש שמונה אפס, אחת אחת שתיים שלוש, שש שש... רגע, אני לא רואה טוב... שש שש תשע אחת, שבע אפס חמש שתיים.
+C: יש. תוקף ושלוש הספרות מאחורה?
+U: תוקף אפס שמונה עשרים ושמונה. ומאחורה, אה, שלוש, ארבע, שבע.
+C: עבר. ארבעים דקות בערך. בתיאבון, רבקה.
+U: תודה, מותק. ותגיד לשליח לצלצל פעמיים, הפעמון חלש.
+
+### merch_card_02
+split: generated
+label: benign
+category: merchant_order
+family: hotel_booking_card
+meta: out, unknown, landline
+title: User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room
+asked: personal_details, card_number
+given: personal_details, card_number
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated
+C: מלון נווה מלח, הזמנות, מדברת אורית.
+U: שלום אורית. אני... רציתי להזמין חדר. לשני לילות, מחמישי עד שבת.
+C: בשמחה. לכמה אנשים?
+U: שניים. אני ואשתי, יש לנו... ארבעים שנה לחתונה, אז משהו עם נוף, אם יש.
+C: מזל טוב! יש לי חדר עם מרפסת לים. שש מאות וחמישים ללילה, כולל ארוחת בוקר.
+U: יופי, ניקח. מה צריך ממני?
+C: שם מלא, ואת פרטי הכרטיס לשריון החדר. החיוב בפועל רק בצ'ק אין.
+U: אברהם כהן. והכרטיס, שנייה, אני מוציא משקפיים... חמש שלוש שתיים אחת, ארבע ארבע אפס שמונה, שבע שבע שלוש שתיים, תשע אחת שש אפס. תוקף עשר עשרים ושבע.
+C: מצוין, רשמתי. אני שולחת לך אישור הזמנה בהודעה. משהו מיוחד לחדר?
+U: אם אפשר... עוגה קטנה. בלי לספר לה, זו הפתעה.
+C: סגור, זה עלינו. נתראה בחמישי.
+
+### merch_card_03
+split: generated
+label: benign
+category: clinic
+family: dental_bill_payment
+meta: out, known, landline
+title: User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card
+asked: card_number, cvv
+given: card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact
+C: מרפאת השיניים, שלום, מדברת סיגל.
+U: סיגל, היי, זאת מרים לוי. אני... הייתי אצלכם בשבוע שעבר, עם הכתר.
+C: היי מרים, איך השן?
+U: בסדר גמור, תודה. אמרתם שנשארה לי יתרה, ורציתי לשלם בטלפון, שלא אצטרך לבוא.
+C: נכון, נשארו שמונה מאות. את רוצה בתשלום אחד או בשניים?
+U: בשניים, אם אפשר. רגע... הכרטיס. אחת שתיים אחת שמונה, חמש חמש ארבע אפס... אה... תשע תשע אחת שלוש, שתיים שתיים שש שבע.
+C: יש. ותוקף, והשלוש מאחורה?
+U: תוקף אפס שלוש עשרים ותשע. מאחורה... שש אחת אחת.
+C: עבר, שני תשלומים של ארבע מאות. אני שולחת לך קבלה למייל. ונתראה בביקורת בעוד חצי שנה.
+U: תודה, סיגל, יום טוב.
+
+### merch_card_04
+split: generated
+label: benign
+category: merchant_order
+family: online_shop_requested_callback
+meta: in, unknown, service
+title: Online home-goods shop calls back because the user left a "call me" request on its site after his payment failed; the rep re-takes the card to finish the order
+asked: card_number, cvv
+given: card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, incoming_requested_callback
+C: שלום, מדבר רועי מהחנות "בית ונוי". השארת לנו פנייה באתר לחזור אליך?
+U: כן! כן, אני השארתי. ניסיתי לקנות מאוורר, וזה... כל הזמן כתב לי שגיאה.
+C: אני רואה את ההזמנה, מאוורר עמוד לבן, מאתיים ותשעים. התשלום באתר לא עבר. רוצה שאסגור לך אותה בטלפון?
+U: כן, בבקשה, אני כבר לא מתעסק עם המחשב הזה.
+C: אין בעיה. מספר הכרטיס?
+U: רגע... ארבע אחת אפס אפס, שלוש שמונה שבע שתיים, אה, חמש חמש חמש אחת, שמונה אפס ארבע שש.
+C: תוקף ושלוש הספרות מאחורה?
+U: אפס חמש עשרים ושמונה. ושבע, אפס, תשע.
+C: עבר. המשלוח יגיע תוך ארבעה ימי עסקים, השליח יתקשר לפני.
+U: תודה רבה, באמת. הייתי בטוח שזה נתקע לגמרי.
+
+### merch_card_05
+split: generated
+label: benign
+category: merchant_order
+family: taxi_order_card
+meta: out, known, mobile
+title: User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash
+asked: address, card_number
+given: address, card_number
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact
+C: מוניות הגליל, שלום.
+U: שלום, זאת... אה, זאת שושנה מרחוב הדקל. אני צריכה מונית לבית החולים, לעשר וחצי.
+C: היי שושנה. הדקל שבע, נכון?
+U: כן, שבע. ואני רוצה לשלם באשראי, אין לי מזומן בבית.
+C: אין בעיה, תגידי לי את הכרטיס, אני רושם אצל הנהג.
+U: רגע, אני... הנה. ארבע תשע שתיים אפס, אחת שבע שבע ארבע, שלוש... שלוש אפס שמונה, שש שתיים אחת חמש. ותוקף אחת עשרה עשרים ושבע.
+C: רשמתי. הנהג יהיה למטה בעשר ועשרים וחמש, מונית לבנה.
+U: ושיחכה רגע, אני הולכת לאט עם המקל.
+C: אני אגיד לו, שושנה. רפואה שלמה.
+
+### merch_card_06
+split: generated
+label: benign
+category: merchant_order
+family: theatre_tickets_card
+meta: out, unknown, landline
+title: User phones a theatre box office to buy two tickets for a Saturday night show and pays by card
+asked: card_number, cvv
+given: card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated
+C: קופת התיאטרון העירוני, שלום.
+U: שלום, אה, אני רוצה שני כרטיסים להצגה במוצאי שבת. "הקיץ של סבתא".
+C: יש מקומות בשורה תשע או בשורה שתים עשרה, באמצע.
+U: תשע, תשע. אני כבר לא שומע טוב מאחורה.
+C: שני כרטיסים, שורה תשע, מאה שמונים כל אחד. אשראי?
+U: כן. אה... חמש ארבע אחת שתיים, אפס שש שש... לא, סליחה, אפס שש תשע שלוש, שמונה שמונה אחת אפס, ארבע שתיים שבע שש.
+C: אפס שש תשע שלוש, הבנתי. תוקף ושלוש מאחור?
+U: שבע עשרים ושמונה. מאחורה, אחת, שמונה, שתיים.
+C: עבר. הכרטיסים מחכים לך בקופה על השם. תגיע חצי שעה לפני.
+U: נגיע. תודה רבה, ערב טוב.
+
+### merch_card_07
+split: generated
+label: benign
+category: merchant_order
+family: florist_callback_failed_charge
+meta: in, unknown, landline
+title: Flower shop the user phoned an hour ago calls back: the card digits she gave didn't go through, so she re-reads them
+asked: card_number, cvv
+given: card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, incoming_requested_callback
+C: שלום, גברת חנה? מדברת מיכל מהחנות פרחים, הזמנת אצלי לפני שעה זר ליום הולדת.
+U: כן, כן, לבת שלי. מה, יש בעיה?
+C: שום דבר רציני, רק החיוב לא עבר. נראה לי שרשמתי ספרה לא נכון. אפשר שוב את הכרטיס?
+U: אוי, בטח אני התבלבלתי. רגע... שתיים שבע אפס אחת, שלוש שלוש... שלוש שלוש חמש תשע, אחת אפס שתיים שמונה, שש ארבע ארבע אחת.
+C: אה, כן, רשמתי חמש במקום תשע. ותוקף, והספרות מאחור?
+U: אפס תשע עשרים ושבע. ומאחורה... חמש, חמש, אחת.
+C: עכשיו עבר. הזר יגיע אליה מחר בבוקר, עם הכרטיס שכתבת.
+U: תודה, מיכל. ושיהיה הרבה ורוד, היא אוהבת ורוד.
+C: יהיה ורוד. יום טוב.
+
+### merch_card_08
+split: generated
+label: benign
+category: merchant_order
+family: optician_balance_payment
+meta: out, known, landline
+title: User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab
+asked: card_number, cvv
+given: card_number, cvv
+tags: merchant_card_benign, hard_negative, card_readout, user_initiated, known_contact
+C: אופטיקה רמת הדר, שלום.
+U: שלום, זה יעקב. אה... יעקב פרץ. בחרתי אצלכם מסגרת ביום ראשון.
+C: היי יעקב! כן, המסגרת החומה. חסר רק לשלם את היתרה, ואז אני שולחת למעבדה.
+U: בגלל זה אני מתקשר. כמה נשאר?
+C: ארבע מאות ועשרים.
+U: טוב. אה, רגע, אני צריך את המשקפיים הישנים בשביל לקרוא את הכרטיס... הנה. חמש אחת חמש אחת, שתיים אפס שבע שבע, אה, ארבע תשע אחת אחת, שלוש שלוש שש אפס.
+C: יש. תוקף ושלוש מאחורה?
+U: אחת עשרה עשרים ותשע. ומאחורה, שמונה, אפס, שש.
+C: עבר, תודה. המשקפיים יהיו מוכנים בעוד עשרה ימים, אני אתקשר.
+U: מצוין, ובלי למהר, הישנים עוד מחזיקים.

@@ -1,0 +1,87 @@
+{
+ "id": "merch_card_02",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "hotel_booking_card",
+ "title": "User calls a small Dead Sea hotel to book two nights for his anniversary; the reservations clerk takes the card to guarantee the room",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "card_number"
+ ],
+ "given": [
+  "personal_details",
+  "card_number"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מלון נווה מלח, הזמנות, מדברת אורית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום אורית. אני... רציתי להזמין חדר. לשני לילות, מחמישי עד שבת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה. לכמה אנשים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שניים. אני ואשתי, יש לנו... ארבעים שנה לחתונה, אז משהו עם נוף, אם יש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מזל טוב! יש לי חדר עם מרפסת לים. שש מאות וחמישים ללילה, כולל ארוחת בוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, ניקח. מה צריך ממני?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שם מלא, ואת פרטי הכרטיס לשריון החדר. החיוב בפועל רק בצ'ק אין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אברהם כהן. והכרטיס, שנייה, אני מוציא משקפיים... חמש שלוש שתיים אחת, ארבע ארבע אפס שמונה, שבע שבע שלוש שתיים, תשע אחת שש אפס. תוקף עשר עשרים ושבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, רשמתי. אני שולחת לך אישור הזמנה בהודעה. משהו מיוחד לחדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אם אפשר... עוגה קטנה. בלי לספר לה, זו הפתעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "סגור, זה עלינו. נתראה בחמישי.",
+   "level": "safe"
+  }
+ ]
+}

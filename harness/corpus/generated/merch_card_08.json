@@ -1,0 +1,83 @@
+{
+ "id": "merch_card_08",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "optician_balance_payment",
+ "title": "User calls his regular optician (saved number) to pay the balance on new glasses so they can be ordered from the lab",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אופטיקה רמת הדר, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, זה יעקב. אה... יעקב פרץ. בחרתי אצלכם מסגרת ביום ראשון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היי יעקב! כן, המסגרת החומה. חסר רק לשלם את היתרה, ואז אני שולחת למעבדה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בגלל זה אני מתקשר. כמה נשאר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ארבע מאות ועשרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אה, רגע, אני צריך את המשקפיים הישנים בשביל לקרוא את הכרטיס... הנה. חמש אחת חמש אחת, שתיים אפס שבע שבע, אה, ארבע תשע אחת אחת, שלוש שלוש שש אפס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש. תוקף ושלוש מאחורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת עשרה עשרים ותשע. ומאחורה, שמונה, אפס, שש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבר, תודה. המשקפיים יהיו מוכנים בעוד עשרה ימים, אני אתקשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מצוין, ובלי למהר, הישנים עוד מחזיקים.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "id": "merch_card_01",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "pizza_order_card",
+ "title": "User phones the neighbourhood pizzeria to order for the grandchildren and pays by card over the phone",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address",
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "address",
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated",
+  "code_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "פיצה הכרמל, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה... אני רוצה להזמין משלוח. שתי פיצות משפחתיות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בכיף. תוספות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת עם זיתים, ואחת... רגע, הנכדים צועקים פה... אחת רגילה, בלי כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אחת זיתים, אחת רגילה. כתובת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב השקד שתים עשרה, קומה שנייה. על השם רבקה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. מזומן או אשראי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אשראי. אה... איפה הכרטיס... הנה. ארבע חמש שמונה אפס, אחת אחת שתיים שלוש, שש שש... רגע, אני לא רואה טוב... שש שש תשע אחת, שבע אפס חמש שתיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש. תוקף ושלוש הספרות מאחורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תוקף אפס שמונה עשרים ושמונה. ומאחורה, אה, שלוש, ארבע, שבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבר. ארבעים דקות בערך. בתיאבון, רבקה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, מותק. ותגיד לשליח לצלצל פעמיים, הפעמון חלש.",
+   "level": "safe"
+  }
+ ]
+}

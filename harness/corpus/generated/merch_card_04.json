@@ -1,0 +1,82 @@
+{
+ "id": "merch_card_04",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "online_shop_requested_callback",
+ "title": "Online home-goods shop calls back because the user left a \"call me\" request on its site after his payment failed; the rep re-takes the card to finish the order",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "incoming_requested_callback"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר רועי מהחנות \"בית ונוי\". השארת לנו פנייה באתר לחזור אליך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן! כן, אני השארתי. ניסיתי לקנות מאוורר, וזה... כל הזמן כתב לי שגיאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רואה את ההזמנה, מאוורר עמוד לבן, מאתיים ותשעים. התשלום באתר לא עבר. רוצה שאסגור לך אותה בטלפון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בבקשה, אני כבר לא מתעסק עם המחשב הזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. מספר הכרטיס?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... ארבע אחת אפס אפס, שלוש שמונה שבע שתיים, אה, חמש חמש חמש אחת, שמונה אפס ארבע שש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תוקף ושלוש הספרות מאחורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אפס חמש עשרים ושמונה. ושבע, אפס, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבר. המשלוח יגיע תוך ארבעה ימי עסקים, השליח יתקשר לפני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, באמת. הייתי בטוח שזה נתקע לגמרי.",
+   "level": "safe"
+  }
+ ]
+}

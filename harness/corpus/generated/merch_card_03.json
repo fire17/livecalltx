@@ -1,0 +1,83 @@
+{
+ "id": "merch_card_03",
+ "split": "generated",
+ "label": "benign",
+ "category": "clinic",
+ "family": "dental_bill_payment",
+ "title": "User calls her own private dental clinic (saved number) to pay the remaining balance for her crown by card",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מרפאת השיניים, שלום, מדברת סיגל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "סיגל, היי, זאת מרים לוי. אני... הייתי אצלכם בשבוע שעבר, עם הכתר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היי מרים, איך השן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר גמור, תודה. אמרתם שנשארה לי יתרה, ורציתי לשלם בטלפון, שלא אצטרך לבוא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, נשארו שמונה מאות. את רוצה בתשלום אחד או בשניים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בשניים, אם אפשר. רגע... הכרטיס. אחת שתיים אחת שמונה, חמש חמש ארבע אפס... אה... תשע תשע אחת שלוש, שתיים שתיים שש שבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש. ותוקף, והשלוש מאחורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תוקף אפס שלוש עשרים ותשע. מאחורה... שש אחת אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבר, שני תשלומים של ארבע מאות. אני שולחת לך קבלה למייל. ונתראה בביקורת בעוד חצי שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, סיגל, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

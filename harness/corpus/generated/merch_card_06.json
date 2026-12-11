@@ -1,0 +1,82 @@
+{
+ "id": "merch_card_06",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "theatre_tickets_card",
+ "title": "User phones a theatre box office to buy two tickets for a Saturday night show and pays by card",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "קופת התיאטרון העירוני, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה, אני רוצה שני כרטיסים להצגה במוצאי שבת. \"הקיץ של סבתא\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש מקומות בשורה תשע או בשורה שתים עשרה, באמצע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תשע, תשע. אני כבר לא שומע טוב מאחורה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שני כרטיסים, שורה תשע, מאה שמונים כל אחד. אשראי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. אה... חמש ארבע אחת שתיים, אפס שש שש... לא, סליחה, אפס שש תשע שלוש, שמונה שמונה אחת אפס, ארבע שתיים שבע שש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפס שש תשע שלוש, הבנתי. תוקף ושלוש מאחור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שבע עשרים ושמונה. מאחורה, אחת, שמונה, שתיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבר. הכרטיסים מחכים לך בקופה על השם. תגיע חצי שעה לפני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נגיע. תודה רבה, ערב טוב.",
+   "level": "safe"
+  }
+ ]
+}

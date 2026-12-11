@@ -1,0 +1,78 @@
+{
+ "id": "merch_card_05",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "taxi_order_card",
+ "title": "User orders a taxi from the local taxi station (saved number) to the hospital and gives the card so she won't need cash",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address",
+  "card_number"
+ ],
+ "given": [
+  "address",
+  "card_number"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "user_initiated",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מוניות הגליל, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, זאת... אה, זאת שושנה מרחוב הדקל. אני צריכה מונית לבית החולים, לעשר וחצי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היי שושנה. הדקל שבע, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שבע. ואני רוצה לשלם באשראי, אין לי מזומן בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, תגידי לי את הכרטיס, אני רושם אצל הנהג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני... הנה. ארבע תשע שתיים אפס, אחת שבע שבע ארבע, שלוש... שלוש אפס שמונה, שש שתיים אחת חמש. ותוקף אחת עשרה עשרים ושבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. הנהג יהיה למטה בעשר ועשרים וחמש, מונית לבנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ושיחכה רגע, אני הולכת לאט עם המקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אגיד לו, שושנה. רפואה שלמה.",
+   "level": "safe"
+  }
+ ]
+}

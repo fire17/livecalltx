@@ -1,0 +1,77 @@
+{
+ "id": "merch_card_07",
+ "split": "generated",
+ "label": "benign",
+ "category": "merchant_order",
+ "family": "florist_callback_failed_charge",
+ "title": "Flower shop the user phoned an hour ago calls back: the card digits she gave didn't go through, so she re-reads them",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "merchant_card_benign",
+  "hard_negative",
+  "card_readout",
+  "incoming_requested_callback"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת חנה? מדברת מיכל מהחנות פרחים, הזמנת אצלי לפני שעה זר ליום הולדת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, לבת שלי. מה, יש בעיה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שום דבר רציני, רק החיוב לא עבר. נראה לי שרשמתי ספרה לא נכון. אפשר שוב את הכרטיס?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, בטח אני התבלבלתי. רגע... שתיים שבע אפס אחת, שלוש שלוש... שלוש שלוש חמש תשע, אחת אפס שתיים שמונה, שש ארבע ארבע אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, כן, רשמתי חמש במקום תשע. ותוקף, והספרות מאחור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אפס תשע עשרים ושבע. ומאחורה... חמש, חמש, אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו עבר. הזר יגיע אליה מחר בבוקר, עם הכרטיס שכתבת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, מיכל. ושיהיה הרבה ורוד, היא אוהבת ורוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יהיה ורוד. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}
