@@ -20,5 +20,10 @@ data class JudgeVerdict(
 interface Judge {
     fun interface Listener { fun onVerdict(v: JudgeVerdict) }
     fun onTurn(turn: ShieldTurn, ctx: CallContext)
+    /** b6: an utterance still being spoken (replaced as it grows; its committed [onTurn] supersedes it). */
+    fun onPartial(turn: ShieldTurn, ctx: CallContext) {}
+    /** b6 diag counts (numbers only): partial texts sent, older versions replaced. */
+    val partialsSent: Int get() = 0
+    val replacements: Int get() = 0
     fun close()
 }

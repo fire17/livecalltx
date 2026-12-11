@@ -125,4 +125,56 @@ class ShieldLiveMissF2Test {
         assertEquals("REALTIME", r.getJSONObject("last_call").getString("engine_active"))
         assertEquals(3L, r.getJSONObject("visualizer").getLong("started_at_ms"))
     }
+
+    // ---- b6 (owner AC7B466E): partials reach the judge (throttled), committed turns supersede them; diag counts ----
+
+    @Test fun stillSpokenTextReachesTheJudgeAndIsCountedOnTheLink() {
+        val partials = ArrayList<String>(); val turns = ArrayList<String>()
+        Shield.attachJudge { _ ->
+            object : Judge {
+                override fun onTurn(turn: ShieldTurn, ctx: CallContext) { turns += turn.text }
+                override fun onPartial(turn: ShieldTurn, ctx: CallContext) { partials += turn.text }
+                override val partialsSent: Int get() = partials.size
+                override val replacements: Int get() = maxOf(0, partials.size - 1)
+                override fun close() {}
+            }
+        }
+        CallScreenState.begin(CallScreenState.Kind.CELLULAR, context = hidden)
+        speak5(PcmFrames.SIDE_FAR, "f1", far)
+        assertTrue("the judge heard the ask while it was spoken: $partials", partials.size >= 3)
+        assertTrue(partials.last().contains("הקוד שקיבלת"))
+        assertTrue("nothing committed yet", turns.isEmpty())
+        val sh = LinkStatus.shield()
+        assertEquals(partials.size, sh.getInt("shield_judge_partials_sent"))
+        assertEquals(partials.size - 1, sh.getInt("shield_judge_replacements"))
+        ev(PcmFrames.SIDE_FAR, "f1", far, true)
+        assertEquals(listOf(far), turns)
+        Shield.end()
+        val after = LinkStatus.shield()
+        assertEquals("kept after the call", partials.size, after.getInt("shield_judge_partials_sent"))
+    }
+
+    @Test fun peeksAreThrottledSoTheJudgeIsNotFlooded() {
+        val partials = ArrayList<String>()
+        Shield.attachJudge { _ ->
+            object : Judge {
+                override fun onTurn(turn: ShieldTurn, ctx: CallContext) {}
+                override fun onPartial(turn: ShieldTurn, ctx: CallContext) { partials += turn.text }
+                override fun close() {}
+            }
+        }
+        CallScreenState.begin(CallScreenState.Kind.CELLULAR, context = hidden)
+        val w = far.split(" ")
+        for (i in 1..w.size) { now += 100; ev(PcmFrames.SIDE_FAR, "f1", w.take(i).joinToString(" "), false) }   // a word every 100 ms
+        val spokenMs = w.size * 100L
+        assertTrue("${partials.size} partials in $spokenMs ms", partials.size <= spokenMs / CallScreenState.PEEK_MS + 1)
+    }
+
+    @Test fun linkCategoryIsAsciiLabelOnly() {
+        assertEquals("bank_impersonation", LinkStatus.shieldLabel("bank_impersonation"))
+        assertEquals("OTHER", LinkStatus.shieldLabel("התחזות לבנק"))
+        assertEquals("bank", LinkStatus.shieldLabel("bank התחזות"))
+        assertEquals("none", LinkStatus.shieldLabel(""))
+        assertEquals(32, LinkStatus.shieldLabel("x".repeat(80)).length)
+    }
 }

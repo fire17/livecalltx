@@ -34,11 +34,24 @@ class RealtimeJudgeAdapter(
     }, dialer, timer).also { it.start() }
 
     @Synchronized override fun onTurn(turn: ShieldTurn, ctx: CallContext) {
+        context(ctx)
+        judge.onTurn(speaker(turn), turn.text)
+    }
+
+    @Synchronized override fun onPartial(turn: ShieldTurn, ctx: CallContext) {
+        context(ctx)
+        judge.onPartial(speaker(turn), turn.text)
+    }
+
+    override val partialsSent: Int get() = judge.partialsSent
+    override val replacements: Int get() = judge.replacements
+
+    private fun context(ctx: CallContext) {
         val c = Triple(ctx.direction.id, ctx.known, ctx.kind.id)
         if (c != lastCtx) { lastCtx = c; judge.setContext(c.first, c.second, c.third) }
-        val sp = if (turn.speaker == Speaker.FAR) JudgeProtocol.Speaker.CALLER else JudgeProtocol.Speaker.USER
-        judge.onTurn(sp, turn.text)
     }
+
+    private fun speaker(turn: ShieldTurn) = if (turn.speaker == Speaker.FAR) JudgeProtocol.Speaker.CALLER else JudgeProtocol.Speaker.USER
 
     override fun close() { judge.close(); rolling.clear() }
 

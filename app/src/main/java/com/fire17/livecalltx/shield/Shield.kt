@@ -96,12 +96,7 @@ object Shield {
             l0Peak = maxOf(l0Peak, a.score)
             assessment = fusion.l0(a)
             scoreMax = maxOf(scoreMax, assessment.score)
-            if (judge == null && judgeWanted) {
-                judgeWanted = false
-                val gen = generation
-                judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
-                    .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
-            }
+            openJudge()
             runCatching { judge?.onTurn(turn, context) }
             assessment != before
         }
@@ -119,7 +114,22 @@ object Shield {
     @Volatile var l0Peak = 0; private set
     @Volatile var judgeVerdicts = 0; private set
     @Volatile var judgeLastScore = -1; private set
-    private fun zeroCounters() { turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
+    /** b6 (owner AC7B466E) Genie Link counters: still-spoken texts sent to the judge / older versions it replaced. */
+    val judgePartialsSent: Int get() = judge?.partialsSent ?: judgePartialsDone
+    val judgeReplacements: Int get() = judge?.replacements ?: judgeReplacementsDone
+    private var judgePartialsDone = 0
+    private var judgeReplacementsDone = 0
+
+    /** b2: the judge opens LAZILY (first committed or still-spoken text), so its socket never races the STT dials. */
+    private fun openJudge() {
+        if (judge != null || !judgeWanted) return
+        judgeWanted = false
+        val gen = generation
+        judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
+            .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
+    }
+
+    private fun zeroCounters() { judgePartialsDone = 0; judgeReplacementsDone = 0; turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
         l0Peak = 0; judgeVerdicts = 0; judgeLastScore = -1 }
 
     /**
@@ -136,6 +146,10 @@ object Shield {
         val changed = synchronized(this) {
             val e = engine ?: return
             peeks++
+            // b6 (owner AC7B466E): the judge hears still-spoken text too (one live item per speaker, replaced as it grows;
+            // the judge keeps at most one partial per speaker in flight). Same throttle as the peek (CallScreenState.PEEK_MS).
+            openJudge()
+            judge?.let { j -> for (t in open) runCatching { j.onPartial(t, context) } }
             val before = assessment
             val a = runCatching { e.peek(open, context) }.getOrNull() ?: return
             if (a.score <= e.current().score && !a.critical) return@synchronized false
@@ -180,6 +194,7 @@ object Shield {
 
     private fun resetLocked() {
         generation++
+        judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements }
         runCatching { judge?.close() }; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0

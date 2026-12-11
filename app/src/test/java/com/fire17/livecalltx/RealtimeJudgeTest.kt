@@ -237,4 +237,75 @@ class RealtimeJudgeTest {
     @Test fun neverLeaksKey() {
         assertFalse(judge().toString().contains("SENTINEL"))
     }
+
+    // ---- b6 (owner AC7B466E): the judge hears still-spoken text ----
+
+    private fun created(p: FakeProxy, prefix: String) = p.json().filter { it.getString("type") == "conversation.item.create" }
+        .map { it.getJSONObject("item") }.filter { it.optString("id").startsWith(prefix) }
+    private fun deleted(p: FakeProxy) = p.json().filter { it.getString("type") == "conversation.item.delete" }.map { it.getString("item_id") }
+    private fun text(item: JSONObject) = item.getJSONArray("content").getJSONObject(0).getString("text")
+
+    @Test fun threePartialChangesAreThreeSendsOfOneItem() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        val words = listOf("שלום מדברים", "שלום מדברים מהבנק", "שלום מדברים מהבנק תקריא לי את הקוד")
+        for ((i, w) in words.withIndex()) {
+            j.onPartial(JudgeProtocol.Speaker.CALLER, w)
+            waitFor("report ${i + 1}") { p.responses().size == i + 1 }
+            p.call("report", report(30 + 20 * i), itemId = "fc_$i")
+            waitFor("verdict ${i + 1}") { verdicts.size == i + 1 }
+        }
+        j.onPartial(JudgeProtocol.Speaker.CALLER, words.last())          // unchanged text: nothing sent
+        Thread.sleep(50)
+        assertEquals(3, j.partialsSent); assertEquals(2, j.replacements)
+        val made = created(p, "sh_p")
+        assertEquals(words.map { "[המתקשר]: $it" }, made.map { text(it) })
+        val alive = made.map { it.getString("id") } - deleted(p).toSet()
+        assertEquals("one live item for the speaker", 1, alive.size)
+        assertEquals(3, p.responses().size)
+    }
+
+    @Test fun onlyTheNewestPartialPerSpeakerWaitsForTheResponseInFlight() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "החשבון שלך")
+        waitFor("first report") { p.responses().size == 1 }
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "החשבון שלך נפרץ")
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "החשבון שלך נפרץ תקריא לי")
+        j.onPartial(JudgeProtocol.Speaker.USER, "רגע")
+        Thread.sleep(50)
+        assertEquals("nothing new while a response is in flight", 1, created(p, "sh_p").size)
+        p.call("report", report(40), itemId = "fc_a")
+        waitFor("second report") { p.responses().size == 2 }
+        val made = created(p, "sh_p").map { text(it) }
+        assertEquals(listOf("[המתקשר]: החשבון שלך", "[המתקשר]: החשבון שלך נפרץ תקריא לי", "[המשתמש]: רגע"), made)
+        assertEquals(3, j.partialsSent); assertEquals(1, j.replacements)
+    }
+
+    @Test fun theCommittedTurnReplacesTheLiveItem() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "תקריא לי את")
+        waitFor("report") { p.responses().size == 1 }
+        val liveId = created(p, "sh_p").single().getString("id")
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "תקריא לי את הקוד שקיבלת")
+        waitFor("live item deleted") { liveId in deleted(p) }
+        val turn = created(p, "sh_t").single()
+        assertEquals("[המתקשר]: תקריא לי את הקוד שקיבלת", text(turn))
+        p.call("report", report(80), itemId = "fc_b")
+        waitFor("coalesced report") { p.responses().size == 2 }
+        Thread.sleep(50)
+        assertEquals("no stale partial resent", 1, created(p, "sh_p").size)
+    }
+
+    @Test fun partialsBeforeReadyWaitAndOnlyTheNewestGoesIn() {
+        val j = judge(); j.start(); val p = proxy()
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "שלום")
+        j.onPartial(JudgeProtocol.Speaker.CALLER, "שלום מהבנק")
+        assertEquals(1, p.sent.size)
+        p.ready()
+        waitFor("report") { p.responses().isNotEmpty() }
+        assertEquals(listOf("[המתקשר]: שלום מהבנק"), created(p, "sh_p").map { text(it) })
+        assertEquals(1, j.partialsSent); assertEquals(0, j.replacements)
+    }
 }

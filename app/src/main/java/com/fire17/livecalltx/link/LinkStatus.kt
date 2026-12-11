@@ -118,6 +118,13 @@ object LinkStatus {
         }))
 
     /** b5: the shield chain, numbers and fixed labels only (never words from the call). */
+    /** b6 (lead): a category id on the link is ASCII [A-Za-z0-9_] only (never Hebrew or free text); blank = none, else OTHER. */
+    fun shieldLabel(category: String): String {
+        if (category.isBlank()) return "none"
+        val c = category.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '_' }.take(32)
+        return if (c.isEmpty()) "OTHER" else c
+    }
+
     fun shield(): JSONObject {
         val sh = com.fire17.livecalltx.shield.Shield
         val a = sh.assessment
@@ -127,8 +134,9 @@ object LinkStatus {
             .put("shield_commits_by_timeout", sh.commitsByTimeout).put("shield_commits_by_next_item", sh.commitsByNextItem)
             .put("shield_score_max", sh.scoreMax).put("shield_l0_peak", sh.l0Peak)
             .put("shield_score", a.score).put("shield_level", a.level.id).put("shield_critical", a.critical)
-            .put("shield_category", a.category.ifBlank { "none" }.filter { it.isLetterOrDigit() || it == '_' }.take(32))
+            .put("shield_category", shieldLabel(a.category))
             .put("shield_judge_verdicts", sh.judgeVerdicts).put("shield_judge_last_score", sh.judgeLastScore)
+            .put("shield_judge_partials_sent", sh.judgePartialsSent).put("shield_judge_replacements", sh.judgeReplacements)
     }
 
     private fun frames(o: JSONObject, k: String, f: DiagStore.LiveFrames?) {

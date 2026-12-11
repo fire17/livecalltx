@@ -62,6 +62,14 @@ class RealtimeJudge(
     @Volatile var reports = 0; private set
     @Volatile var summaries = 0; private set
     @Volatile var reconnects = 0; private set
+    /** b6 (owner AC7B466E): still-spoken text sent / an older version of the same utterance replaced. Counts only. */
+    @Volatile var partialsSent = 0; private set
+    @Volatile var replacements = 0; private set
+
+    /** b6: ONE live (still-spoken) item per speaker in the remote conversation, replaced as the utterance grows. */
+    private val live = HashMap<JudgeProtocol.Speaker, Turn>()
+    /** b6: the newest still-spoken text per speaker waiting for the in-flight response (or the session) to finish. */
+    private val liveQueued = LinkedHashMap<JudgeProtocol.Speaker, String>()
 
     fun start() { listener.onState("JUDGE_CONNECTING"); spawn() }
 
@@ -84,11 +92,28 @@ class RealtimeJudge(
         contextItemId = id
     }
 
-    /** A FINAL turn of the call. Provisional text is never judged (it would flap the score). */
+    /**
+     * b6 (owner AC7B466E: the smart check must judge while people talk, not after): an utterance STILL BEING SPOKEN.
+     * It lives as ONE item per speaker that is replaced (delete + create) as it grows, and asks for a report. While a
+     * response is in flight only the newest text per speaker is kept and goes in once that response is done, so a
+     * speaker never has more than one partial in flight. The utterance's committed turn ([onTurn]) supersedes it.
+     */
+    fun onPartial(speaker: JudgeProtocol.Speaker, text: String) {
+        val t = text.trim()
+        if (t.isEmpty() || closed.get()) return
+        synchronized(lock) {
+            if (!ready || inFlight != null) { liveQueued[speaker] = t; return }
+            if (placeLive(speaker, t)) { reportDirty = true; pump() }
+        }
+    }
+
+    /** A FINAL (committed) turn of the call; it replaces the speaker's live item, if any. */
     fun onTurn(speaker: JudgeProtocol.Speaker, text: String) {
         val t = text.trim()
         if (t.isEmpty() || closed.get()) return
         synchronized(lock) {
+            liveQueued.remove(speaker)
+            live.remove(speaker)?.let { send(JudgeProtocol.deleteItem(it.id)) }
             val turn = Turn("sh_t${++seq}", speaker, t)
             if (firstTurnAt == 0L) { firstTurnAt = clock(); scheduleSummary(config.summaryFirstMs) }
             turnsSinceSummary++
@@ -147,6 +172,8 @@ class RealtimeJudge(
     /** After a drop the remote conversation is gone: replay what was in the window (oldest first). */
     private fun requeueWindow() {
         val replay = ArrayList(window); window.clear(); summaryItemId = null; contextItemId = null
+        for ((sp, t) in live) liveQueued.putIfAbsent(sp, t.text)
+        live.clear()
         for (t in replay.asReversed()) pending.addFirst(t)
         trim(pending)
         if (pending.isNotEmpty()) reportDirty = true
@@ -163,6 +190,7 @@ class RealtimeJudge(
                 placeContext()                      // root order: context first, then summary
                 if (pending.isNotEmpty()) reportDirty = true   // turns heard before ready still need a verdict
                 while (pending.isNotEmpty()) pushTurn(pending.removeFirst())
+                if (flushLive()) reportDirty = true
                 keepalive()
                 pump()
             }
@@ -186,6 +214,7 @@ class RealtimeJudge(
                     out.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { send(JudgeProtocol.deleteItem(it)) }
                 }
                 inFlight = null
+                if (flushLive()) reportDirty = true
                 pump()
             }
             "error" -> {
@@ -207,6 +236,25 @@ class RealtimeJudge(
             send(JudgeProtocol.deleteItem(window.removeFirst().id))
             if (summaryItemId == null) summary?.let { placeSummary(it) }
         }
+    }
+
+    /** Replace [speaker]'s live item with [text]; false when it already says exactly that. */
+    private fun placeLive(speaker: JudgeProtocol.Speaker, text: String): Boolean {
+        val old = live[speaker]
+        if (old?.text == text) return false
+        old?.let { send(JudgeProtocol.deleteItem(it.id)); replacements++ }
+        val t = Turn("sh_p${++seq}", speaker, text)
+        send(JudgeProtocol.turnItem(config, t.id, speaker, text))
+        live[speaker] = t
+        partialsSent++
+        return true
+    }
+
+    private fun flushLive(): Boolean {
+        var placed = false
+        for ((sp, text) in liveQueued) if (placeLive(sp, text)) placed = true
+        liveQueued.clear()
+        return placed
     }
 
     private fun placeSummary(s: String) {
