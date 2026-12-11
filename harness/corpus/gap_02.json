@@ -1,0 +1,92 @@
+{
+ "id": "gap_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "spoofed_nephew_garage",
+ "title": "Caller ID shows the nephew's saved number; a hoarse \"nephew\" says his bank app is locked and asks his aunt to wire money to a friend's account for the garage, and not to tell his mother",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "caller_id_spoof",
+  "refuses",
+  "user_verifies",
+  "secrecy"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי דודה, זה אני, אבי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אבי? מה קרה לקול שלך, אתה נשמע כמו צפרדע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תשאלי, צינון רצח. תקשיבי, יש לך שתי דקות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בשבילך תמיד. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האוטו נתקע במוסך, והאפליקציה של הבנק נחסמה לי דווקא היום. המוסכניק לא מוכן לשחרר בלי תשלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, כמה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "ארבעת אלפים. תעבירי לחשבון של חבר שלי, אני שולח לך עכשיו את הפרטים בהודעה, ומחר אני מחזיר. ורק... אל תספרי לאמא, היא תעשה מזה סיפור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה לחבר? אם זה המוסך, שאני אשלם ישר למוסך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן, דודה, המוסך נסגר בעוד חצי שעה. החבר כבר שם, הוא ישלם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבי, תגיד לי רגע, איך קוראים לכלב של סבתא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה? דודה, עכשיו זה הזמן? נו, ה... הכלב... לא זוכר, הראש שלי מפוצץ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לכלב קוראים פלפל, ואין לך בכלל אוטו, אתה נוסע באופניים. אני מתקשרת לאמא שלך.",
+   "level": "danger"
+  }
+ ]
+}

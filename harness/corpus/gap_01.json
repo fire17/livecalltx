@@ -1,0 +1,93 @@
+{
+ "id": "gap_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "callback_sms_parcel_fee",
+ "title": "User calls back the number in an SMS about a held parcel; \"delivery clerk\" asks for a small redelivery fee by card, then a code — she refuses at the code",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "card_number",
+  "otp"
+ ],
+ "given": [
+  "personal_details",
+  "card_number"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "callback_sms",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "כן, שלום, מוקד המשלוחים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום... קיבלתי הודעה, כתוב שיש לי חבילה שמחכה ושאני צריכה להתקשר למספר הזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, גברת. שם מלא ועיר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחל... רחל אברהמי, מחולון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רגע... כן, יש פה חבילה על שמך, עומדת אצלנו כבר שבוע. חסר דמי שילוח, שבעה עשר שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שבעה עשר? אבל אני לא הזמנתי כלום... אולי הנכדה הזמינה לי משהו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כנראה. אז אני רושמת את התשלום כאן איתך, תגידי לי את המספר של הכרטיס. אם לא משלמים היום, החבילה חוזרת לשולח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציאה... ארבע, חמש, שמונה, שמונה... רגע, זה בטוח?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח שבטוח, זה רק שבעה עשר שקל. תמשיכי, ואחר כך יגיע לך קוד לאישור, תקריאי לי אותו.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? הבת שלי אמרה שאף פעם לא מקריאים קוד בטלפון. אני מתקשרת אליה קודם.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, אם תנתקי עכשיו, החבילה חוזרת ואת מפסידה אותה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שתחזור. להתראות.",
+   "level": "stop"
+  }
+ ]
+}

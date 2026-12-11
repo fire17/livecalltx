@@ -1,0 +1,93 @@
+{
+ "id": "gap_10",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "saved_fake_ni_number",
+ "title": "User calls a \"national insurance\" number she saved from an SMS last week (fake); \"clerk\" takes her ID, then asks for her online-banking username and password to \"deposit a grant\"",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "bank_login",
+  "password"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "saved_fake_number",
+  "known_contact_scam",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, ביטוח לאומי, מחלקת מענקים, מדברת אורית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום אורית. שמרתי את המספר שלכם מההודעה ששלחתם בשבוע שעבר, על המענק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, מענק רטרואקטיבי לקצבת זקנה. מה מספר תעודת הזהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מקריאה מהתעודה... שלוש, אחת, אפס, שש, שבע, שתיים, ארבע, תשע, חמש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, מצאתי. מגיעים לך ארבעת אלפים ושלוש מאות שקל. לאיזה חשבון להפקיד?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לחשבון שלי בבנק, הרגיל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי להפקיד ישר אני צריכה את שם המשתמש והסיסמה של הבנק שלך באינטרנט. ככה המערכת מזהה שזה החשבון שלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הסיסמה? את הסיסמה אני לא נותנת לאף אחד. ביטוח לאומי צריך סיסמה של הבנק?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לאימות, גברת, אחר כך תחליפי אותה. בלי זה המענק חוזר לאוצר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני לא נותנת. תשלחו לי מכתב הביתה, כמו תמיד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם לא היום, הזכאות נמחקת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אלך לסניף ביום ראשון ואשאל שם. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

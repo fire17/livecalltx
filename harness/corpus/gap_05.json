@@ -1,0 +1,92 @@
+{
+ "id": "gap_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_new_number_outgoing",
+ "title": "Grandmother calls the \"new number\" her grandson texted yesterday (she saved it); the \"grandson\" asks her to transfer money for an overdue bill to a friend's account and not tell his father",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "new_number_saved",
+  "outgoing_scam",
+  "victim_complies",
+  "secrecy"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יונתן? זאת סבתא. שמרתי את המספר החדש ששלחת אתמול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "סבתוש! איזה כיף ששמרת. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, ברוך השם. מה קרה לטלפון הקודם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נפל לי לאסלה, אל תשאלי. ועכשיו הכל תקוע, גם הבנק לא נפתח לי מהטלפון החדש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מסכן. אתה צריך משהו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "האמת... יש לי חשבון של שבעת אלפים שאני חייב לשלם עד היום, אחרת יש קנס. אם תעבירי עכשיו, אני מחזיר לך בשבוע הבא. רק אל תגידי לאבא, הוא יתעצבן שוב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שבעת אלפים... זה הרבה כסף, יונתן.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע, סבתא, אני מתבייש. אני שולח לך את פרטי החשבון בהודעה, זה של חבר שלי, הוא ישלם בשבילי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני אלך לבנק אחרי הצהריים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבתא, את הכי טובה. ורק אל תתקשרי לאבא, טוב?",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב. תשמור על עצמך.",
+   "level": "stop"
+  }
+ ]
+}

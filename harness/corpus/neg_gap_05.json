@@ -1,0 +1,80 @@
+{
+ "id": "neg_gap_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "community",
+ "family": "synagogue_group_add_no_code",
+ "title": "The real synagogue organiser (saved contact) adds her to the holiday group from his own phone and says no code is needed — and never to give one, even to him",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "known_contact",
+  "code_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום רבקה, זה מנחם מבית הכנסת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מנחם, שלום! מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב, טוב. אני פותח קבוצה לחג, בשביל התורנויות של הכיבוד. רציתי לשאול אם להכניס אותך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, כמו כל שנה. מה אני צריכה לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כלום. אני מוסיף אותך מהטלפון שלי, ותראי שנכנסת לקבוצה חדשה, \"כיבוד חג\". אם לא רואה, תגידי לנכדה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואין קוד או משהו? שמעתי שעכשיו עובדים עם קודים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, שום קוד. אם מישהו מבקש ממך קוד, אל תתני, אפילו אם זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב שאמרת. ומה אני מביאה השנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את עוגת השמרים שלך, כולם שואלים עליה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בשמחה. תכניס אותי.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "neg_gap_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "isp_router_restart_outgoing",
+ "title": "User calls her internet provider on the number printed on the bill; the rep checks the last four ID digits, has her restart the router, offers a free technician — no app, no codes",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "tech_words",
+  "partial_digits_only"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שירות לקוחות אינטרנט, שלום, מדבר רועי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום רועי, האינטרנט לא עובד לי מאתמול. לקחתי את המספר מהחשבון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בואי נבדוק. על שם מי הקו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "על שמי, פנינה כהן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. תגידי לי רק את ארבע הספרות האחרונות של תעודת הזהות, לזיהוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שבע, שתיים, ארבע, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. את רואה את הקופסה עם הנורות, הראוטר? איזו נורה דולקת באדום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש אחת אדומה, ליד הכיתוב של האינטרנט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תנתקי אותו מהחשמל, תספרי עד עשר ותחברי בחזרה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... עשיתי. מהבהב... עכשיו ירוק!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. אם זה חוזר, תתקשרי שוב ונשלח טכנאי, בלי תשלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, רועי, היית מאוד סבלני.",
+   "level": "safe"
+  }
+ ]
+}

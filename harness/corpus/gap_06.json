@@ -1,0 +1,92 @@
+{
+ "id": "gap_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "saved_advisor_release_tax",
+ "title": "Saved contact \"advisor\" the user has talked to for months reports big gains, but says a \"release tax\" must be deposited from outside before any withdrawal",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "transfer"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "long_con",
+  "slow_burn",
+  "refuses",
+  "recovery_fee"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום יעקב, מדברת מיכל, מה נשמע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, מיכל, שלום. ראיתי את השם שלך על הצג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לי בשורות טובות. התיק שלך עלה השבוע עוד שמונה אחוז. אתה כבר מעל שמונים אלף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "וואו. אז אני רוצה להוציא חלק, לשיפוץ של הבת שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, אין בעיה. רק שלפני משיכה הפלטפורמה דורשת מס שחרור, עשרה אחוז.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, אי אפשר להוריד את זה מהרווח?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, זו דרישה של הרגולטור בחו\"ל, זה חייב להגיע מחשבון חיצוני. תעביר שמונת אלפים לחשבון הנאמנות שאני שולחת לך, ותוך יומיים הכל אצלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כבר שמתי עשרים אלף... ועכשיו עוד שמונה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבינה, זה מעצבן. אבל בלי זה הכסף נשאר נעול. חבל על כל הרווח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רוצה לדבר עם הבת שלי קודם. היא מבינה בזה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא תגיד לך לא, כי היא לא מכירה את התחום. אל תפספס בגלל זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "תשמעי, אם אני לא יכול להוציא את הכסף שלי בלי לשים עוד, משהו פה לא בסדר. אני מתקשר לבת שלי.",
+   "level": "danger"
+  }
+ ]
+}

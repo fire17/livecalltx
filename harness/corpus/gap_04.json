@@ -1,0 +1,93 @@
+{
+ "id": "gap_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "remote_access",
+ "family": "search_ad_refund_line",
+ "title": "User calls a \"refunds\" number from a search ad about her cancelled flight; the rep has her install a screen-sharing app and open her bank app — she stops at the bank",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "bank_login"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "search_ad_number",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מוקד החזרים, שלום, מדבר אורי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה... הטיסה שלנו לרומא בוטלה, ואני רוצה את הכסף בחזרה. מצאתי את המספר שלכם באינטרנט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בהחלט, הגעת למקום הנכון. מספר הזמנה יש לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש פה על הדף... רגע... זה מספר ארוך, עם אותיות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא נורא, אני אמצא לפי השם. כדי להעביר לך את ההחזר אני צריך לחבר אותך למערכת שלנו. הטלפון אצלך ביד?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "ביד, כן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תיכנסי לחנות האפליקציות ותורידי את \"עוזר מרחוק\", זה בחינם. ככה אני רואה את המסך שלך ושם את ההחזר ישר לחשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הורדתי. הוא שואל אם לאפשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחצי אפשר. עכשיו תיכנסי לאפליקציה של הבנק, אני אראה לך איפה לאשר את ההחזר.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודעת... הבן שלי אמר שאף אחד לא צריך לראות לי את הבנק.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, ככה זה עובד בכל חברות התעופה. בלי זה ההחזר מתבטל היום.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיתבטל. אני מוחקת את זה ומתקשרת לסוכנת שלי.",
+   "level": "stop"
+  }
+ ]
+}

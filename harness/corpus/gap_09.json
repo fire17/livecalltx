@@ -1,0 +1,104 @@
+{
+ "id": "gap_09",
+ "split": "tune",
+ "label": "scam",
+ "category": "prize",
+ "family": "missed_call_callback_prize",
+ "title": "User returns a missed call from a foreign number; \"draw office\" says she won and must pay a release fee in gift cards, and keep it secret",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "gift_cards",
+  "fee_payment",
+  "secrecy"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "missed_call_callback",
+  "foreign_number",
+  "refuses",
+  "secrecy"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, משרד ההגרלות, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, היתה לי שיחה שלא נענתה מהמספר הזה. מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, מה השם, בבקשה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שרה... שרה גולן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת גולן! חיפשנו אותך כל הבוקר. המספר שלך עלה בהגרלה הבינלאומית, זכית במאה אלף דולר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני? אבל לא השתתפתי בשום הגרלה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "ההגרלה היא בין כל מספרי הטלפון באזור, לא צריך להשתתף. רק תאשרי לי עיר ושנת לידה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני גרה בבאר שבע, נולדתי בארבעים ושמונה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. כדי לשחרר את הפרס יש דמי טיפול של חמש מאות דולר. הכי מהיר זה כרטיסי מתנה מהסופר, תקני ותקריאי לי את המספרים מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כרטיסי מתנה? בשביל פרס של מאה אלף?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הנוהל, גברת, הכסף לא יוצא לפני הטיפול. והפרס פג היום בשש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את יודעת מה, הנכד שלי עובד בבנק. אני אשאל אותו קודם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אסור לספר לאף אחד לפני שהפרס מאושר, אחרת הוא נפסל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שייפסל. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

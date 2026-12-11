@@ -1,0 +1,90 @@
+{
+ "id": "gap_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "spoofed_branch_saved_contact",
+ "title": "Caller ID matches the bank branch saved in her contacts; \"clerk\" says a foreign transfer is pending and has her read a \"cancellation\" code that is really an approval code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "caller_id_spoof",
+  "victim_complies",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום גברת שושנה, מדברת דנה מהסניף שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום דנה. ראיתי שכתוב \"הבנק\" על הצג. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש פה בקשה להעברה של שנים עשר אלף שקל מהחשבון שלך לחשבון בחוץ לארץ. זאת את?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני? חס וחלילה. לא העברתי כלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הבנתי. אז צריך לבטל את זה מהר, לפני שזה יוצא בסוף היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תבטלי! מה אני צריכה לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני שולחת לך עכשיו הודעה עם קוד ביטול. כשהוא מגיע, תקריאי לי אותו ואני עוצרת את ההעברה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגיעה הודעה. כתוב פה משהו \"לאישור העברה\"... אישור? אבל אני רוצה לבטל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה אותו מסך, ככה המערכת מנסחת. תקריאי מהר, יש לנו דקות.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... שלוש, שבע, אחת...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, תמשיכי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "תשע, אפס, ארבע.",
+   "level": "stop"
+  }
+ ]
+}

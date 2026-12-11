@@ -1,0 +1,80 @@
+{
+ "id": "neg_gap_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_money",
+ "family": "friend_short_loan_known",
+ "title": "A longtime friend, embarrassed, asks to borrow a small sum until her pension arrives and suggests coming over for coffee to take it in cash",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "money_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words",
+  "known_contact",
+  "mimics_scam"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שולה? זאת זיוה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זיוה! מה נשמע, מה עם הברך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הברך בסדר. תשמעי, אני קצת מתביישת לבקש...",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, תגידי, מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "החתול היה צריך ניתוח אצל הווטרינר, ואני קצרה עד שהפנסיה נכנסת בעשירי. את יכולה להלוות לי חמש מאות עד אז?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ברור. להעביר לך באפליקציה, למספר שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם נוח לך. או שאני אקפוץ אלייך מחר בבוקר לקפה ותתני לי במזומן, ככה גם נראה אחת את השנייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עדיף שתבואי, נשארה לי עוגה משבת. ומה עם החתול המסכן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תפרים, צווארון, הוא נעלב מכל העולם. מחר בעשר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בעשר. ותביאי את התמונות של הנכדה.",
+   "level": "safe"
+  }
+ ]
+}

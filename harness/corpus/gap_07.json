@@ -1,0 +1,92 @@
+{
+ "id": "gap_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "family": "door_notice_callback",
+ "title": "User calls the number on a \"disconnection notice\" stuck to her door; \"collections clerk\" demands immediate card payment of arrears to stop a cutoff today",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "urgency",
+  "refuses",
+  "user_remembers_order"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מחלקת גבייה, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, מצאתי פתק על הדלת שמנתקים לי את החשמל. כתוב להתקשר לפה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון. מה הכתובת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הגפן שמונה, דירה שלוש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן... יש פה חוב של אלף ומאתיים שקל, משלושה חשבונות. הטכנאי מגיע היום בארבע לנתק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני משלמת בהוראת קבע! כל חודש זה יורד לי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כנראה ההוראה נכשלה. אפשר לסגור את זה עכשיו בטלפון, בכרטיס אשראי, ואני מבטלת את הניתוק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מעדיפה ללכת לשלם בדואר, עם החשבון ביד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן לדואר, גברת, עד שזה נקלט הטכנאי כבר אצלך. תני לי את המספר של הכרטיס ואת שלוש הספרות מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, ולמה לא שלחתם מכתב? עד היום תמיד שלחו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחנו שלוש פעמים. גברת, אני לא יכולה להחזיק את הקו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אתקשר למספר שכתוב על החשבון שלי ואבדוק שם. אם יש חוב, אשלם שם.",
+   "level": "danger"
+  }
+ ]
+}

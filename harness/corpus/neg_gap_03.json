@@ -1,0 +1,80 @@
+{
+ "id": "neg_gap_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandson_driving_lessons_outgoing",
+ "title": "Grandmother calls her grandson's long-saved number; he talks about driving lessons, says his parents pay and there's no rush; she'll hand a cheque to his mother on Friday",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "money_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words",
+  "user_initiated",
+  "family"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סבתא!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יונתן, מותק, אמא שלך אמרה שהתחלת שיעורי נהיגה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן! היה כבר שיעור ראשון. המורה אמר שאני בסדר גמור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כל הכבוד. ואמא אמרה שאולי צריך עזרה עם הכסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, כן... אבא ואמא משלמים את רוב, אבל הם אמרו ששאלת אם את רוצה לתת משהו. רק אם את רוצה, באמת, אין לחץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח שאני רוצה. כמה עולה שיעור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בערך מאה וחמישים. אבל באמת סבתא, אפשר גם ביום הולדת, זה לא דחוף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אתן לאמא שלך צ'ק כשתבואו בשישי, היא תסדר עם המורה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבתא, את אלופה. אני אבוא עם אמא בשישי ואספר לך איך היה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ותנהג לאט, שומע?",
+   "level": "safe"
+  }
+ ]
+}

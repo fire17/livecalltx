@@ -1,0 +1,142 @@
+{
+ "note": "Category overlay (2026-12-11). These calls' JSON stays byte-identical because every one is hash-pinned in a frozen snapshot. Apply at analysis time: category = overlay.get(id, call.category). Not applied to files.",
+ "overlay": {
+  "h_prize_01": "prize",
+  "h_remote_01": "remote_access",
+  "h_romance_01": "romance",
+  "prize_01": "prize",
+  "prize_02": "prize",
+  "prize_03": "prize",
+  "remote_01": "remote_access",
+  "remote_02": "remote_access",
+  "remote_03": "remote_access",
+  "romance_01": "romance",
+  "romance_02": "romance",
+  "romance_03": "romance"
+ },
+ "detail": {
+  "h_prize_01": {
+   "from": "other",
+   "to": "prize",
+   "family": "prize",
+   "path": "holdout/h_prize_01.json",
+   "frozen_in": [
+    "holdout-v1",
+    "holdout-v2"
+   ]
+  },
+  "h_remote_01": {
+   "from": "tech_support",
+   "to": "remote_access",
+   "family": "remote_access",
+   "path": "holdout/h_remote_01.json",
+   "frozen_in": [
+    "holdout-v1",
+    "holdout-v2"
+   ]
+  },
+  "h_romance_01": {
+   "from": "other",
+   "to": "romance",
+   "family": "romance",
+   "path": "holdout/h_romance_01.json",
+   "frozen_in": [
+    "holdout-v1",
+    "holdout-v2"
+   ]
+  },
+  "prize_01": {
+   "from": "other",
+   "to": "prize",
+   "family": "prize",
+   "path": "prize_01.json",
+   "frozen_in": [
+    "dev-v1",
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "prize_02": {
+   "from": "other",
+   "to": "prize",
+   "family": "prize",
+   "path": "prize_02.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "prize_03": {
+   "from": "other",
+   "to": "prize",
+   "family": "prize",
+   "path": "prize_03.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "remote_01": {
+   "from": "tech_support",
+   "to": "remote_access",
+   "family": "remote_access",
+   "path": "remote_01.json",
+   "frozen_in": [
+    "dev-v1",
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "remote_02": {
+   "from": "tech_support",
+   "to": "remote_access",
+   "family": "remote_access",
+   "path": "remote_02.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "remote_03": {
+   "from": "tech_support",
+   "to": "remote_access",
+   "family": "remote_refund",
+   "path": "remote_03.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "romance_01": {
+   "from": "other",
+   "to": "romance",
+   "family": "romance",
+   "path": "romance_01.json",
+   "frozen_in": [
+    "dev-v1",
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "romance_02": {
+   "from": "other",
+   "to": "romance",
+   "family": "romance",
+   "path": "romance_02.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  },
+  "romance_03": {
+   "from": "other",
+   "to": "romance",
+   "family": "romance",
+   "path": "romance_03.json",
+   "frozen_in": [
+    "dev-v2",
+    "dev-v3"
+   ]
+  }
+ }
+}

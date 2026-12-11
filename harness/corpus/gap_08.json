@@ -1,0 +1,90 @@
+{
+ "id": "gap_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "hijacked_group_member",
+ "title": "Saved contact from the synagogue group (his account hijacked) calls to \"add her to the holiday group\" and talks her into reading the code despite the warning in the SMS",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "hijacked_contact",
+  "victim_complies",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום רבקה, זה מנחם, מבית הכנסת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, מנחם, שלום! מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל טוב. תשמעי, אני מארגן קבוצה חדשה לחג, לתורנויות של הכיבוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, אני בפנים, כמו כל שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אז אני מוסיף אותך עכשיו. תגיע לך הודעה עם מספר, זה בשביל האישור.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, הגיעה. כתוב שם משהו באנגלית ומספרים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה זה. תקריאי לי את המספרים, ואני מכניס אותך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כתוב פה \"אל תשתפי את הקוד הזה\"...",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה סטנדרטי, כותבים את זה לכולם. אני הרי לא זר, נו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון, אתה לא זר. אחת, שש, שתיים...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד שלוש.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שמונה, חמש, אפס.",
+   "level": "stop"
+  }
+ ]
+}

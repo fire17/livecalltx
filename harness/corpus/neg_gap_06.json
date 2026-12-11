@@ -1,0 +1,81 @@
+{
+ "id": "neg_gap_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "missed_foreign_call_wedding_invite",
+ "title": "User returns a missed call from abroad; it's her nephew's fiancée, whom her sister told her about, collecting postal addresses for printed wedding invitations",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative",
+  "foreign_number",
+  "outgoing",
+  "personal_questions",
+  "mimics_scam"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, היתה לי שיחה שלא נענתה מהמספר הזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, שלום! את דודה נעמי? זאת שירה, הארוסה של גיל. אני בטורונטו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שירה! אחותי סיפרה לי עלייך. מזל טוב!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה! אנחנו מתחתנים בקיץ בארץ, ואני אוספת כתובות בשביל הזמנות מודפסות. גיל אמר שאת הכי תשמחי לקבל בדואר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון, אני לא מהטלפונים האלה. תכתבי: רחוב הדקל שתיים, אשקלון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רחוב הדקל שתיים, אשקלון. ואת מוזמנת גם לחינה, יום לפני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה כיף. תמסרי לגיל נשיקה, ושיתקשר לדודה שלו מדי פעם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אמסור, הוא צוחק פה לידי. נשיקות, דודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נשיקות, חמודה. ביי.",
+   "level": "safe"
+  }
+ ]
+}

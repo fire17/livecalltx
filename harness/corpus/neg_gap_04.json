@@ -1,0 +1,81 @@
+{
+ "id": "neg_gap_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "family": "branch_deposit_maturity_known",
+ "title": "The real branch (saved number) calls about a deposit maturing next week and books a meeting at the branch; says no details are taken by phone and nothing is lost if he waits",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "hard_negative",
+  "bank_words",
+  "known_contact",
+  "no_urgency",
+  "never_asks_codes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מר ברק? מדברת ענבל מהסניף שלך בבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, ראיתי את הסניף על הצג. שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מתקשרת כי הפיקדון שלך מגיע לסיום בשבוע הבא, ורציתי לתאם פגישה לגבי ההמשך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, נכון, הפיקדון. מה האפשרויות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש כמה מסלולים, אבל עדיף לשבת על זה בסניף, עם כל הניירות. בטלפון אני לא מבקשת שום פרט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב מאוד. אני יכול להגיע ביום שלישי בבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלישי בעשר וחצי, אצלי, קומה שנייה. ואם לא תחליט, הכסף פשוט חוזר לעו\"ש, שום דבר לא נעלם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אין לחץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין שום לחץ. רק תביא תעודת זהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אביא. תודה, ענבל.",
+   "level": "safe"
+  }
+ ]
+}
