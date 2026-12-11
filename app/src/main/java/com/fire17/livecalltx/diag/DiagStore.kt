@@ -62,7 +62,7 @@ object DiagStore {
     )
     /** step: POST, SIDEBAND, UPDATE, ICE, OK. http: the signaling status. end: fixed reason. warn: SPOKE / NO_UPDATE. */
     data class LiveSide(val step: String?, val http: Int?, val end: String?, val warn: String?, val modality: String? = null,
-        val engine: String? = null)
+        val engine: String? = null, val route: String? = null, val home: String? = null)
 
     /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
     private class Track(private val cap: Int) {
@@ -157,14 +157,16 @@ object DiagStore {
     /** v0.3.6: one side's Live status (side = ME / FAR). Only the given fields change. The first non-HUNG_UP end is
      * recorded as live_first_fail = "<SIDE>_<STEP>" (which step failed first). */
     @Synchronized fun vizLiveSide(side: String, step: String? = null, http: Int? = null, end: String? = null, warn: String? = null,
-        modality: String? = null, engine: String? = null) {
+        modality: String? = null, engine: String? = null, route: String? = null, home: String? = null) {
         if (side != "ME" && side != "FAR") return
         val o = vizLiveSides[side] ?: LiveSide(null, null, null, null)
         val e = end?.let { fixedLabel(it) }
         vizLiveSides[side] = LiveSide(step?.let { fixedLabel(it) } ?: o.step, http?.coerceIn(0, 999) ?: o.http,
             if (o.end == null) e else o.end, warn?.let { fixedLabel(it) } ?: o.warn,
             modality?.takeIf { it == "text" || it == "audio" }?.uppercase() ?: o.modality,
-            engine?.takeIf { it == "appserver" }?.uppercase() ?: o.engine)
+            engine?.takeIf { it == "appserver" }?.uppercase() ?: o.engine,
+            route?.takeIf { it == "MAC" || it == "APIPLAN" } ?: o.route,
+            home?.takeIf { it == "1" || it == "2" }?.let { "HOME_$it" } ?: o.home)
         if (e != null && e != "HUNG_UP" && vizLiveFirstFail == null) vizLiveFirstFail = fixedLabel("${side}_${vizLiveSides[side]?.step ?: "START"}")
     }
     /** The signaling POST's HTTP status: a number only (0 = no connection). */

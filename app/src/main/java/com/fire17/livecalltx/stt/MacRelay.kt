@@ -27,7 +27,7 @@ object MacRelay {
 
     /** What a side waits for: the answer SDP, or a refusal (fixed reason label + HTTP-like status). */
     sealed interface Answer {
-        class Ok(val sdp: String, val modality: String?) : Answer
+        class Ok(val sdp: String, val modality: String?, val home: String? = null) : Answer
         class Failed(val reason: String, val status: Int) : Answer
     }
 
@@ -86,7 +86,8 @@ object MacRelay {
         val id = cmd.optString("id")
         val box = waiting[id] ?: return JSONObject().put("ok", false).put("error", "unknown_id")
         val sdp = cmd.optString("sdp")
-        val a = if (sdp.startsWith("v=0") && sdp.length <= MAX_SDP) Answer.Ok(sdp, label(cmd.optString("modality")))
+        val a = if (sdp.startsWith("v=0") && sdp.length <= MAX_SDP)
+                Answer.Ok(sdp, label(cmd.optString("modality")), cmd.optString("home").takeIf { it == "1" || it == "2" })
             else Answer.Failed(label(cmd.optString("error")) ?: "MAC_ERROR", cmd.optInt("status", 0).coerceIn(0, 999))
         box.offer(a)
         return JSONObject().put("ok", true)

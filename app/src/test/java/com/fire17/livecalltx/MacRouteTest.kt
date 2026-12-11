@@ -125,7 +125,7 @@ class MacRouteTest {
         MacRelay.poll(0)
         macAnswers(modality = "audio")
         lateinit var core: CallSessionCore
-        core = CallSessionCore({ true }, { LiveRoute.MAC.label }) {
+        core = CallSessionCore({ true }, { LiveRoute.MAC.label }) {  // both sides on the Mac route
             lateinit var lt: LiveTranscription
             lt = LiveTranscription(gate = { true }) { side, onEvent, onEnd ->
                 if (side == PcmFrames.SIDE_ME) MacLiveCall(side, onEvent, { st -> core.liveState(lt, side, st) }, onEnd, rtcFactory, timer = noTimers, gate = { true })
@@ -168,11 +168,17 @@ class MacRouteTest {
                 override fun apply() = Unit
             }
         }
-        assertEquals(LiveRoute.MAC, LiveRoute.get(p))
-        LiveRoute.set(p, LiveRoute.APIPLAN); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p))
+        // v0.3.9 (owner AC56E29E): a route PER SIDE; default "מעורב": me -> APIPlan, far -> Mac (two accounts in parallel).
+        assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))
+        assertEquals(LiveRoute.Preset.MIXED, LiveRoute.preset(p))
+        assertEquals("אני: APIPlan · הצד השני: Mac", LiveRoute.summary(p))
+        LiveRoute.set(p, 1, LiveRoute.APIPLAN); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 1)); assertEquals(LiveRoute.Preset.BOTH_APIPLAN, LiveRoute.preset(p))
+        LiveRoute.apply(p, LiveRoute.Preset.BOTH_MAC); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))
+        LiveRoute.apply(p, LiveRoute.Preset.MIXED); assertEquals(LiveRoute.APIPLAN, LiveRoute.get(p, 0)); assertEquals(LiveRoute.MAC, LiveRoute.get(p, 1))
         assertEquals("APIPlan (ישיר)", LiveRoute.APIPLAN.label)
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
-        assertTrue(File(main, "ui/SettingsActivity.kt").readText().contains("LiveRoute.set(this@SettingsActivity, r)"))
+        val settings = File(main, "ui/SettingsActivity.kt").readText()
+        assertTrue(settings.contains("LiveRoute.set(this@SettingsActivity, side, r)")); assertTrue(settings.contains("LiveRoute.apply(this@SettingsActivity, p)"))
         // ICE like New Live: full gathering or 1.5 s.
         assertTrue(File(main, "stt/WebRtcPeer.kt").readText().contains("gathered.await(1500, TimeUnit.MILLISECONDS)"))
         // Nothing in the Mac route logs, prints or persists.
@@ -216,5 +222,80 @@ class MacTranscriptTest {
         ev("""{"type":"ended","reason":"REMOTE_CLOSED"}""")
         assertTrue(states.contains("socket_error:REMOTE_CLOSED"))
         MacRelay.resetForTests()
+    }
+}
+
+/** v0.3.9: each side runs its own route in the SAME call (mixed mode); an unavailable route fails only its side. */
+class MixedRouteTest {
+    private class Rtc(val side: Int, val listener: LiveCall.Rtc.Listener) : LiveCall.Rtc {
+        @Volatile var answered: String? = null; @Volatile var closed = false
+        override fun offer() = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n"
+        override fun answer(sdp: String): Boolean { answered = sdp; return true }
+        override fun push(samples16k: ShortArray) {}
+        override fun close() { closed = true }
+    }
+    private val rtcs = CopyOnWriteArrayList<Rtc>()
+    private val factory = LiveCall.Rtc.Factory { side, l -> Rtc(side, l).also { rtcs += it } }
+    private val noTimers = LiveCall.Timer { _, _ -> {} }
+    @Before fun setUp() { MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear() }
+    @After fun clean() { MacRelay.resetForTests(); DiagStore.reset(); CallScreenState.clear() }
+    private fun waitFor(what: String, ms: Long = 3_000, cond: () -> Boolean) {
+        val end = System.nanoTime() + ms * 1_000_000
+        while (!cond()) { if (System.nanoTime() > end) fail("timeout: $what"); Thread.sleep(5) }
+    }
+    private fun lines() = JSONObject(CallScreenState.snapshot(gateOn = true)).getJSONArray("liveBanner").let { a -> (0 until a.length()).map { a.getString(it) } }
+
+    /** me -> a fake APIPlan route (an always-OK side), far -> the real MacLiveCall over MacRelay. */
+    private fun mixedCore(macAlive: Boolean): CallSessionCore {
+        if (macAlive) MacRelay.poll(0)
+        lateinit var core: CallSessionCore
+        core = CallSessionCore({ true }, { side -> if (side == 0) LiveRoute.APIPLAN.label else LiveRoute.MAC.label }) {
+            lateinit var lt: LiveTranscription
+            lt = LiveTranscription(gate = { true }) { side, onEvent, onEnd ->
+                if (side == PcmFrames.SIDE_ME) object : LiveTranscription.SideSession {
+                    override fun start() { listOf("live:step:POST", "live:http:201", "live:step:OK", LiveCall.READY).forEach { core.liveState(lt, side, it) } }
+                    override fun append(samples16k: ShortArray) {}; override fun finish() {}; override fun cancel() {}
+                } else MacLiveCall(side, onEvent, { st -> core.liveState(lt, side, st) }, onEnd, factory, timer = noTimers, gate = { true })
+            }
+            lt
+        }
+        return core
+    }
+
+    @Test fun mixedMode_chipBannerAndDiagShowTheRoutePerSide() {
+        val core = mixedCore(macAlive = true)
+        val mac = Thread { repeat(6) { val r = MacRelay.poll(300); if (r.optString("op") == "offer")
+            MacRelay.answer(JSONObject().put("id", r.getString("id")).put("sdp", "v=0\r\n").put("modality", "audio").put("home", "2")) } }
+            .apply { isDaemon = true; start() }
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        assertEquals("Live 1.1 · אני: APIPlan · הצד השני: Mac", JSONObject(CallScreenState.snapshot(gateOn = true)).getString("engine"))
+        waitFor("far answered") { rtcs.any { it.side == PcmFrames.SIDE_FAR && it.answered != null } }
+        rtcs.first { it.side == PcmFrames.SIDE_FAR }.listener.onConnected()
+        waitFor("both connected") { lines() == listOf("אני · APIPlan: Live מחובר", "הצד השני · Mac: Live מחובר") }
+        val v = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
+        assertEquals("APIPLAN", v.getString("live_me_route")); assertEquals("MAC", v.getString("live_far_route"))
+        assertEquals("HOME_2", v.getString("live_far_home")); assertEquals("AUDIO", v.getString("live_far_modality"))
+        mac.join(3_000); core.callEnded()
+    }
+
+    @Test fun macOffline_failsOnlyTheFarSide_meKeepsWorking() {
+        val core = mixedCore(macAlive = false)
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("far offline") { lines().any { it.startsWith("הצד השני · Mac: Live לא עלה – המק לא זמין") } }
+        assertEquals("אני · APIPlan: Live מחובר", lines()[0])
+        assertTrue(lines().contains(LiveBanner.ONE_SIDE))
+        assertTrue(core.transcription!!.wantLive)
+        val v = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
+        assertEquals("MAC_OFFLINE", v.getString("live_far_end")); assertEquals(JSONObject.NULL, v.get("live_me_end"))
+        core.callEnded()
+    }
+
+    @Test fun noApiPlanKey_failsOnlyThatSide() {
+        val states = CopyOnWriteArrayList<String>()
+        com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { states += it }.start()
+        assertEquals(listOf("socket_error:NO_APIPLAN_KEY"), states)
+        assertEquals("אין מפתח APIPlan במכשיר", LiveBanner.reason("NO_APIPLAN_KEY", null))
+        val svc = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx/call/CallWatchService.kt").readText()
+        assertTrue(svc.contains("com.fire17.livecalltx.stt.FailedSide(\"NO_APIPLAN_KEY\")"))
     }
 }

@@ -72,7 +72,7 @@ class EngineTest {
         assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),"))
         assertEquals(2, Regex(Regex.escape("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)")).findAll(svc).count())
         // v0.3.7: the Mac (Codex) route is the default Live route; APIPlan (ישיר) is kept.
-        assertTrue(svc.contains("if (lt.wantLive && LiveRoute.get(this) == LiveRoute.MAC) {"))
+        assertTrue(svc.contains("if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {"))   // v0.3.9: per side
         assertTrue(svc.contains("ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }"))
         assertTrue(svc.contains("DISCONNECT_LIVE -> { if (inCall) core.disconnectLive(); return START_STICKY }"))
         val core = File(main, "call/CallSessionCore.kt").readText()

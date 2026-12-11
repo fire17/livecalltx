@@ -20,8 +20,8 @@ class CallSessionCore(
     /** The person's choice, read at every (re)open. v0.3.6 (owner's order): the REMEMBERED pick (ModelChoice); a Live
      * pick starts every call in Live. First, so `CallSessionCore { ... }` still means the transcription factory. */
     private val wantLive: () -> Boolean = { false },
-    /** v0.3.7: the Live route's label ("Mac (Codex)" / "APIPlan (ישיר)"), shown next to the Live chip. */
-    private val liveRoute: () -> String = { "" },
+    /** v0.3.7/v0.3.9: the Live route label of ONE side (side -> "Mac (Codex)" / "APIPlan (ישיר)"); chip + banner + diag. */
+    private val liveRoute: (Int) -> String = { "" },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
@@ -53,8 +53,15 @@ class CallSessionCore(
             // v0.3.6: Live 1.1 over WebRTC. The chip says "Live 1.1" while it is the pick; the banner says how each side is.
             DiagStore.vizLiveBegin()
             DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
-            val route = liveRoute()
-            CallScreenState.engine(if (route.isBlank()) EngineStatus.LIVE_CHIP else "${EngineStatus.LIVE_CHIP} · $route", null)
+            val rMe = liveRoute(PcmFrames.SIDE_ME); val rFar = liveRoute(PcmFrames.SIDE_FAR)
+            val chip = when {
+                rMe.isBlank() && rFar.isBlank() -> EngineStatus.LIVE_CHIP
+                rMe == rFar -> "${EngineStatus.LIVE_CHIP} · $rMe"
+                else -> "${EngineStatus.LIVE_CHIP} · אני: ${rMe.substringBefore(" (")} · הצד השני: ${rFar.substringBefore(" (")}"
+            }
+            CallScreenState.engine(chip, null)
+            routeLabel(rMe)?.let { DiagStore.vizLiveSide("ME", route = it) }
+            routeLabel(rFar)?.let { DiagStore.vizLiveSide("FAR", route = it) }
             showBanner()
         } else {
             CallScreenState.banner(null)
@@ -98,6 +105,7 @@ class CallSessionCore(
             state.startsWith("live:http:") -> state.removePrefix("live:http:").toIntOrNull()?.let { s.http = it; DiagStore.vizLiveHttp(it); DiagStore.vizLiveSide(n, http = it) }
             state == LiveCall.UPDATED -> { s.updated = true; if (liveMe.updated && liveFar.updated) DiagStore.vizLiveUpdated(true) }
             state.startsWith(LiveCall.ENGINE) -> DiagStore.vizLiveSide(n, engine = state.removePrefix(LiveCall.ENGINE))
+            state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.HOME) -> DiagStore.vizLiveSide(n, home = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.HOME))
             state.startsWith(com.fire17.livecalltx.stt.MacLiveCall.MOD) -> DiagStore.vizLiveSide(n, modality = state.removePrefix(com.fire17.livecalltx.stt.MacLiveCall.MOD))
             state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
             state.startsWith("socket_error:") -> {
@@ -109,8 +117,15 @@ class CallSessionCore(
         showBanner()
     }
 
+    private fun routeLabel(r: String): String? = when {
+        r.startsWith("Mac") -> "MAC"
+        r.startsWith("APIPlan") -> "APIPLAN"
+        else -> null
+    }
+
     private fun showBanner() {
-        val v = LiveBanner.view(liveMe, liveFar, liveCutByUser)
+        val v = LiveBanner.view(liveMe, liveFar, liveCutByUser,
+            liveRoute(PcmFrames.SIDE_ME).substringBefore(" ("), liveRoute(PcmFrames.SIDE_FAR).substringBefore(" ("))
         CallScreenState.banner(CallScreenState.Banner(v.lines, v.canDisconnect, v.problem))
     }
 

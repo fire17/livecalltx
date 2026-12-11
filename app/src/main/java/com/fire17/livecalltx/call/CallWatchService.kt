@@ -55,7 +55,7 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { LiveRoute.get(this).label }) { newTranscription() }
+    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -194,13 +194,16 @@ class CallWatchService : Service() {
             val store = DeviceStore(this); val cfg = store.config()
             val key = store.key()
             val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
-            if (lt.wantLive && LiveRoute.get(this) == LiveRoute.MAC) {
+            // v0.3.9 (owner AC56E29E): each side has its own route (default: me -> APIPlan, far -> Mac), so two accounts
+            // serve the two sides in parallel. An unavailable route fails ONLY its side (shown in the banner).
+            if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {
                 // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
                 MacLiveCall(side, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
                     waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
             } else if (lt.wantLive) {
                 val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
-                if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS)) null
+                if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS))
+                    com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { st -> main.post { core.liveState(lt, side, st) } }
                 else key.useValue { k ->
                     // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
                     // (or me ended), at most 3 s later. Never two POSTs at once on the same account.

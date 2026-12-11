@@ -95,16 +95,33 @@ class SettingsActivity : Activity() {
             }
         }
         // v0.3.7 (owner ACC4D8B5): the Live 1.1 route. Mac (Codex) is the default until APIPlan confirms its own route.
-        label("מסלול Live 1.1 — בחר כאן לפני שיחה (ברירת מחדל: Mac)")
-        val routes = android.widget.RadioGroup(this)
-        com.fire17.livecalltx.call.LiveRoute.values().forEach { r ->
-            routes.addView(android.widget.RadioButton(this).apply {
-                text = r.label; id = View.generateViewId()
-                isChecked = com.fire17.livecalltx.call.LiveRoute.get(this@SettingsActivity) == r
-                setOnClickListener { com.fire17.livecalltx.call.LiveRoute.set(this@SettingsActivity, r) }
+        // v0.3.9 (owner AC56E29E): a route PER SIDE, so two accounts run the two sides in parallel.
+        label("מסלול Live 1.1 לכל צד — בחר כאן לפני שיחה (ברירת מחדל: מעורב)")
+        val pickers = ArrayList<Pair<Int, android.widget.RadioGroup>>()
+        fun refreshPickers() = pickers.forEach { (side, g) ->
+            for (i in 0 until g.childCount) (g.getChildAt(i) as android.widget.RadioButton).let {
+                it.isChecked = it.tag == com.fire17.livecalltx.call.LiveRoute.get(this@SettingsActivity, side).name }
+        }
+        val presets = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        com.fire17.livecalltx.call.LiveRoute.Preset.values().forEach { p ->
+            presets.addView(Button(this).apply {
+                text = p.label; isAllCaps = false
+                setOnClickListener { com.fire17.livecalltx.call.LiveRoute.apply(this@SettingsActivity, p); refreshPickers() }
             })
         }
-        root.addView(routes)
+        root.addView(presets)
+        for ((side, name) in listOf(0 to "אני", 1 to "הצד השני")) {
+            label(name)
+            val g = android.widget.RadioGroup(this).apply { orientation = android.widget.RadioGroup.HORIZONTAL }
+            com.fire17.livecalltx.call.LiveRoute.values().forEach { r ->
+                g.addView(android.widget.RadioButton(this).apply {
+                    text = r.label; tag = r.name; id = View.generateViewId()
+                    setOnClickListener { com.fire17.livecalltx.call.LiveRoute.set(this@SettingsActivity, side, r) }
+                })
+            }
+            root.addView(g); pickers += side to g
+        }
+        refreshPickers()
         label("Mac (Codex): ה-Mac מריץ live-host ומחובר דרך הג'יני. APIPlan (ישיר): ישירות לשרת APIPlan. המסלול שנבחר מוצג למעלה במסך השיחה.")
         label("מפתח ידני ובדיקת חיבור ללא שמע. בדרך כלל אין צורך: המפתח מגיע לבד.")
         val host = field("שרת APIPlan (host בלבד, ללא מפתח)", cfg.optString("host"))

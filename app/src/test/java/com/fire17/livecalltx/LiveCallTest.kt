@@ -469,7 +469,11 @@ class LiveCallTest {
 
     @Test fun appserverEngineOnTheGenieLinkAndInTheCallScreen() {
         http.engine = "appserver"
-        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR); bothUp()
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        // The appserver sideband is READ-ONLY: the app sends nothing on it (no session.update), so wait for both sidebands
+        // to be ATTACHED, not for a sent frame (bothUp() waits for the old engine's session.update).
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        assertTrue("nothing is ever sent on the read-only sideband", sideband.conns.all { it.sent.isEmpty() })
         rtcs.forEach { it.listener.onConnected() }
         waitFor("both ok") { bannerLines() == listOf("אני: Live מחובר", "הצד השני: Live מחובר") }
         val v = viz()

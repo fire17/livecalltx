@@ -97,6 +97,7 @@ class MacLiveCall(
                     releaseTurn?.release()
                     if (ended.get()) return cleanup()
                     a.modality?.let { onState(MOD + it) }
+                    a.home?.let { onState(HOME + it) }
                     later(LiveCall.ICE_MS) { if (!connected) fail("ICE_FAILED") }
                     if (!peer.answer(a.sdp)) return fail("ICE_FAILED")
                     answered = true
@@ -188,6 +189,8 @@ class MacLiveCall(
 
     companion object {
         const val MOD = "live:mod:"
+        /** v0.3.9: which Codex home on the Mac served this side ("1" = codex-home, "2" = codex-home-2). */
+        const val HOME = "live:home:"
         /** The Mac may need a fresh Codex thread + session start (~2-5 s); allow up to 45 s. */
         const val ANSWER_MS = 45_000L
     }

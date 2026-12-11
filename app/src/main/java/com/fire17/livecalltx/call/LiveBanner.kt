@@ -31,10 +31,11 @@ object LiveBanner {
 
     class View(val lines: List<String>, val canDisconnect: Boolean, val problem: Boolean)
 
-    fun view(me: Side, far: Side, byUser: Boolean): View {
+    /** [meRoute]/[farRoute]: the side's route short label ("APIPlan" / "Mac"), shown per side when given (v0.3.9). */
+    fun view(me: Side, far: Side, byUser: Boolean, meRoute: String = "", farRoute: String = ""): View {
         if (byUser) return View(listOf(BY_YOU), canDisconnect = false, problem = false)
         val lines = ArrayList<String>()
-        for ((name, s) in listOf(ME to me, FAR to far)) {
+        for ((name, s) in listOf((if (meRoute.isBlank()) ME else "$ME · $meRoute") to me, (if (farRoute.isBlank()) FAR else "$FAR · $farRoute") to far)) {
             lines += "$name: ${line(s)}"
             if (s.alive) synchronized(s.warns) { s.warns.toList() }.forEach { w -> lines += "$name: ${warn(w)}" }
         }
@@ -64,7 +65,7 @@ object LiveBanner {
 
     /** The end reason in plain Hebrew; [step] says where (POST = opening the call, SIDEBAND = the control channel). */
     private val KNOWN = setOf("MAC_OFFLINE", "MAC_TIMEOUT", "NOT_LOGGED_IN", "NO_ANSWER", "REALTIME_ERROR", "REALTIME_CLOSED",
-        "REMOTE_CLOSED", "START_FAILED", "IO_ERROR", "ICE_FAILED", "RTC_FAILED", "GUARD_CAP")
+        "REMOTE_CLOSED", "START_FAILED", "IO_ERROR", "ICE_FAILED", "RTC_FAILED", "GUARD_CAP", "NO_APIPLAN_KEY")
 
     fun reason(end: String, step: String?): String {
         val http = Regex("^HTTP_(\\d{3})$").find(end)?.groupValues?.get(1)
@@ -79,6 +80,7 @@ object LiveBanner {
             end == "BAD_ANSWER" -> "תשובה לא תקינה מהשרת"
             end == "ROUTE_REFUSED" -> "כתובת השרת לא מאושרת"
             end == "IO_ERROR" -> "שגיאת תקשורת"
+            end == "NO_APIPLAN_KEY" -> "אין מפתח APIPlan במכשיר"
             end.startsWith("END_") -> "השרת סיים את השיחה (${end.removePrefix("END_")})"
             end == "MAC_OFFLINE" -> "המק לא זמין (live-host לא מחובר)"
             end == "MAC_TIMEOUT" -> "המק לא ענה בזמן"

@@ -96,6 +96,9 @@ object LinkStatus {
         .put("live_me_modality", str(v.liveMe?.modality)).put("live_far_modality", str(v.liveFar?.modality))
         // v0.3.8: APPSERVER when srv2's 201 said x-apiplan-live-engine: appserver (protocol §8).
         .put("live_me_engine", str(v.liveMe?.engine)).put("live_far_engine", str(v.liveFar?.engine))
+        // v0.3.9: each side's route (MAC / APIPLAN) and, on the Mac route, which Codex home served it (HOME_1 / HOME_2).
+        .put("live_me_route", str(v.liveMe?.route)).put("live_far_route", str(v.liveFar?.route))
+        .put("live_me_home", str(v.liveMe?.home)).put("live_far_home", str(v.liveFar?.home))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

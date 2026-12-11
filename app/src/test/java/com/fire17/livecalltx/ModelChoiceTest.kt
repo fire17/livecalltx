@@ -96,8 +96,8 @@ class ModelChoiceTest {
         assertTrue(view.contains("if (c == ModelChoice.LIVE && ModelChoice.needsDisclosure(a))"))
         assertTrue(view.contains("ModelChoice.DISCLOSURE"))
         val svc = File(main, "call/CallWatchService.kt").readText()
-        // v0.3.7: the service also passes the Live route's label (LiveRoute); the pick itself is still ModelChoice.get(this).
-        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { LiveRoute.get(this).label })"))
+        // v0.3.7/v0.3.9: the service also passes each side's Live route label; the pick itself is still ModelChoice.get(this).
+        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label })"))
         assertFalse(svc.contains("ModelChoice.migrate"))
     }
 }
