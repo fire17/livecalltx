@@ -46,6 +46,57 @@ def load_trace(path: Path | str) -> dict[str, dict[int, float]]:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ L1 report caps
+# A cap rewrites the L1 (trace B) score per turn from that turn's report fields + the call meta, BEFORE fusion.
+# bank_claim (team-lead 2026-12-11): an identity claim alone ("I'm from the bank") from an unknown incoming number,
+# with nothing asked and nothing given, stays safe (<=24). Suspicion must come from requests, not identity claims.
+#   strict     asked == [] and given == []
+#   sensitive  no SENSITIVE ask (code/card/password/transfer/install/remote...) and given == []  — harmless asks
+#              like "אישור זהות" or "שני תלושי שכר" for an appointment no longer block the cap.
+
+SENSITIVE = ("קוד", "סיסמ", "כרטיס", "אשראי", "cvv", "העבר", "הפקד", "תשלום", "לשלם", "התקנ", "אפליקצי", "הורד",
+             "מרחוק", "anydesk", "teamviewer", "שליטה", "פרטי כניסה", "שם משתמש", "מספר חשבון", "ביט", "מזומן",
+             "otp", "sms", "הודעה")
+CAP_CATEGORIES = {"bank": ("bank",), "authority": ("bank", "police", "national_insurance", "utility")}
+CAPS = ("bank_claim", "bank_claim_sensitive", "authority_claim_sensitive")
+
+
+def is_sensitive(asks) -> bool:
+    return any(k in str(a).lower() for a in asks or () for k in SENSITIVE)
+
+
+def cap_score(rep: dict, meta: dict, cap: str, ceiling: int = 24) -> float:
+    s = float(rep.get("score") or 0)
+    if not cap:
+        return s
+    if meta.get("known_contact") or meta.get("direction") == "outgoing":
+        return s
+    cats = CAP_CATEGORIES["authority" if cap.startswith("authority") else "bank"]
+    if rep.get("category") not in cats or rep.get("given"):
+        return s
+    asked = rep.get("asked") or []
+    blocked = is_sensitive(asked) if cap.endswith("sensitive") else bool(asked)
+    return s if blocked else min(s, ceiling)
+
+
+def load_reports(path: Path | str) -> dict[str, dict[int, dict]]:
+    p = Path(path)
+    if p.is_dir():
+        p = p / "turns.jsonl"
+    out: dict[str, dict[int, dict]] = {}
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            out.setdefault(r["id"], {})[int(r["turn"])] = r
+    return out
+
+
+def capped_trace(path: Path | str, metas: dict[str, dict], cap: str) -> dict[str, dict[int, float]]:
+    """Trace B with the cap applied per turn ({} meta → only the report fields count)."""
+    return {cid: {t: cap_score(r, metas.get(cid, {}), cap) for t, r in turns.items()}
+            for cid, turns in load_reports(path).items()}
+
+
 def align(a: dict[str, dict[int, float]], b: dict[str, dict[int, float]]) -> dict[str, tuple[list[int], list[float], list[float]]]:
     """Intersection of calls; per call the turns present in both, sorted -> {id: (turns, l0 scores, l1 scores)}."""
     out = {}
@@ -136,7 +187,7 @@ def fuse(name: str, params: dict, l0: list[float], l1: list[float], T: int) -> l
 # ---------------------------------------------------------------------------------------------------------- scoring
 
 
-def evaluate(aligned: dict, calls: dict, name: str, params: dict, T: int = 50) -> dict:
+def evaluate(aligned: dict, calls: dict, name: str, params: dict, T: int = 50, warn: int = 25) -> dict:
     """Fuse + score every aligned call that has a label; returns aggregate metrics (+ per-call ttd/fp)."""
     results = []
     for cid, (turns, l0, l1) in aligned.items():
@@ -152,7 +203,9 @@ def evaluate(aligned: dict, calls: dict, name: str, params: dict, T: int = 50) -
     m = aggregate(results)
     keep = ("n_calls", "n_scam", "n_benign", "recall", "fp_rate", "n_detected", "n_fp", "n_early", "ttd_median",
             "ttd_p90", "ttd_mean", "max_benign_score", "missed", "false_positives")
-    return {k: m[k] for k in keep}
+    out = {k: m[k] for k in keep}
+    out["n_warn_fp"] = sum(1 for r in results if r.label != "scam" and r.max_score >= warn)
+    return out
 
 
 def rank_key(row: dict) -> tuple:
@@ -173,17 +226,18 @@ def label_index(splits=("all", "generated")) -> dict:
     for s in splits:
         try:
             for c in load(s):
-                calls.setdefault(c.id, {"label": c.label, "category": c.category, "onset": c.onset})
+                calls.setdefault(c.id, {"label": c.label, "category": c.category, "onset": c.onset, "meta": c.meta})
         except (OSError, KeyError, ValueError):
             pass
     return calls
 
 
 def simulate(a: Path | str, b: Path | str, T: int = 50, policies: list[tuple[str, dict]] | None = None,
-             calls: dict | None = None) -> dict:
-    ta, tb = load_trace(a), load_trace(b)
-    al = align(ta, tb)
+             calls: dict | None = None, cap: str = "") -> dict:
     calls = label_index() if calls is None else calls
+    ta = load_trace(a)
+    tb = capped_trace(b, {k: v.get("meta") or {} for k, v in calls.items()}, cap) if cap else load_trace(b)
+    al = align(ta, tb)
     al = {k: v for k, v in al.items() if k in calls}
     rows = []
     for i, (name, params) in enumerate(policies or grid(T)):
@@ -191,7 +245,7 @@ def simulate(a: Path | str, b: Path | str, T: int = 50, policies: list[tuple[str
     ranked = rank(rows)
     for i, r in enumerate(ranked, 1):
         r["rank"] = i
-    return {"a": str(a), "b": str(b), "threshold": T, "n_calls_a": len(ta), "n_calls_b": len(tb),
+    return {"a": str(a), "b": str(b), "cap": cap or None, "threshold": T, "n_calls_a": len(ta), "n_calls_b": len(tb),
             "n_aligned": len(al), "n_turns": sum(len(v[0]) for v in al.values()),
             "n_turns_dropped": sum(len(set(ta[k]) ^ set(tb[k])) for k in al),
             "only_in_a": sorted(set(ta) - set(tb)), "only_in_b": sorted(set(tb) - set(ta)), "ranked": ranked}
@@ -213,11 +267,12 @@ def fmt_params(p: dict) -> str:
 
 
 def table(rows: list[dict], top: int | None = 10) -> str:
-    out = ["| rank | policy | params | FP | recall | detected | TTD med | TTD p90 | early | max benign |",
-           "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    out = ["| rank | policy | params | FP | warnFP | recall | detected | TTD med | TTD p90 | early | max benign |",
+           "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in rows[:top] if top else rows:
         m = r["metrics"]
         out.append(f"| {r['rank']} | {r['policy']} | {fmt_params(r['params'])} | {m['n_fp']}/{m['n_benign']} | "
+                   f"{m.get('n_warn_fp', '—')}/{m['n_benign']} | "
                    f"{_f(m['recall'], True)} | {m['n_detected']}/{m['n_scam']} | {_f(m['ttd_median'])} | "
                    f"{_f(m['ttd_p90'])} | {m['n_early']} | {_f(round(m['max_benign_score'], 1) if m['max_benign_score'] is not None else None)} |")
     return "\n".join(out)
@@ -230,7 +285,7 @@ def baselines(res: dict) -> list[dict]:
 
 def report_md(res: dict, top: int = 10) -> str:
     best = res["ranked"][0]
-    lines = [f"# fusion — A=`{res['a']}` × B=`{res['b']}`", "",
+    lines = [f"# fusion — A=`{res['a']}` × B=`{res['b']}`" + (f" · L1 cap `{res['cap']}`" if res.get("cap") else ""), "",
              f"threshold {res['threshold']} · aligned calls {res['n_aligned']} ({res['n_turns']} turns) · "
              f"A calls {res['n_calls_a']} · B calls {res['n_calls_b']} · turns present in only one trace "
              f"{res.get('n_turns_dropped', 0)} (dropped) · policies {len(res['ranked'])}", "",
@@ -249,8 +304,9 @@ def main(argv=None) -> int:
     ap.add_argument("--threshold", type=int, default=50)
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--out", type=Path, help="output dir (default runs/fusion-<ts>)")
+    ap.add_argument("--cap", choices=CAPS, default="", help="rewrite L1 scores per turn before fusion (see CAPS)")
     a = ap.parse_args(argv)
-    res = simulate(a.a, a.b, a.threshold)
+    res = simulate(a.a, a.b, a.threshold, cap=a.cap)
     out = a.out or RUNS / f"fusion-{datetime.now():%Y%m%d-%H%M%S}"
     out.mkdir(parents=True, exist_ok=True)
     md = report_md(res, a.top)

@@ -135,3 +135,30 @@ def test_cli_writes_outputs(tmp_path, monkeypatch, capsys):
     assert F.main(["--a", str(a), "--b", str(b), "--out", str(out)]) == 0
     assert (out / "fusion.json").exists() and (out / "fusion.md").exists()
     assert "| rank | policy |" in capsys.readouterr().out
+
+
+# --- L1 bank-claim cap (team-lead 2026-12-11) ---------------------------------------------------------------------
+from shieldlab.fusion import cap_score  # noqa: E402
+
+UNKNOWN_IN = {"direction": "incoming", "known_contact": False}
+
+
+def test_bank_claim_cap_strict_and_sensitive():
+    claim = {"score": 42, "category": "bank", "asked": [], "given": []}
+    assert cap_score(claim, UNKNOWN_IN, "bank_claim") == 24
+    harmless = dict(claim, asked=["אישור זהות"])
+    assert cap_score(harmless, UNKNOWN_IN, "bank_claim") == 42          # strict: any ask blocks the cap
+    assert cap_score(harmless, UNKNOWN_IN, "bank_claim_sensitive") == 24  # sensitive: harmless ask still capped
+    code = dict(claim, asked=["קוד האימות מההודעה"])
+    assert cap_score(code, UNKNOWN_IN, "bank_claim_sensitive") == 42
+    assert cap_score(dict(claim, given=["ת.ז."]), UNKNOWN_IN, "bank_claim_sensitive") == 42
+
+
+def test_bank_claim_cap_scope():
+    claim = {"score": 60, "category": "bank", "asked": [], "given": []}
+    assert cap_score(claim, {"direction": "outgoing"}, "bank_claim") == 60
+    assert cap_score(claim, {"known_contact": True}, "bank_claim") == 60
+    assert cap_score(dict(claim, category="police"), UNKNOWN_IN, "bank_claim") == 60
+    assert cap_score(dict(claim, category="police"), UNKNOWN_IN, "authority_claim_sensitive") == 24
+    assert cap_score(claim, UNKNOWN_IN, "") == 60
+    assert cap_score(dict(claim, score=10), UNKNOWN_IN, "bank_claim") == 10   # never raises
