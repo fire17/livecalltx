@@ -29,6 +29,9 @@ H = Path(__file__).resolve().parent.parent
 R = H / "research"
 SPLITS = {"dev": "corpus/*.json", "holdout": "corpus/holdout/*.json"}
 FATAL = ("http_401", "http_403", "SHIELD_RT_HOST", "refusing", "key file")
+# HOLD guard (team-lead 2026-12-12): checked before EVERY session open (incl. retries). If present, in-flight calls
+# finish, no new session opens, the resume point is written and the runner exits 3.
+HOLD = Path(os.environ.get("SHIELD_HOLD_FILE", "/Users/magic/Creations/livecalltxb-lab/scratch/HOLD"))
 
 
 def load_calls(split):
@@ -54,6 +57,8 @@ async def run_call(spec, call, rep, args, sem, usage):
     every, on = rs.get("report_every", 1), rs.get("report_on", "all")
     async with sem:
         for attempt in range(6):
+            if HOLD.exists():
+                return None  # HOLD: never open a new session
             s = Session(spec, model=args.model, reasoning=args.reasoning)
             try:
                 async with s:
@@ -155,11 +160,18 @@ async def main():
     sem = asyncio.Semaphore(args.conc)
     t0 = time.time()
     results = [r for r in done if r["id"] in scope]  # resumed rows outside the pinned scope stay on disk only
+    if HOLD.exists():
+        print(f"HOLD present ({HOLD}) before start: 0 sessions opened; resume with the same command", flush=True)
+        sys.exit(3)
+    held = 0
     tasks = [asyncio.create_task(run_call(spec, c, k, args, sem, usage)) for c, k in todo]
     try:
         with out.open("a") as f:
             for coro in asyncio.as_completed(tasks):
                 r = await coro
+                if r is None:
+                    held += 1
+                    continue
                 r["config"], r["set"], r["reasoning"] = Path(args.config).stem, args.set, args.reasoning
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 f.flush()
@@ -174,7 +186,16 @@ async def main():
             log_usage(tag + " (aborted)", args, usage, usage["sessions"], time.time() - t0)
         sys.exit(2)
     secs = time.time() - t0
-    n_new = len(todo)
+    n_new = len(todo) - held
+    if held:
+        if not args.stub:
+            log_usage(tag + " (held)", args, usage, n_new, secs)
+        line = (f"{time.strftime('%Y-%m-%d %H:%M:%S')} HELD {tag}: {len(results)} rows on disk, {held} call-runs not "
+                f"started; resume = same command (same --tag)\n")
+        with (R / "logs" / "HOLD_RESUME.log").open("a") as f:
+            f.write(line)
+        print("HELD: " + line, flush=True)
+        sys.exit(3)
     if not args.stub:
         log_usage(tag, args, usage, n_new, secs)
     m = summarize(results)
