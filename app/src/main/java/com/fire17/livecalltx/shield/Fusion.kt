@@ -54,6 +54,11 @@ class Fusion(
 
     fun levelFor(score: Int): Level = Level.forScore(score)
 
+    private fun floorAllowed(kind: String) = when (kind) {
+        "remote_access" -> l0.score >= Level.DANGER.from + REMOTE_FLOOR_MARGIN
+        else -> true
+    }
+
     private fun floorOf(level: Level) = level.from
 
     /** Which layer is driving the shown score: "rules", "judge" or "both" (UI hint only). */
@@ -76,7 +81,10 @@ class Fusion(
             !live -> l0.score.coerceIn(0, 100)
             else -> (L0_WEIGHT * l0.score + (1 - L0_WEIGHT) * js).roundToInt().coerceIn(0, 100)
         }
-        val score = if (!critical && l0.kinds.any { it in CORE_REQUESTS }) max(blended, l0.score.coerceIn(0, 100)) else blended
+        // b6 (shield-lab gate_f1 b6a, remote part only): a remote-access ask floors only at L0 >= danger + REMOTE_FLOOR_MARGIN.
+        // The card-after-warning part is HELD by the lead (scammers recite the warning before asking; red-team pending).
+        val floors = l0.kinds.any { it in CORE_REQUESTS && floorAllowed(it) }
+        val score = if (!critical && floors) max(blended, l0.score.coerceIn(0, 100)) else blended
         val raw = if (critical) Level.STOP else levelFor(score)
         shown = when {
             raw.ordinal > shown.ordinal -> raw
@@ -107,6 +115,8 @@ class Fusion(
         const val STALE_TURNS = 3
         /** b5 F1: request kinds the judge can never pull below L0 (shield-lab gate_f1 REQ_CORE; NOT id_request/install). */
         val CORE_REQUESTS = setOf("code_request", "card_request", "remote_access", "payment", "money_request")
+        /** b6: remote_access floors only at L0 >= danger (50) + this (= 55; screen-share alone scores 46). */
+        const val REMOTE_FLOOR_MARGIN = 5
         const val CRITICAL_ADVICE = "עצור! אל תמסור את הקוד"
         fun genericAdvice(level: Level) = when (level) {
             Level.STOP -> "עצור! זו כנראה הונאה. אל תמסור שום פרט – נתק עכשיו ותתקשר בעצמך למספר הרשמי."
