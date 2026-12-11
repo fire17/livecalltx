@@ -217,6 +217,8 @@ class StreamPlanner(private val side: Int) {
     private var winSeq = 0
     /** Tests: absolute cut positions (24 kHz samples) of every window. */
     internal val cuts = ArrayList<Long>()
+    /** Tests: the kind of every commit sent, in order ("tick" / "window"). */
+    internal val commitKinds = ArrayList<String>()
 
     val pending: Boolean get() = pendingCommits.isNotEmpty() || windows.any { it.text == null }
 
@@ -278,7 +280,7 @@ class StreamPlanner(private val side: Int) {
     private fun append(s: ShortArray): Out = Out.Send(JSONObject().put("type", "input_audio_buffer.append").put("audio", b64(s, 0, s.size)).toString())
 
     private fun tick(out: MutableList<Out>) {
-        out += Out.Send(COMMIT)
+        out += Out.Send(COMMIT); commitKinds += "tick"
         val t = Tick(lastCommit, total)
         pendingCommits.addLast(t); ticks += t
         lastCommit = total; voicedSinceCommit = false
@@ -301,7 +303,7 @@ class StreamPlanner(private val side: Int) {
         val n = (cut - windowStart).toInt()
         var o = 0
         while (o < n) { val m = minOf(CHUNK, n - o); out += Out.Send(JSONObject().put("type", "input_audio_buffer.append").put("audio", b64(buf, o, m)).toString()); o += m }
-        out += Out.Send(COMMIT)
+        out += Out.Send(COMMIT); commitKinds += "window"
         val covered = ticks.filter { it.start < cut }
         covered.forEach { it.covered = true }
         ticks.removeAll(covered)

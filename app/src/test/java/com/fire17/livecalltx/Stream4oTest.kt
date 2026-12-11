@@ -38,22 +38,14 @@ class Stream4oTest {
                 is StreamPlanner.Out.Send -> { sent += o.json; if (JSONObject(o.json).getString("type") == "input_audio_buffer.commit") {
                     val id = "item${++n}"
                     feed(p.committed(id))
-                    val audioSincePrev = appendedSamples(); val isWindow = audioSincePrev > 24_000 * 2   // windows re-append > 2 s at once
+                    // The planner records what each commit was; a short window (< 2 s, e.g. the end-of-call flush) is still a window.
+                    val isWindow = p.commitKinds[n - 1] == "window"
                     feed(p.delta(id, if (isWindow) "" else "t$n "))
                     feed(p.completed(id, if (isWindow) "W$n" else "t$n"))
                 } }
                 is StreamPlanner.Out.Show -> shown += o.turn
                 is StreamPlanner.Out.Count -> Unit
             }
-        }
-        private var lastCountedAppend = 0
-        private fun appendedSamples(): Int {
-            var s = 0
-            for (i in lastCountedAppend until sent.size) {
-                val j = JSONObject(sent[i]); if (j.getString("type") == "input_audio_buffer.append") s += Base64.getDecoder().decode(j.getString("audio")).size / 2
-            }
-            lastCountedAppend = sent.size
-            return s
         }
     }
 
