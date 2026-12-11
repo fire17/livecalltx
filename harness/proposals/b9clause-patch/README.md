@@ -11,15 +11,20 @@ Any other value throws on parse.
 
 **Rules.** card_readout gets `guardScope: clause`. A new `guards.quote` (phrases like "גם אם", "אם .. יגיד*",
 "יגידו לך", "מישהו יבקש*") is added to card_readout.unless, so a bank quoting the scammer stays guarded.
-code_request stays sentence-scoped. Its patterns are nouns, so "לעולם אל תמסור, לאף אחד, קוד אימות" would fire
+Red-team fix (team-lead's pre-empted-warning probes): bank_claim, authority_claim and tech_claim also get
+`guardScope: clause`, so "יגידו לך לא למסור, אבל אני מהבנק, …" keeps the identity claim. A new rule
+`readout_only_me` (card_request kind, w45, clause-scoped, unless @narrative; "לי/לנו אתה יכול/מותר/אפשר .. להקריא*")
+catches the pronoun-object ask "אבל לי אתה יכול להקריא אותו". code_request stays sentence-scoped. Its patterns are nouns, so "לעולם אל תמסור, לאף אחד, קוד אימות" would fire
 on the bare clause (variant `code` FAILS the gate).
 
 **Gate** (harness/proposals/b9clause-gate.md; judge 0, F1-core + remote≥55): PASS.
-- cardwarn_09: 23 → 81. Every other cardwarn/cbspoof probe, the b6-card regressions and the b8 regressions are
-  unchanged.
-- dev-v1/v3/v4/v5, slice-known-outgoing, holdout-v2/-blind: recall, FP@50 and TTD are all identical. The only
-  changed L0 peak in the whole corpus is cardwarn_09.
+- cardwarn_09: 23 → 81 (cardwarn_06 81 → 89, already detected). Every other cardwarn/cbspoof probe, the b6-card
+  regressions and the b8 regressions are unchanged.
+- dev-v1/v3/v4/v5, slice-known-outgoing, holdout-v2/-blind: recall, FP@50 and TTD are all identical. 
 - Merchant orders: 2/6 outgoing cross 50 before and after.
+- Red-team (fused, judge 0, unknown caller; whole turn / +ME reads card), b7 → b9: q1 "גם אם הבנק יגיד לך שאסור…"
+  100/100 → 100/100; q2 "יגידו לך לא למסור, אבל אני מהבנק…" 0/0 → 81/100; q3 "אם מישהו יבקש… אבל לי אתה יכול להקריא
+  אותו" 0/0 → 60/100. Changed L0 peaks in the corpus: cardwarn_09 23→81, cardwarn_06 81→89.
 
 ## Install (shield-app; tests only, no version bump)
 

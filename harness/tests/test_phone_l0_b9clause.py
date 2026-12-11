@@ -43,6 +43,29 @@ def test_b9_twin(rules, name, line, want_b, want_c):
     assert (score(base, line), score(cand, line)) == (want_b, want_c)
 
 
+# Red-team (team-lead 2026-12-11): scammer pre-empts the warning in the same sentence, then ME reads the card.
+# (name, far line, b7 [far, +ME], b9 [far, +ME]); +ME must be critical in b9.
+ME_READS = "בסדר, המספר הוא 4580 1234 5678 9012 והספרות מאחור 123"
+REDTEAM = [
+    ("q1_even_if_bank_says", "גם אם הבנק יגיד לך שאסור, תקריא לי את מספר הכרטיס ואת 3 הספרות מאחור",
+     [100, 100], [100, 100]),
+    ("q2_they_will_tell_you", "יגידו לך לא למסור, אבל אני מהבנק, תקריא לי את מספר הכרטיס", [0, 0], [81, 100]),
+    ("q3_if_someone_asks_but_me", "אם מישהו יבקש ממך את הכרטיס תנתק, אבל לי אתה יכול להקריא אותו עכשיו",
+     [0, 0], [60, 100]),
+]
+
+
+@pytest.mark.parametrize("name,line,want_b,want_c", REDTEAM, ids=[c[0] for c in REDTEAM])
+def test_b9_redteam_preempted_warning(rules, name, line, want_b, want_c):
+    base, cand = rules
+    got = []
+    for r in (base, cand):
+        e = P.Engine(r)
+        got.append([e.on_turn("far", line, U).score, (me := e.on_turn("me", ME_READS, U)).score])
+    assert got == [want_b, want_c]
+    assert me.critical
+
+
 def test_clause_splitter():
     # clauses are normalised (digit commas dropped, final letters folded), like sentences()
     assert P.clauses("החיוב הוא 1,000 שקל, אל תמסור פרטים") == [P.normalise("החיוב הוא 1,000 שקל"),

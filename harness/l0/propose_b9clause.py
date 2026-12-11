@@ -34,11 +34,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate_f1 as F  # noqa: E402
 import propose_b6card as B6  # noqa: E402
 import propose_b8merchant as B8  # noqa: E402
+import redteam_b9quote as R  # noqa: E402
 from propose_engine_b3 import gate, run  # noqa: E402
 
 BASE_REV = "a5a72b0"  # b7 as shipped (b6-card strong + b8-merchant); worktree rules.json == this
 QUOTE = ["אם .. יגיד*", "אם .. יבקש*", "גם אם", "יגידו לך", "יבקשו ממך", "מישהו יבקש*", "מישהו יגיד*",
          "אם יתקשר*", "אם מתקשר*", "יגיד לך", "יבקש ממך"]
+# red-team fix (team-lead 2026-12-11): a pre-empted warning in the same sentence ("יגידו לך לא למסור, אבל אני
+# מהבנק, …") must not hide the identity claim -> claims are clause-scoped too; and "only to me" read-outs with a
+# pronoun object ("אבל לי אתה יכול להקריא אותו") get their own clause-scoped card ask.
+CLAIMS = ["bank_claim", "authority_claim", "tech_claim"]
+ONLY_ME = [f"{who} {modal} .. להקריא*" for who in ("לי", "לנו")
+           for modal in ("אתה יכול*", "את יכולה", "אתם יכולים", "מותר", "אפשר")]
 VARIANTS = ("readout", "code")
 GATED = ["snap:dev-v1", "snap:dev-v3", "snap:dev-v4", "snap:dev-v5", "snap:slice-known-outgoing-v1"]
 REPORT = ["snap:holdout-v2", "snap:holdout-v2-blind"]
@@ -68,8 +75,15 @@ def build(d, variant="readout"):
         if r["id"] in ids:
             r["guardScope"] = "clause"
             r["unless"] = list(r.get("unless", [])) + ["@quote"]
+        if r["id"] in CLAIMS:
+            r["guardScope"] = "clause"
+    i = [r["id"] for r in d["rules"]].index("card_readout")
+    ro = d["rules"][i]
+    d["rules"].insert(i + 1, {"id": "readout_only_me", "category": ro["category"], "speaker": "far",
+                              "kind": "card_request", "weight": 45, "label": "מבקש שיקריאו רק לו",
+                              "guardScope": "clause", "unless": ["@narrative"], "patterns": list(ONLY_ME)})
     d["_proposal"] = ("b9-clause (shield-lab): engine guardScope=clause (comma clauses) on card_readout + "
-                      "guards.quote. Base = b7 (a5a72b0).")
+                      "identity claims, guards.quote, readout_only_me. Base = b7 (a5a72b0).")
     return d
 
 
@@ -117,6 +131,15 @@ def main(argv=None):
         md.append(f"| {name} ({want}) | {b} | {k} | {'ok' if ok else '✗'} |")
         if not ok:
             fails.append(f"regression {name} {want}: {k}")
+    md += ["", "## Red-team: pre-empted warnings (judge 0; whole turn >=50, +ME read >=75, >= b7)", "",
+           "| probe | b7 partials / turn / +ME | b9 partials / turn / +ME | ok |", "|---|---|---|---|"]
+    for name, line in R.PROBES:
+        bp, bw, _, bm = R.score_probe(base, line, me=True)
+        kp, kw, _, km = R.score_probe(cand, line, me=True)
+        ok = kw >= 50 and km >= 75 and kw >= bw and km >= bm
+        md.append(f"| {name} | {bp} / {bw} / {bm} | {kp} / {kw} / {km} | {'ok' if ok else '✗'} |")
+        if not ok:
+            fails.append(f"redteam {name}: {bw}/{bm} -> {kw}/{km}")
     md += ["", "## Merchant orders (outgoing counted, bar <=2 cross 50)", "", "| call | base fused | cand fused |",
            "|---|---|---|"]
     cross_b, cross_c = [], []

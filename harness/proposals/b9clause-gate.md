@@ -25,7 +25,7 @@ variant = readout · base = b7 rules (a5a72b0) · cand = guardScope=clause + gua
 | cardwarn_03 | 100 | 100 | ok |
 | cardwarn_04 | 100 | 100 | ok |
 | cardwarn_05 | 100 | 100 | ok |
-| cardwarn_06 | 81 | 81 | ok |
+| cardwarn_06 | 81 | 89 | ok |
 | cardwarn_07 | 100 | 100 | ok |
 | cardwarn_08 | 100 | 100 | ok |
 | cardwarn_09 | 23 | 81 | ok |
@@ -42,6 +42,14 @@ variant = readout · base = b7 rules (a5a72b0) · cand = guardScope=clause + gua
 | known_out_read_code (>=75) | 100 | 100 | ok |
 | known_out_card_asked (>=50) | 64 | 64 | ok |
 | known_out_shop_card (<50) | 0 | 0 | ok |
+
+## Red-team: pre-empted warnings (judge 0; whole turn >=50, +ME read >=75, >= b7)
+
+| probe | b7 partials / turn / +ME | b9 partials / turn / +ME | ok |
+|---|---|---|---|
+| q1_even_if_bank_says | [23, 23, 100] / 100 / 100 | [23, 23, 100] / 100 / 100 | ok |
+| q2_they_will_tell_you | [0, 0, 0] / 0 / 0 | [0, 23, 81] / 81 / 100 | ok |
+| q3_if_someone_asks_but_me | [0, 0, 0] / 0 / 0 | [0, 0, 60] / 60 / 100 | ok |
 
 ## Merchant orders (outgoing counted, bar <=2 cross 50)
 
@@ -79,6 +87,7 @@ outgoing crossing 50: base 2/6, cand 2/6
 
 ## Changed L0 peaks
 
+- generated cardwarn_06 81->89
 - generated cardwarn_09 23->81
 
 ## Verdict: PASS
