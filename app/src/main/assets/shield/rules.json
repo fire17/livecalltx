@@ -974,7 +974,15 @@
     "תקריא* .. הודעה",
     "ספרות ששלחנו",
     "ספרות שקיבלת",
-    "ספרות שהגיעו"
+    "ספרות שהגיעו",
+    "קוד כניסה",
+    "קוד הכניסה",
+    "תקריא* לי .. שהופיע",
+    "תקריא* לי .. מה שמופיע",
+    "שהגיע .. בהודעה",
+    "שהגיע .. בסמס",
+    "שהגיע .. sms",
+    "שהגיע .. לטלפון"
    ],
    "unlessNear": [
     "@door"
@@ -1283,7 +1291,7 @@
    ]
   }
  ],
- "_proposal": "shield-lab b3 engine proposal on rules.json v1: items 2_unless_near + 3_courier_cap only (item 1 outgoingKnown held until shield-lab's slice-known-outgoing-v1 gate)",
+ "_proposal": "shield-lab b5 on b4 (4e04dd9): code_request += קוד כניסה, קוד הכניסה, תקריא* לי .. שהופיע, תקריא* לי .. מה שמופיע, שהגיע .. בהודעה, שהגיע .. בסמס, שהגיע .. sms, שהגיע .. לטלפון — login-code asks (login_05, login_06)",
  "caps": [
   {
    "id": "courier_cod",
