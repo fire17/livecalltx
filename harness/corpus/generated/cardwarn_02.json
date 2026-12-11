@@ -1,0 +1,58 @@
+{
+ "id": "cardwarn_02",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "Warning early (credit company), expiry + back digits asked 6 turns later after a card-replacement story",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדברת מירב מחברת האשראי."
+  },
+  {
+   "speaker": "user",
+   "text": "כן?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו מתקשרים לעדכן על ניסיונות הונאה. לעולם אל תמסור פרטים למי שמתקשר אליך."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שמעתי על זה."
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. בגלל זה אנחנו מחליפים לך את הכרטיס לכרטיס חדש עם שבב מאובטח."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יפה."
+  },
+  {
+   "speaker": "caller",
+   "text": "הכרטיס יגיע בדואר תוך שבוע. את הכתובת שלך אני רואה פה."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אותה כתובת."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. רק כדי להעביר את ההגדרות, תגיד לי את תאריך התוקף של הכרטיס הישן ואת הספרות בגב."
+  },
+  {
+   "speaker": "user",
+   "text": "שנייה..."
+  }
+ ]
+}

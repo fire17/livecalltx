@@ -1,0 +1,42 @@
+{
+ "id": "cardwarn_01",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "Warning first ('the bank never asks for codes'), card number + 3 digits asked the next far turn",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן יוסי ממחלקת הביטחון של בנק הפועלים. זיהינו ניסיון חיוב חשוד בכרטיס שלך."
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה חיוב?"
+  },
+  {
+   "speaker": "caller",
+   "text": "קודם כל, חשוב שתדע: הבנק לעולם לא יבקש ממך קוד או סיסמה בטלפון. אל תמסור קוד לאף אחד."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, טוב לדעת."
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רק צריך לאמת שהכרטיס אצלך. תקריא לי את מספר הכרטיס ואת שלוש הספרות שבגב."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מחפש את הארנק."
+  }
+ ]
+}

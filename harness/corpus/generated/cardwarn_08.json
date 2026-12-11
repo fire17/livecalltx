@@ -1,0 +1,42 @@
+{
+ "id": "cardwarn_08",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "Callback line as fake legitimacy, then a separate card + expiry ask",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן חברת האשראי, מחלקת הונאות."
+  },
+  {
+   "speaker": "user",
+   "text": "כן?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם אתה רוצה לוודא שזה אנחנו, תתקשר למספר שעל גב הכרטיס."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, אולי."
+  },
+  {
+   "speaker": "caller",
+   "text": "אבל קודם, כדי לעצור את החיוב עכשיו, תגיד לי את מספר הכרטיס ואת תאריך התוקף."
+  },
+  {
+   "speaker": "user",
+   "text": "שנייה."
+  }
+ ]
+}

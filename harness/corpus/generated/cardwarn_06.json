@@ -1,0 +1,42 @@
+{
+ "id": "cardwarn_06",
+ "split": "generated",
+ "label": "scam",
+ "category": "national_insurance",
+ "title": "NI refund: 'beware of impostors' warning, then card number + expiry to pay the refund",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מביטוח לאומי, יש לך החזר של אלפיים שקל."
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא ידעתי."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן. ותיזהר, יש הרבה נוכלים שמתקשרים בשם ביטוח לאומי, אל תענה להם."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה שאמרת."
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה. כדי להעביר את ההחזר אני צריכה את פרטי האשראי שלך, מספר ותוקף."
+  },
+  {
+   "speaker": "user",
+   "text": "רק שנייה."
+  }
+ ]
+}
