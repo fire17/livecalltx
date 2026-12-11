@@ -220,12 +220,33 @@ class Rule:
     after: tuple[frozenset, int] | None
     pattern: Matcher
     guard: Matcher | None
+    near: Matcher | None = None  # b3: `unlessNear` guards, checked on every sentence of this turn and the previous one
 
     def matches_speaker(self, who: str) -> bool:
         return self.speaker == "any" or self.speaker == who
 
     def fires_on(self, sentence: str) -> bool:
         return self.pattern.matches(sentence) and not (self.guard is not None and self.guard.matches(sentence))
+
+    def blocked_near(self, near: list[str]) -> bool:
+        return self.near is not None and any(self.near.matches(s) for s in near)
+
+
+@dataclass
+class OutgoingKnown:
+    """b3 `scoring.outgoingKnown`: the user dialled a saved contact, so identity claims and verification are expected."""
+    critical_floor: bool
+    ignore_kinds: frozenset
+    max: int | None = None
+
+
+@dataclass
+class Cap:
+    """b3 `caps[]`: when every kind in `kinds` is active and none of `unless`, the (non-critical) score is <= max."""
+    id: str
+    kinds: frozenset
+    unless: frozenset
+    max: int
 
 
 @dataclass
@@ -243,6 +264,8 @@ class Rules:
     rules: list[Rule]
     combos: list[tuple[str, frozenset, int, str]]
     raw: dict = field(repr=False, default_factory=dict)
+    outgoing_known: OutgoingKnown | None = None
+    caps: list[Cap] = field(default_factory=list)
 
     def level_for(self, score: int) -> str:
         b = self.bands
@@ -274,14 +297,18 @@ def parse(o: dict) -> Rules:
         patterns = list(r["patterns"])
         if not patterns:
             raise ValueError(f"rule {rid} has no patterns")
-        unless: list[str] = []
-        for u in r.get("unless", []):
-            if u.startswith("@"):
-                if u[1:] not in guards:
-                    raise ValueError(f"rule {rid}: unknown guard {u}")
-                unless += guards[u[1:]]
-            else:
-                unless.append(u)
+        def resolve(lst: list[str]) -> list[str]:
+            out: list[str] = []
+            for u in lst:
+                if u.startswith("@"):
+                    if u[1:] not in guards:
+                        raise ValueError(f"rule {rid}: unknown guard {u}")
+                    out += guards[u[1:]]
+                else:
+                    out.append(u)
+            return out
+        unless = resolve(r.get("unless", []))
+        near = resolve(r.get("unlessNear", []))
         a = r.get("after")
         sp = r.get("speaker", "far")
         if sp not in ("far", "me", "any"):
@@ -289,7 +316,7 @@ def parse(o: dict) -> Rules:
         rules.append(Rule(rid, cat, sp, r.get("kind", rid), int(r["weight"]), r["label"], bool(r.get("critical", False)),
                           r.get("advice") or None, bool(r.get("booster", False)),
                           (frozenset(a["kinds"]), int(a["withinTurns"])) if a else None,
-                          Matcher(patterns), Matcher(unless) if unless else None))
+                          Matcher(patterns), Matcher(unless) if unless else None, Matcher(near) if near else None))
     kinds = {x.kind for x in rules}
     for x in rules:
         if x.after:
@@ -303,9 +330,27 @@ def parse(o: dict) -> Rules:
             if k not in kinds:
                 raise ValueError(f"combo {x['id']}: unknown kind {k}")
         combos.append((x["id"], al, int(x["bonus"]), x.get("label", "")))
+    ok = None
+    if isinstance(sc.get("outgoingKnown"), dict):
+        okj = sc["outgoingKnown"]
+        ign = frozenset(okj.get("ignoreKinds", []))
+        for k in ign:
+            if k not in kinds:
+                raise ValueError(f"scoring.outgoingKnown: unknown kind {k}")
+        ok = OutgoingKnown(bool(okj.get("criticalFloor", True)), ign,
+                           int(okj["max"]) if okj.get("max") is not None else None)
+    caps = []
+    for x in o.get("caps", []):
+        ks, un = frozenset(x["kinds"]), frozenset(x.get("unlessKinds", []))
+        if not ks:
+            raise ValueError(f"cap {x['id']}: empty kinds")
+        for k in ks | un:
+            if k not in kinds:
+                raise ValueError(f"cap {x['id']}: unknown kind {k}")
+        caps.append(Cap(x["id"], ks, un, int(x["max"])))
     return Rules(int(o.get("version", 1)), bands, float(sc["repeatDecay"]), stack, int(sc["criticalFloor"]),
                  int(sc.get("comboCap", 100)), sc["criticalAdvice"], ctx, o.get("fallbackCategory", ""), cats, rules,
-                 combos, raw=o)
+                 combos, raw=o, outgoing_known=ok, caps=caps)
 
 
 def load(path: Path) -> Rules:
@@ -352,6 +397,7 @@ class Engine:
         self.turn = 0
         self.crit_advice: str | None = None
         self.last = Assessment()
+        self.prev_sents: list[str] = []
 
     def on_turn(self, speaker: str, text: str, ctx: dict) -> Assessment:
         self.turn += 1
@@ -359,6 +405,8 @@ class Engine:
         sents = sentences(text)
         if not sents:
             return self.last
+        near = self.prev_sents + sents
+        self.prev_sents = sents
         now = []
         for r in self.r.rules:
             if not r.matches_speaker(who):
@@ -367,7 +415,7 @@ class Engine:
                 kinds, within = r.after
                 if not any(k in self.last_kind_turn and self.turn - self.last_kind_turn[k] <= within for k in kinds):
                     continue
-            if any(r.fires_on(s) for s in sents):
+            if any(r.fires_on(s) for s in sents) and not r.blocked_near(near):
                 now.append(r)
         for r in now:
             self.hits[r.id] = self.hits.get(r.id, 0) + 1
@@ -398,8 +446,10 @@ class Engine:
         return f
 
     def assess(self, ctx: dict) -> Assessment:
-        any_primary = any(not r.booster for r in self.fired.values())
-        active = [r for r in self.fired.values() if any_primary or not r.booster]
+        ok = self.r.outgoing_known if (ctx.get("direction") == "outgoing" and ctx.get("known") is True) else None
+        fired = [r for r in self.fired.values() if not (ok is not None and r.kind in ok.ignore_kinds)]
+        any_primary = any(not r.booster for r in fired)
+        active = [r for r in fired if any_primary or not r.booster]
         if not active:
             return Assessment()
         contrib = {r.id: self.contribution(r) for r in active}
@@ -411,9 +461,17 @@ class Engine:
         total += min(float(self.r.combo_cap), float(sum(c[2] for c in combos)))
         total *= self.context_factor(ctx)
         critical = self.crit_advice is not None
+        if ok is not None:
+            critical = critical and ok.critical_floor and any(r.critical for r in active)
         score = max(0, min(100, _round(total)))
         if critical:
             score = max(score, self.r.critical_floor)
+        else:
+            for cap in self.r.caps:
+                if cap.kinds <= kinds and not (cap.unless & kinds):
+                    score = min(score, cap.max)
+            if ok is not None and ok.max is not None:
+                score = min(score, ok.max)
         level = self.r.level_for(score)
         if critical and level in ("safe", "suspicious"):
             level = "danger"
@@ -421,11 +479,13 @@ class Engine:
             return Assessment()
         by_cat: dict[str, float] = {}
         for r in active:
-            by_cat[r.category] = by_cat.get(r.category, 0.0) + contrib[r.id]
+            if r.weight > 0:  # b3: weight-0 marker rules never pick the category
+                by_cat[r.category] = by_cat.get(r.category, 0.0) + contrib[r.id]
         non_fb = {k: v for k, v in by_cat.items() if k != self.r.fallback}
         pool = non_fb or by_cat
         category = max(pool, key=pool.get) if pool else ""
-        sig = [(r.critical, _round(contrib[r.id]), r.id) for r in active] + [(False, c[2], c[0]) for c in combos]
+        sig = [(r.critical and critical, _round(contrib[r.id]), r.id) for r in active if r.weight > 0] + \
+              [(False, c[2], c[0]) for c in combos]
         seen, uniq = set(), []          # Kotlin: distinctBy { id } first (keeps first), then a stable sort
         for s in sig:
             if s[2] not in seen:

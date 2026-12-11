@@ -100,8 +100,10 @@ def test_p1_scam_unchanged(base, p1, name, ctx, lines):
     assert b.score == a.score, (name, a.score, b.score)
 
 
-def test_p1_fixes_at_least_one_base_fp(base):
+def test_p1_fixes_at_least_one_base_fp(base, p1):
     """The patch is meaningful: the shipped rules over-score at least one negative here."""
+    if all(run(base, c, l).score == run(p1, c, l).score for _, c, l in NEGATIVES):
+        pytest.skip("p1 already merged into app rules.json (shield-app 60c6b3f): base == p1")
     assert any(lv(run(base, c, l)) >= ORDER.index("danger") for _, c, l in NEGATIVES)
 
 
