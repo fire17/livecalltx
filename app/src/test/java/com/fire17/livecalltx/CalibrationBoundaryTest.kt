@@ -107,8 +107,8 @@ class CalibrationBoundaryTest {
 
     @Test fun versionIs015() {
         val gradle = File(project, "build.gradle.kts").readText()
-        // v0.4.0-b6 (b1 = vc100, b2 = vc101, b3 = vc102, b4 = vc103, b5 = vc104): מגן שיחות, a separate app (own applicationId) so it installs beside LiveCallTX.
-        assertTrue(gradle.contains("versionCode = 105; versionName = \"0.4.0-b6\""))
+        // v0.4.0-b7 (b1 = vc100, b2 = vc101, b3 = vc102, b4 = vc103, b5 = vc104, b6 = vc105): מגן שיחות, a separate app (own applicationId) so it installs beside LiveCallTX.
+        assertTrue(gradle.contains("versionCode = 106; versionName = \"0.4.0-b7\""))
         assertTrue(gradle.contains("applicationId = \"com.fire17.livecalltx.shield\""))
     }
 }
