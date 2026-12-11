@@ -59,15 +59,31 @@
     { id: 'safe', min: 0, he: 'בטוח' }, { id: 'warn', min: 25, he: 'חשוד' },
     { id: 'danger', min: 50, he: 'סכנה' }, { id: 'stop', min: 75, he: 'עצור' },
   ];
-  const LEVEL_SCORE = { safe: 8, suspicious: 37, danger: 80 };
-  let band = 0, shown = 0, target = 0, raf = 0, sigKey = null, askKey = null, nowText = null;
-  // Hysteresis: climb the moment a threshold is crossed, but only drop a band once 4 points under it (no flicker).
-  const bandFor = (score, critical) => {
-    if (critical) return 3;
-    let b = band;
-    while (b < 3 && score >= BANDS[b + 1].min) b++;
-    while (b > 0 && score < BANDS[b].min - 4) b--;
-    return b;
+  const LEVEL_SCORE = { safe: 8, suspicious: 37, danger: 62, stop: 85 };
+  const STOP = BANDS[3].min;
+  // ONE band function for number, word, colour and banner: the band is always a pure function of the number the
+  // user sees, so "59" can never sit next to "עצור". Anti-flicker lives in the TARGET instead (displayTarget below).
+  const bandOf = (v) => { let b = 0; while (b < 3 && Math.round(v) >= BANDS[b + 1].min) b++; return b; };
+  let band = 0, shown = 0, target = 0, raf = 0, stopped = false, sigKey = null, askKey = null, nowText = null;
+  // Rules: (1) עצור is sticky for the rest of the call: once reached (score ≥ 75, critical, or the judge says stop)
+  // the number never drops below 75. (2) Hysteresis: a drop of < 4 points under the current band's floor is held at
+  // the floor, so a score wobbling 49↔51 doesn't flip the label.
+  const displayTarget = (score, sh) => {
+    if (sh.critical || sh.level === 'stop' || score >= STOP) stopped = true;
+    if (stopped) return Math.max(score, STOP);
+    const b = bandOf(target);
+    if (b > 0 && score < BANDS[b].min && score >= BANDS[b].min - 4) return BANDS[b].min;
+    return score;
+  };
+  const applyBand = (b) => {
+    if (b === band && el.app.dataset.band === BANDS[b].id) return;
+    band = b; el.app.dataset.band = BANDS[b].id;
+    if (!el.levelWord.dataset.hold) {
+      setText(el.levelWord, BANDS[b].he);
+      el.levelWord.classList.remove('pop'); void el.levelWord.offsetWidth; el.levelWord.classList.add('pop');
+    }
+    el.alarm.classList.toggle('on', b === 3);
+    el.advice.hidden = b === 0 || !el.advice.textContent;
   };
   const drawGauge = (v) => {
     el.arc.setAttribute('stroke-dasharray', Math.max(0.5, v * 0.75).toFixed(2) + ' 100');
@@ -75,6 +91,7 @@
     el.knob.setAttribute('cx', (60 + 52 * Math.cos(a)).toFixed(2));
     el.knob.setAttribute('cy', (60 + 52 * Math.sin(a)).toFixed(2));
     setText(el.score, Math.round(v));
+    applyBand(bandOf(v));
   };
   const animate = () => {
     const d = target - shown;
@@ -82,31 +99,34 @@
     drawGauge(shown);
     raf = shown === target ? 0 : requestAnimationFrame(animate);
   };
-  const setScore = (s) => { target = s; if (!raf) raf = requestAnimationFrame(animate); };
+  let fresh = true;   // first verdict of a call (or a screen reopened mid-call) snaps instead of sweeping up from 0
+  const setScore = (s) => {
+    target = s;
+    if (fresh) { fresh = false; shown = s; drawGauge(s); return; }
+    if (!raf) raf = requestAnimationFrame(animate);
+  };
 
   const renderShield = (sh) => {
     let score = Number(sh.score);
     if (!isFinite(score)) score = LEVEL_SCORE[sh.level] || 0;
-    score = Math.max(0, Math.min(100, Math.round(score)));
+    score = displayTarget(Math.max(0, Math.min(100, Math.round(score))), sh);
+    // text that depends on the band is set before the gauge moves; the band itself follows the animated number
+    const goal = bandOf(score);
+    if (sh.ready === false) { el.levelWord.dataset.hold = '1'; setText(el.levelWord, 'מתכונן'); }
+    else if (el.levelWord.dataset.hold) { delete el.levelWord.dataset.hold; setText(el.levelWord, BANDS[band].he); }
+    setText(el.category, sh.categoryHe || (goal === 0 ? 'לא זוהה סיכון' : 'סימנים חשודים בשיחה'));
+    setText(el.advice, sh.advice || '');
+    el.advice.hidden = band === 0 || !sh.advice;
     setScore(score);
-    const b = bandFor(score, !!sh.critical);
-    if (b !== band || el.app.dataset.band !== BANDS[b].id) {
-      band = b; el.app.dataset.band = BANDS[b].id;
-      el.levelWord.classList.remove('pop'); void el.levelWord.offsetWidth; el.levelWord.classList.add('pop');
-    }
-    setText(el.levelWord, sh.ready === false ? 'מתכונן' : BANDS[b].he);
-    setText(el.category, sh.categoryHe || (b === 0 ? 'לא זוהה סיכון' : 'סימנים חשודים בשיחה'));
-    const advice = b > 0 ? (sh.advice || '') : '';
-    show(el.advice, !!advice); setText(el.advice, advice);
 
     const signals = arr(sh.signals).slice(0, 3), key = signals.join('|');
     if (key !== sigKey) {
       sigKey = key;
       el.chips.replaceChildren(...signals.map((s) => { const n = document.createElement('span'); n.textContent = s; return n; }));
     }
-    show(el.alarm, true); el.alarm.classList.toggle('on', b === 3);
+    show(el.alarm, true);
 
-    const now = sh.now || (b === 0 ? 'מקשיב לשיחה…' : '');
+    const now = sh.now || (goal === 0 ? 'מקשיב לשיחה…' : '');
     if (now !== nowText) {
       nowText = now; setText(el.now, now);
       el.now.classList.remove('swap'); void el.now.offsetWidth; el.now.classList.add('swap');
@@ -137,9 +157,18 @@
 
   // ---------- the call feed: one bubble per speaker turn, newest last ----------
   const bubbles = new Map();
-  const nearBottom = () => el.log.scrollHeight - el.log.scrollTop - el.log.clientHeight < 48;
-  const follow = (smooth) => { el.log.scrollTo({ top: el.log.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); jump.hidden = true; };
-  el.log.addEventListener('scroll', () => { if (nearBottom()) jump.hidden = true; }, { passive: true });
+  // "stuck" = the user is following the newest line. Only the USER scrolling away un-sticks it; layout changes above
+  // the feed (cards growing, the banner sliding in) shrink the log, and must not, so we re-follow on resize.
+  let stuck = true;
+  const atBottom = () => el.log.scrollHeight - el.log.scrollTop - el.log.clientHeight < 48;
+  const nearBottom = () => stuck || atBottom();
+  const follow = (smooth) => { stuck = true; el.log.scrollTo({ top: el.log.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); jump.hidden = true; };
+  ['touchstart', 'wheel', 'pointerdown'].forEach((ev) => el.log.addEventListener(ev, () => { el.log.dataset.user = '1'; }, { passive: true }));
+  el.log.addEventListener('scroll', () => {
+    if (atBottom()) { stuck = true; jump.hidden = true; } else if (el.log.dataset.user) stuck = false;
+  }, { passive: true });
+  ['touchend', 'pointerup'].forEach((ev) => el.log.addEventListener(ev, () => { setTimeout(() => { delete el.log.dataset.user; }, 400); }, { passive: true }));
+  if (window.ResizeObserver) new ResizeObserver(() => { if (stuck) follow(); }).observe(el.log);
   jump.addEventListener('click', () => follow(true));
 
   const renderChat = (state) => {
@@ -197,7 +226,10 @@
 
     const callOn = active && !problem;
     show(el.call, callOn);
-    if (!callOn) { el.app.dataset.band = 'safe'; band = 0; return; }
+    if (!callOn) {                                   // call over: reset the meter (and sticky עצור) for the next call
+      el.app.dataset.band = 'safe'; band = 0; stopped = false; target = shown = 0; fresh = true; el.alarm.classList.remove('on');
+      return;
+    }
     renderCaller(state.caller || {}, state);
     renderShield(state.shield || {});
     renderWarn(state);

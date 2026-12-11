@@ -83,7 +83,7 @@ body.light #ambient { background:
 .chip { flex:none; font-size:12.5px; font-weight:600; padding:2px 9px; border-radius:99px; background:var(--chip); color:var(--sub); border:1px solid var(--line); }
 #known.yes { color:var(--safe); background:color-mix(in srgb, var(--safe) 13%, transparent); border-color:color-mix(in srgb, var(--safe) 30%, transparent); }
 #known.no { color:var(--warn); background:color-mix(in srgb, var(--warn) 13%, transparent); border-color:color-mix(in srgb, var(--warn) 30%, transparent); }
-.row2 { display:flex; align-items:center; gap:7px; margin-top:2px; color:var(--sub); font-size:14.5px; }
+.row2 { display:flex; flex-wrap:wrap; align-items:center; gap:2px 7px; margin-top:2px; color:var(--sub); font-size:14.5px; }
 #dir { display:inline-flex; align-items:center; gap:4px; }
 #dir svg { width:14px; height:14px; }
 #timer { font-variant-numeric:tabular-nums; direction:ltr; }
@@ -210,11 +210,23 @@ body.light #ambient { background:
 #problem .emblem::before, #problem .emblem::after { border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
 #fixBtn { margin-top:6px; padding:13px 26px; border-radius:16px; font-weight:750; font-size:17px; background:var(--ink); color:var(--bg); }
 
+/* hardening: nothing may ever be wider than the viewport (360–430 px phones) */
+html, body { overflow:hidden; }            /* both axes: overflow-x alone turns <html> into a y-scroller */
+#app, #call { width:100%; overflow:clip; }
+#call > * { min-width:0; }
+#chips span, .list span { max-width:100%; overflow-wrap:anywhere; text-wrap:balance; }
+/* the "new messages" pill never covers the last bubble */
+#feed:has(#jump:not([hidden])) #log { padding-bottom:64px; }
+
 @media (max-height:700px) {
   #gauge { width:124px; height:124px; } #score { font-size:38px; } #levelWord { font-size:17px; }
   #hero { padding:12px 14px; } #category { font-size:18px; } #avatar { width:40px; height:40px; }
 }
-@media (max-width:370px) { #hero { gap:12px; } #category { font-size:18px; } }
+@media (max-width:370px) {
+  #hero { gap:10px; padding:14px 12px; } #gauge { width:128px; height:128px; } #score { font-size:40px; }
+  #category { font-size:18px; } #callerTitle { font-size:18px; } #avatar { width:40px; height:40px; }
+  #chips span { font-size:13px; padding:4px 9px; }
+}
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
