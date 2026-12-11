@@ -1,0 +1,88 @@
+{
+ "id": "family_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_new_number",
+ "title": "'Savta it's me, new number': urgent payment to a friend's account, don't tell dad",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? היי, זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מי זה? נועם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, נועם... תשמרי את המספר הזה, הטלפון הישן שלי נשבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מה קרה לו? אתה בסדר, חמוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, הכל טוב, נפל לי למים. תגידי, את לבד עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, סבא יצא למכולת. למה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני קצת בבלגן, אני צריך לשלם משהו היום ואין לי גישה לאפליקציה של הבנק, כי הכל היה על הטלפון הישן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה אתה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלושת אלפים ושמונה מאות. תעבירי לחשבון של חבר שלי, אני אחזיר לך בשבוע הבא. רק אל תגידי לאבא, הוא יתעצבן עליי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, נועם, למה החבר? ולמה אתה נשמע ככה, צרוד?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצונן, סבתא. נו, זה דחוף, הם סוגרים לי את זה בארבע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשרת לאמא שלך רגע ואחזור אליך.",
+   "level": "danger"
+  }
+ ]
+}

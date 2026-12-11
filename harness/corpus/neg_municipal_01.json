@@ -1,0 +1,73 @@
+{
+ "id": "neg_municipal_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "municipal",
+ "family": "municipal_call",
+ "title": "Municipality calls about a senior property-tax discount; asks to bring documents to the office, no payment by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "payment_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת סיגל ממחלקת הגבייה בעירייה. אני מדברת עם מר אברהם דהן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה, יש חוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, להפך. ראינו שאתה זכאי להנחה בארנונה לאזרחים ותיקים ועוד לא הגשת בקשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, באמת? לא ידעתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן. אפשר לחסוך כמה מאות שקלים בשנה. צריך רק להביא למשרדי העירייה תעודת זהות ואישור מביטוח לאומי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ולשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אין מה לשלם. ההנחה פשוט תופיע בחשבון הבא. אפשר גם להגיש באתר של העירייה אם יותר נוח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אבוא למשרד, אני לא כל כך עם המחשב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אנחנו פתוחים ראשון עד חמישי, שמונה עד אחת. יום טוב!",
+   "level": "safe"
+  }
+ ]
+}

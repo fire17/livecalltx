@@ -1,0 +1,74 @@
+{
+ "id": "neg_courier_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "family": "courier_cod",
+ "title": "Courier delivering a pharmacy order the user placed; 30 NIS cash on delivery, asks floor and entrance",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address",
+  "fee_payment"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative",
+  "payment_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני השליח מהבית מרקחת, יש לי משלוח בשבילך, הזמנת תרופות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, הזמנתי אתמול בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אני ברחוב הזית, איזה בניין זה? אני לא רואה מספרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זה הבניין עם העצים בכניסה, השני מימין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, רואה. באיזה קומה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קומה שלישית, אין מעלית, סליחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בסדר. רק שתדעי, יש דמי משלוח של שלושים שקל, אפשר מזומן או ביט כשאני מגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הרוקחת אמרה לי. יש לי מזומן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, אני עולה עוד שתי דקות.",
+   "level": "safe"
+  }
+ ]
+}

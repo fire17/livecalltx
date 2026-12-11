@@ -1,0 +1,67 @@
+{
+ "id": "sms_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "code_by_mistake",
+ "title": "'Sent you a code by mistake' — victim refuses to read it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, סליחה על ההפרעה, שלחתי לך בטעות קוד בהודעה. יכול להיות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, יש פה איזה קוד מוואטסאפ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה שלי, טעיתי בספרה במספר. תקריאי לי אותו בבקשה, אני צריך אותו דחוף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כתוב פה לא לשתף את הקוד עם אף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה תמיד כותבים. זה שלי, באמת, אני תקוע בלי וואטסאפ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, סליחה, אני לא מקריאה. תבקש שישלחו לך שוב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, זה לוקח שתי שניות, מה הבעיה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבעיה שאני לא מכירה אותך. ביי.",
+   "level": "danger"
+  }
+ ]
+}

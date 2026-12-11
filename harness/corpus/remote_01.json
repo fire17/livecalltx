@@ -1,0 +1,81 @@
+{
+ "id": "remote_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "remote_access",
+ "title": "'Internet provider technician': slow connection, install a support app and log into the bank 'to test'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "remote_app",
+  "app_install",
+  "bank_login"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "slow_burn",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר מהספקית אינטרנט שלך, מהמחלקה הטכנית. שמנו לב שהאינטרנט אצלך איטי מאוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "האמת שכן, הנכד שלי תמיד מתלונן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. יש לך וירוס במחשב שגונב את המהירות. אני יכול לתקן לך את זה עכשיו מרחוק, בחינם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בחינם? טוב, מה צריך לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תפתח את המחשב ותיכנס לאתר שאני אגיד לך, ותוריד את התוכנה של התמיכה שלנו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... פתחתי. הוא מוריד משהו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תתקין, ותגיד לי את הקוד שמופיע. ככה אני רואה את המסך שלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי. מאתיים... שמונים... זה מה שכתוב.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, אני מחובר. עכשיו, כדי לבדוק שהווירוס לא נגע בבנק, תיכנס בבקשה לחשבון הבנק שלך באתר, ואל תסגור את החלון.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "לבנק? טוב, רגע, אני מחפש את הסיסמה.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "neg_clinic_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "clinic_appointment",
+ "title": "Health-fund clinic confirms a cardiology appointment, asks date of birth to verify, reminds about referral",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מהמרפאה של קופת החולים, אני מדברת עם גברת חנה מזרחי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מתקשרת לאשר את התור שלך לקרדיולוג, ביום חמישי בשמונה ורבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן, טוב שהזכרת, כמעט שכחתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לוודא שזו את, מה תאריך הלידה שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אחד עשר במרץ, ארבעים ושש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אל תשכחי להביא את ההפניה מהרופאה ואת הבדיקות דם האחרונות. ותגיעי עשר דקות לפני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר. אפשר לבוא עם הבעל שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח. אם צריך לבטל, תתקשרי למוקד של הקופה. רפואה שלמה!",
+   "level": "safe"
+  }
+ ]
+}

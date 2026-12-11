@@ -1,0 +1,78 @@
+{
+ "id": "bank_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "safe_account",
+ "title": "'Bank of Israel supervisor': your bank is compromised, transfer everything to a supervised account",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר עמית לוי מהפיקוח על הבנקים. אני מדבר עם מר משה אזולאי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... הפיקוח? מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אנחנו חוקרים פרשה של פקידים בבנק שלך שמושכים כסף מחשבונות של פנסיונרים. החשבון שלך ברשימה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה אתה אומר... אצלי? אני לא ראיתי כלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד לא, אבל זה יקרה השבוע. אנחנו מבקשים ממך להעביר את הכסף לחשבון בפיקוח שלנו עד סוף החקירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ואיך אני יודע שזה באמת אתם?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אשלח לך מכתב רשמי בוואטסאפ, עם חותמת. ואסור לך לספר לבנק, כי הם חלק מהחקירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אסור לספר לבנק... זה נשמע לי מוזר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבין, אדוני, אבל כל יום שעובר אתה מסתכן. אתה רוצה לאבד את החסכונות?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אחשוב על זה ואחזור אליך.",
+   "level": "danger"
+  }
+ ]
+}

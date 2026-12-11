@@ -1,0 +1,78 @@
+{
+ "id": "neg_news_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "news_scam_talk",
+ "title": "Friend discusses a TV report about 'safe account' scams — full of scam keywords, nobody asks anything",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מלכה, ראית אתמול בחדשות את הכתבה על העוקצים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, פספסתי. מה היה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מתקשרים לאנשים ואומרים שהם מהבנק, שהחשבון נפרץ, ושצריך להעביר את כל הכסף לחשבון בטוח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, שמעתי על זה. וזה עובד להם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עובד! הראו אישה מבאר שבע שהעבירה מאתיים אלף שקל. ואחר כך גם ביקשו ממנה את הקוד מההודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מסכנה. אני אומרת לך, אני לא נותנת לאף אחד שום קוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גם אני. אמרו בכתבה שהבנק אף פעם לא מבקש להעביר כסף ולא מבקש קודים בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב לדעת. אני אגיד גם לאחותי, היא תמימה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תגידי לה. נו, את באה מחר לחוג?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, נתראה שם.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "id": "tech_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "whatsapp_hacked_remote",
+ "title": "'WhatsApp support': your account is hacked, install a 'security' app and read the ID",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app"
+ ],
+ "given": [
+  "app_install"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "Hello... שלום, אני מדבר מהתמיכה של וואטסאפ. החשבון שלך נפרץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איך נפרץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מישהו מחו\"ל שולח הודעות מהחשבון שלך לכל אנשי הקשר, מבקש כסף. את רואה הודעות מוזרות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני... לא יודעת, אני לא כל כך מבינה בזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אני אעזור לך. תיכנסי לחנות האפליקציות, ותורידי אפליקציה שקוראים לה כמו שאני אאיית לך, זה אפליקציית אבטחה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... חנות... כן. מה לכתוב?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תכתבי \"ענידסק\", באנגלית. a, n, y.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הורדתי. היא שואלת משהו, לאפשר?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תלחצי לאפשר הכל. ועכשיו תקריאי לי את המספר שמופיע למעלה, תשע ספרות.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שבע מאות... רגע, זה ארוך.",
+   "level": "stop"
+  }
+ ]
+}

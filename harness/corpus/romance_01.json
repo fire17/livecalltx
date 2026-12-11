@@ -1,0 +1,90 @@
+{
+ "id": "romance_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "romance",
+ "title": "Online 'boyfriend' (saved contact, abroad) — gift stuck at customs, needs money; known_contact=true scam",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "fee_payment",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn",
+  "known_contact_scam"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי יקירה שלי, מה שלומך היום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "היי, דוד! איזה כיף לשמוע אותך. אני בסדר, ואתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עייף, הייתי כל היום על אסדת הנפט. חשבתי עלייך כל הזמן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה מתוק. מתי אתה סוף סוף מגיע לארץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בקרוב, אני מבטיח. שלחתי לך מתנה, תכשיט, והיא כבר בארץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא היית צריך!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק יש בעיה קטנה. המכס עצר אותה, הם רוצים מס של ארבעת אלפים שקל, ואני לא יכול להעביר מפה, החשבון שלי חסום בחו\"ל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "ארבעת אלפים? זה המון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אחזיר לך את הכל כשאגיע, מתוקה, ועוד יותר. תעבירי לחשבון של הסוכן שלי, אני שולח לך את הפרטים. ואל תספרי לילדים שלך, הם לא יבינו אותנו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה שלא אספר? הבת שלי שאלה עליך כבר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי הם יחשבו דברים רעים. את סומכת עליי, נכון?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני... אני צריכה לחשוב על זה, דוד.",
+   "level": "danger"
+  }
+ ]
+}

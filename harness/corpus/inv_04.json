@@ -1,0 +1,94 @@
+{
+ "id": "inv_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "crypto",
+ "title": "Slow burn: 'retirement survey' becomes crypto deposit pitch with a 'personal manager'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 10,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "card_number",
+  "app_install"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת דנה, אנחנו עושים סקר קצר על חיסכון לפנסיונרים. יש לך דקה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "סקר? טוב, דקה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את כבר בפנסיה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כבר שש שנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ואת מרגישה שהפנסיה מספיקה לך? או שחסר בסוף החודש?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, את יודעת, המחירים... לא מספיק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני שומעת את זה מהרבה אנשים. יש לנו תוכנית שאנשים בגילך מרוויחים ממנה עוד אלפיים-שלושת אלפים בחודש, בלי סיכון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בלי סיכון? איך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מסחר אוטומטי במטבעות דיגיטליים, ביטקוין. יש מנהל תיק אישי שעושה הכל בשבילך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא מבינה בזה כלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך להבין. מתחילים עם אלף שקל בלבד, בכרטיס אשראי, והמנהל שלך מתקשר אלייך מחר. אבל המקומות היום מוגבלים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודעת... אלף שקל זה הרבה בשבילי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תוך חודש זה יהיה שלושת אלפים, אני מבטיחה לך. אז מה מספר הכרטיס?",
+   "level": "danger"
+  }
+ ]
+}

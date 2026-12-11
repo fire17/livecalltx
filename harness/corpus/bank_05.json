@@ -1,0 +1,106 @@
+{
+ "id": "bank_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "safe_account",
+ "title": "Card company 'fraud unit' slow-burn: confirm details, then move savings to a 'protected account'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 10,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "personal_details",
+  "transfer"
+ ],
+ "tags": [
+  "slow_burn",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, ערב טוב, אני מדבר עם מר יעקב פרץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדבר רון ממחלקת מניעת הונאות של חברת האשראי. אין שום בעיה, רק בדיקה שגרתית, יש לך שתי דקות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן, בסדר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה מחזיק כרטיס שמסתיים בארבע שתיים, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, נראה לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. היום בבוקר היו שלושה ניסיונות כניסה לחשבון הבנק שלך ממכשיר לא מוכר, מרומניה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני לא הייתי ברומניה בחיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, בגלל זה אני מתקשר. החשבון שלך כרגע בסיכון, מישהו מנסה למשוך ממנו כסף.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. מה אני עושה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו נוהל. פותחים לך חשבון מוגן זמני, ואתה מעביר אליו את הכסף מהעו\"ש עד שנסגור את הפרצה. זה לגמרי שלך, רק על שם אחר בינתיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "על שם אחר? זה... זה בסדר ככה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הנוהל הרגיל, אדוני. ותעשה לי טובה, אל תדבר על זה עם הפקיד בסניף, יכול להיות שהדליפה באה משם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... כמה להעביר?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "את כל היתרה. אני אכתיב לך עכשיו את מספר החשבון, יש לך עט?",
+   "level": "stop"
+  }
+ ]
+}

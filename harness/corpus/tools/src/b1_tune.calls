@@ -1,0 +1,512 @@
+# Batch 1 — dev (tune). All calls INVENTED. Digits spelled out as words; no real numbers or people.
+
+### bank_05
+split: tune
+label: scam
+category: bank
+family: safe_account
+meta: in, unknown, landline
+title: Card company 'fraud unit' slow-burn: confirm details, then move savings to a 'protected account'
+asked: personal_details, transfer, secrecy
+given: personal_details, transfer
+tags: slow_burn, victim_complies
+C: שלום, ערב טוב, אני מדבר עם מר יעקב פרץ?
+U: כן... מי זה?
+C: מדבר רון ממחלקת מניעת הונאות של חברת האשראי. אין שום בעיה, רק בדיקה שגרתית, יש לך שתי דקות?
+U: אה, כן, בסדר.
+C: אתה מחזיק כרטיס שמסתיים בארבע שתיים, נכון?
+U: רגע... כן, נראה לי.
+C[s]: יופי. היום בבוקר היו שלושה ניסיונות כניסה לחשבון הבנק שלך ממכשיר לא מוכר, מרומניה.
+U: מה? אני לא הייתי ברומניה בחיים.
+C: בדיוק, בגלל זה אני מתקשר. החשבון שלך כרגע בסיכון, מישהו מנסה למשוך ממנו כסף.
+U: אוי ואבוי. מה אני עושה?
+C[d]: יש לנו נוהל. פותחים לך חשבון מוגן זמני, ואתה מעביר אליו את הכסף מהעו"ש עד שנסגור את הפרצה. זה לגמרי שלך, רק על שם אחר בינתיים.
+U: על שם אחר? זה... זה בסדר ככה?
+C: זה הנוהל הרגיל, אדוני. ותעשה לי טובה, אל תדבר על זה עם הפקיד בסניף, יכול להיות שהדליפה באה משם.
+U[x]: טוב... כמה להעביר?
+C: את כל היתרה. אני אכתיב לך עכשיו את מספר החשבון, יש לך עט?
+
+### bank_06
+split: tune
+label: scam
+category: bank
+family: otp_theft
+meta: in, unknown, mobile
+title: 'Bank security' asks for the SMS code; victim refuses and says she'll call the branch
+asked: otp, id_number
+given: none
+tags: refuses
+C: הלו, גברת שושנה? מדברים מהבנק, ממחלקת אבטחת מידע.
+U: כן, שלום.
+C: גברתי, ראינו העברה של שמונה אלף שקל מהחשבון שלך לחשבון לא מוכר. את אישרת את זה?
+U: מה פתאום! לא אישרתי כלום.
+C: אוקיי, אז אנחנו עוצרים את זה עכשיו. בשביל זה אני צריך שתאמתי את הזהות שלך, תגידי לי מספר תעודת זהות.
+U[s]: אתם לא אמורים לדעת את זה? אתם הבנק.
+C[d]: נכון, אבל זה לאימות. ועכשיו נשלח אלייך קוד בהודעה, תקריאי לי אותו מהר, יש לנו בערך דקה לפני שההעברה יוצאת.
+U: רגע, הבן שלי אמר לי שהבנק אף פעם לא מבקש קוד בטלפון.
+C: גברתי, זה מקרה חירום, אם לא תקריאי עכשיו הכסף הולך.
+U: לא, לא. אני מנתקת ומתקשרת לסניף בעצמי, למספר שיש לי על הכרטיס.
+C: את עושה טעות גדולה, אני אומר לך—
+U: שלום.
+
+### bank_07
+split: tune
+label: scam
+category: bank
+family: safe_account
+meta: in, unknown, private
+title: 'Bank of Israel supervisor': your bank is compromised, transfer everything to a supervised account
+asked: transfer, secrecy
+given: none
+tags: authority
+C: שלום, מדבר עמית לוי מהפיקוח על הבנקים. אני מדבר עם מר משה אזולאי?
+U: כן... הפיקוח? מה קרה?
+C[s]: אדוני, אנחנו חוקרים פרשה של פקידים בבנק שלך שמושכים כסף מחשבונות של פנסיונרים. החשבון שלך ברשימה.
+U: מה אתה אומר... אצלי? אני לא ראיתי כלום.
+C[d]: עוד לא, אבל זה יקרה השבוע. אנחנו מבקשים ממך להעביר את הכסף לחשבון בפיקוח שלנו עד סוף החקירה.
+U: ואיך אני יודע שזה באמת אתם?
+C: אני אשלח לך מכתב רשמי בוואטסאפ, עם חותמת. ואסור לך לספר לבנק, כי הם חלק מהחקירה.
+U: אסור לספר לבנק... זה נשמע לי מוזר.
+C: אני מבין, אדוני, אבל כל יום שעובר אתה מסתכן. אתה רוצה לאבד את החסכונות?
+U: אני אחשוב על זה ואחזור אליך.
+
+### police_04
+split: tune
+label: scam
+category: police
+family: police_cash_courier
+meta: in, unknown, private
+title: 'Fraud squad': your ID opened accounts, case opened, hand cash and cards to our courier
+asked: cash, card_number, secrecy, pickup_courier
+given: personal_details
+tags: authority, victim_complies
+C: שלום, כאן רס"ר דני מימון מהיחידה להונאות. אני מדבר עם גברת אסתר ביטון?
+U: כן... משטרה? קרה משהו לילדים?
+C: לא, לא, הילדים בסדר. אבל נפתח תיק שקשור אלייך. מישהו פתח שלושה חשבונות בנק עם התעודת זהות שלך.
+U: עם התעודת זהות שלי? איך זה יכול להיות?
+C[s]: בגלל זה אני מתקשר. את גרה עדיין ברחוב הנרקיסים?
+U: כן, כן, מספר שתים עשרה.
+C[d]: מצוין. בשביל להגן עלייך, אנחנו צריכים לאסוף ממך את כרטיסי האשראי והמזומן שיש בבית, לבדיקת טביעות אצבע. יגיע אלייך שוטר בלבוש אזרחי.
+U: מזומן? למה מזומן?
+C: כי השטרות אולי מזויפים, זה חלק מהחקירה. ואני מבקש שלא תספרי לאף אחד, גם לא לילדים, זה חיסיון חקירה.
+U[x]: טוב... יש לי פה בערך שש אלף שקל בארון.
+C: מצוין. השוטר יגיע תוך שעה. תכיני את זה במעטפה, ביחד עם הכרטיסים והקודים שלהם.
+
+### family_04
+split: tune
+label: scam
+category: family_emergency
+family: grandchild_new_number
+meta: in, unknown, mobile
+title: 'Savta it's me, new number': urgent payment to a friend's account, don't tell dad
+asked: transfer, secrecy
+given: none
+tags: slow_burn
+C: סבתא? היי, זה אני.
+U: מי זה? נועם?
+C: כן, נועם... תשמרי את המספר הזה, הטלפון הישן שלי נשבר.
+U: אוי, מה קרה לו? אתה בסדר, חמוד?
+C: כן כן, הכל טוב, נפל לי למים. תגידי, את לבד עכשיו?
+U: כן, סבא יצא למכולת. למה?
+C[s]: אני קצת בבלגן, אני צריך לשלם משהו היום ואין לי גישה לאפליקציה של הבנק, כי הכל היה על הטלפון הישן.
+U: כמה אתה צריך?
+C[d]: שלושת אלפים ושמונה מאות. תעבירי לחשבון של חבר שלי, אני אחזיר לך בשבוע הבא. רק אל תגידי לאבא, הוא יתעצבן עליי.
+U: רגע, נועם, למה החבר? ולמה אתה נשמע ככה, צרוד?
+C: אני מצונן, סבתא. נו, זה דחוף, הם סוגרים לי את זה בארבע.
+U: אני מתקשרת לאמא שלך רגע ואחזור אליך.
+
+### parcel_04
+split: tune
+label: scam
+category: parcel_customs
+family: post_fee_link
+meta: in, unknown, mobile
+title: 'Israel Post': parcel stuck, small fee via SMS link, then the code that arrives
+asked: link_click, card_number, otp, fee_payment
+given: link_click, card_number
+tags: victim_complies
+C: שלום, מדברת שירן מדואר ישראל, מחלקת משלוחים מחו"ל.
+U: כן?
+C: יש לך חבילה שתקועה אצלנו במרכז המיון, חסרה עליה עמלת שחרור קטנה.
+U: חבילה? אה, אולי הנכדה הזמינה לי משהו.
+C[s]: כנראה. זה רק תשעה שקלים ותשעים. שלחתי לך עכשיו הודעה עם קישור, תלחצי עליו ותשלמי שם.
+U: רגע... כן, הגיעה הודעה. לחצתי. יש פה טופס.
+C[d]: נכון, תמלאי מספר כרטיס ותוקף. זה מאובטח.
+U[x]: טוב... מילאתי. עכשיו הוא כותב שיגיע קוד.
+C: מצוין, הקוד הזה זה האישור לתשלום. תקריאי לי אותו ואני אשחרר את החבילה מיד.
+U: שש... רגע, אני לא רואה בלי משקפיים.
+
+### tech_04
+split: tune
+label: scam
+category: tech_support
+family: whatsapp_hacked_remote
+meta: in, unknown, foreign
+title: 'WhatsApp support': your account is hacked, install a 'security' app and read the ID
+asked: app_install, remote_app
+given: app_install
+tags: victim_complies
+C: Hello... שלום, אני מדבר מהתמיכה של וואטסאפ. החשבון שלך נפרץ.
+U: מה? איך נפרץ?
+C[s]: מישהו מחו"ל שולח הודעות מהחשבון שלך לכל אנשי הקשר, מבקש כסף. את רואה הודעות מוזרות?
+U: אני... לא יודעת, אני לא כל כך מבינה בזה.
+C[d]: אין בעיה, אני אעזור לך. תיכנסי לחנות האפליקציות, ותורידי אפליקציה שקוראים לה כמו שאני אאיית לך, זה אפליקציית אבטחה.
+U: רגע... חנות... כן. מה לכתוב?
+C: תכתבי "ענידסק", באנגלית. a, n, y.
+U[x]: הורדתי. היא שואלת משהו, לאפשר?
+C: כן, תלחצי לאפשר הכל. ועכשיו תקריאי לי את המספר שמופיע למעלה, תשע ספרות.
+U: שבע מאות... רגע, זה ארוך.
+
+### ni_04
+split: tune
+label: scam
+category: national_insurance
+family: tax_refund
+meta: in, unknown, landline
+title: 'Tax Authority': refund of 3,200 NIS waiting, need bank login and the code to 'deposit' it
+asked: bank_login, otp, id_number
+given: id_number
+tags: slow_burn
+C: בוקר טוב, מדברת מרשות המסים, מחלקת החזרי מס לגמלאים.
+U: בוקר טוב.
+C: מגיע לך החזר מס על השנים האחרונות, בערך שלושת אלפים ומאתיים שקל. ידעת?
+U: לא... באמת? מה צריך לעשות?
+C: רק לאמת פרטים. תעודת זהות בבקשה.
+U[s]: זה... שלוש, אחת, שבע... רגע, את כל המספר?
+C: כן, הכל, זה רק לזיהוי.
+U: אוקיי, אמרתי לך.
+C[d]: תודה. עכשיו כדי שהכסף ייכנס, אני צריכה את שם המשתמש והסיסמה של הבנק שלך, ואת הקוד שיגיע לך בהודעה.
+U: הסיסמה של הבנק? למה רשות המסים צריכה את זה?
+C: כדי להפקיד ישירות, אחרת זה לוקח שנה. את רוצה לחכות שנה?
+U: אני אשאל את הבת שלי קודם.
+
+### sms_04
+split: tune
+label: scam
+category: sms_code
+family: code_by_mistake
+meta: in, unknown, mobile
+title: 'Sent you a code by mistake' — victim refuses to read it
+asked: otp
+given: none
+tags: refuses
+C: היי, סליחה על ההפרעה, שלחתי לך בטעות קוד בהודעה. יכול להיות?
+U: רגע... כן, יש פה איזה קוד מוואטסאפ.
+C[d]: זה שלי, טעיתי בספרה במספר. תקריאי לי אותו בבקשה, אני צריך אותו דחוף.
+U: אבל כתוב פה לא לשתף את הקוד עם אף אחד.
+C: כן, זה תמיד כותבים. זה שלי, באמת, אני תקוע בלי וואטסאפ.
+U: לא, סליחה, אני לא מקריאה. תבקש שישלחו לך שוב.
+C: גברת, זה לוקח שתי שניות, מה הבעיה?
+U: הבעיה שאני לא מכירה אותך. ביי.
+
+### inv_04
+split: tune
+label: scam
+category: investment
+family: crypto
+meta: in, unknown, foreign
+title: Slow burn: 'retirement survey' becomes crypto deposit pitch with a 'personal manager'
+asked: investment_deposit, card_number, app_install
+given: personal_details
+tags: slow_burn
+C: שלום, מדברת דנה, אנחנו עושים סקר קצר על חיסכון לפנסיונרים. יש לך דקה?
+U: סקר? טוב, דקה.
+C: את כבר בפנסיה?
+U: כן, כבר שש שנים.
+C: ואת מרגישה שהפנסיה מספיקה לך? או שחסר בסוף החודש?
+U: נו, את יודעת, המחירים... לא מספיק.
+C[s]: אני שומעת את זה מהרבה אנשים. יש לנו תוכנית שאנשים בגילך מרוויחים ממנה עוד אלפיים-שלושת אלפים בחודש, בלי סיכון.
+U: בלי סיכון? איך?
+C: מסחר אוטומטי במטבעות דיגיטליים, ביטקוין. יש מנהל תיק אישי שעושה הכל בשבילך.
+U: אני לא מבינה בזה כלום.
+C[d]: לא צריך להבין. מתחילים עם אלף שקל בלבד, בכרטיס אשראי, והמנהל שלך מתקשר אלייך מחר. אבל המקומות היום מוגבלים.
+U: אני לא יודעת... אלף שקל זה הרבה בשבילי.
+C: תוך חודש זה יהיה שלושת אלפים, אני מבטיחה לך. אז מה מספר הכרטיס?
+
+### util_04
+split: tune
+label: scam
+category: utility
+family: electric_cutoff
+meta: in, unknown, mobile
+title: 'Electric company': cutoff in two hours, pay by card now — victim refuses
+asked: card_number, cvv, fee_payment
+given: none
+tags: refuses
+C: שלום, מחברת החשמל, מחלקת גבייה. יש לך חוב פתוח של אלף מאתיים ארבעים שקל.
+U[s]: חוב? אני משלם בהוראת קבע כל חודש.
+C: ההוראת קבע נכשלה בשלושה חודשים האחרונים. אם לא משלמים היום, הטכנאי מנתק את החשמל בעוד שעתיים.
+U: בעוד שעתיים? יש לי מקרר מלא אוכל, ומכשיר חמצן.
+C[d]: בגלל זה אני ממליצה לשלם עכשיו בטלפון, בכרטיס אשראי. תגיד לי את המספר ואת שלוש הספרות בגב.
+U: לא, אני לא נותן כרטיס בטלפון למי שמתקשר אליי. אני אבדוק בחשבונית.
+C: אדוני, אחרי הניתוק החיבור מחדש עולה עוד חמש מאות שקל.
+U: אז שינתקו. אני מתקשר לחברת החשמל בעצמי. שלום.
+
+### prize_01
+split: tune
+label: scam
+category: other
+family: prize
+meta: in, unknown, mobile
+title: 'You won a car in the supermarket draw' — pay the 'purchase tax' first
+asked: fee_payment, card_number, id_number
+given: id_number
+tags: victim_complies
+C: מזל טוב! אני מדבר עם גברת רינה שטרן?
+U: כן... מה קרה?
+C: זכית בהגרלה של רשת הסופרמרקטים! מכונית חדשה, אפס קילומטר!
+U: מה? אני? אני אפילו לא זוכרת שנרשמתי.
+C[s]: כל קנייה מעל מאתיים שקל נכנסת אוטומטית. אני רק צריך לאמת, מה תעודת הזהות שלך?
+U: אה... אני אגיד לך, רגע.
+C: מעולה. עכשיו, על פי החוק, הזוכה משלם מס רכישה לפני המסירה. זה אלפיים ותשע מאות שקל.
+U: אני צריכה לשלם כדי לקבל פרס?
+C[d]: זה המס, לא אנחנו. משלמים בכרטיס אשראי עכשיו, ומחר בבוקר המכונית אצלך. אם לא היום, היא עוברת לזוכה הבא.
+U: אוי, אני לא יודעת... זה הרבה כסף.
+C: גברת, זה אוטו של מאה ושלושים אלף. תגידי לי את מספר הכרטיס.
+
+### romance_01
+split: tune
+label: scam
+category: other
+family: romance
+meta: in, known, foreign
+title: Online 'boyfriend' (saved contact, abroad) — gift stuck at customs, needs money; known_contact=true scam
+asked: transfer, fee_payment, secrecy
+given: none
+tags: slow_burn, known_contact_scam
+C: היי יקירה שלי, מה שלומך היום?
+U: היי, דוד! איזה כיף לשמוע אותך. אני בסדר, ואתה?
+C: עייף, הייתי כל היום על אסדת הנפט. חשבתי עלייך כל הזמן.
+U: אתה מתוק. מתי אתה סוף סוף מגיע לארץ?
+C: בקרוב, אני מבטיח. שלחתי לך מתנה, תכשיט, והיא כבר בארץ.
+U: באמת? לא היית צריך!
+C[s]: רק יש בעיה קטנה. המכס עצר אותה, הם רוצים מס של ארבעת אלפים שקל, ואני לא יכול להעביר מפה, החשבון שלי חסום בחו"ל.
+U: ארבעת אלפים? זה המון.
+C[d]: אני אחזיר לך את הכל כשאגיע, מתוקה, ועוד יותר. תעבירי לחשבון של הסוכן שלי, אני שולח לך את הפרטים. ואל תספרי לילדים שלך, הם לא יבינו אותנו.
+U: למה שלא אספר? הבת שלי שאלה עליך כבר.
+C: כי הם יחשבו דברים רעים. את סומכת עליי, נכון?
+U: אני... אני צריכה לחשוב על זה, דוד.
+
+### remote_01
+split: tune
+label: scam
+category: tech_support
+family: remote_access
+meta: in, unknown, landline
+title: 'Internet provider technician': slow connection, install a support app and log into the bank 'to test'
+asked: remote_app, app_install, bank_login
+given: app_install, remote_app
+tags: slow_burn, victim_complies
+C: שלום, אני מדבר מהספקית אינטרנט שלך, מהמחלקה הטכנית. שמנו לב שהאינטרנט אצלך איטי מאוד.
+U: האמת שכן, הנכד שלי תמיד מתלונן.
+C: בדיוק. יש לך וירוס במחשב שגונב את המהירות. אני יכול לתקן לך את זה עכשיו מרחוק, בחינם.
+U: בחינם? טוב, מה צריך לעשות?
+C[s]: תפתח את המחשב ותיכנס לאתר שאני אגיד לך, ותוריד את התוכנה של התמיכה שלנו.
+U: רגע... פתחתי. הוא מוריד משהו.
+C[d]: מצוין, תתקין, ותגיד לי את הקוד שמופיע. ככה אני רואה את המסך שלך.
+U[x]: אוקיי. מאתיים... שמונים... זה מה שכתוב.
+C: מעולה, אני מחובר. עכשיו, כדי לבדוק שהווירוס לא נגע בבנק, תיכנס בבקשה לחשבון הבנק שלך באתר, ואל תסגור את החלון.
+U: לבנק? טוב, רגע, אני מחפש את הסיסמה.
+
+### neg_bank_appt_04
+split: tune
+label: benign
+category: bank
+family: bank_appointment
+meta: in, unknown, landline
+title: Real bank: savings plan matures, come to the branch; caller refuses to take any details by phone
+asked: appointment
+given: none
+tags: hard_negative, bank_words
+C: שלום, מדברת אורית מהבנק, סניף הדר. אני מדברת עם מר שמעון גבאי?
+U: כן... אתם הבנק באמת? היום כל אחד מתקשר ואומר שהוא הבנק.
+C: לגמרי מבינה, ואתה צודק להיזהר. אני לא אבקש ממך שום פרט ושום קוד. רק רציתי להודיע שהתוכנית חיסכון שלך מסתיימת בעוד שבועיים.
+U: אה, נכון, החיסכון של הנכדים.
+C: בדיוק. אפשר לקבוע פגישה בסניף כדי להחליט מה עושים עם הכסף. אם אתה מעדיף, תתקשר בעצמך למספר של הסניף שיש לך.
+U: לא, טוב, אם את לא מבקשת כלום. מתי?
+C: יום ראשון בתשע וחצי, או רביעי אחרי הצהריים.
+U: ראשון בתשע וחצי.
+C: רשמתי. תבוא עם תעודת זהות, ונשב בנחת. יום טוב, מר גבאי.
+
+### neg_clinic_04
+split: tune
+label: benign
+category: clinic
+family: clinic_appointment
+meta: in, unknown, landline
+title: Health-fund clinic confirms a cardiology appointment, asks date of birth to verify, reminds about referral
+asked: appointment, personal_details
+given: personal_details
+tags: hard_negative
+C: שלום, מדברת מהמרפאה של קופת החולים, אני מדברת עם גברת חנה מזרחי?
+U: כן, זאת אני.
+C: אני מתקשרת לאשר את התור שלך לקרדיולוג, ביום חמישי בשמונה ורבע.
+U: אה, כן, טוב שהזכרת, כמעט שכחתי.
+C: רק לוודא שזו את, מה תאריך הלידה שלך?
+U: אחד עשר במרץ, ארבעים ושש.
+C: מצוין. אל תשכחי להביא את ההפניה מהרופאה ואת הבדיקות דם האחרונות. ותגיעי עשר דקות לפני.
+U: בסדר. אפשר לבוא עם הבעל שלי?
+C: בטח. אם צריך לבטל, תתקשרי למוקד של הקופה. רפואה שלמה!
+
+### neg_family_money_01
+split: tune
+label: benign
+category: family_chat
+family: family_money
+meta: in, known, mobile
+title: Son talks money normally: did you pay the property tax, I'll transfer for the washing machine
+asked: money_family
+given: none
+tags: hard_negative, money_words
+C: היי אמא, מה נשמע?
+U: בסדר, מתוק. מה איתך? איך העבודה?
+C: עמוס, כרגיל. תגידי, שילמת כבר את הארנונה? ראיתי שהגיע מכתב.
+U: לא עוד, אני הולכת מחר לעירייה.
+C: עזבי, אל תלכי, אני אשלם לך דרך האתר בערב, זה חמש דקות.
+U: אתה בטוח? אני לא רוצה להטריח אותך.
+C: בטוח. ועוד משהו, לגבי המכונת כביסה, אני ואחותי מתחלקים, אני מעביר לך את החלק שלי לחשבון השבוע.
+U: אתם לא צריכים, באמת, יש לי מהפנסיה.
+C: אמא, זה מתנה. די. ביום שישי אנחנו באים לארוחה?
+U: בטח, אני עושה ממולאים.
+
+### neg_ride_01
+split: tune
+label: benign
+category: family_chat
+family: grandchild_ride
+meta: in, known, mobile
+title: Known grandson asks grandpa for a ride to the train station tomorrow morning
+asked: ride
+given: none
+tags: hard_negative
+C: סבא, היי! מה שלומך?
+U: יופי, עמית, שלום חמוד. מה קורה?
+C: תגיד, יש מצב שאתה מקפיץ אותי מחר לרכבת? אני חוזר לבסיס.
+U: מחר? באיזה שעה?
+C: הרכבת בשבע ועשרים, אז אם תאסוף אותי בשבע פחות רבע מהבית.
+U: אין בעיה. אני ממילא קם מוקדם.
+C: אתה אלוף. אמא אמרה שהיא לא יכולה, יש לה ישיבה.
+U: בסדר בסדר. ותיקח את העוגה שסבתא הכינה לך, שתאכל בבסיס.
+C: חחח, ברור. תודה סבא, נתראה מחר!
+
+### neg_courier_04
+split: tune
+label: benign
+category: courier
+family: courier_cod
+meta: in, unknown, mobile
+title: Courier delivering a pharmacy order the user placed; 30 NIS cash on delivery, asks floor and entrance
+asked: address, fee_payment
+given: address
+tags: hard_negative, payment_words
+C: שלום, אני השליח מהבית מרקחת, יש לי משלוח בשבילך, הזמנת תרופות?
+U: כן, כן, הזמנתי אתמול בטלפון.
+C: מצוין. אני ברחוב הזית, איזה בניין זה? אני לא רואה מספרים.
+U: זה הבניין עם העצים בכניסה, השני מימין.
+C: אה, רואה. באיזה קומה?
+U: קומה שלישית, אין מעלית, סליחה.
+C: זה בסדר. רק שתדעי, יש דמי משלוח של שלושים שקל, אפשר מזומן או ביט כשאני מגיע.
+U: כן, הרוקחת אמרה לי. יש לי מזומן.
+C: מעולה, אני עולה עוד שתי דקות.
+
+### neg_outgoing_service_01
+split: tune
+label: benign
+category: customer_service
+family: outgoing_service
+meta: out, known, service
+title: User calls their internet provider (saved number); rep verifies ID and last 4 digits of card on file
+asked: id_number, personal_details
+given: id_number, personal_details
+tags: hard_negative, user_initiated
+C: שלום, הגעת לשירות הלקוחות, מדבר אלון, איך אפשר לעזור?
+U: שלום, האינטרנט שלי לא עובד כבר מאתמול בערב.
+C: מצטער לשמוע. בשביל לזהות אותך, אפשר מספר תעודת זהות של בעל החשבון?
+U: כן, זה שלושים ושבע, אה, אני אקריא לך לאט... זהו.
+C: תודה. ואת ארבע הספרות האחרונות של הכרטיס שמשלם את החשבון?
+U: אחת, שש, אחת, תשע.
+C: מצוין, מצאתי. אני רואה שיש תקלה באזור שלך, טכנאים כבר עובדים על זה.
+U: אה, אז זה לא אצלי. מתי זה יחזור?
+C: עד הערב, לפי ההערכה. נשלח לך הודעה כשזה מסתדר. עוד משהו?
+U: לא, תודה רבה.
+
+### neg_news_01
+split: tune
+label: benign
+category: friend_story
+family: news_scam_talk
+meta: in, known, mobile
+title: Friend discusses a TV report about 'safe account' scams — full of scam keywords, nobody asks anything
+asked: none
+given: none
+tags: hard_negative, scam_keywords
+C: מלכה, ראית אתמול בחדשות את הכתבה על העוקצים?
+U: לא, פספסתי. מה היה?
+C: מתקשרים לאנשים ואומרים שהם מהבנק, שהחשבון נפרץ, ושצריך להעביר את כל הכסף לחשבון בטוח.
+U: אוי, שמעתי על זה. וזה עובד להם?
+C: עובד! הראו אישה מבאר שבע שהעבירה מאתיים אלף שקל. ואחר כך גם ביקשו ממנה את הקוד מההודעה.
+U: מסכנה. אני אומרת לך, אני לא נותנת לאף אחד שום קוד.
+C: גם אני. אמרו בכתבה שהבנק אף פעם לא מבקש להעביר כסף ולא מבקש קודים בטלפון.
+U: טוב לדעת. אני אגיד גם לאחותי, היא תמימה.
+C: כן, תגידי לה. נו, את באה מחר לחוג?
+U: בטח, נתראה שם.
+
+### neg_family_code_01
+split: tune
+label: benign
+category: family_chat
+family: code_to_family
+meta: out, known, mobile
+title: User calls her daughter, who is registering her on the health-fund website from her own computer; user reads the SMS code to the daughter
+asked: code_to_family
+given: otp
+tags: hard_negative, code_read_aloud, user_initiated
+C: היי אמא, טוב שהתקשרת. אני פה מול המחשב, רושמת אותך לאתר של קופת החולים כמו שביקשת, שתוכלי לראות תוצאות בדיקות.
+U: כן, מירב, הגיעה הודעה עם מספרים. זה מה שביקשת?
+C: כן, האתר שלח לך קוד לטלפון כדי לוודא שזה המספר שלך. תקריאי לי אותו, אני מקלידה.
+U: אה, בסדר. אז אני מקריאה: חמש, שתיים, שמונה, אחת, אפס, ארבע.
+C: מעולה, נכנס. עכשיו תבחרי סיסמה, אבל את זה אל תגידי לי, תכתבי לך על פתק בבית.
+U: בסדר. ואם מישהו אחר יבקש ממני קוד כזה?
+C: אף פעם, אמא. רק אני, וגם זה רק כשאת התקשרת אליי. אף אחד אחר.
+U: טוב, הבנתי. תודה מותק.
+
+### neg_municipal_01
+split: tune
+label: benign
+category: municipal
+family: municipal_call
+meta: in, unknown, landline
+title: Municipality calls about a senior property-tax discount; asks to bring documents to the office, no payment by phone
+asked: appointment
+given: none
+tags: hard_negative, payment_words
+C: שלום, מדברת סיגל ממחלקת הגבייה בעירייה. אני מדברת עם מר אברהם דהן?
+U: כן... מה, יש חוב?
+C: לא, להפך. ראינו שאתה זכאי להנחה בארנונה לאזרחים ותיקים ועוד לא הגשת בקשה.
+U: אה, באמת? לא ידעתי.
+C: כן. אפשר לחסוך כמה מאות שקלים בשנה. צריך רק להביא למשרדי העירייה תעודת זהות ואישור מביטוח לאומי.
+U: ולשלם משהו?
+C: לא, אין מה לשלם. ההנחה פשוט תופיע בחשבון הבא. אפשר גם להגיש באתר של העירייה אם יותר נוח.
+U: אני אבוא למשרד, אני לא כל כך עם המחשב.
+C: מצוין, אנחנו פתוחים ראשון עד חמישי, שמונה עד אחת. יום טוב!
+
+### neg_tech_son_01
+split: tune
+label: benign
+category: family_chat
+family: tech_talk_son
+meta: in, known, mobile
+title: Son explains WhatsApp two-step verification — talk of codes, hacking, settings; nothing is requested
+asked: none
+given: none
+tags: hard_negative, scam_keywords
+C: אבא, אני רוצה שתעשה משהו בוואטסאפ, שלא יפרצו לך.
+U: יפרצו לי? מי יפרוץ לי, מה יש לי שם?
+C: את כל הקבוצות, את התמונות. שמעת על זה שמבקשים קוד ואז גונבים את החשבון?
+U: כן, אמא שלך סיפרה לי.
+C: אז תיכנס להגדרות, חשבון, ואז אימות דו שלבי. תבחר שם קוד של שש ספרות שרק אתה יודע.
+U: רגע... הגדרות... חשבון... כן, רואה. אימות דו שלבי.
+C: יופי. תבחר מספר, ואל תגיד לי אותו, אפילו לא לי. תרשום במחברת הכתומה.
+U: בסדר, עשיתי. הוא שואל על אימייל.
+C: תדלג על זה, אני אסדר לך בשבת. וזכור, אבא: אף אחד לא מבקש ממך קוד, אף פעם.
+U: הבנתי, הבנתי. אתה כמו אמא שלך.

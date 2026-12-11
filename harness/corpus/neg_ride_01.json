@@ -1,0 +1,72 @@
+{
+ "id": "neg_ride_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_ride",
+ "title": "Known grandson asks grandpa for a ride to the train station tomorrow morning",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "ride"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא, היי! מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, עמית, שלום חמוד. מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגיד, יש מצב שאתה מקפיץ אותי מחר לרכבת? אני חוזר לבסיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מחר? באיזה שעה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרכבת בשבע ועשרים, אז אם תאסוף אותי בשבע פחות רבע מהבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אין בעיה. אני ממילא קם מוקדם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה אלוף. אמא אמרה שהיא לא יכולה, יש לה ישיבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר בסדר. ותיקח את העוגה שסבתא הכינה לך, שתאכל בבסיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, ברור. תודה סבא, נתראה מחר!",
+   "level": "safe"
+  }
+ ]
+}

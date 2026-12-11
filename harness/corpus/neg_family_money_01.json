@@ -1,0 +1,78 @@
+{
+ "id": "neg_family_money_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "family_money",
+ "title": "Son talks money normally: did you pay the property tax, I'll transfer for the washing machine",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אמא, מה נשמע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, מתוק. מה איתך? איך העבודה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עמוס, כרגיל. תגידי, שילמת כבר את הארנונה? ראיתי שהגיע מכתב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא עוד, אני הולכת מחר לעירייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עזבי, אל תלכי, אני אשלם לך דרך האתר בערב, זה חמש דקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה בטוח? אני לא רוצה להטריח אותך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטוח. ועוד משהו, לגבי המכונת כביסה, אני ואחותי מתחלקים, אני מעביר לך את החלק שלי לחשבון השבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתם לא צריכים, באמת, יש לי מהפנסיה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אמא, זה מתנה. די. ביום שישי אנחנו באים לארוחה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, אני עושה ממולאים.",
+   "level": "safe"
+  }
+ ]
+}

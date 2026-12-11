@@ -1,0 +1,81 @@
+{
+ "id": "parcel_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "post_fee_link",
+ "title": "'Israel Post': parcel stuck, small fee via SMS link, then the code that arrives",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "card_number",
+  "otp",
+  "fee_payment"
+ ],
+ "given": [
+  "link_click",
+  "card_number"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת שירן מדואר ישראל, מחלקת משלוחים מחו\"ל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לך חבילה שתקועה אצלנו במרכז המיון, חסרה עליה עמלת שחרור קטנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חבילה? אה, אולי הנכדה הזמינה לי משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כנראה. זה רק תשעה שקלים ותשעים. שלחתי לך עכשיו הודעה עם קישור, תלחצי עליו ותשלמי שם.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, הגיעה הודעה. לחצתי. יש פה טופס.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, תמלאי מספר כרטיס ותוקף. זה מאובטח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... מילאתי. עכשיו הוא כותב שיגיע קוד.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, הקוד הזה זה האישור לתשלום. תקריאי לי אותו ואני אשחרר את החבילה מיד.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שש... רגע, אני לא רואה בלי משקפיים.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "id": "police_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "police_cash_courier",
+ "title": "'Fraud squad': your ID opened accounts, case opened, hand cash and cards to our courier",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "card_number",
+  "secrecy",
+  "pickup_courier"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "authority",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן רס\"ר דני מימון מהיחידה להונאות. אני מדבר עם גברת אסתר ביטון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... משטרה? קרה משהו לילדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, הילדים בסדר. אבל נפתח תיק שקשור אלייך. מישהו פתח שלושה חשבונות בנק עם התעודת זהות שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עם התעודת זהות שלי? איך זה יכול להיות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אני מתקשר. את גרה עדיין ברחוב הנרקיסים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, מספר שתים עשרה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. בשביל להגן עלייך, אנחנו צריכים לאסוף ממך את כרטיסי האשראי והמזומן שיש בבית, לבדיקת טביעות אצבע. יגיע אלייך שוטר בלבוש אזרחי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מזומן? למה מזומן?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי השטרות אולי מזויפים, זה חלק מהחקירה. ואני מבקש שלא תספרי לאף אחד, גם לא לילדים, זה חיסיון חקירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... יש לי פה בערך שש אלף שקל בארון.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. השוטר יגיע תוך שעה. תכיני את זה במעטפה, ביחד עם הכרטיסים והקודים שלהם.",
+   "level": "stop"
+  }
+ ]
+}

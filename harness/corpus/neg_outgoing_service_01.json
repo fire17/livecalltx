@@ -1,0 +1,80 @@
+{
+ "id": "neg_outgoing_service_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "outgoing_service",
+ "title": "User calls their internet provider (saved number); rep verifies ID and last 4 digits of card on file",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details"
+ ],
+ "given": [
+  "id_number",
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לשירות הלקוחות, מדבר אלון, איך אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, האינטרנט שלי לא עובד כבר מאתמול בערב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצטער לשמוע. בשביל לזהות אותך, אפשר מספר תעודת זהות של בעל החשבון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה שלושים ושבע, אה, אני אקריא לך לאט... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. ואת ארבע הספרות האחרונות של הכרטיס שמשלם את החשבון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת, שש, אחת, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, מצאתי. אני רואה שיש תקלה באזור שלך, טכנאים כבר עובדים על זה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, אז זה לא אצלי. מתי זה יחזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עד הערב, לפי ההערכה. נשלח לך הודעה כשזה מסתדר. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

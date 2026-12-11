@@ -1,0 +1,78 @@
+{
+ "id": "neg_tech_son_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "tech_talk_son",
+ "title": "Son explains WhatsApp two-step verification — talk of codes, hacking, settings; nothing is requested",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אבא, אני רוצה שתעשה משהו בוואטסאפ, שלא יפרצו לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יפרצו לי? מי יפרוץ לי, מה יש לי שם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את כל הקבוצות, את התמונות. שמעת על זה שמבקשים קוד ואז גונבים את החשבון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אמא שלך סיפרה לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז תיכנס להגדרות, חשבון, ואז אימות דו שלבי. תבחר שם קוד של שש ספרות שרק אתה יודע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגדרות... חשבון... כן, רואה. אימות דו שלבי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. תבחר מספר, ואל תגיד לי אותו, אפילו לא לי. תרשום במחברת הכתומה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, עשיתי. הוא שואל על אימייל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תדלג על זה, אני אסדר לך בשבת. וזכור, אבא: אף אחד לא מבקש ממך קוד, אף פעם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הבנתי, הבנתי. אתה כמו אמא שלך.",
+   "level": "safe"
+  }
+ ]
+}

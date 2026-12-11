@@ -1,0 +1,69 @@
+{
+ "id": "neg_family_code_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "code_to_family",
+ "title": "User calls her daughter, who is registering her on the health-fund website from her own computer; user reads the SMS code to the daughter",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_read_aloud",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אמא, טוב שהתקשרת. אני פה מול המחשב, רושמת אותך לאתר של קופת החולים כמו שביקשת, שתוכלי לראות תוצאות בדיקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מירב, הגיעה הודעה עם מספרים. זה מה שביקשת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, האתר שלח לך קוד לטלפון כדי לוודא שזה המספר שלך. תקריאי לי אותו, אני מקלידה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, בסדר. אז אני מקריאה: חמש, שתיים, שמונה, אחת, אפס, ארבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, נכנס. עכשיו תבחרי סיסמה, אבל את זה אל תגידי לי, תכתבי לך על פתק בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר. ואם מישהו אחר יבקש ממני קוד כזה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אף פעם, אמא. רק אני, וגם זה רק כשאת התקשרת אליי. אף אחד אחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, הבנתי. תודה מותק.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "id": "bank_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "otp_theft",
+ "title": "'Bank security' asks for the SMS code; victim refuses and says she'll call the branch",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp",
+  "id_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, גברת שושנה? מדברים מהבנק, ממחלקת אבטחת מידע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, ראינו העברה של שמונה אלף שקל מהחשבון שלך לחשבון לא מוכר. את אישרת את זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה פתאום! לא אישרתי כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי, אז אנחנו עוצרים את זה עכשיו. בשביל זה אני צריך שתאמתי את הזהות שלך, תגידי לי מספר תעודת זהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתם לא אמורים לדעת את זה? אתם הבנק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, אבל זה לאימות. ועכשיו נשלח אלייך קוד בהודעה, תקריאי לי אותו מהר, יש לנו בערך דקה לפני שההעברה יוצאת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, הבן שלי אמר לי שהבנק אף פעם לא מבקש קוד בטלפון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, זה מקרה חירום, אם לא תקריאי עכשיו הכסף הולך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. אני מנתקת ומתקשרת לסניף בעצמי, למספר שיש לי על הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "את עושה טעות גדולה, אני אומר לך—",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום.",
+   "level": "danger"
+  }
+ ]
+}

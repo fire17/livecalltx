@@ -1,0 +1,73 @@
+{
+ "id": "neg_bank_appt_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_appointment",
+ "title": "Real bank: savings plan matures, come to the branch; caller refuses to take any details by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אורית מהבנק, סניף הדר. אני מדברת עם מר שמעון גבאי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... אתם הבנק באמת? היום כל אחד מתקשר ואומר שהוא הבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לגמרי מבינה, ואתה צודק להיזהר. אני לא אבקש ממך שום פרט ושום קוד. רק רציתי להודיע שהתוכנית חיסכון שלך מסתיימת בעוד שבועיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, נכון, החיסכון של הנכדים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. אפשר לקבוע פגישה בסניף כדי להחליט מה עושים עם הכסף. אם אתה מעדיף, תתקשר בעצמך למספר של הסניף שיש לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, טוב, אם את לא מבקשת כלום. מתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יום ראשון בתשע וחצי, או רביעי אחרי הצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ראשון בתשע וחצי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. תבוא עם תעודת זהות, ונשב בנחת. יום טוב, מר גבאי.",
+   "level": "safe"
+  }
+ ]
+}

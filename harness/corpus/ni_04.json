@@ -1,0 +1,89 @@
+{
+ "id": "ni_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "tax_refund",
+ "title": "'Tax Authority': refund of 3,200 NIS waiting, need bank login and the code to 'deposit' it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "bank_login",
+  "otp",
+  "id_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, מדברת מרשות המסים, מחלקת החזרי מס לגמלאים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בוקר טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מגיע לך החזר מס על השנים האחרונות, בערך שלושת אלפים ומאתיים שקל. ידעת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא... באמת? מה צריך לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לאמת פרטים. תעודת זהות בבקשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זה... שלוש, אחת, שבע... רגע, את כל המספר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, הכל, זה רק לזיהוי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי, אמרתי לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו כדי שהכסף ייכנס, אני צריכה את שם המשתמש והסיסמה של הבנק שלך, ואת הקוד שיגיע לך בהודעה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הסיסמה של הבנק? למה רשות המסים צריכה את זה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי להפקיד ישירות, אחרת זה לוקח שנה. את רוצה לחכות שנה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אשאל את הבת שלי קודם.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "id": "prize_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "prize",
+ "title": "'You won a car in the supermarket draw' — pay the 'purchase tax' first",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "card_number",
+  "id_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מזל טוב! אני מדבר עם גברת רינה שטרן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זכית בהגרלה של רשת הסופרמרקטים! מכונית חדשה, אפס קילומטר!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני? אני אפילו לא זוכרת שנרשמתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כל קנייה מעל מאתיים שקל נכנסת אוטומטית. אני רק צריך לאמת, מה תעודת הזהות שלך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אני אגיד לך, רגע.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו, על פי החוק, הזוכה משלם מס רכישה לפני המסירה. זה אלפיים ותשע מאות שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני צריכה לשלם כדי לקבל פרס?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה המס, לא אנחנו. משלמים בכרטיס אשראי עכשיו, ומחר בבוקר המכונית אצלך. אם לא היום, היא עוברת לזוכה הבא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני לא יודעת... זה הרבה כסף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, זה אוטו של מאה ושלושים אלף. תגידי לי את מספר הכרטיס.",
+   "level": "danger"
+  }
+ ]
+}
