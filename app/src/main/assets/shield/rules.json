@@ -26,7 +26,13 @@
     ],
     "criticalFloor": 90,
     "comboCap": 40,
-    "criticalAdvice": "עצור! אל תמסור את הקוד"
+    "criticalAdvice": "עצור! אל תמסור את הקוד",
+    "outgoingKnown": {
+      "criticalFloor": true,
+      "ignoreKinds": [
+        "give_card"
+      ]
+    }
   },
   "context": {
     "known": 0.6,
@@ -1388,7 +1394,7 @@
       ]
     }
   ],
-  "_proposal": "shield-lab b6-card on b5 (83f8e02): guards.callback + card_request unless @callback; new card_readout (read-out verb + card number/3 digits/expiry, not callback-guarded); variant=strong. Replaces the HELD engine card-after-warning gate.",
+  "_proposal": "b8-merchant (shield-lab): scoring.outgoingKnown ignores give_card on outgoing calls to a saved contact; all other criticals keep the 90 floor. Base = b6-card strong.",
   "caps": [
     {
       "id": "courier_cod",
