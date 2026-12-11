@@ -22,6 +22,10 @@ class Rules private constructor(
     val categories: Map<String, Category>,
     val rules: List<Rule>,
     val combos: List<Combo>,
+    /** b3: optional `scoring.outgoingKnown` - the user dialled a saved contact (null = old behaviour). */
+    val outgoingKnown: OutgoingKnown? = null,
+    /** b3: optional top-level `caps[]` - non-critical score ceilings by active kinds. */
+    val caps: List<Cap> = emptyList(),
 ) {
     val suspiciousAt: Int get() = bands.getValue("suspicious")
     val dangerAt: Int get() = bands.getValue("danger")
@@ -35,6 +39,10 @@ class Rules private constructor(
     data class ContextWeights(val known: Double, val stranger: Double, val foreign: Double, val hidden: Double, val outgoing: Double)
     data class After(val kinds: Set<String>, val withinTurns: Int)
     data class Combo(val id: String, val all: Set<String>, val bonus: Int, val label: String)
+    /** b3: on OUTGOING calls to a KNOWN contact: skip the critical floor unless [criticalFloor], drop [ignoreKinds], cap at [max]. */
+    data class OutgoingKnown(val criticalFloor: Boolean, val ignoreKinds: Set<String>, val max: Int?)
+    /** b3: when every kind in [kinds] is active and none of [unless], a non-critical score is at most [max]. */
+    data class Cap(val id: String, val kinds: Set<String>, val unless: Set<String>, val max: Int)
 
     class Rule(
         val id: String,
@@ -49,9 +57,14 @@ class Rules private constructor(
         val after: After?,
         internal val pattern: Matcher,
         internal val guard: Matcher?,
+        /** b3 `unlessNear`: a guard checked on every sentence of this turn AND the previous turn (either speaker). */
+        internal val near: Matcher? = null,
     ) {
         /** True when this normalised sentence fires the rule (pattern hit and no guard hit). */
         fun firesOn(sentence: String): Boolean = pattern.matches(sentence) && guard?.matches(sentence) != true
+
+        /** b3: true when an `unlessNear` guard matches any of [nearSentences] (previous turn + this turn). */
+        fun blockedNear(nearSentences: List<String>): Boolean = near != null && nearSentences.any { near.matches(it) }
     }
 
     /**
@@ -112,9 +125,11 @@ class Rules private constructor(
                 require(rules.none { it.id == id }) { "duplicate rule id $id" }
                 val patterns = strings(r.getJSONArray("patterns"))
                 require(patterns.isNotEmpty()) { "rule $id has no patterns" }
-                val unless = r.optJSONArray("unless")?.let { strings(it) }.orEmpty().flatMap { u ->
+                val resolve = { key: String -> r.optJSONArray(key)?.let { strings(it) }.orEmpty().flatMap { u ->
                     if (u.startsWith("@")) guards[u.substring(1)] ?: throw IllegalArgumentException("rule $id: unknown guard $u") else listOf(u)
-                }
+                } }
+                val unless = resolve("unless")
+                val near = resolve("unlessNear")   // b3
                 val after = r.optJSONObject("after")?.let { a -> After(strings(a.getJSONArray("kinds")).toSet(), a.getInt("withinTurns")) }
                 rules += Rule(
                     id = id, category = cat,
@@ -124,6 +139,7 @@ class Rules private constructor(
                     critical = r.optBoolean("critical", false), advice = r.optString("advice", "").ifEmpty { null },
                     booster = r.optBoolean("booster", false), after = after,
                     pattern = compile(patterns), guard = if (unless.isEmpty()) null else compile(unless),
+                    near = if (near.isEmpty()) null else compile(near),
                 )
             }
             val kinds = rules.map { it.kind }.toSet()
@@ -139,8 +155,26 @@ class Rules private constructor(
                 }
             }
 
+            // b3: optional outgoing-known policy and caps (absent = exactly the old behaviour)
+            val ok = sc.optJSONObject("outgoingKnown")?.let { j ->
+                val ign = j.optJSONArray("ignoreKinds")?.let { strings(it) }.orEmpty().toSet()
+                ign.forEach { require(it in kinds) { "scoring.outgoingKnown: unknown kind $it" } }
+                OutgoingKnown(j.optBoolean("criticalFloor", true), ign, if (j.has("max") && !j.isNull("max")) j.getInt("max") else null)
+            }
+            val caps = ArrayList<Cap>()
+            o.optJSONArray("caps")?.let { ca ->
+                for (i in 0 until ca.length()) {
+                    val x = ca.getJSONObject(i)
+                    val ks = strings(x.getJSONArray("kinds")).toSet()
+                    val un = x.optJSONArray("unlessKinds")?.let { strings(it) }.orEmpty().toSet()
+                    require(ks.isNotEmpty()) { "cap ${x.getString("id")}: empty kinds" }
+                    (ks + un).forEach { require(it in kinds) { "cap ${x.getString("id")}: unknown kind $it" } }
+                    caps += Cap(x.getString("id"), ks, un, x.getInt("max"))
+                }
+            }
+
             return Rules(o.optInt("version", 1), bands, sc.getDouble("repeatDecay"), stack, sc.getInt("criticalFloor"), sc.optInt("comboCap", 100),
-                sc.getString("criticalAdvice"), ctx, fallback, cats, rules, combos)
+                sc.getString("criticalAdvice"), ctx, fallback, cats, rules, combos, ok, caps)
         }
 
         private fun strings(a: JSONArray): List<String> = List(a.length()) { a.getString(it) }

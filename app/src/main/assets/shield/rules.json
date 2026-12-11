@@ -134,14 +134,13 @@
    "יש מקרים ש*",
    "היו מקרים"
   ],
-  "_household_code": "Me saying a door / building / alarm code or a year, not a one-time code.",
+  "_household_code": "Me saying a door / building / alarm code or a year, not a one-time code. b4: bare 'הכניסה'/'כספת' removed (they blocked 'קוד הכניסה לחשבון' / 'כספת דיגיטלית' scams); building/home phrases kept; 'קוד הבית' dropped (it blocked 'קוד הבית באפליקציה של הבנק').",
   "household_code": [
    "בניין",
    "דלת",
    "שער",
    "אינטרקום",
    "אזעקה",
-   "כספת",
    "חניה",
    "חנייה",
    "שנת",
@@ -150,13 +149,15 @@
    "כוכבית",
    "קומה",
    "דירה",
-   "הכניסה",
    "וויפי",
    "ויפי",
    "wifi",
    "ראוטר",
    "נתב",
-   "רשת האלחוטית"
+   "רשת האלחוטית",
+   "כניסה לבניין",
+   "כניסה לבית",
+   "כספת בבית"
   ],
   "_money_amount": "Digits that are an amount of money ('קיבלתי 1500 שקל').",
   "money_amount": [
@@ -174,7 +175,21 @@
    "בסניף",
    "לסניף"
   ],
-  "_appointment": "neg_bank_appt_01 / neg_municipal_01: 'תביאי תעודת זהות לפגישה' fired id_request"
+  "_appointment": "neg_bank_appt_01 / neg_municipal_01: 'תביאי תעודת זהות לפגישה' fired id_request",
+  "door": [
+   "דלת",
+   "שער",
+   "אינטרקום",
+   "לובי",
+   "בניין",
+   "בנין",
+   "חניה",
+   "חנייה",
+   "מחסום",
+   "כניסה לבניין",
+   "כניסה לבית"
+  ],
+  "_door": "b4 (narrowed by team-lead): unambiguous physical-place words only; used via unlessNear (this turn + previous turn, any speaker). Bare 'הכניסה'/'כספת' removed: 'קוד הכניסה לחשבון' and 'כספת דיגיטלית' are scam phrases."
  },
  "combos": [
   {
@@ -960,6 +975,9 @@
     "ספרות ששלחנו",
     "ספרות שקיבלת",
     "ספרות שהגיעו"
+   ],
+   "unlessNear": [
+    "@door"
    ]
   },
   {
@@ -1130,6 +1148,9 @@
     "הודעה .. <code>",
     "ספרות הן <code>",
     "ספרות הם <code>"
+   ],
+   "unlessNear": [
+    "@door"
    ]
   },
   {
@@ -1152,6 +1173,9 @@
    },
    "patterns": [
     "<code>"
+   ],
+   "unlessNear": [
+    "@door"
    ]
   },
   {
@@ -1219,7 +1243,76 @@
    "patterns": [
     "<long>"
    ]
+  },
+  {
+   "id": "cod_marker",
+   "category": "delivery_fee",
+   "speaker": "far",
+   "kind": "cod",
+   "weight": 0,
+   "booster": true,
+   "label": "תשלום לשליח במסירה",
+   "patterns": [
+    "כשאני מגיע",
+    "כשהשליח מגיע",
+    "בעת המסירה",
+    "במסירה",
+    "לשליח",
+    "מזומן .. מגיע",
+    "ביט .. מגיע",
+    "תשלום .. במזומן",
+    "במזומן .. בדלת"
+   ]
+  },
+  {
+   "id": "pay_link_marker",
+   "category": "delivery_fee",
+   "speaker": "far",
+   "kind": "pay_link",
+   "weight": 0,
+   "booster": true,
+   "label": "קישור לתשלום",
+   "patterns": [
+    "קישור",
+    "לינק",
+    "תלחץ*",
+    "הודעה עם",
+    "באתר",
+    "פרטי כרטיס*",
+    "מספר כרטיס*"
+   ]
   }
  ],
- "_proposal": "shield-lab p1 on rules.json v1 (guard additions only; version stays int for Rules.kt)"
+ "_proposal": "shield-lab b3 engine proposal on rules.json v1: items 2_unless_near + 3_courier_cap only (item 1 outgoingKnown held until shield-lab's slice-known-outgoing-v1 gate)",
+ "caps": [
+  {
+   "id": "courier_cod",
+   "kinds": [
+    "delivery",
+    "payment",
+    "cod"
+   ],
+   "unlessKinds": [
+    "authority",
+    "hacked",
+    "card_request",
+    "code_request",
+    "id_request",
+    "remote_access",
+    "install",
+    "threat",
+    "secrecy",
+    "family_claim",
+    "money_request",
+    "prize",
+    "investment",
+    "give_code",
+    "give_card",
+    "give_id",
+    "pay_link"
+   ],
+   "max": 24
+  }
+ ],
+ "_caps": "b3: non-critical ceilings. courier_cod = a courier asking a delivery fee in cash/Bit on arrival, with no link, card, code, ID, authority or pressure kinds, stays safe (24)."
 }

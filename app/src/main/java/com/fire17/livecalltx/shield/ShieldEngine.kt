@@ -22,18 +22,21 @@ class ShieldEngine(private val rules: Rules) {
     private var turnIndex = 0
     private var criticalAdvice: String? = null
     private var last: Assessment = Assessment.SAFE
+    private var prevSentences: List<String> = emptyList()  // b3: previous turn (either speaker) for `unlessNear`
 
     @Synchronized
     fun onTurn(turn: ShieldTurn, ctx: CallContext): Assessment {
         turnIndex++
         val sentences = ShieldText.sentences(turn.text)
         if (sentences.isEmpty()) return last
+        val near = prevSentences + sentences
+        prevSentences = sentences
         val firedNow = ArrayList<Rules.Rule>()
         for (r in rules.rules) {
             if (!r.speaker.matches(turn.speaker)) continue
             val a = r.after
             if (a != null && a.kinds.none { k -> lastKindTurn[k]?.let { turnIndex - it <= a.withinTurns } == true }) continue
-            if (sentences.any { r.firesOn(it) }) firedNow += r
+            if (sentences.any { r.firesOn(it) } && !r.blockedNear(near)) firedNow += r
         }
         for (r in firedNow) {
             hits[r.id] = (hits[r.id] ?: 0) + 1
@@ -54,10 +57,10 @@ class ShieldEngine(private val rules: Rules) {
     @Synchronized
     fun peek(turn: ShieldTurn, ctx: CallContext): Assessment {
         val h = HashMap(hits); val k = HashMap(lastKindTurn); val f = LinkedHashMap(firedRules)
-        val ti = turnIndex; val ca = criticalAdvice; val l = last
+        val ti = turnIndex; val ca = criticalAdvice; val l = last; val ps = prevSentences
         return try { onTurn(turn, ctx) } finally {
             hits.clear(); hits.putAll(h); lastKindTurn.clear(); lastKindTurn.putAll(k); firedRules.clear(); firedRules.putAll(f)
-            turnIndex = ti; criticalAdvice = ca; last = l
+            turnIndex = ti; criticalAdvice = ca; last = l; prevSentences = ps
         }
     }
 
@@ -67,7 +70,7 @@ class ShieldEngine(private val rules: Rules) {
     @Synchronized
     fun reset() {
         hits.clear(); lastKindTurn.clear(); firedRules.clear()
-        turnIndex = 0; criticalAdvice = null; last = Assessment.SAFE
+        turnIndex = 0; criticalAdvice = null; last = Assessment.SAFE; prevSentences = emptyList()
     }
 
     private fun contribution(r: Rules.Rule): Double {
@@ -79,8 +82,11 @@ class ShieldEngine(private val rules: Rules) {
     }
 
     private fun assess(ctx: CallContext): Assessment {
-        val anyPrimary = firedRules.values.any { !it.booster }
-        val active = firedRules.values.filter { anyPrimary || !it.booster }
+        // b3: outgoing call to a saved contact (the user dialled their own bank / family) -> optional policy
+        val ok = rules.outgoingKnown?.takeIf { ctx.direction == CallContext.Direction.OUTGOING && ctx.known == true }
+        val fired = firedRules.values.filter { ok == null || it.kind !in ok.ignoreKinds }
+        val anyPrimary = fired.any { !it.booster }
+        val active = fired.filter { anyPrimary || !it.booster }
         if (active.isEmpty()) return Assessment.SAFE
         val contrib = active.associateWith { contribution(it) }
 
@@ -93,29 +99,34 @@ class ShieldEngine(private val rules: Rules) {
         total += minOf(rules.comboCap.toDouble(), combos.sumOf { it.bonus }.toDouble())
 
         total *= contextFactor(ctx)
-        val critical = criticalAdvice != null
+        var critical = criticalAdvice != null
+        if (ok != null) critical = critical && ok.criticalFloor && active.any { it.critical }
         var score = total.roundToInt().coerceIn(0, 100)
         if (critical) score = maxOf(score, rules.criticalFloor)
+        else {
+            for (cap in rules.caps) if (kinds.containsAll(cap.kinds) && cap.unless.none { it in kinds }) score = minOf(score, cap.max)
+            if (ok?.max != null) score = minOf(score, ok.max)
+        }
         var level = rules.levelFor(score)
         if (critical && level.ordinal < Level.DANGER.ordinal) level = Level.DANGER
         if (score == 0 && !critical) return Assessment.SAFE
 
         // category: highest summed contribution, fallback category only when nothing else fired
         val byCat = HashMap<String, Double>()
-        contrib.forEach { (r, c) -> byCat[r.category] = (byCat[r.category] ?: 0.0) + c }
+        contrib.forEach { (r, c) -> if (r.weight > 0) byCat[r.category] = (byCat[r.category] ?: 0.0) + c }  // b3: weight-0 markers never pick it
         val category = byCat.entries.filter { it.key != rules.fallbackCategory }.maxByOrNull { it.value }?.key
             ?: byCat.maxByOrNull { it.value }?.key ?: ""
         val info = rules.categories[category]
 
         val signals = ArrayList<Signal>()
-        contrib.forEach { (r, c) -> signals += Signal(r.id, r.category, c.roundToInt(), r.label, r.critical) }
+        contrib.forEach { (r, c) -> if (r.weight > 0) signals += Signal(r.id, r.category, c.roundToInt(), r.label, r.critical && critical) }
         combos.forEach { signals += Signal(it.id, category, it.bonus, it.label, false) }
         val top = signals.distinctBy { it.id }
             .sortedWith(compareByDescending<Signal> { it.critical }.thenByDescending { it.weight })
             .take(MAX_SIGNALS)
 
         val advice = when {
-            critical -> criticalAdvice!!
+            critical -> criticalAdvice ?: rules.criticalAdvice
             level == Level.SAFE -> ""
             else -> info?.advice ?: ""
         }
