@@ -214,8 +214,60 @@ def report(calls: dict) -> None:
           f"{'✅' if len(h) >= 40 else '…'} · total {len(t) + len(h)}")
 
 
+def lint(path: str) -> int:
+    """Validate ONE .calls file without writing into the corpus (safe for parallel writers)."""
+    import tempfile
+    f = Path(path).resolve()
+    errors, ids = [], []
+    existing = {p.stem for p in CORPUS.glob("*.json")} | {p.stem for p in (CORPUS / "holdout").glob("*.json")}
+    others = {}
+    for g in SRC.glob("*.calls"):
+        if g.resolve() != f:
+            for c in parse(g.read_text(encoding="utf-8"), g.name):
+                others[c["id"]] = g.name
+    try:
+        calls = parse(f.read_text(encoding="utf-8"), f.name)
+    except Exception as ex:  # noqa: BLE001
+        print(f"❌ parse: {ex}")
+        return 1
+    with tempfile.TemporaryDirectory() as td:
+        for c in calls:
+            try:
+                d = to_json(c)
+            except Exception as ex:  # noqa: BLE001
+                errors.append(f"{c.get('id')}: {ex}")
+                continue
+            if d["id"] in ids:
+                errors.append(f"{d['id']}: duplicate id inside file")
+            if d["id"] in others:
+                errors.append(f"{d['id']}: id already used in {others[d['id']]}")
+            elif d["id"] in existing:
+                print(f"  ⚠️  {d['id']}: a corpus file with this id already exists (ok only if built from THIS file)")
+            ids.append(d["id"])
+            sub = Path(td) / ("holdout" if d["split"] == "holdout" else "")
+            sub.mkdir(exist_ok=True)
+            p = sub / f"{d['id']}.json"
+            p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            try:
+                sc.load_file(p)
+            except Exception as ex:  # noqa: BLE001
+                errors.append(f"{d['id']}: LOADER {ex}")
+                continue
+            errors += [f"{d['id']}: {x}" for x in extra_checks(d, str(p))]
+            if len(d["turns"]) < 6:
+                errors.append(f"{d['id']}: only {len(d['turns'])} turns (want ≥6)")
+    lab = Counter(c.get("label") for c in calls)
+    print(f"{f.name}: {len(calls)} calls ({dict(lab)})")
+    for x in errors:
+        print("  ❌", x)
+    print("✅ lint ok" if not errors else f"❌ {len(errors)} error(s)")
+    return 1 if errors else 0
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd == "lint":
+        sys.exit(lint(sys.argv[2]))
     if cmd in ("build", "all"):
         build()
     if cmd in ("check", "all"):
