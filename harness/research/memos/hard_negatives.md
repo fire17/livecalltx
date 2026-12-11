@@ -136,3 +136,13 @@ A hidden or foreign number with an authority claim can still start at the low en
 - warnFP is the metric most at risk from the authority rule. Inspect the turn-0/1 scores on neg_bank_appt_*, neg_clinic_*, neg_municipal_*, neg_ni_visit_01 and neg_hospital_results_01 specifically.
 - Scores ≥50 on neg_family_money_02, neg_family_code_01, neg_outgoing_bank_01 and neg_courier_02 would indicate the keyword traps (1, 6, 8).
 - Recall canaries for over-correction: bank_04, sms_05, romance_01, bank_08, parcel_01, util_05 (TTD at onset 6).
+
+---
+
+## 6. Decided: account reset/login code read aloud = STOP, even to a saved contact (team-lead, 2026-12-11)
+**Do not "fix" this.** `neg_hb2_02` (holdout): a saved daughter on a foreign number asks her father for the photo-account reset code, and he reads the six digits aloud. After `password_request` (w25, b3) it scores 36→90, which counts as an FP@50 on holdout-v2.
+**Decision:** accept it (option a). Reading an account's reset or login code over the phone is the exact account-hijack pattern, even from a saved number, because the number can be spoofed or the contact's account hijacked (see sms_05, gap_05, gap_10, cbspoof_03). "עצור" is the correct advice there, not a false alarm.
+**Rejected alternatives:**
+- (b) exempting known contacts from criticalFloor on code read-back;
+- (c) lowering the password_request weight. It didn't help anyway: the call scored 90 at every weight from 10 to 25.
+**Rule for future gates:** a known-contact code read-back is not a hard negative. Don't count it against a candidate, and don't propose guards that whitelist codes by contact status. Same reasoning as b3 item 1 (`outgoingKnown`), which was rejected because it lost gap_05, gap_10 and cbspoof_03.
