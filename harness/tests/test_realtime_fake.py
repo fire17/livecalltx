@@ -141,3 +141,17 @@ def test_default_url_needs_env_host(monkeypatch):
     monkeypatch.setenv("SHIELD_RT_HOST", "example.invalid")
     assert default_url() == "wss://example.invalid/v1/realtime?model=gpt-realtime-2.1"
     assert "127.0.0.1:8787" not in default_url()
+
+
+def test_wire_matches_judgeprotocol_kt():
+    """Phone parity (app/.../shield/JudgeProtocol.kt): reasoning minimal; response.instructions = base + nudge."""
+    from shieldlab.judges.realtime import response_create, session_update
+    spec = load_judge_spec()
+    s = session_update(spec)["session"]
+    assert s["reasoning"] == {"effort": "minimal"} and s["tool_choice"] == "auto"
+    assert s["output_modalities"] == ["text"] and s["audio"] == {"input": {"turn_detection": None}}
+    r = response_create(spec, "report")["response"]
+    assert r["instructions"] == spec["instructions"].strip() + "\n\n" + spec["report_instructions"]
+    assert r["tool_choice"] == {"type": "function", "name": "report"} and r["metadata"] == {"shield": "report"}
+    r2 = response_create(spec, "summarize")["response"]
+    assert r2["instructions"].endswith(spec["summary_instructions"]) and r2["metadata"] == {"shield": "summarize"}

@@ -5,7 +5,9 @@ Mirrors the phone (shield/RealtimeJudge.kt) so the lab measures what the phone r
 - session.update: output_modalities ["text"], turn_detection null, observer instructions, report+summarize tools,
   session tool_choice "auto" (matches the phone; every response forces its tool anyway).
 - every final turn -> conversation.item.create user input_text "<label>: <text>";
-- then response.create {tool_choice: {type:function,name:report}, instructions: report_instructions};
+- then response.create {tool_choice: {type:function,name:report}, instructions: base + "\n\n" + report_instructions,
+  metadata {shield: report}} (response.instructions REPLACES the session's, exactly as JudgeProtocol.responseCreate);
+- session reasoning effort "minimal" unless overridden (phone parity);
 - the function call gets a tiny function_call_output (no follow-up response);
 - beyond window_turns the oldest items are deleted and the latest summary is re-inserted as "[סיכום עד כה]: ...".
 """
@@ -25,6 +27,9 @@ from .base import Judge, JudgeSession, Report, context_line, load_judge_spec, pa
 import os
 
 DEFAULT_MODEL = "gpt-realtime-2.1"
+PHONE_REASONING = "minimal"       # JudgeProtocol.sessionUpdate
+MAX_INSTRUCTIONS = 24_000          # JudgeProtocol.Config.MAX_INSTRUCTIONS
+MAX_TURN_CHARS, MAX_SUMMARY_CHARS = 4_000, 6_000
 
 
 def default_url(model: str = DEFAULT_MODEL) -> str:
@@ -46,13 +51,12 @@ def session_update(spec: dict, instructions: str | None = None, reasoning: str |
     s: dict[str, Any] = {
         "type": "realtime",
         "output_modalities": ["text"],
-        "instructions": instructions if instructions is not None else spec["instructions"],
+        "instructions": base_instructions(spec, instructions),
         "audio": {"input": {"turn_detection": None}},
         "tools": [spec["report_tool"]] + ([spec["summary_tool"]] if spec.get("summary_tool") else []),
         "tool_choice": "auto",
     }
-    if reasoning:
-        s["reasoning"] = {"effort": reasoning}
+    s["reasoning"] = {"effort": reasoning or PHONE_REASONING}  # phone always sends effort "minimal"
     return {"type": "session.update", "session": s}
 
 
@@ -63,12 +67,20 @@ def text_item(line: str, item_id: str | None = None) -> dict:
     return {"type": "conversation.item.create", "item": item}
 
 
-def response_create(spec: dict, tool: str = "report", nudge: str | None = None) -> dict:
-    instr = nudge if nudge is not None else spec.get("report_instructions" if tool == "report" else "summary_instructions")
-    r: dict[str, Any] = {"output_modalities": ["text"], "tool_choice": {"type": "function", "name": tool}}
-    if instr:
-        r["instructions"] = instr
-    return {"type": "response.create", "response": r}
+def base_instructions(spec: dict, override: str | None = None) -> str:
+    return (override if override is not None else spec["instructions"]).strip()[:MAX_INSTRUCTIONS]
+
+
+def response_create(spec: dict, tool: str = "report", nudge: str | None = None,
+                    instructions: str | None = None) -> dict:
+    """Mirror of JudgeProtocol.responseCreate: response.instructions REPLACES the session's, so it is
+    base instructions + "\n\n" + nudge (report_instructions / summary_instructions), capped at 24k."""
+    if nudge is None:
+        nudge = spec.get("report_instructions" if tool == "report" else "summary_instructions") or ""
+    instr = (base_instructions(spec, instructions) + (f"\n\n{nudge}" if nudge.strip() else ""))[:MAX_INSTRUCTIONS]
+    return {"type": "response.create", "response": {
+        "output_modalities": ["text"], "tool_choice": {"type": "function", "name": tool},
+        "instructions": instr, "metadata": {"shield": tool}}}
 
 
 def error_label(ev: dict) -> str:
@@ -78,8 +90,10 @@ def error_label(ev: dict) -> str:
 
 
 class RealtimeSession(JudgeSession):
-    def __init__(self, ws, spec: dict, timeout: float, nudge: str | None, window: int):
+    def __init__(self, ws, spec: dict, timeout: float, nudge: str | None, window: int,
+                 instructions: str | None = None):
         self.ws, self.spec, self.timeout, self.nudge = ws, spec, timeout, nudge
+        self.instructions = instructions
         self.window = window
         self.items: list[str] = []      # turn item ids currently in the conversation (oldest first)
         self.seq = 0
@@ -120,7 +134,7 @@ class RealtimeSession(JudgeSession):
 
     async def _ask(self, tool: str, nudge: str | None) -> tuple[str | None, float]:
         t0 = time.perf_counter()
-        await self._send(response_create(self.spec, tool, nudge))
+        await self._send(response_create(self.spec, tool, nudge, self.instructions))
         deadline = time.monotonic() + self.timeout
         args = call_id = None
         while True:
@@ -152,13 +166,13 @@ class RealtimeSession(JudgeSession):
             if self.summary_id:
                 await self._send({"type": "conversation.item.delete", "item_id": self.summary_id})
             self.summary_id = f"sum{self.seq}"
-            line = f"{self.spec['speaker_labels'].get('summary', '[סיכום עד כה]')}: {self.summary}"
+            line = f"{self.spec['speaker_labels'].get('summary', '[סיכום עד כה]')}: {self.summary.strip()[:MAX_SUMMARY_CHARS]}"
             await self._send(text_item(line, self.summary_id))
 
     async def observe(self, speaker: str, text: str) -> Report:
         self.seq += 1
         iid = f"t{self.seq}"
-        await self._send(text_item(turn_line(self.spec, speaker, text), iid))
+        await self._send(text_item(turn_line(self.spec, speaker, text.strip()[:MAX_TURN_CHARS]), iid))
         self.items.append(iid)
         await self._trim()
         args, ms = await self._ask("report", self.nudge)
@@ -181,7 +195,7 @@ class RealtimeSession(JudgeSession):
             d = json.loads(args)
         except ValueError:
             return None
-        self.summary = str(d.get("summary", ""))[:800] or None
+        self.summary = str(d.get("summary", "")).strip()[:MAX_SUMMARY_CHARS] or None
         return d
 
     async def close(self):
@@ -204,7 +218,7 @@ class RealtimeJudge(Judge):
     def config(self) -> dict:
         return {"name": self.name, "url": "wss://<SHIELD_RT_HOST>/v1/realtime" if os.environ.get("SHIELD_RT_HOST", "") and
                 os.environ["SHIELD_RT_HOST"] in self.url else self.url.split("?")[0], "model": self.url.split("model=")[-1],
-                "reasoning": self.reasoning, "judge_version": self.spec.get("version"), "window": self.window,
+                "reasoning": self.reasoning or PHONE_REASONING, "judge_version": self.spec.get("version"), "window": self.window,
                 "keyless": self._key is None, "instructions_override": self.instructions is not None,
                 "nudge_override": self.nudge is not None}
 
@@ -216,7 +230,7 @@ class RealtimeJudge(Judge):
             raise JudgeError(f"RT_HTTP_{e.response.status_code}") from None
         except (OSError, asyncio.TimeoutError):
             raise JudgeError("RT_CONNECT") from None
-        s = RealtimeSession(ws, self.spec, self.timeout, self.nudge, self.window)
+        s = RealtimeSession(ws, self.spec, self.timeout, self.nudge, self.window, self.instructions)
         try:
             await s.handshake(meta, self.instructions, self.reasoning)
         except BaseException:

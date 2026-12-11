@@ -182,9 +182,11 @@ def main(argv=None) -> int:
     if USAGE["sessions"]:
         (out / "usage.json").write_text(json.dumps(USAGE), encoding="utf-8")
         log = a.usage_log or (RUNS.parent / "research" / "USAGE.md")
-        line = (f"- {datetime.now():%Y-%m-%d %H:%M} shield-lab shieldlab.run {a.judge} set={a.set} calls={len(calls)} "
-                f"sessions={USAGE['sessions']} responses={USAGE['responses']} in={USAGE['input_tokens']} "
-                f"out={USAGE['output_tokens']} cached={USAGE['cached_tokens']} run={out.name}\n")
+        # shield-research's table format:
+        # | time | tag | set | reasoning | call-runs | sessions | responses | input tok | cached | output tok | wall s |
+        line = (f"| {datetime.now():%Y-%m-%d %H:%M} | lab:{a.judge}:{out.name} | {a.set} | {a.reasoning or 'default'} "
+                f"| {len(calls)} | {USAGE['sessions']} | {USAGE['responses']} | {USAGE['input_tokens']} "
+                f"| {USAGE['cached_tokens']} | {USAGE['output_tokens']} | {wall:.0f} |\n")
         with log.open("a", encoding="utf-8") as f:
             f.write(line)
         print("usage: " + line.strip())
