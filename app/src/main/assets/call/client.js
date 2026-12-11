@@ -1,86 +1,210 @@
 'use strict';
-// v0.3.4: the app's ONE screen. Messaging-app chat (one bubble per speaker turn, from CallScreenState), live header
-// timer, calm idle state, one problem line + one fix button (lctx://fix/<kind>, handled natively). textContent only.
-// No network, no storage: state comes from the app's in-memory CallScreenState via render().
+// Shield β — the in-call screen. Kotlin calls window.CallScreen.render(state[, theme]) on load and on every change.
+// Pure DOM nodes + textContent only; no network, no storage. Everything new is optional: an old snapshot still renders.
 (() => {
-  const root = document.getElementById('log'), jump = document.getElementById('jump');
-  const rows = new Map();
-  let startedAt = 0, timer = null, stateEl = null;
-  const atBottom = () => root.scrollHeight - root.scrollTop - root.clientHeight < 80;
-  const follow = () => { root.scrollTop = root.scrollHeight; jump.hidden = true; };
-  jump.addEventListener('click', follow);
-  document.getElementById('liveCut').addEventListener('click', () => { location.href = 'lctx://live/disconnect'; });
-  document.getElementById('liveClose').addEventListener('click', () => { location.href = 'lctx://live/dismiss'; });
-  root.addEventListener('scroll', () => { if (atBottom()) jump.hidden = true; });
-  const pad = (n) => String(n).padStart(2, '0');
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    app: $('app'), call: $('call'), alarm: $('alarm'),
+    avatar: $('avatar'), letter: $('letter'), phoneIcon: $('phoneIcon'), callerTitle: $('callerTitle'), known: $('known'),
+    dir: $('dir'), dirPath: $('dirPath'), dirText: $('dirText'), sep: $('sep'), timer: $('timer'), rec: $('rec'), notice: $('notice'),
+    demo: $('demo'), arc: $('arc'), knob: $('knob'), score: $('score'), levelWord: $('levelWord'),
+    category: $('category'), chips: $('chips'), advice: $('advice'),
+    warn: $('warn'), warnLines: $('warnLines'), warnCut: $('warnCut'), warnClose: $('warnClose'),
+    now: $('now'), sum: $('sum'), sumText: $('sumText'), asks: $('asks'), asked: $('asked'), given: $('given'),
+    log: $('log'), empty: $('empty'), emptyText: $('emptyText'),
+    idle: $('idle'), idleText: $('idleText'), problem: $('problem'), problemText: $('problemText'), fixBtn: $('fixBtn'),
+  };
+  const jump = $('jump');
+  const go = (url) => { location.href = url; };
+  const show = (n, on) => { if (n.hidden === !!on) n.hidden = !on; };
+  const setText = (n, t) => { t = t == null ? '' : String(t); if (n.textContent !== t) n.textContent = t; };
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => x != null && String(x).trim()).map(String) : []);
+
+  let startedAt = 0, timer = null, fixKind = '', rendered = false;
+  el.fixBtn.addEventListener('click', () => { if (fixKind) go('lctx://fix/' + encodeURIComponent(fixKind)); });
+  el.warnCut.addEventListener('click', () => go('lctx://live/disconnect'));
+  el.warnClose.addEventListener('click', () => go('lctx://live/dismiss'));
+  el.demo.addEventListener('click', () => go('lctx://demo/stop'));
+
+  // ---------- timer ----------
   const tick = () => {
     const s = startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0;
-    document.getElementById('timer').textContent = pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
+    setText(el.timer, h ? h + ':' + String(m).padStart(2, '0') + ':' + ss : m + ':' + ss);
   };
-  const icon = (problem) => {
-    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    p.setAttribute('d', problem ? 'M11 7h2v6h-2zm0 8h2v2h-2zM12 2a10 10 0 100 20 10 10 0 000-20z'
-      : 'M4 4h11a2 2 0 012 2v6a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V6a2 2 0 012-2zm16 4h1a1 1 0 011 1v7a1 1 0 01-1 1h-1v2.5L17 17h-5a1 1 0 01-1-1v-1h4a3 3 0 003-3V8z');
-    svg.append(p); return svg;
-  };
-  const showState = (title, line, fix, fixLabel) => {
-    rows.forEach(e => e.row.remove()); rows.clear();
-    if (!stateEl) { stateEl = document.createElement('div'); root.append(stateEl); }
-    stateEl.className = 'state' + (fix ? ' problem' : '');
-    stateEl.textContent = '';
-    const dot = document.createElement('div'); dot.className = 'dot'; dot.append(icon(!!fix));
-    const t = document.createElement('strong'); t.textContent = title;
-    stateEl.append(dot, t);
-    if (line) { const l = document.createElement('div'); l.textContent = line; stateEl.append(l); }
-    if (fix) {
-      const b = document.createElement('button'); b.className = 'fix'; b.textContent = fixLabel;
-      b.addEventListener('click', () => { location.href = 'lctx://fix/' + encodeURIComponent(fix); });
-      stateEl.append(b);
+
+  // ---------- caller ----------
+  const renderCaller = (c, state) => {
+    const title = c.title || c.name || c.number || state.kind || 'שיחה פעילה';
+    setText(el.callerTitle, title);
+    const letter = (c.known === true && /^[\p{L}]/u.test(title)) ? title.trim()[0] : '';
+    setText(el.letter, letter); show(el.phoneIcon, !letter);
+    const known = c.known === true ? 'yes' : (c.known === false ? 'no' : '');
+    show(el.known, !!known);
+    if (known) { el.known.className = 'chip ' + known; setText(el.known, known === 'yes' ? 'איש קשר' : 'לא מוכר'); }
+    const d = c.direction === 'in' || c.direction === 'incoming' ? 'in' : (c.direction === 'out' || c.direction === 'outgoing' ? 'out' : '');
+    show(el.dir, !!d); show(el.sep, !!d && !!startedAt);
+    if (d) {
+      setText(el.dirText, d === 'in' ? 'נכנסת' : 'יוצאת');
+      el.dirPath.setAttribute('d', d === 'in' ? 'M17 7 7 17M7 9v8h8' : 'M7 17 17 7M9 7h8v8');
     }
+    show(el.timer, !!startedAt);
+    const notice = state.notice || '';
+    show(el.rec, !!notice); setText(el.notice, notice);
+    show(el.demo, !!state.demo);
   };
-  window.CallScreen = { render(state) {
-    document.body.classList.toggle('live', !!state.active);
-    document.getElementById('kind').textContent = state.kind || '';
-    document.getElementById('notice').textContent = state.notice;
-    document.getElementById('engine').textContent = state.active ? state.engine : '';
-    document.getElementById('engineLine').textContent = state.active ? state.engineLine : '';
-    document.getElementById('instr').textContent = state.active ? (state.instructions || '') : '';
-    // v0.3.6: the persistent Live banner: one line per side (+ one-side / failure lines), "נתק Live", and ✕.
-    const banner = document.getElementById('liveBanner'), lines = document.getElementById('liveLines');
-    const bl = (state.active && state.liveBanner) ? state.liveBanner : [];
-    banner.hidden = bl.length === 0;
-    banner.classList.toggle('problem', !!state.liveProblem);
-    lines.textContent = '';
-    bl.forEach(t => { const d = document.createElement('div'); d.textContent = t; lines.append(d); });
-    document.getElementById('liveCut').hidden = !state.liveCanDisconnect;
-    startedAt = state.startedAt || 0;
-    if (state.active && !timer) { timer = setInterval(tick, 1000); }
-    if (!state.active && timer) { clearInterval(timer); timer = null; }
-    tick();
-    const chat = state.chat.slice(-200);
-    if (state.problem) { showState(state.problem, '', state.fix, state.fixLabel); return; }
-    if (!state.active) { showState(state.idle, '', '', ''); return; }
-    if (!chat.length) { showState(state.placeholder || 'מחכה שמישהו ידבר…', '', '', ''); return; }
-    if (stateEl) { stateEl.remove(); stateEl = null; }
-    const stick = atBottom();
-    const ids = new Set(chat.map(t => t.itemId));
-    for (const [id, e] of rows) if (!ids.has(id)) { e.row.remove(); rows.delete(id); }
+
+  // ---------- the shield meter ----------
+  const BANDS = [
+    { id: 'safe', min: 0, he: 'בטוח' }, { id: 'warn', min: 25, he: 'חשוד' },
+    { id: 'danger', min: 50, he: 'סכנה' }, { id: 'stop', min: 75, he: 'עצור' },
+  ];
+  const LEVEL_SCORE = { safe: 8, suspicious: 37, danger: 80 };
+  let band = 0, shown = 0, target = 0, raf = 0, sigKey = null, askKey = null, nowText = null;
+  // Hysteresis: climb the moment a threshold is crossed, but only drop a band once 4 points under it (no flicker).
+  const bandFor = (score, critical) => {
+    if (critical) return 3;
+    let b = band;
+    while (b < 3 && score >= BANDS[b + 1].min) b++;
+    while (b > 0 && score < BANDS[b].min - 4) b--;
+    return b;
+  };
+  const drawGauge = (v) => {
+    el.arc.setAttribute('stroke-dasharray', Math.max(0.5, v * 0.75).toFixed(2) + ' 100');
+    const a = (135 + v * 2.7) * Math.PI / 180;
+    el.knob.setAttribute('cx', (60 + 52 * Math.cos(a)).toFixed(2));
+    el.knob.setAttribute('cy', (60 + 52 * Math.sin(a)).toFixed(2));
+    setText(el.score, Math.round(v));
+  };
+  const animate = () => {
+    const d = target - shown;
+    shown = Math.abs(d) < 0.3 ? target : shown + d * 0.09;
+    drawGauge(shown);
+    raf = shown === target ? 0 : requestAnimationFrame(animate);
+  };
+  const setScore = (s) => { target = s; if (!raf) raf = requestAnimationFrame(animate); };
+
+  const renderShield = (sh) => {
+    let score = Number(sh.score);
+    if (!isFinite(score)) score = LEVEL_SCORE[sh.level] || 0;
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    setScore(score);
+    const b = bandFor(score, !!sh.critical);
+    if (b !== band || el.app.dataset.band !== BANDS[b].id) {
+      band = b; el.app.dataset.band = BANDS[b].id;
+      el.levelWord.classList.remove('pop'); void el.levelWord.offsetWidth; el.levelWord.classList.add('pop');
+    }
+    setText(el.levelWord, sh.ready === false ? 'מתכונן' : BANDS[b].he);
+    setText(el.category, sh.categoryHe || (b === 0 ? 'לא זוהה סיכון' : 'סימנים חשודים בשיחה'));
+    const advice = b > 0 ? (sh.advice || '') : '';
+    show(el.advice, !!advice); setText(el.advice, advice);
+
+    const signals = arr(sh.signals).slice(0, 3), key = signals.join('|');
+    if (key !== sigKey) {
+      sigKey = key;
+      el.chips.replaceChildren(...signals.map((s) => { const n = document.createElement('span'); n.textContent = s; return n; }));
+    }
+    show(el.alarm, true); el.alarm.classList.toggle('on', b === 3);
+
+    const now = sh.now || (b === 0 ? 'מקשיב לשיחה…' : '');
+    if (now !== nowText) {
+      nowText = now; setText(el.now, now);
+      el.now.classList.remove('swap'); void el.now.offsetWidth; el.now.classList.add('swap');
+    }
+    show(el.sum, !!sh.summary); setText(el.sumText, sh.summary || '');
+
+    const asked = arr(sh.asked), given = arr(sh.given), k2 = asked.join('|') + '#' + given.join('|');
+    if (k2 !== askKey) {
+      askKey = k2;
+      const both = new Set(asked.filter((a) => given.includes(a)));
+      const fill = (box, items) => box.replaceChildren(...(items.length ? items.map((t) => {
+        const n = document.createElement('span'); n.textContent = t; if (both.has(t)) n.className = 'both'; return n;
+      }) : [Object.assign(document.createElement('span'), { className: 'none', textContent: '—' })]));
+      fill(el.asked, asked); fill(el.given, given);
+    }
+    show(el.asks, asked.length > 0 || given.length > 0);
+  };
+
+  // ---------- Live 1.1 problems ----------
+  const renderWarn = (state) => {
+    const lines = (state.liveProblem && Array.isArray(state.liveBanner)) ? state.liveBanner.filter(Boolean) : [];
+    show(el.warn, lines.length > 0);
+    if (lines.length && el.warnLines.textContent !== lines.join('')) {
+      el.warnLines.replaceChildren(...lines.map((l) => { const n = document.createElement('div'); n.textContent = l; return n; }));
+    }
+    show(el.warnCut, !!state.liveCanDisconnect);
+  };
+
+  // ---------- the call feed: one bubble per speaker turn, newest last ----------
+  const bubbles = new Map();
+  const nearBottom = () => el.log.scrollHeight - el.log.scrollTop - el.log.clientHeight < 48;
+  const follow = (smooth) => { el.log.scrollTo({ top: el.log.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); jump.hidden = true; };
+  el.log.addEventListener('scroll', () => { if (nearBottom()) jump.hidden = true; }, { passive: true });
+  jump.addEventListener('click', () => follow(true));
+
+  const renderChat = (state) => {
+    const chat = Array.isArray(state.chat) ? state.chat : [];
+    show(el.empty, chat.length === 0);
+    setText(el.emptyText, state.placeholder || 'ממתין לדיבור בשיחה…');
+    const stick = nearBottom();
+    let changed = false, prev = '';
+    const seen = new Set();
     chat.forEach((t, i) => {
-      let e = rows.get(t.itemId);
-      if (!e) {
-        const row = document.createElement('article'), who = document.createElement('span'), words = document.createElement('span'), caret = document.createElement('span');
-        who.className = 'who'; words.className = 'words'; caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
-        row.append(who, words, caret); root.append(row); e = { row, who, words }; rows.set(t.itemId, e);
-      }
+      const id = String(t.itemId != null ? t.itemId : 'i' + i);
+      seen.add(id);
       const side = t.speaker === 'me' ? 'me' : (t.speaker === 'live' ? 'live' : 'them');
-      const first = i === 0 || chat[i - 1].speaker !== t.speaker;   // speaker label only on the first bubble of a run
-      const last = i === chat.length - 1 || chat[i + 1].speaker !== t.speaker;
-      e.row.className = 'bubble ' + side + (first ? ' first' : '') + (last ? ' last' : '') + (t.final ? ' final' : '');
+      const first = side !== prev; prev = side;
+      let e = bubbles.get(id);
+      if (!e) {
+        const node = document.createElement('div');
+        const who = document.createElement('span'); who.className = 'who';
+        const txt = document.createElement('div'); txt.className = 'txt';
+        node.append(who, txt);
+        e = { node, who, txt };
+        bubbles.set(id, e); changed = true;
+      }
+      const cls = 'bubble ' + side + (first ? ' first' : '') + (t.final === false ? ' pending' : '');
+      if (e.node.className !== cls) e.node.className = cls;
       e.who.textContent = first ? t.label : '';
-      e.who.hidden = !first;
-      if (e.words.textContent !== t.text) e.words.textContent = t.text;
+      if (e.txt.textContent !== (t.text || '')) { e.txt.textContent = t.text || ''; changed = true; }
+      if (el.log.children[i] !== e.node) { el.log.insertBefore(e.node, el.log.children[i] || null); changed = true; }
     });
-    if (stick) follow(); else jump.hidden = false;
-  }};
+    for (const [id, e] of bubbles) if (!seen.has(id)) { e.node.remove(); bubbles.delete(id); changed = true; }
+    if (changed) { if (stick) follow(); else jump.hidden = false; }
+  };
+
+  // ---------- render ----------
+  const render = (state, theme) => {
+    state = state || {};
+    rendered = true;
+    const t = theme || state.theme;
+    document.body.className = t === 'light' ? 'light' : 'dark';
+    const active = !!state.active, problem = state.problem || '';
+    startedAt = active ? (Number(state.startedAt) || 0) : 0;
+    if (active && startedAt && !timer) timer = setInterval(tick, 1000);
+    if ((!active || !startedAt) && timer) { clearInterval(timer); timer = null; }
+    tick();
+
+    show(el.problem, !!problem);
+    if (problem) {
+      setText(el.problemText, problem);
+      fixKind = state.fix || '';
+      setText(el.fixBtn, state.fixLabel || 'תיקון');
+      show(el.fixBtn, !!fixKind);
+    } else fixKind = '';
+    show(el.idle, !active && !problem);
+    setText(el.idleText, state.idle || 'מוכן – יתחיל לבד בשיחה הבאה');
+
+    const callOn = active && !problem;
+    show(el.call, callOn);
+    if (!callOn) { el.app.dataset.band = 'safe'; band = 0; return; }
+    renderCaller(state.caller || {}, state);
+    renderShield(state.shield || {});
+    renderWarn(state);
+    renderChat(state);
+  };
+
+  window.CallScreen = { render };
+  // Opened without the app (or before its first render): the calm idle screen instead of a blank page.
+  setTimeout(() => { if (!rendered) render({ active: false }); }, 700);
 })();
