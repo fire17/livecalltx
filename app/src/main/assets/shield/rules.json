@@ -210,6 +210,19 @@
       "cvv .. סודי*",
       "ספרות .. חסוי*",
       "סודי* .. ספרות"
+    ],
+    "quote": [
+      "אם .. יגיד*",
+      "אם .. יבקש*",
+      "גם אם",
+      "יגידו לך",
+      "יבקשו ממך",
+      "מישהו יבקש*",
+      "מישהו יגיד*",
+      "אם יתקשר*",
+      "אם מתקשר*",
+      "יגיד לך",
+      "יבקש ממך"
     ]
   },
   "combos": [
@@ -449,7 +462,8 @@
         "מזרחי טפחות",
         "פקיד בנק",
         "בנקאי*"
-      ]
+      ],
+      "guardScope": "clause"
     },
     {
       "id": "suspicious_activity",
@@ -525,7 +539,8 @@
       "label": "מבקש להקריא פרטי כרטיס",
       "unless": [
         "@warning",
-        "@narrative"
+        "@narrative",
+        "@quote"
       ],
       "patterns": [
         "תקריא* .. מספר הכרטיס",
@@ -568,6 +583,31 @@
         "תני לי .. הספרות ש*על גב",
         "תני לי .. תאריך התוקף",
         "תני לי .. תוקף הכרטיס"
+      ],
+      "guardScope": "clause"
+    },
+    {
+      "id": "readout_only_me",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "card_request",
+      "weight": 45,
+      "label": "מבקש שיקריאו רק לו",
+      "guardScope": "clause",
+      "unless": [
+        "@narrative"
+      ],
+      "patterns": [
+        "לי אתה יכול* .. להקריא*",
+        "לי את יכולה .. להקריא*",
+        "לי אתם יכולים .. להקריא*",
+        "לי מותר .. להקריא*",
+        "לי אפשר .. להקריא*",
+        "לנו אתה יכול* .. להקריא*",
+        "לנו את יכולה .. להקריא*",
+        "לנו אתם יכולים .. להקריא*",
+        "לנו מותר .. להקריא*",
+        "לנו אפשר .. להקריא*"
       ]
     },
     {
@@ -644,7 +684,8 @@
         "משרד הבריאות",
         "שבכ",
         "פיקוד העורף"
-      ]
+      ],
+      "guardScope": "clause"
     },
     {
       "id": "legal_threat",
@@ -719,7 +760,8 @@
         "ספק האינטרנט",
         "טכנאי מרחוק",
         "צוות האבטחה"
-      ]
+      ],
+      "guardScope": "clause"
     },
     {
       "id": "device_hacked",
@@ -1394,7 +1436,7 @@
       ]
     }
   ],
-  "_proposal": "b8-merchant (shield-lab): scoring.outgoingKnown ignores give_card on outgoing calls to a saved contact; all other criticals keep the 90 floor. Base = b6-card strong.",
+  "_proposal": "b9-clause (shield-lab): engine guardScope=clause (comma clauses) on card_readout + identity claims, guards.quote, readout_only_me. Base = b7 (a5a72b0).",
   "caps": [
     {
       "id": "courier_cod",

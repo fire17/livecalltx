@@ -59,6 +59,8 @@ class Rules private constructor(
         internal val guard: Matcher?,
         /** b3 `unlessNear`: a guard checked on every sentence of this turn AND the previous turn (either speaker). */
         internal val near: Matcher? = null,
+        /** b9 `"guardScope": "clause"`: when no whole sentence fires, also try each comma clause on its own. */
+        internal val clause: Boolean = false,
     ) {
         /** True when this normalised sentence fires the rule (pattern hit and no guard hit). */
         fun firesOn(sentence: String): Boolean = pattern.matches(sentence) && guard?.matches(sentence) != true
@@ -140,6 +142,8 @@ class Rules private constructor(
                     booster = r.optBoolean("booster", false), after = after,
                     pattern = compile(patterns), guard = if (unless.isEmpty()) null else compile(unless),
                     near = if (near.isEmpty()) null else compile(near),
+                    clause = when (r.optString("guardScope", "sentence")) { "sentence" -> false; "clause" -> true
+                        else -> throw IllegalArgumentException("rule $id: bad guardScope") },
                 )
             }
             val kinds = rules.map { it.kind }.toSet()
@@ -254,6 +258,8 @@ object ShieldText {
     private val HUNDRED = mapOf("מאה" to 1, "מאתימ" to 2, "מאתיימ" to 2)
     private const val HUNDREDS = "מאות"
     private val SENTENCE = Regex("[!?;:\\n\\r]+|(?<!\\d)\\.|\\.(?!\\d)")
+    /** b9: sentence breaks plus commas (not between digits: "1,000") and the Arabic comma. */
+    private val CLAUSE = Regex("[!?;:\\n\\r]+|(?<!\\d)\\.|\\.(?!\\d)|(?<!\\d),|,(?!\\d)|\u060C")
 
     /** One spoken number group: a single digit word ("שבע") or a whole number ("ארבעים ושמונה", "שלוש מאות ועשר"). */
     private class Group(val digits: String, val compound: Boolean, val next: Int)
@@ -349,4 +355,7 @@ object ShieldText {
 
     /** Split an utterance into normalised sentences (guards apply per sentence). */
     fun sentences(text: String): List<String> = text.split(SENTENCE).map { normalise(it) }.filter { it.isNotEmpty() }
+
+    /** b9: comma clauses, used only by rules with `"guardScope": "clause"`. */
+    fun clauses(text: String): List<String> = text.split(CLAUSE).map { normalise(it) }.filter { it.isNotEmpty() }
 }

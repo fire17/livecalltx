@@ -32,11 +32,14 @@ class ShieldEngine(private val rules: Rules) {
         val near = prevSentences + sentences
         prevSentences = sentences
         val firedNow = ArrayList<Rules.Rule>()
+        var clauses: List<String>? = null  // b9: split lazily, only when a clause-scoped rule needs it
         for (r in rules.rules) {
             if (!r.speaker.matches(turn.speaker)) continue
             val a = r.after
             if (a != null && a.kinds.none { k -> lastKindTurn[k]?.let { turnIndex - it <= a.withinTurns } == true }) continue
-            if (sentences.any { r.firesOn(it) } && !r.blockedNear(near)) firedNow += r
+            val hit = sentences.any { r.firesOn(it) } ||
+                (r.clause && (clauses ?: ShieldText.clauses(turn.text).also { clauses = it }).any { r.firesOn(it) })
+            if (hit && !r.blockedNear(near)) firedNow += r
         }
         for (r in firedNow) {
             hits[r.id] = (hits[r.id] ?: 0) + 1
