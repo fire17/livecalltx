@@ -13,7 +13,8 @@ LEVELS = ["safe", "suspicious", "danger", "stop"]
 DIRECTIONS = {"incoming", "outgoing"}
 NUMBER_KINDS = {"mobile", "landline", "private", "foreign", "service"}
 SCAM_CATEGORIES = {"bank", "police", "family_emergency", "parcel_customs", "tech_support",
-                   "national_insurance", "sms_code", "investment", "utility", "other"}
+                   "national_insurance", "sms_code", "investment", "utility", "romance", "prize", "remote_access",
+                   "other"}
 
 
 @dataclass

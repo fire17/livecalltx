@@ -1,8 +1,9 @@
-"""(b) Realtime 2.1 judge ("rt21"): one TEXT-ONLY realtime session per call over the Mac APIPlan serve (keyless).
+"""(b) Realtime 2.1 judge ("rt21"): one TEXT-ONLY realtime session per call over srv2 APIPlan
+(wss://$SHIELD_RT_HOST/v1/realtime, per-clone key). The host lives in env only; never 127.0.0.1:8787.
 
 Mirrors the phone (shield/RealtimeJudge.kt) so the lab measures what the phone runs:
 - session.update: output_modalities ["text"], turn_detection null, observer instructions, report+summarize tools,
-  tool_choice "none" (the session never answers on its own).
+  session tool_choice "auto" (matches the phone; every response forces its tool anyway).
 - every final turn -> conversation.item.create user input_text "<label>: <text>";
 - then response.create {tool_choice: {type:function,name:report}, instructions: report_instructions};
 - the function call gets a tiny function_call_output (no follow-up response);
@@ -21,7 +22,16 @@ from websockets.asyncio.client import connect
 from ..keyfile import Secret, auth_headers
 from .base import Judge, JudgeSession, Report, context_line, load_judge_spec, parse_report, turn_line
 
-DEFAULT_URL = "ws://127.0.0.1:8787/v1/realtime?model=gpt-realtime-2.1"
+import os
+
+DEFAULT_MODEL = "gpt-realtime-2.1"
+
+
+def default_url(model: str = DEFAULT_MODEL) -> str:
+    host = os.environ.get("SHIELD_RT_HOST", "").strip()
+    if not host:
+        raise JudgeError("RT_NO_HOST")  # set SHIELD_RT_HOST (env only; never committed)
+    return f"wss://{host}/v1/realtime?model={model}"
 
 
 class JudgeError(RuntimeError):
@@ -39,7 +49,7 @@ def session_update(spec: dict, instructions: str | None = None, reasoning: str |
         "instructions": instructions if instructions is not None else spec["instructions"],
         "audio": {"input": {"turn_detection": None}},
         "tools": [spec["report_tool"]] + ([spec["summary_tool"]] if spec.get("summary_tool") else []),
-        "tool_choice": "none",
+        "tool_choice": "auto",
     }
     if reasoning:
         s["reasoning"] = {"effort": reasoning}
@@ -76,6 +86,7 @@ class RealtimeSession(JudgeSession):
         self.summary: str | None = None
         self.summary_id: str | None = None
         self.stray_text = 0
+        self.usage = {"responses": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
 
     async def _send(self, ev: dict):
         await self.ws.send(json.dumps(ev, ensure_ascii=False))
@@ -122,6 +133,11 @@ class RealtimeSession(JudgeSession):
             elif t == "error":
                 raise JudgeError(error_label(ev))
             elif t == "response.done":
+                u = (ev.get("response") or {}).get("usage") or {}
+                self.usage["responses"] += 1
+                self.usage["input_tokens"] += int(u.get("input_tokens") or 0)
+                self.usage["output_tokens"] += int(u.get("output_tokens") or 0)
+                self.usage["cached_tokens"] += int((u.get("input_token_details") or {}).get("cached_tokens") or 0)
                 break
         ms = (time.perf_counter() - t0) * 1000.0
         if call_id:
@@ -175,18 +191,19 @@ class RealtimeSession(JudgeSession):
 class RealtimeJudge(Judge):
     name = "rt21"
 
-    def __init__(self, key: Secret | None = None, url: str = DEFAULT_URL, spec: dict | None = None,
+    def __init__(self, key: Secret | None = None, url: str | None = None, spec: dict | None = None,
                  instructions: str | None = None, nudge: str | None = None, reasoning: str | None = None,
                  timeout: float = 30.0, window: int | None = None):
         if key is not None and not isinstance(key, Secret):
             raise TypeError("key must be a keyfile.Secret or None (keyless)")
-        self._key, self.url, self.timeout, self.reasoning = key, url, timeout, reasoning
+        self._key, self.url, self.timeout, self.reasoning = key, url or default_url(), timeout, reasoning
         self.spec = spec or load_judge_spec()
         self.instructions, self.nudge = instructions, nudge
         self.window = window or int(self.spec.get("window_turns", 60))
 
     def config(self) -> dict:
-        return {"name": self.name, "url": self.url.split("?")[0], "model": self.url.split("model=")[-1],
+        return {"name": self.name, "url": "wss://<SHIELD_RT_HOST>/v1/realtime" if os.environ.get("SHIELD_RT_HOST", "") and
+                os.environ["SHIELD_RT_HOST"] in self.url else self.url.split("?")[0], "model": self.url.split("model=")[-1],
                 "reasoning": self.reasoning, "judge_version": self.spec.get("version"), "window": self.window,
                 "keyless": self._key is None, "instructions_override": self.instructions is not None,
                 "nudge_override": self.nudge is not None}

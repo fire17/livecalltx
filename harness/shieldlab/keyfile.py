@@ -1,8 +1,8 @@
-"""Optional APIPlan client key. The Mac serve on 127.0.0.1:8787 is called KEYLESS by default (team-lead, 2026-12-11).
+"""APIPlan per-clone client key for the srv2 realtime route (team-lead, 2026-12-11).
 
-If ~/.livecalltxb/apiplan-key exists it is used, but only when it is a regular, owner-only (0600/0400) file; a
-present-but-unsafe file is refused. A missing file is fine (returns None). The key is never printed or logged.
-Never create, unfreeze or revoke APIPlan keys from here.
+Read IN PLACE from /Users/magic/Creations/livecalltxb-lab/.apiplan-key (outside the repo), only when it is a regular,
+owner-only (0600/0400) file; a present-but-unsafe file is refused. Never copied, printed, logged or passed as an
+argument. Never create, unfreeze or revoke APIPlan keys from here.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import os
 import stat
 from pathlib import Path
 
-KEY_PATH = Path.home() / ".livecalltxb" / "apiplan-key"
+KEY_PATH = Path(__file__).resolve().parents[3] / ".apiplan-key"  # livecalltxb-lab/.apiplan-key
 
 
 class KeyFileError(RuntimeError):

@@ -34,7 +34,7 @@ def test_round_trip_protocol():
     assert su["type"] == "session.update"
     sess = su["session"]
     assert sess["output_modalities"] == ["text"] and "audio" not in json.dumps(sess.get("output_modalities"))
-    assert sess["audio"]["input"]["turn_detection"] is None and sess["tool_choice"] == "none"
+    assert sess["audio"]["input"]["turn_detection"] is None and sess["tool_choice"] == "auto"
     assert [t["name"] for t in sess["tools"]] == ["report", "summarize"]
     assert sess["instructions"] == load_judge_spec()["instructions"]
     items = [e["item"] for e in srv.events if e["type"] == "conversation.item.create" and e["item"]["type"] == "message"]
@@ -131,3 +131,13 @@ def test_runner_over_fake_ws_matches_corpus():
     assert m["n_calls"] == 8 and m["n_errors"] == 0
     assert all(len(r.scores) == len(c.turns) for r, c in zip(sorted(res, key=lambda r: r.id),
                                                              sorted(calls, key=lambda c: c.id)))
+
+
+def test_default_url_needs_env_host(monkeypatch):
+    from shieldlab.judges.realtime import JudgeError, default_url
+    monkeypatch.delenv("SHIELD_RT_HOST", raising=False)
+    with pytest.raises(JudgeError):
+        default_url()
+    monkeypatch.setenv("SHIELD_RT_HOST", "example.invalid")
+    assert default_url() == "wss://example.invalid/v1/realtime?model=gpt-realtime-2.1"
+    assert "127.0.0.1:8787" not in default_url()

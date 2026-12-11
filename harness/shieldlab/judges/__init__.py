@@ -13,16 +13,18 @@ def make_judge(name: str, **kw) -> Judge:
         return L0Judge(rules, src)
     if name in ("rt21", "realtime"):
         from ..keyfile import load_key
-        from .realtime import DEFAULT_URL, RealtimeJudge
-        url = kw.get("url") or DEFAULT_URL
-        if kw.get("model"):
+        from .realtime import DEFAULT_MODEL, RealtimeJudge, default_url
+        url = kw.get("url") or default_url(kw.get("model") or DEFAULT_MODEL)
+        if kw.get("model") and kw.get("url"):
             url = url.split("?")[0] + f"?model={kw['model']}"
-        return RealtimeJudge(key=load_key(), url=url, reasoning=kw.get("reasoning"),
+        return RealtimeJudge(key=load_key(), url=url, reasoning=kw.get("reasoning"), spec=kw.get("spec"),
                              instructions=kw.get("instructions"), timeout=kw.get("timeout") or 30.0)
     if name == "chat":
         from ..keyfile import load_key
         from .chat import DEFAULT_URL, ChatJudge
-        return ChatJudge(key=load_key(), model=kw.get("model") or "gpt-5.6-luna", url=kw.get("url") or DEFAULT_URL,
+        if not kw.get("url"):
+            raise ValueError("chat judge needs an explicit --url (the Mac serve is off-route; team-lead 2026-12-11)")
+        return ChatJudge(key=load_key(), model=kw.get("model") or "gpt-5.6-luna", url=kw["url"],
                          instructions=kw.get("instructions"))
     if name == "oracle":
         from .fake import OracleJudge

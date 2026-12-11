@@ -1,9 +1,13 @@
 """Runner: replay corpus calls turn by turn through a judge, score after every turn, print metrics.
 
   uv run python -m shieldlab.run --judge l0 --set dev
-  uv run python -m shieldlab.run --judge rt21 --set dev            # keyless Mac serve at 127.0.0.1:8787
-  uv run python -m shieldlab.run --judge chat --model gpt-5.5 --set holdout
-Options: --concurrency N (default 4; l0 default 16), --limit N, --ids a,b, --threshold N, --out DIR, --quiet.
+  SHIELD_RT_HOST=<host> uv run python -m shieldlab.run --judge rt21 --set dev --limit 5
+      # srv2 route wss://$SHIELD_RT_HOST/v1/realtime; key read in place from livecalltxb-lab/.apiplan-key
+  ... --judge rt21 --judge-config harness/research/candidates/X.json   # candidate judge.json (same shape)
+Options: --concurrency N (default 4; l0 default 16), --limit N, --ids a,b, --threshold N, --out DIR, --quiet,
+         --usage-log PATH (append a usage line; default harness/research/USAGE.md for rt21/chat).
+Outputs runs/<dir>/turns.jsonl: one row per turn {id, turn, speaker, score, level, category, signals, asked,
+given, now, latency_ms, error}.
 """
 from __future__ import annotations
 
@@ -28,6 +32,9 @@ def default_threshold() -> int:
         return int(load_judge_spec(JUDGE_JSON)["thresholds"]["alert"])
     except (OSError, KeyError, ValueError):
         return 50
+
+
+USAGE: dict = {"sessions": 0, "responses": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
 
 
 async def run_call(judge: Judge, call: Call, threshold: int, per_turn: list | None = None) -> CallResult:
@@ -61,6 +68,11 @@ async def run_call(judge: Judge, call: Call, threshold: int, per_turn: list | No
             if per_turn is not None:
                 per_turn.append({"id": call.id, "turn": i, "speaker": t["speaker"], **r.to_dict()})
     finally:
+        u = getattr(sess, "usage", None)
+        if u:
+            USAGE["sessions"] += 1
+            for k in u:
+                USAGE[k] = USAGE.get(k, 0) + u[k]
         try:
             await sess.close()
         except Exception:  # noqa: BLE001
@@ -139,6 +151,8 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=float)
     ap.add_argument("--out", type=Path, help="run dir (default harness/runs/<ts>-<judge>-<set>)")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--judge-config", type=Path, help="candidate judge.json (default: app assets shield/judge.json)")
+    ap.add_argument("--usage-log", type=Path, help="append usage here (default harness/research/USAGE.md for live)")
     a = ap.parse_args(argv)
 
     calls = load(a.set)
@@ -150,8 +164,11 @@ def main(argv=None) -> int:
     if not calls:
         print("no calls selected", file=sys.stderr)
         return 2
-    judge = make_judge(a.judge, model=a.model, url=a.url, reasoning=a.reasoning, rules_path=a.rules, timeout=a.timeout)
-    threshold = a.threshold or default_threshold()
+    spec = load_judge_spec(a.judge_config) if a.judge_config else None
+    judge = make_judge(a.judge, model=a.model, url=a.url, reasoning=a.reasoning, rules_path=a.rules, timeout=a.timeout,
+                       spec=spec)
+    threshold = a.threshold or (int(spec["thresholds"]["alert"]) if spec and spec.get("thresholds") else
+                                default_threshold())
     conc = a.concurrency or (16 if a.judge in ("l0", "oracle") else 4)
     per_turn: list = []
     t0 = time.perf_counter()
@@ -162,6 +179,15 @@ def main(argv=None) -> int:
     write_run(out, judge, a.set, threshold, results, m, per_turn, wall)
     print(table(m, f"{a.judge} on {a.set} ({len(calls)} calls, threshold {threshold}, {wall:.1f}s)"))
     print(f"\nrun dir: {out}")
+    if USAGE["sessions"]:
+        (out / "usage.json").write_text(json.dumps(USAGE), encoding="utf-8")
+        log = a.usage_log or (RUNS.parent / "research" / "USAGE.md")
+        line = (f"- {datetime.now():%Y-%m-%d %H:%M} shield-lab shieldlab.run {a.judge} set={a.set} calls={len(calls)} "
+                f"sessions={USAGE['sessions']} responses={USAGE['responses']} in={USAGE['input_tokens']} "
+                f"out={USAGE['output_tokens']} cached={USAGE['cached_tokens']} run={out.name}\n")
+        with log.open("a", encoding="utf-8") as f:
+            f.write(line)
+        print("usage: " + line.strip())
     return 0
 
 
