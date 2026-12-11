@@ -122,7 +122,6 @@ class LiveCall(
 
     override fun start() {
         if (!gate()) { terminate("socket:blocked_offline_release"); return }
-        later(CAP_MS) { fail("GUARD_CAP") }
         Thread({ run() }, "lctx-live").start()
     }
 
@@ -188,6 +187,7 @@ class LiveCall(
                 // no waiting for session.updated: audio flows as soon as ICE connects.
                 if (connected) feeding = true
                 maybeReady()
+                sidebandKeepalive(conn)
             } else {
                 // §3: text-only + input transcription, at once. No session.updated within 5 s => a visible warning, and
                 // the audio starts anyway (owner AC812DF3: otherwise nothing would ever be sent).
@@ -260,6 +260,16 @@ class LiveCall(
             OUTPUT_DELTA -> reply(j.optString("item_id").ifBlank { j.optString("response_id") }, text, false, delta = true)
             OUTPUT_DONE -> reply(j.optString("item_id").ifBlank { j.optString("response_id") }, text, true, delta = false)
             "ended" -> fail(endLabel(j.optString("reason")))
+        }
+    }
+
+    /** v0.3.14: the sideband idles out after 600 s with no traffic (PHONE-LIVE-1.1-PROTOCOL.md §2; APIPlan api.ts:3749
+     * idleTimeout 600). On the appserver engine anything sent on it is ignored (§8), so a tiny frame every 4 min keeps a
+     * silent side's sideband open. */
+    private fun sidebandKeepalive(conn: RealtimeTranscriber.Conn) {
+        later(SIDEBAND_KEEPALIVE_MS) {
+            runCatching { conn.sendText("{\"type\":\"keepalive\"}") }
+            sidebandKeepalive(conn)
         }
     }
 
@@ -405,9 +415,9 @@ class LiveCall(
         }
         const val WARN = "live:warn:"
         const val STAGGER_MS = 3_000L
+        const val SIDEBAND_KEEPALIVE_MS = 240_000L
         const val UPDATED = "live:updated"
         const val READY = "live:ready"
-        const val CAP_MS = 5 * 60_000L
         const val UPDATE_MS = 5_000L
         const val SIDEBAND_MS = 30_000L
         const val ICE_MS = 20_000L

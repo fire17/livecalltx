@@ -29,6 +29,7 @@ import com.fire17.livecalltx.stt.LiveCall
 import com.fire17.livecalltx.stt.LiveTranscription
 import com.fire17.livecalltx.stt.MacLiveCall
 import com.fire17.livecalltx.stt.RealtimeTranscriber
+import com.fire17.livecalltx.stt.TranscriptEvent
 import com.fire17.livecalltx.stt.WebRtcPeer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -193,58 +194,71 @@ class CallWatchService : Service() {
     private fun newTranscription(): LiveTranscription {
         lateinit var lt: LiveTranscription
         lt = LiveTranscription { side, onEvent, onEnd ->
-            val store = DeviceStore(this); val cfg = store.config()
-            val key = store.key()
-            val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
-            // v0.3.9 (owner AC56E29E): each side has its own route (default: me -> APIPlan, far -> Mac), so two accounts
-            // serve the two sides in parallel. An unavailable route fails ONLY its side (shown in the banner).
-            if (lt.wantLive && lt.engine == "4o_stream") {
-                // v0.3.13: streaming 4o over the same pinned proxy URL as Realtime 2.1, client-controlled session.
-                val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
-                val url = host?.let { ApiPlanRoute.realtime21Url(it) }
-                if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url))
-                    com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { st -> main.post { core.liveState(lt, side, st) } }
-                else key.useValue { k ->
-                    com.fire17.livecalltx.stt.Stream4oCall(side, url, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd,
-                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
-                }
-            } else if (lt.wantLive && lt.engine == "realtime21") {
-                // v0.3.12: gpt-realtime-2.1 through APIPlan's generic proxy, one socket per side, staggered.
-                val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
-                val url = host?.let { ApiPlanRoute.realtime21Url(it) }
-                if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url))
-                    com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { st -> main.post { core.liveState(lt, side, st) } }
-                else key.useValue { k ->
-                    com.fire17.livecalltx.stt.Realtime21Call(side, url, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd,
-                        ApiPlanRoute.realtime21, LiveInstructions.get(this), { LiveInstructions.showReplies(this) || CallScreenState.showReplies },
-                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
-                }
-            } else if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {
-                // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
-                MacLiveCall(side, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
-                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
-                    instructions = LiveInstructions.get(this))
-            } else if (lt.wantLive) {
-                val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
-                if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS))
-                    com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY") { st -> main.post { core.liveState(lt, side, st) } }
-                else key.useValue { k ->
-                    // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
-                    // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
-                    LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
-                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
-                        instructions = LiveInstructions.get(this))
-                }
-            } else {
-                val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe")) }.getOrNull()
-                if (url == null || key == null || !ApiPlanRoute.allows(url)) null
-                else key.useValue { k ->
-                    // Realtime: a failed side already closes both (LiveTranscription); the state labels are not shown.
-                    RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute)
-                }
-            }
+            // v0.3.14 (owner ACE4ACD6): no time cap; each side lives for the whole call. RolloverSide renews the upstream
+            // session before its documented limit and reconnects the SAME engine after a drop (never another engine).
+            val engine = if (lt.wantLive) lt.engine else "4o"
+            val roll = com.fire17.livecalltx.stt.RolloverSide(side,
+                LiveTranscription.SideFactory { side, _, onEvent, onEnd, onState -> engineSession(lt, side, onEvent, onEnd, onState) },
+                onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, LiveCall.Timer.DEFAULT,
+                com.fire17.livecalltx.stt.RolloverSide.periodFor(engine, lt.wantLive), com.fire17.livecalltx.stt.RolloverSide.overlapFor(engine, lt.wantLive))
+            if (roll.create()) roll else null
         }
         return lt
+    }
+
+    /** ONE upstream session of [side] for the chosen engine (v0.3.14: built again by RolloverSide on rollover / reconnect). */
+    private fun engineSession(lt: LiveTranscription, side: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit,
+                      onState: (String) -> Unit): LiveTranscription.SideSession? {
+        val store = DeviceStore(this); val cfg = store.config()
+        val key = store.key()
+        val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
+        // v0.3.9 (owner AC56E29E): each side has its own route (default: me -> APIPlan, far -> Mac), so two accounts
+        // serve the two sides in parallel. An unavailable route fails ONLY its side (shown in the banner).
+        return if (lt.wantLive && lt.engine == "4o_stream") {
+            // v0.3.13: streaming 4o over the same pinned proxy URL as Realtime 2.1, client-controlled session.
+            val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
+            val url = host?.let { ApiPlanRoute.realtime21Url(it) }
+            if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url))
+                com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY", onState)
+            else key.useValue { k ->
+                com.fire17.livecalltx.stt.Stream4oCall(side, url, k, onEvent, onState, onEnd,
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+            }
+        } else if (lt.wantLive && lt.engine == "realtime21") {
+            // v0.3.12: gpt-realtime-2.1 through APIPlan's generic proxy, one socket per side, staggered.
+            val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
+            val url = host?.let { ApiPlanRoute.realtime21Url(it) }
+            if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url))
+                com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY", onState)
+            else key.useValue { k ->
+                com.fire17.livecalltx.stt.Realtime21Call(side, url, k, onEvent, onState, onEnd,
+                    ApiPlanRoute.realtime21, LiveInstructions.get(this), { LiveInstructions.showReplies(this) || CallScreenState.showReplies },
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+            }
+        } else if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {
+            // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
+            MacLiveCall(side, onEvent, onState, onEnd, WebRtcPeer.factory(this),
+                waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                instructions = LiveInstructions.get(this))
+        } else if (lt.wantLive) {
+            val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
+            if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS))
+                com.fire17.livecalltx.stt.FailedSide("NO_APIPLAN_KEY", onState)
+            else key.useValue { k ->
+                // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
+                // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
+                LiveCall(side, host, k, onEvent, onState, onEnd, WebRtcPeer.factory(this),
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                    instructions = LiveInstructions.get(this))
+            }
+        } else {
+            val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe")) }.getOrNull()
+            if (url == null || key == null || !ApiPlanRoute.allows(url)) null
+            else key.useValue { k ->
+                // Realtime: a failed side already closes both (LiveTranscription); the state labels are not shown.
+                RealtimeTranscriber(url, k, onEvent, onState, onEnd, ApiPlanRoute)
+            }
+        }
     }
 
     // ---------------- notification ----------------

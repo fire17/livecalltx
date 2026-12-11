@@ -263,7 +263,8 @@ class LiveTranscriptionTest {
         val svc = File(main, "call/CallWatchService.kt").readText()
         // v0.3.5 label move: the Live->Realtime fallback hook moved to LiveCall (CallSessionCore.liveState), so the Realtime
         // state callback is empty again (the v0.3.3 form); the dialer is still ApiPlanRoute.
-        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, {}, onEnd, ApiPlanRoute)"))
+        // v0.3.14 label move: the 4o socket now reports its states to its RolloverSide (reconnect on a drop).
+        assertTrue(svc.contains("RealtimeTranscriber(url, k, onEvent, onState, onEnd, ApiPlanRoute)"))
         assertTrue(svc.contains("!ApiPlanRoute.allows(url)"))
     }
 

@@ -51,7 +51,6 @@ class Stream4oCall(
 
     override fun start() {
         if (!gate()) { terminate("socket:blocked_offline_release"); return }
-        later(LiveCall.CAP_MS) { fail("GUARD_CAP") }
         Thread({ run() }, "lctx-4ostream").start()
     }
 

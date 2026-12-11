@@ -23,6 +23,11 @@ class LiveTranscription(
 ) {
     /** One side's session. When ANY side ends by itself, every side is closed (Close.ERROR). */
     interface SideSession { fun start(); fun append(samples16k: ShortArray); fun finish(); fun cancel() }
+    /** v0.3.14: builds ONE upstream session of a side for [RolloverSide] ([gen] = 0, 1, 2 … per side). Always the same
+     * engine: a rollover or a reconnect never switches engines (owner ACD24339). */
+    fun interface SideFactory {
+        fun create(side: Int, gen: Int, onEvent: (TranscriptEvent) -> Unit, onEnd: () -> Unit, onState: (String) -> Unit): SideSession?
+    }
 
     /** v0.3.5: true = the factory opens Live 1.1 over WebRTC ([LiveCall]); false = Realtime. Set before [open].
      * v0.3.6: in Live, one side ending does NOT close the other (half-success stays visible, owner's order). */

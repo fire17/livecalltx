@@ -69,7 +69,10 @@ class EngineTest {
         val svc = File(main, "call/CallWatchService.kt").readText()
         // v0.3.6 (owner's order ACD24339/AC812DF3): every Live state goes to the session (banner + per-side diag); the
         // sides are staggered; a failure is SHOWN and never switches to Realtime by itself; "נתק Live" is wired.
-        assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),"))
+        // v0.3.14 label move: each engine session is built by engineSession() for RolloverSide; its states go to the
+        // rollover wrapper (which forwards them to core.liveState), so the session gets `onState`.
+        assertTrue(svc.contains("LiveCall(side, host, k, onEvent, onState, onEnd, WebRtcPeer.factory(this),"))
+        assertTrue(svc.contains("{ st -> main.post { core.liveState(lt, side, st) } }, onEnd, LiveCall.Timer.DEFAULT,"))
         // v0.3.11 label move: both Live constructions now also pass the person's instructions (same stagger wiring).
         assertEquals(2, Regex(Regex.escape("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,\n")).findAll(svc).count())
         assertEquals(2, Regex(Regex.escape("instructions = LiveInstructions.get(this))")).findAll(svc).count())

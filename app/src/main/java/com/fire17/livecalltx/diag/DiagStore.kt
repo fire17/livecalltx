@@ -103,6 +103,7 @@ object DiagStore {
     class LiveFrames {
         var frames = 0; var transcripts = 0; var textChars = 0L; var replyDeltas = 0; var toolCalls = 0
         var ticks = 0; var windows = 0; var replacedChars = 0L
+        var rollovers = 0; var reconnects = 0; var lastReconnect: String? = null; var sessionStartMs = 0L
         val errors = java.util.TreeMap<String, Int>()
         val types = java.util.TreeMap<String, Int>(); val roles = java.util.TreeMap<String, Int>()
     }
@@ -199,8 +200,20 @@ object DiagStore {
         when (what) {
             "reply_deltas" -> f.replyDeltas++; "tool_calls" -> f.toolCalls++
             "ticks" -> f.ticks++; "windows" -> f.windows++; "replaced_chars" -> f.replacedChars += n.coerceIn(0, 99_999)
+            "rollovers" -> f.rollovers++; "reconnects" -> f.reconnects++
         }
     }
+    /** v0.3.14: why a side last reconnected (a fixed label). */
+    @Synchronized fun vizLiveReconnectReason(side: String, reason: String) {
+        if (side != "ME" && side != "FAR") return
+        vizLiveFrames.getOrPut(side) { LiveFrames() }.lastReconnect = fixedLabel(reason) ?: "OTHER"
+    }
+    /** v0.3.14: the side's current upstream session started now (session_age_s is measured from here). */
+    @Synchronized fun vizLiveSessionStart(side: String, now: Long = System.currentTimeMillis()) {
+        if (side != "ME" && side != "FAR") return
+        vizLiveFrames.getOrPut(side) { LiveFrames() }.sessionStartMs = now
+    }
+
     /** v0.3.12: a provider error code as a fixed label (RT_<CODE>), counted per side. */
     @Synchronized fun vizLiveError(side: String, code: String) {
         if (side != "ME" && side != "FAR") return
@@ -224,7 +237,8 @@ object DiagStore {
     @Synchronized fun liveFrames(side: String): LiveFrames? = vizLiveFrames[side]?.let { o ->
         LiveFrames().also { it.frames = o.frames; it.transcripts = o.transcripts; it.textChars = o.textChars; it.types.putAll(o.types); it.roles.putAll(o.roles)
             it.replyDeltas = o.replyDeltas; it.toolCalls = o.toolCalls; it.errors.putAll(o.errors)
-            it.ticks = o.ticks; it.windows = o.windows; it.replacedChars = o.replacedChars }
+            it.ticks = o.ticks; it.windows = o.windows; it.replacedChars = o.replacedChars
+            it.rollovers = o.rollovers; it.reconnects = o.reconnects; it.lastReconnect = o.lastReconnect; it.sessionStartMs = o.sessionStartMs }
     }
 
     /** First end reason wins: GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, ICE_FAILED, HUNG_UP… */

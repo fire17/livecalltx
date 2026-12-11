@@ -361,16 +361,17 @@ class LiveCallTest {
         c.cancel()
     }
 
-    @Test fun fiveMinuteCapIsTheOnlyAutoHangUp() {
+    /** v0.3.14 REQUIREMENT CHANGE (owner ACE4ACD6: "I don't want any limits ... It needs to go indefinitely"): the
+     * 5-minute cap is gone. Replaces fiveMinuteCapIsTheOnlyAutoHangUp: nothing hangs up by time any more. */
+    @Test fun noTimeCapAnyMore_onlyTheCallEndingHangsUp() {
         val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR); bothUp()
-        assertEquals(LiveCall.CAP_MS, 300_000L)
-        timers.fire(LiveCall.CAP_MS)
-        waitFor("both capped") { http.hangups == 2 && rtcs.all { it.closed } }
-        waitFor("banner") { bannerLines().take(2) == listOf("אני: Live נותק אחרי 5 דקות", "הצד השני: Live נותק אחרי 5 דקות") }
-        assertTrue(core.transcription!!.wantLive)                                // stays Live (disconnected), no Realtime
-        assertEquals("GUARD_CAP", viz().getString("live_me_end"))
-        timers.all.forEach { if (!it.cancelled) it.task() }; Thread.sleep(80)
-        assertEquals(2, http.posts.count { it.url.endsWith("/v1/live/calls") })  // never a retry
+        rtcs.forEach { it.listener.onConnected() }
+        timers.all.filter { it.ms >= 60_000L && it.ms != LiveCall.SIDEBAND_KEEPALIVE_MS }.forEach { assertTrue("no time cap timer: ${it.ms}", false) }
+        timers.all.forEach { if (!it.cancelled && it.ms != LiveCall.SIDEBAND_KEEPALIVE_MS) it.task() }; Thread.sleep(80)
+        assertEquals(0, http.hangups); assertTrue(rtcs.none { it.closed })
+        assertTrue(viz().opt("live_me_end") == JSONObject.NULL)
+        core.callEnded()
+        waitFor("hung up at the call's end") { http.hangups == 2 }
     }
 
     @Test fun failureStaysVisibleAndNeverSwitchesToRealtime() {

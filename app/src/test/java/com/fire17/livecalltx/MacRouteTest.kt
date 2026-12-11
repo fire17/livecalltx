@@ -309,6 +309,6 @@ class MixedRouteTest {
         assertEquals(listOf("socket_error:NO_APIPLAN_KEY"), states)
         assertEquals("אין מפתח APIPlan במכשיר", LiveBanner.reason("NO_APIPLAN_KEY", null))
         val svc = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx/call/CallWatchService.kt").readText()
-        assertTrue(svc.contains("com.fire17.livecalltx.stt.FailedSide(\"NO_APIPLAN_KEY\")"))
+        assertTrue(svc.contains("com.fire17.livecalltx.stt.FailedSide(\"NO_APIPLAN_KEY\", onState)"))   // v0.3.14 label move
     }
 }

@@ -117,7 +117,9 @@ class CallSessionCore(
      * Realtime by itself; the person decides with the toggle (owner ACD24339 / AC812DF3).
      */
     @Synchronized fun liveState(lt: LiveTranscription, side: Int, state: String) {
-        if (transcription !== lt || !lt.wantLive) return
+        if (transcription !== lt) return
+        if (state.startsWith(com.fire17.livecalltx.stt.RolloverSide.ROLL)) return rollState(lt, side, state.removePrefix(com.fire17.livecalltx.stt.RolloverSide.ROLL))
+        if (!lt.wantLive) return
         val s = sideOf(side); val n = sideName(side)
         when {
             state.startsWith(LiveCall.STEP) -> { val step = state.removePrefix(LiveCall.STEP); s.step = step; if (step == "OK") s.ok = true; DiagStore.vizLiveSide(n, step = step) }
@@ -153,6 +155,23 @@ class CallSessionCore(
         r.startsWith("Mac") -> "MAC"
         r.startsWith("APIPlan") -> "APIPLAN"
         else -> null
+    }
+
+    /** v0.3.14: a side's rollover / reconnect (any engine; counts + fixed labels only). */
+    private fun rollState(lt: LiveTranscription, side: Int, what: String) {
+        val s = sideOf(side); val n = sideName(side)
+        when {
+            what == "rollover" -> DiagStore.vizLiveCount(n, "rollovers")
+            what == "session" -> DiagStore.vizLiveSessionStart(n)
+            what == "reconnecting" -> s.reconnecting = true
+            what == "reconnected" -> { s.reconnecting = false; DiagStore.vizLiveCount(n, "reconnects") }
+            what.startsWith("reconnect:") -> DiagStore.vizLiveReconnectReason(n, what.removePrefix("reconnect:"))
+            else -> return
+        }
+        if (lt.wantLive) showBanner()
+        // 4o Transcribe has no Live banner: one plain status line while a side reconnects.
+        else if (what == "reconnecting" || what == "reconnected")
+            CallScreenState.status(if (liveMe.reconnecting || liveFar.reconnecting) LiveBanner.RECONNECTING else "")
     }
 
     private fun showBanner() {

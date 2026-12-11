@@ -15,6 +15,8 @@ object LiveBanner {
     const val NO_TEXT_ONLY = "Live לא אישר מצב טקסט בלבד"
     const val ONE_SIDE = "Live פתוח רק לצד אחד"
     const val NO_TRANSCRIPT = "Live מחובר אבל לא מגיע תמלול מהשרת"
+    /** v0.3.14: the side's session dropped and is reconnecting (same engine, backoff); cleared when it is back. */
+    const val RECONNECTING = "מתחבר מחדש…"
     const val NONE_OPEN = "Live לא פועל בשיחה הזו. אפשר לבחור Realtime במתג למעלה."
     const val BY_YOU = "Live נותק לבקשתך. אפשר לבחור Realtime או Live במתג למעלה."
 
@@ -25,9 +27,10 @@ object LiveBanner {
         @Volatile var end: String? = null
         @Volatile var ok = false
         @Volatile var updated = false
+        @Volatile var reconnecting = false
         val warns = LinkedHashSet<String>()
         val alive: Boolean get() = end == null
-        fun reset() { step = null; http = null; end = null; ok = false; updated = false; synchronized(warns) { warns.clear() } }
+        fun reset() { step = null; http = null; end = null; ok = false; updated = false; reconnecting = false; synchronized(warns) { warns.clear() } }
     }
 
     class View(val lines: List<String>, val canDisconnect: Boolean, val problem: Boolean)
@@ -52,6 +55,7 @@ object LiveBanner {
         val e = s.end
         return when {
             e == "GUARD_CAP" -> CAPPED
+            e == null && s.reconnecting -> RECONNECTING
             e != null -> (if (s.ok) "Live נותק – " else "Live לא עלה – ") + reason(e, s.step)
             s.ok -> CONNECTED
             else -> CONNECTING

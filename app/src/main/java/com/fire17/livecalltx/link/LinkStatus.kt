@@ -117,6 +117,10 @@ object LinkStatus {
             .put("live_${k}_text_chars", f?.textChars ?: 0L).put("live_${k}_types", types).put("live_${k}_roles", roles)
             .put("live_${k}_reply_deltas", f?.replyDeltas ?: 0).put("live_${k}_tool_calls", f?.toolCalls ?: 0)
             .put("live_${k}_ticks", f?.ticks ?: 0).put("live_${k}_windows", f?.windows ?: 0).put("live_${k}_replaced_chars", f?.replacedChars ?: 0L)
+            // v0.3.14: rollovers / reconnects (counts), the last reconnect reason (fixed label), the session's age.
+            .put("live_${k}_rollovers", f?.rollovers ?: 0).put("live_${k}_reconnects", f?.reconnects ?: 0)
+            .put("live_${k}_last_reconnect", f?.lastReconnect ?: JSONObject.NULL)
+            .put("live_${k}_session_age_s", f?.sessionStartMs?.takeIf { it > 0 }?.let { ((System.currentTimeMillis() - it) / 1000).coerceAtLeast(0) } ?: JSONObject.NULL)
             .put("live_${k}_errors", JSONObject().also { e -> f?.errors?.forEach { (c, n) -> e.put(c, n) } })
     }
 
