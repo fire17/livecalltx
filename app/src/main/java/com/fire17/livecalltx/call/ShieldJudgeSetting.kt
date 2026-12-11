@@ -12,6 +12,8 @@ object ShieldJudgeSetting {
     const val CONFIG_ASSET = "shield/judge.json"
     const val LABEL = "בדיקה חכמה (ניסיוני)"
     const val EXPLAIN = "בנוסף לבדיקה במכשיר, הטקסט של השיחה נשלח לבדיקה של מודל. לא נשלח שמע ולא מספר הטלפון."
+    /** Shown on the call screen when the toggle is ON but there is no APIPlan key / host (never fail silently). */
+    const val NO_KEY = "אין מפתח לבדיקה חכמה"
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun get(ctx: Context): Boolean = prefs(ctx).getBoolean("judge", false)
     fun set(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("judge", on).apply()

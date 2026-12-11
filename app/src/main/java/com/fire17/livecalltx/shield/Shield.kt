@@ -26,6 +26,11 @@ object Shield {
 
     @Volatile var context: CallContext = CallContext.NONE; private set
     @Volatile var assessment: Assessment = Assessment.SAFE; private set
+    /** A fixed label when the L1 judge was asked for but can't run this call (e.g. no key). "" = nothing to say. */
+    @Volatile var judgeNote: String = ""; private set
+    /** The judge factory reports why it returned null (fixed Hebrew text from the app, never call content). */
+    fun judgeNote(note: String) { judgeNote = note }
+    const val JUDGE_FAILED = "הבדיקה החכמה לא זמינה כרגע"
     /** Called (outside the lock) whenever the shown assessment changes. Set once by CallScreenState. */
     @Volatile var onChange: (() -> Unit)? = null
 
@@ -55,7 +60,9 @@ object Shield {
             resetLocked()
             context = ctx
             val gen = generation
-            judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }.getOrNull()
+            judgeNote = ""
+            judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
+                .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
         }
         onChange?.invoke()
     }
@@ -109,7 +116,7 @@ object Shield {
     }
 
     /** Call over: forget everything (and close the judge). */
-    fun end() { synchronized(this) { resetLocked(); context = CallContext.NONE }; onChange?.invoke() }
+    fun end() { synchronized(this) { resetLocked(); context = CallContext.NONE; judgeNote = "" }; onChange?.invoke() }
 
     private fun resetLocked() {
         generation++
@@ -136,7 +143,7 @@ object Shield {
             .put("category", a.category).put("categoryHe", a.categoryHe).put("critical", a.critical)
             .put("signals", JSONArray(a.signals.map { it.label })).put("advice", a.advice).put("now", now())
             .put("asked", JSONArray(asked.toList())).put("given", JSONArray(given.toList()))
-            .put("summary", summaryText).put("source", fusion.source())
+            .put("summary", summaryText).put("source", fusion.source()).put("judgeNote", judgeNote)
     }
 
     /** For the Genie Link / diag: numbers and labels only, never words from the call. */

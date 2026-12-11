@@ -63,6 +63,12 @@ object CallScreenView {
             setPadding(dp(a, 14), dp(a, 6), dp(a, 14), dp(a, 6)); setOnClickListener { onSettings() }
         }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END))
         root.addView(top)
+        // v0.4.0: a fixed one-line note when "בדיקה חכמה" is on but can't run this call (e.g. no key). Hidden otherwise.
+        val note = TextView(a).apply {
+            textSize = 13f; setTextColor(sub); visibility = View.GONE; gravity = Gravity.CENTER
+            setPadding(dp(a, 18), dp(a, 2), dp(a, 18), dp(a, 6))
+        }
+        root.addView(note)
 
         web = WebView(a)
         web.setBackgroundColor(bg)
@@ -113,6 +119,8 @@ object CallScreenView {
             bar.visibility = if (CallScreenState.active) View.VISIBLE else View.GONE
             notThis.visibility = if (CallScreenState.demo) View.GONE else View.VISIBLE
             stop.text = if (CallScreenState.demo) "סיים הדגמה" else "עצור"
+            val n = if (CallScreenState.active) com.fire17.livecalltx.shield.Shield.judgeNote else ""
+            note.text = n; note.visibility = if (n.isBlank()) View.GONE else View.VISIBLE
             if (loaded) web.evaluateJavascript("window.CallScreen.render(${snapshot()}, '$theme');", null)
         }
         return Handle(root, web, bar, render)

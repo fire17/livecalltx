@@ -221,7 +221,9 @@ class CallWatchService : Service() {
             val host = runCatching { Endpoint.normalizeHost(store.config().optString("host")) }.getOrNull()
             val url = host?.let { ApiPlanRoute.realtime21Url(it) }
             val key = store.key()
-            if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url)) return@attachJudge null
+            if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url)) {
+                com.fire17.livecalltx.shield.Shield.judgeNote(ShieldJudgeSetting.NO_KEY); return@attachJudge null
+            }
             val cfg = app.assets.open(ShieldJudgeSetting.CONFIG_ASSET).bufferedReader(Charsets.UTF_8).use {
                 com.fire17.livecalltx.shield.JudgeProtocol.Config.parse(it.readText())
             }
