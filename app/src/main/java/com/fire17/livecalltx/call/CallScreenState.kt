@@ -71,6 +71,10 @@ object CallScreenState {
     private val levelDb = HashMap<Int, Double>()
     /** v0.4.0: final turns already scored by the shield (side:itemId), so a repeated final is scored once. */
     private val scored = HashSet<String>()
+    /** b3: a still-spoken utterance is re-scored at most this often per side (owner ACC72D2D: real-time detection). */
+    const val PEEK_MS = 1_200L
+    /** b3: on an engine that sends no finals, an utterance with no new words for this long counts as finished. */
+    const val COMMIT_IDLE_MS = 4_000L
     /** v0.4.0: the built-in demo (Settings → הדגמה) is running instead of a real call. */
     @Volatile var demo = false; private set
     /** b2: [SelfTestSetting] mirror (set by the service and by Settings). My turns are scored as the far side's. */
@@ -109,16 +113,74 @@ object CallScreenState {
     @Synchronized fun status(text: String) { status = text; changed() }
     /** v0.4.0-b2: the first word / ready arrived: the "מתחבר" line goes (a no-key or other line stays). */
     @Synchronized fun connected() { if (status == CONNECTING || status == com.fire17.livecalltx.call.LiveBanner.RECONNECTING) { status = ""; changed() } }
-    @Synchronized fun level(side: Int, db: Double) { if (side in sides) { levelDb[side] = if (db.isFinite()) db.coerceIn(-90.0, 0.0) else -90.0; changed() } }
+    @Synchronized fun level(side: Int, db: Double) { if (side in sides) { levelDb[side] = if (db.isFinite()) db.coerceIn(-90.0, 0.0) else -90.0; sweep(); changed() } }
 
     /** One transcript event of ONE side (from that side's own session), folded into the conversation. */
     @Synchronized fun turn(side: Int, e: TranscriptEvent.Turn) {
         if (side !in sides) return
         chat.event(side, e)
-        // v0.4.0: every FINAL turn of either person goes through the shield (never Live's own replies).
-        if (e.final && side != PcmFrames.SIDE_LIVE && scored.add("$side:${e.itemId}"))
-            Shield.onTurn(ShieldTurn(e.itemId, if (side == PcmFrames.SIDE_ME && !(selfTest && !demo)) Speaker.ME else Speaker.FAR, e.text, clock()))
+        if (side != PcmFrames.SIDE_LIVE) shield(side, e) // never Live's own replies
+        sweep()
         changed()
+    }
+
+    /**
+     * b3 (owner ACC72D2D: "the meter never moved", threat detection must be continuous):
+     *  - a FINAL turn commits to the shield once per side:itemId (as in v0.4.0);
+     *  - a PARTIAL is scored provisionally (Shield.onPartial, nothing committed) at most every [PEEK_MS] per side, so the
+     *    meter moves while the person is still talking;
+     *  - an engine that never sends finals (Live 1.1) still builds evidence: on a side that has sent no final this call,
+     *    its open item is COMMITTED when the same side starts a new item, or after [COMMIT_IDLE_MS] without new words.
+     */
+    private fun shield(side: Int, e: TranscriptEvent.Turn) {
+        val p = pending[side]
+        if (e.final) {
+            if (p?.itemId == e.itemId) pending.remove(side)
+            if (e.text.isNotBlank()) finalSides += side
+            // an utterance already committed on silence, then finalised under another id, is not counted twice
+            val dup = e.text.isNotBlank() && idleCommitted.remove(side) == e.text.trim()
+            if (scored.add("$side:${e.itemId}") && !dup) Shield.onTurn(shieldTurn(side, e.itemId, e.text))
+            return
+        }
+        if (e.text.isBlank() || "$side:${e.itemId}" in scored) return
+        if (p != null && p.itemId != e.itemId) commit(side, p, byTimeout = false)
+        val now = clock()
+        val q = (if (p?.itemId == e.itemId) p else Pending(e.itemId)).also { it.text = e.text; it.at = now; it.dirty = true }
+        pending[side] = q
+        if (now - (lastPeek[side] ?: Long.MIN_VALUE / 2) >= PEEK_MS) peek(side, q, now)
+    }
+
+    private class Pending(val itemId: String) { var text = ""; var at = 0L; var dirty = false }
+    private val pending = HashMap<Int, Pending>()
+    private val lastPeek = HashMap<Int, Long>()
+    private val finalSides = HashSet<Int>()
+    private val idleCommitted = HashMap<Int, String>()
+
+    private fun shieldTurn(side: Int, id: String, text: String) =
+        ShieldTurn(id, if (side == PcmFrames.SIDE_ME && !(selfTest && !demo)) Speaker.ME else Speaker.FAR, text, clock())
+
+    private fun peek(side: Int, q: Pending, now: Long) {
+        lastPeek[side] = now; q.dirty = false
+        Shield.onPartial(shieldTurn(side, q.itemId, q.text))
+    }
+
+    private fun commit(side: Int, q: Pending, byTimeout: Boolean) {
+        pending.remove(side)
+        if (side in finalSides) return // this engine sends finals: the item's own final commits it
+        if (scored.add("$side:${q.itemId}")) {
+            if (byTimeout) idleCommitted[side] = q.text.trim()
+            Shield.countCommit(byTimeout)
+            Shield.onTurn(shieldTurn(side, q.itemId, q.text))
+        }
+    }
+
+    /** Throttled trailing peeks + idle commits. Runs on every transcript event and every level tick (~10/s in a call). */
+    private fun sweep() {
+        val now = clock()
+        for ((side, q) in pending.entries.toList()) {
+            if (q.dirty && now - (lastPeek[side] ?: 0L) >= PEEK_MS) peek(side, q, now)
+            if (now - q.at >= COMMIT_IDLE_MS) commit(side, q, byTimeout = true)
+        }
     }
 
     /** Session over: forget every word and level. */
@@ -130,7 +192,7 @@ object CallScreenState {
     @Synchronized fun instructionsChip(text: String) { instructionsChip = text; changed() }
     /** The banner's ✕: hidden until its text changes (or the call ends). */
     @Synchronized fun dismissBanner() { dismissedText = banner?.lines?.joinToString("\n"); changed() }
-    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear(); deadSides.clear() }
+    private fun clearLocked() { chat.clear(); levelDb.clear(); scored.clear(); deadSides.clear(); pending.clear(); lastPeek.clear(); finalSides.clear(); idleCommitted.clear() }
 
     /** For the call screen's WebView only. With no transcript yet (gate off), each side shows the fixed placeholder. */
     @Synchronized fun snapshot(gateOn: Boolean = ReleaseGate.REAL_AUDIO_NETWORK_ENABLED): String {

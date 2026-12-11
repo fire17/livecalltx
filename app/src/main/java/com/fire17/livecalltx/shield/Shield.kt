@@ -65,7 +65,7 @@ object Shield {
     fun begin(ctx: CallContext) {
         synchronized(this) {
             resetLocked()
-            turnsFar = 0; turnsMe = 0; scoreMax = 0
+            zeroCounters()
             context = ctx
             val gen = generation
             judgeNote = ""
@@ -79,7 +79,7 @@ object Shield {
     /** CallContext learned late (e.g. the number arrived after OFFHOOK). */
     fun context(ctx: CallContext) { synchronized(this) { context = ctx }; onChange?.invoke() }
 
-    /** One FINAL turn. Partial text is never scored. */
+    /** One FINAL (committed) turn: evidence, chips, judge. Still-spoken text goes through [onPartial]. */
     fun onTurn(turn: ShieldTurn) {
         if (turn.text.isBlank()) return
         val changed = synchronized(this) {
@@ -101,6 +101,35 @@ object Shield {
                     .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
             }
             runCatching { judge?.onTurn(turn, context) }
+            assessment != before
+        }
+        if (changed) onChange?.invoke()
+    }
+
+    /** b3 Genie Link counter: provisional (still-spoken) utterances scored this call. Numbers only. */
+    @Volatile var peeks = 0; private set
+    /** b3 Genie Link counters: utterances of a final-less engine committed on silence / when the side's next item began. */
+    @Volatile var commitsByTimeout = 0; private set
+    @Volatile var commitsByNextItem = 0; private set
+    /** Called by CallScreenState right before it commits a final-less utterance through [onTurn]. */
+    fun countCommit(byTimeout: Boolean) { if (byTimeout) commitsByTimeout++ else commitsByNextItem++ }
+    private fun zeroCounters() { turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0 }
+
+    /**
+     * b3 (owner ACC72D2D: threat detection must be continuous, in real time): an utterance STILL BEING SPOKEN. Scored with
+     * [ShieldEngine.peek] (no evidence committed, no judge, no chips), so the meter moves while the person talks; the
+     * same words are committed later by [onTurn] (its final, or CallScreenState committing a final-less item).
+     */
+    fun onPartial(turn: ShieldTurn) {
+        if (turn.text.isBlank()) return
+        val changed = synchronized(this) {
+            val e = engine ?: return
+            peeks++
+            val before = assessment
+            val a = runCatching { e.peek(turn, context) }.getOrNull() ?: return
+            if (a.score <= e.current().score && !a.critical) return@synchronized false
+            assessment = fusion.l0(a)
+            scoreMax = maxOf(scoreMax, assessment.score)
             assessment != before
         }
         if (changed) onChange?.invoke()
@@ -168,7 +197,7 @@ object Shield {
     @Synchronized fun diag(): String = "shield=${assessment.score}/${assessment.level.id}/${assessment.category.ifBlank { "none" }}"
 
     /** Tests only. */
-    @Synchronized fun resetForTests() { resetLocked(); turnsFar = 0; turnsMe = 0; scoreMax = 0; context = CallContext.NONE; judgeFactory = null; engine = null }
+    @Synchronized fun resetForTests() { resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; engine = null }
 }
 
 /**

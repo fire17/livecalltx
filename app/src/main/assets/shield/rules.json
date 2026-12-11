@@ -107,7 +107,13 @@
    "שום פרט",
    "לא נבקש ממך",
    "לא נשאל",
-   "לא נבקש לעולם"
+   "לא נבקש לעולם",
+   "לא לתת",
+   "לא למסור",
+   "אסור לתת",
+   "אסור למסור",
+   "לא להגיד",
+   "אסור להגיד"
   ],
   "_narrative": "Far side telling a story about a third party, not asking anything.",
   "narrative": [
@@ -144,7 +150,13 @@
    "כוכבית",
    "קומה",
    "דירה",
-   "הכניסה"
+   "הכניסה",
+   "וויפי",
+   "ויפי",
+   "wifi",
+   "ראוטר",
+   "נתב",
+   "רשת האלחוטית"
   ],
   "_money_amount": "Digits that are an amount of money ('קיבלתי 1500 שקל').",
   "money_amount": [
@@ -552,7 +564,7 @@
    "speaker": "far",
    "kind": "id_request",
    "weight": 20,
-   "label": "ביקש תעודת זהות או סיסמה",
+   "label": "ביקש תעודת זהות או פרטי כניסה",
    "unless": [
     "@warning",
     "@narrative",
@@ -564,8 +576,6 @@
     "תעודת הזהות",
     "תז",
     "מספר זהות",
-    "סיסמה",
-    "סיסמא",
     "שם משתמש",
     "קוד הכניסה"
    ]
@@ -950,6 +960,26 @@
     "ספרות ששלחנו",
     "ספרות שקיבלת",
     "ספרות שהגיעו"
+   ]
+  },
+  {
+   "id": "password_request",
+   "category": "account_takeover",
+   "speaker": "far",
+   "kind": "code_request",
+   "weight": 25,
+   "label": "ביקש סיסמה או קוד סודי",
+   "unless": [
+    "@warning",
+    "@narrative",
+    "@household_code"
+   ],
+   "patterns": [
+    "סיסמ*",
+    "password",
+    "קוד סודי",
+    "קוד .. כספומט",
+    "pin"
    ]
   },
   {

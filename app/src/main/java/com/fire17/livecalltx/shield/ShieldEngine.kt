@@ -46,6 +46,21 @@ class ShieldEngine(private val rules: Rules) {
         return last
     }
 
+    /**
+     * b3 (owner ACC72D2D: "the meter never moved"): score an utterance that is STILL BEING SPOKEN without committing it.
+     * Returns what the assessment would be if [turn] were final now; the engine's evidence is left exactly as it was,
+     * so re-peeking the growing text every second never stacks repeat hits. The real turn commits via [onTurn].
+     */
+    @Synchronized
+    fun peek(turn: ShieldTurn, ctx: CallContext): Assessment {
+        val h = HashMap(hits); val k = HashMap(lastKindTurn); val f = LinkedHashMap(firedRules)
+        val ti = turnIndex; val ca = criticalAdvice; val l = last
+        return try { onTurn(turn, ctx) } finally {
+            hits.clear(); hits.putAll(h); lastKindTurn.clear(); lastKindTurn.putAll(k); firedRules.clear(); firedRules.putAll(f)
+            turnIndex = ti; criticalAdvice = ca; last = l
+        }
+    }
+
     @Synchronized
     fun current(): Assessment = last
 
