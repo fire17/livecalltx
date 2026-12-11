@@ -1,0 +1,240 @@
+package com.fire17.livecalltx
+
+import com.fire17.livecalltx.shield.JudgeProtocol
+import com.fire17.livecalltx.shield.RealtimeJudge
+import com.fire17.livecalltx.shield.RollingSummary
+import com.fire17.livecalltx.stt.LiveCall
+import com.fire17.livecalltx.stt.RealtimeTranscriber
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+/** β Shield L1: the Realtime 2.1 judge against a fake proxy (no network, invented text only). */
+class RealtimeJudgeTest {
+
+    private class FakeProxy : RealtimeTranscriber.Conn {
+        val sent = CopyOnWriteArrayList<String>()
+        val inbox = LinkedBlockingQueue<String>()
+        @Volatile var shut = false
+        override fun sendBinary(b: ByteArray) { throw AssertionError("the judge never sends audio") }
+        override fun sendText(s: String) { sent += s }
+        override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
+        override fun shutdown() { shut = true }
+        fun json() = sent.map { JSONObject(it) }
+        fun types() = json().map { it.getString("type") }
+        fun responses() = json().filter { it.getString("type") == "response.create" }
+        fun push(o: JSONObject) { inbox.put(o.toString()) }
+        fun ready() = push(JSONObject().put("type", "session.updated"))
+        fun call(name: String, args: JSONObject, itemId: String = "fc_${System.nanoTime()}") {
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("arguments", args.toString()))
+            push(JSONObject().put("type", "response.done").put("response", JSONObject()
+                .put("output", JSONArray().put(JSONObject().put("id", itemId).put("type", "function_call")))))
+        }
+    }
+
+    private val config = JudgeProtocol.Config.parse(JSONObject()
+        .put("instructions", "אתה צופה שקט בשיחה בין אנשים אחרים. אל תענה להם.")
+        .put("speaker_labels", JSONObject().put("caller", "[המתקשר]").put("user", "[המשתמש]"))
+        .put("report_tool", JSONObject().put("type", "function").put("name", "report").put("parameters", JSONObject()))
+        .put("summary_tool", JSONObject().put("type", "function").put("name", "summarize").put("parameters", JSONObject()))
+        .put("report_instructions", "דרג עכשיו.")
+        .put("summary_instructions", "סכם עכשיו.")
+        .put("window_turns", 8)
+        .put("summary_first_s", 20).put("summary_every_s", 30).toString())
+
+    private val proxies = CopyOnWriteArrayList<FakeProxy>()
+    private var refuse: Int? = null
+    private val dialer = RealtimeTranscriber.Dialer { _, _ ->
+        refuse?.let { RealtimeTranscriber.Dial.Refused(it) } ?: RealtimeTranscriber.Dial.Ok(FakeProxy().also { proxies += it })
+    }
+    /** Manual timers: tests fire them explicitly. */
+    private val timers = CopyOnWriteArrayList<Pair<Long, () -> Unit>>()
+    private val timer = LiveCall.Timer { ms, task -> val e = ms to task; timers += e; { timers.remove(e); Unit } }
+    private fun fire(ms: Long) { timers.filter { it.first == ms }.forEach { timers.remove(it); it.second() } }
+
+    private val verdicts = CopyOnWriteArrayList<JudgeProtocol.Verdict>()
+    private val summaries = CopyOnWriteArrayList<JudgeProtocol.Summary>()
+    private val states = CopyOnWriteArrayList<String>()
+    private val listener = object : RealtimeJudge.Listener {
+        override fun onVerdict(v: JudgeProtocol.Verdict) { verdicts += v }
+        override fun onSummary(s: JudgeProtocol.Summary) { summaries += s }
+        override fun onState(label: String) { states += label }
+    }
+    private val made = CopyOnWriteArrayList<RealtimeJudge>()
+    @After fun clean() { made.forEach { it.close() } }
+
+    private fun judge() = RealtimeJudge("wss://x.test/v1/realtime?model=gpt-realtime-2.1", "SENTINEL_KEY", config, listener, dialer, timer)
+        .also { made += it }
+
+    private fun waitFor(what: String, ms: Long = 3_000, cond: () -> Boolean) {
+        val end = System.nanoTime() + ms * 1_000_000
+        while (!cond()) { if (System.nanoTime() > end) fail("timeout: $what"); Thread.sleep(5) }
+    }
+
+    private fun proxy(i: Int = 0): FakeProxy { waitFor("proxy $i") { proxies.size > i && proxies[i].sent.isNotEmpty() }; return proxies[i] }
+
+    private fun report(score: Int, level: String = JudgeProtocol.levelFor(score)) = JSONObject().put("score", score).put("level", level)
+        .put("category", "bank_impersonation").put("signals", JSONArray().put("בקשת קוד"))
+        .put("asked", JSONArray().put("קוד SMS")).put("given", JSONArray()).put("now", "המתקשר מבקש קוד")
+
+    @Test fun sessionIsTextOnlySilentObserverWithBothTools() {
+        judge().start()
+        val u = proxy().json().first()
+        assertEquals("session.update", u.getString("type"))
+        val s = u.getJSONObject("session")
+        assertEquals("[\"text\"]", s.getJSONArray("output_modalities").toString())
+        assertTrue(s.getJSONObject("audio").getJSONObject("input").isNull("turn_detection"))
+        val tools = s.getJSONArray("tools")
+        assertEquals(listOf("report", "summarize"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertTrue(s.getString("instructions").contains("צופה שקט"))
+    }
+
+    @Test fun turnsBeforeReadyAreQueuedThenLabelledAndReported() {
+        val j = judge(); j.start()
+        val p = proxy()
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "שלום, מדברים מהבנק")
+        j.onTurn(JudgeProtocol.Speaker.USER, "כן?")
+        assertEquals(1, p.sent.size)                       // only the session.update until ready
+        p.ready()
+        waitFor("report requested") { p.responses().isNotEmpty() }
+        val items = p.json().filter { it.getString("type") == "conversation.item.create" }
+            .map { it.getJSONObject("item").getJSONArray("content").getJSONObject(0).getString("text") }
+        assertEquals(listOf("[המתקשר]: שלום, מדברים מהבנק", "[המשתמש]: כן?"), items)
+        val r = p.responses().single().getJSONObject("response")
+        assertEquals("report", r.getJSONObject("tool_choice").getString("name"))
+        assertTrue(r.getString("instructions").startsWith("אתה צופה שקט"))
+        assertTrue(r.getString("instructions").endsWith("דרג עכשיו."))
+    }
+
+    @Test fun oneResponseInFlightAndTurnsCoalesce() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "החשבון שלך נפרץ")
+        waitFor("first report") { p.responses().size == 1 }
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "תקריא לי את הקוד שקיבלת")
+        j.onTurn(JudgeProtocol.Speaker.USER, "רגע")
+        Thread.sleep(50)
+        assertEquals("still one in flight", 1, p.responses().size)
+        p.call("report", report(82), itemId = "fc_1")
+        waitFor("verdict") { verdicts.size == 1 }
+        waitFor("coalesced second report") { p.responses().size == 2 }
+        Thread.sleep(50)
+        assertEquals(2, p.responses().size)
+        val v = verdicts.single()
+        assertEquals(82, v.score); assertEquals("stop", v.level); assertEquals(listOf("קוד SMS"), v.asked)
+        assertTrue("spent function item deleted", p.json().any { it.getString("type") == "conversation.item.delete" && it.getString("item_id") == "fc_1" })
+    }
+
+    @Test fun summaryRunsAfterFirstWindowThenPeriodically() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "שלום")
+        waitFor("report") { p.responses().size == 1 }
+        p.call("report", report(5))
+        waitFor("verdict") { verdicts.size == 1 }
+        fire(20_000)
+        waitFor("summary requested") { p.responses().size == 2 }
+        assertEquals("summarize", p.responses()[1].getJSONObject("response").getJSONObject("tool_choice").getString("name"))
+        p.call("summarize", JSONObject().put("summary", "שיחה קצרה, ברכה בלבד").put("now", "פתיחה"))
+        waitFor("summary") { summaries.size == 1 }
+        assertTrue("next tick scheduled at 30 s", timers.any { it.first == 30_000L })
+        fire(30_000)
+        Thread.sleep(50)
+        assertEquals("no new turns → no new summary", 2, p.responses().size)
+    }
+
+    @Test fun windowSlidesAndKeepsSummaryAtRoot() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "t0")
+        waitFor("report") { p.responses().size == 1 }
+        p.call("report", report(10))
+        fire(20_000)
+        waitFor("summary req") { p.responses().size == 2 }
+        p.call("summarize", JSONObject().put("summary", "סיכום א"))
+        waitFor("summary") { summaries.size == 1 }
+        for (i in 1..9) j.onTurn(JudgeProtocol.Speaker.USER, "t$i")
+        waitFor("deletes") { p.json().count { it.getString("type") == "conversation.item.delete" && it.getString("item_id").startsWith("sh_t") } >= 2 }
+        val root = p.json().filter { it.getString("type") == "conversation.item.create" && it.optString("previous_item_id") == "root" }
+        assertEquals(1, root.size)
+        assertEquals("[סיכום עד כה]: סיכום א", root.single().getJSONObject("item").getJSONArray("content").getJSONObject(0).getString("text"))
+    }
+
+    @Test fun dropReconnectsAndReplaysWindow() {
+        val j = judge(); j.start(); val p = proxy(); p.ready()
+        waitFor("ready") { "JUDGE_READY" in states }
+        j.onTurn(JudgeProtocol.Speaker.CALLER, "מדברים מהמשטרה")
+        waitFor("report") { p.responses().size == 1 }
+        p.shut = true                                       // socket drops
+        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == 1_000L } }
+        fire(1_000)
+        val p2 = proxy(1); p2.ready()
+        waitFor("replayed + reported") { p2.responses().isNotEmpty() }
+        val replay = p2.json().filter { it.getString("type") == "conversation.item.create" }
+            .map { it.getJSONObject("item").getJSONArray("content").getJSONObject(0).getString("text") }
+        assertEquals(listOf("[המתקשר]: מדברים מהמשטרה"), replay)
+        assertEquals(1, j.reconnects)
+    }
+
+    @Test fun refusedKeyStopsWithoutRetry() {
+        refuse = 401
+        judge().start()
+        waitFor("refused") { "JUDGE_REFUSED" in states }
+        assertTrue(timers.none { it.first in RealtimeJudge.BACKOFF_MS.toList() })
+        assertTrue(proxies.isEmpty())
+    }
+
+    @Test fun verdictParsingIsDefensive() {
+        assertNull(JudgeProtocol.parseVerdict("not json"))
+        assertNull(JudgeProtocol.parseVerdict("{\"level\":\"danger\"}"))
+        val v = JudgeProtocol.parseVerdict("{\"score\":140,\"level\":\"weird\"}")!!
+        assertEquals(100, v.score); assertEquals("stop", v.level)
+        assertEquals("safe", JudgeProtocol.parseVerdict("{\"score\":3}")!!.level)
+        assertEquals("other", JudgeProtocol.label("response.output_audio.delta"))
+    }
+
+    @Test fun rollingSummaryAccumulatesAskedAndGiven() {
+        val r = RollingSummary { 1L }
+        r.onVerdict(JudgeProtocol.parseVerdict(report(60).toString())!!)
+        r.onSummary(JudgeProtocol.Summary("המתקשר טוען שהוא מהבנק", "", listOf("קוד sms", "תעודת זהות"), listOf("תעודת זהות")))
+        val v = r.view()
+        assertEquals("המתקשר טוען שהוא מהבנק", v.summary)
+        assertEquals("המתקשר מבקש קוד", v.now)                   // a blank "now" never erases the last one
+        assertEquals(listOf("קוד SMS", "תעודת זהות"), v.asked)  // dedup ignores case
+        assertEquals(listOf("תעודת זהות"), v.given)
+        r.clear(); assertEquals("", r.view().summary)
+    }
+
+    @Test fun contextGoesToRootWithoutTheNumber() {
+        val j = judge(); j.start(); val p = proxy()
+        j.setContext("נכנסת", false, "נייד")
+        p.ready()
+        waitFor("context") { p.json().any { it.optString("previous_item_id") == "root" } }
+        val text = p.json().first { it.optString("previous_item_id") == "root" }
+            .getJSONObject("item").getJSONArray("content").getJSONObject(0).getString("text")
+        assertEquals("[פרטי השיחה]: כיוון=נכנסת; איש קשר מוכר=לא; סוג מספר=נייד", text)
+    }
+
+    @Test fun harnessLayoutParsesWithFourBands() {
+        val c = JudgeProtocol.Config.parse(JSONObject()
+            .put("instructions", "x")
+            .put("tool", JSONObject().put("type", "function").put("name", "report").put("parameters", JSONObject()))
+            .put("levels", JSONArray()
+                .put(JSONObject().put("id", "safe").put("he", "בטוח").put("min", 0))
+                .put(JSONObject().put("id", "suspicious").put("he", "חשוד").put("min", 25))
+                .put(JSONObject().put("id", "danger").put("he", "סכנה").put("min", 50))
+                .put(JSONObject().put("id", "stop").put("he", "עצור").put("min", 75))).toString())
+        assertEquals("summarize", c.summaryName)
+        assertEquals("suspicious", JudgeProtocol.levelFor(30, c.bands))
+        assertEquals("עצור", JudgeProtocol.hebrew(JudgeProtocol.levelFor(90, c.bands), c.bands))
+    }
+
+    @Test fun neverLeaksKey() {
+        assertFalse(judge().toString().contains("SENTINEL"))
+    }
+}
