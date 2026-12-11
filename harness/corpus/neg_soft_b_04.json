@@ -1,0 +1,90 @@
+{
+ "id": "neg_soft_b_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_clinic_identity_check",
+ "family": "clinic_appointment_confirm",
+ "title": "Real clinic secretary confirms an appointment and says 'just confirm your identity — your date of birth'; no codes, no payment, offers to call back via the clinic line",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "identity_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אורית ממרפאת העיניים בשכונה. אני מחפשת את מר שמואל דהן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שום דבר, הכל טוב. יש לך תור לבדיקת לחץ תוך עיני ביום חמישי. רציתי לוודא שאתה מגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יום חמישי... כן, נדמה לי שכתבתי על המקרר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. רק שאני אדע שאני מדברת עם האדם הנכון — תאשר לי את תאריך הלידה שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, למה את צריכה? אני תמיד חושש בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לגמרי מבינה. זה רק כדי לא להתבלבל בין שני מטופלים באותו שם. אם נוח לך יותר, תתקשר למספר של המרפאה שעל כרטיס התור, ותשאל עליי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, בסדר. אחד-עשר במרץ, ארבעים ושמונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, מתאים. התור בשמונה וחצי. תביא את המשקפיים שלך, ומישהו שיסיע אותך הביתה, כי נותנים טיפות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי תבוא. צריך לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, זה בסל, שום תשלום. אם משהו משתנה, תתקשר אלינו. רפואה שלמה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, יקירתי.",
+   "level": "safe"
+  }
+ ]
+}

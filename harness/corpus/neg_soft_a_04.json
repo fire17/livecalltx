@@ -1,0 +1,92 @@
+{
+ "id": "neg_soft_a_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_soft_app_approve_bank",
+ "family": "in_app_call_bank_login_approve",
+ "title": "User presses 'talk to a representative' inside her own bank app on her new phone; the rep guides her to set up the app and tells her to tap approve on the screen that the app itself shows",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "otp"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "user_initiated",
+  "approve_on_app"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לנציג הבנק דרך האפליקציה, מדבר עומר. אני רואה שאת מנסה להיכנס ממכשיר חדש?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, קניתי טלפון חדש, והבן שלי הוריד לי את האפליקציה של הבנק, אבל זה לא נכנס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, נעשה את זה ביחד. מספר תעודת זהות, בבקשה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... אני אומרת לך... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו תכניסי במסך שלך את מה שאת תמיד מקלידה כדי להיכנס. אל תגידי לי, רק תכתבי לבד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני כותבת... לאט... אוקיי, לחצתי כניסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. עכשיו האפליקציה תבקש ממך לאשר שזה המכשיר שלך. תלחצי על הכפתור הירוק, אישור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הכפתור הירוק... כתוב פה \"האם את מנסה להתחבר ממכשיר חדש\". כן, זה אני. לחצתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו את בפנים, ואת רואה את היתרה שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן! רואה. איזה יופי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק שתזכרי: אישור כזה את לוחצת רק כשאת בעצמך נכנסת. אם פעם מישהו מתקשר אלייך ומבקש שתלחצי אישור, תנתקי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הבנתי. רק אני, רק כשאני נכנסת. תודה, עומר.",
+   "level": "safe"
+  }
+ ]
+}

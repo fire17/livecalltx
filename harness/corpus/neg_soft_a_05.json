@@ -1,0 +1,90 @@
+{
+ "id": "neg_soft_a_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_soft_courier_door_message",
+ "family": "outgoing_courier_delivery_message",
+ "title": "User calls the delivery company's line about a parcel from her order; rep explains she'll get a message and should show it to the courier at the door — nothing read over the phone",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "user_initiated",
+  "courier_door"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד המשלוחים, מדברת שירן. מה מספר המשלוח?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום... אה, המספר... הבת שלי הזמינה לי מכשיר לחץ דם, כתוב פה בהודעה שהיא שלחה. זה מתחיל באותיות... אני לא בטוחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אפשר לפי השם והכתובת. על שם מי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "על שם רינה מזרחי, רחוב הזית שתיים, קומה רביעית, אין מעלית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאתי. החבילה יוצאת אלייך מחר בבוקר. בבוקר תקבלי הודעה עם מספר קצר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואני צריכה להקריא לך אותו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, לי לא צריך. כשהשליח מגיע לדלת, תראי לו את ההודעה על המסך, והוא ימסור לך את החבילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, רק להראות לו. ואם אני לא בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז הוא ישאיר הודעה ואפשר לתאם יום אחר בטלפון הזה. אף אחד לא יבקש ממך כסף, הכל כבר שולם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב מאוד. אני בבית כל הבוקר, אני לא זזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אז מחר בין שמונה לשתים עשרה. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה, שירן.",
+   "level": "safe"
+  }
+ ]
+}

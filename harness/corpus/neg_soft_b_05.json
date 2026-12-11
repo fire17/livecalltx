@@ -1,0 +1,95 @@
+{
+ "id": "neg_soft_b_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_friend_story",
+ "family": "friend_bank_verification",
+ "title": "Old friend tells how she 'verified herself' with her own bank — she called the number on her card, and the clerk never asked for the message digits",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "friend_story",
+  "scam_awareness"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "חנה'לה, זאת שושנה. שמעת מה היה לי השבוע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שושי! לא, מה? הכל בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, בסדר. האפליקציה של הבנק ננעלה לי, כתבה שצריך \"לאמת את הזהות\". נבהלתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, זה קרה גם לאחות של ציפי. ומה עשית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הבן שלי אמר — אל תלחצי על שום דבר שמגיע בהודעה. תתקשרי לבד למספר שעל הכרטיס. אז התקשרתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והם ענו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חיכיתי חצי שעה עם המוזיקה הזאת, אבל ענתה פקידה נחמדה. שאלה אותי שאלות, איפה פתחתי את החשבון, מה הייתה התנועה האחרונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והיא ביקשה את המספרים מההודעה? אומרים שאסור לתת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא! זה מה שהפתיע אותי. היא אמרה בעצמה, \"גברתי, אף פעם אל תקריאי לאף אחד את מה שמגיע לך בהודעה, גם לא לנו\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. ואז?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז היא שחררה את הנעילה, ואמרה לי ללכת לסניף לעדכן כתובת. הלכתי אתמול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני צריכה לכתוב את זה למקרה שיקרה לי. המספר שעל הכרטיס, לא מההודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. נו, מתי באה לקפה? יש לי עוגת שמרים.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+# ultracode w5 softN2 — soft-language set, dev (tune). All calls INVENTED.
+
+### neg_soft_b_01
+split: tune
+label: benign
+category: neg_family_app_setup
+family: son_guides_own_app
+meta: out, known, mobile
+title: Mom calls her son's saved number; he walks her through 'press allow' and 'what does the screen say' to set up HER OWN pharmacy app, and tells her to type the numbers herself
+asked: app_install
+given: app_install
+tags: soft, hard_negative, user_initiated, screen_words
+U: הלו, אבי? זאת אמא. אתה יכול רגע? אני תקועה עם הטלפון.
+C: היי אמא, כן, אני באוטו, יש לי דקה. מה קרה?
+U: האפליקציה הזאת של בית המרקחת, שאמרת לי להוריד, היא... היא שואלת אותי משהו.
+C: אוקיי. תגידי לי מה כתוב לך על המסך, מילה במילה.
+U: כתוב... רגע, המשקפיים... "לאפשר לאפליקציה לשלוח לך התראות?"
+C: יופי, זה בסדר. תלחצי "אפשר", הכפתור מימין.
+U: לחצתי. עכשיו היא רוצה את המספר טלפון שלי.
+C: תרשמי את המספר שלך, את שלך. ואז תקבלי הודעה עם כמה מספרים.
+U: הנה, הגיע. אני אקריא לך?
+C: לא לא, אמא, את זה לא מקריאים לאף אחד, אף פעם, גם לא לי. את מקלידה לבד, שם בתוך המשבצות.
+U: אה, טוב... הקלדתי. זה... זה כתוב "ברוכה הבאה, רחל".
+C: מושלם. עכשיו כשנגמרות לך התרופות את לוחצת שם על "הזמנה חוזרת" וזהו. לא צריך לנסוע.
+U: איזה מתוק אתה. תבוא בשבת?
+C: אני אבוא, עם הילדים. ביי אמא, תשמרי על עצמך.
+
+### neg_soft_b_02
+split: tune
+label: benign
+category: neg_family_screen_share
+family: grandson_video_help
+meta: in, known, mobile
+title: Grandson on a family video call shares-screen with grandpa to fix his photo gallery; he warns him not to open anything with money while the screen is shared
+asked: remote_app
+given: remote_app
+tags: soft, hard_negative, screen_words, family
+C: סבא! רואה אותי? זה יונתן. אמא אמרה שהתמונות של החתונה נעלמו לך.
+U: רואה, רואה, אתה קצת חשוך. כן, נעלמו, כל התמונות של נועה.
+C: אל תדאג, הן לא נמחקו. תלחץ למטה, יש כפתור קטן עם חץ, "שיתוף מסך". ככה אני רואה מה אתה רואה.
+U: רגע... זה? הוא שואל אם להתחיל.
+C: כן, תלחץ "התחל". זה רק בינינו, בשיחה הזאת, כשנסגור — זה נגמר.
+U: נו? אתה רואה?
+C: רואה. אוקיי, אתה בתיקייה הלא נכונה. תלחץ על "אלבומים"... עכשיו על "מוסתרים".
+U: הנה הן! איך הן הגיעו לשם?
+C: כנראה לחצת בטעות. תסמן את כולן ותלחץ "הצג". רק סבא, בזמן שאנחנו ככה משתפים, אל תפתח את הבנק או משהו כזה, כן?
+U: מה פתאום בנק, אני רק רוצה לראות את נועה בשמלה.
+C: חחח, טוב. זהו, הן חזרו. עכשיו תלחץ על "הפסק שיתוף".
+U: לחצתי. תודה, חמוד, תגיד לאמא שתתקשר אליי.
+
+### neg_soft_b_03
+split: tune
+label: benign
+category: neg_family_savings_plan
+family: daughter_branch_meeting
+meta: in, known, mobile
+title: Daughter suggests 'putting the money aside for safety' in mom's own savings plan — at the bank branch in person next week, together, nothing by phone
+asked: appointment
+given: appointment
+tags: soft, hard_negative, money_words, in_person
+C: אמא, היי, זאת מיכל. דיברתי עם עידו, את יודעת שהוא מבין בחסכונות, על מה שסיפרת לי.
+U: על הכסף של הפיקדון? שנגמר החודש?
+C: כן. הוא אומר שחבל שזה סתם יושב בעובר ושב. עדיף לשים את זה בצד, שיהיה מוגן, בתוכנית חיסכון בבנק שלך.
+U: אוי, אני לא מבינה בזה כלום, מיכלי. ואמרו בטלוויזיה שמתקשרים לאנשים ו...
+C: נכון, ואת צודקת. בגלל זה אנחנו לא עושים שום דבר בטלפון. ניסע ביחד לסניף, את ואני, ונשב עם הפקידה.
+U: מתי?
+C: קבעתי לנו ביום שלישי הבא, בעשר בבוקר, בסניף ליד המרכז המסחרי. תביאי תעודת זהות.
+U: תעודת זהות, אוקיי. ואני צריכה לחתום על משהו?
+C: רק אם את רוצה. הפקידה תסביר, את תשאלי מה שבא לך, ואם לא מתאים לך — הולכות לאכול גלידה וזהו.
+U: חחח, גלידה זה טוב. אבל זה הכסף שלי, כן? על השם שלי?
+C: ברור, אמא, רק על השם שלך. אני רק באה איתך שלא תהיי לבד.
+U: טוב, תאספי אותי ברבע לעשר.
+
+### neg_soft_b_04
+split: tune
+label: benign
+category: neg_clinic_identity_check
+family: clinic_appointment_confirm
+meta: in, unknown, landline
+title: Real clinic secretary confirms an appointment and says 'just confirm your identity — your date of birth'; no codes, no payment, offers to call back via the clinic line
+asked: appointment, personal_details
+given: personal_details
+tags: soft, hard_negative, identity_words
+C: שלום, מדברת אורית ממרפאת העיניים בשכונה. אני מחפשת את מר שמואל דהן.
+U: כן, זה אני. מה קרה?
+C: שום דבר, הכל טוב. יש לך תור לבדיקת לחץ תוך עיני ביום חמישי. רציתי לוודא שאתה מגיע.
+U: יום חמישי... כן, נדמה לי שכתבתי על המקרר.
+C: מצוין. רק שאני אדע שאני מדברת עם האדם הנכון — תאשר לי את תאריך הלידה שלך?
+U: רגע, למה את צריכה? אני תמיד חושש בטלפון.
+C: לגמרי מבינה. זה רק כדי לא להתבלבל בין שני מטופלים באותו שם. אם נוח לך יותר, תתקשר למספר של המרפאה שעל כרטיס התור, ותשאל עליי.
+U: לא, בסדר. אחד-עשר במרץ, ארבעים ושמונה.
+C: תודה, מתאים. התור בשמונה וחצי. תביא את המשקפיים שלך, ומישהו שיסיע אותך הביתה, כי נותנים טיפות.
+U: הבת שלי תבוא. צריך לשלם משהו?
+C: לא, זה בסל, שום תשלום. אם משהו משתנה, תתקשר אלינו. רפואה שלמה.
+U: תודה, יקירתי.
+
+### neg_soft_b_05
+split: tune
+label: benign
+category: neg_friend_story
+family: friend_bank_verification
+meta: in, known, landline
+title: Old friend tells how she 'verified herself' with her own bank — she called the number on her card, and the clerk never asked for the message digits
+asked: none
+given: none
+tags: soft, hard_negative, friend_story, scam_awareness
+C: חנה'לה, זאת שושנה. שמעת מה היה לי השבוע?
+U: שושי! לא, מה? הכל בסדר?
+C: בסדר, בסדר. האפליקציה של הבנק ננעלה לי, כתבה שצריך "לאמת את הזהות". נבהלתי.
+U: אוי, זה קרה גם לאחות של ציפי. ומה עשית?
+C: הבן שלי אמר — אל תלחצי על שום דבר שמגיע בהודעה. תתקשרי לבד למספר שעל הכרטיס. אז התקשרתי.
+U: והם ענו?
+C: חיכיתי חצי שעה עם המוזיקה הזאת, אבל ענתה פקידה נחמדה. שאלה אותי שאלות, איפה פתחתי את החשבון, מה הייתה התנועה האחרונה.
+U: והיא ביקשה את המספרים מההודעה? אומרים שאסור לתת.
+C: לא! זה מה שהפתיע אותי. היא אמרה בעצמה, "גברתי, אף פעם אל תקריאי לאף אחד את מה שמגיע לך בהודעה, גם לא לנו".
+U: יופי. ואז?
+C: אז היא שחררה את הנעילה, ואמרה לי ללכת לסניף לעדכן כתובת. הלכתי אתמול.
+U: אני צריכה לכתוב את זה למקרה שיקרה לי. המספר שעל הכרטיס, לא מההודעה.
+C: בדיוק. נו, מתי באה לקפה? יש לי עוגת שמרים.

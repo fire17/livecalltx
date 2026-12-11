@@ -1,0 +1,98 @@
+{
+ "id": "soft_a_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "verify_identity",
+ "title": "'Unusual login' — 'let's just verify you', then 'read me only the numbers in the message'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "soft",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל ממוקד השירות של הבנק. אני מדברת עם מר יוסף לוי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... כן, זה אני. מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, ראינו הבוקר כניסה לא רגילה לחשבון שלך, ממכשיר שאנחנו לא מכירים. זה היית אתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני? לא, אני בכלל... אני לא נכנס לשם, הנכדה עושה לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. אז בוא רק נאמת אותך שזה באמת אתה, ואז אני סוגרת את הכניסה הזאת. זה לוקח דקה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד שנייה תגיע לך הודעה לטלפון. אל תסגור איתי, רק תגיד לי כשהיא הגיעה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, משהו הגיע. אני לא רואה טוב בלי המשקפיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך לקרוא הכל. רק את המספרים שמופיעים שם, לאט, אחד אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב פה משהו... אל תמסור לאף אחד... ואחר כך שש ספרות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה נוסח אוטומטי, אדוני, זה לא עלינו. אני מצד הבנק, אני זאת שצריכה לראות אותם. נו, תקריא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... ארבע, שבע, אחת... אפס, אפס, תשע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תודה רבה. אתה מאומת. עכשיו אל תיכנס לחשבון יומיים, שהמערכת תתעדכן.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "יומיים? טוב... תודה, מיכל, את מאוד נחמדה.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "soft_d_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "benefit_update",
+ "title": "'Pension office': the fund just needs you to approve the move of your savings — press confirm and read the numbers that arrive",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp",
+  "transfer"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "soft",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אדון שמואל? מדברת מיכל ממחלקת קצבאות זקנה. אני מתקשרת לגבי עדכון התיק שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מדבר. איזה עדכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש חוק חדש, הקצבה שלך עולה, אבל צריך לעדכן את המסלול. בוא רק נאמת אותך, תגיד לי את תעודת הזהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... רגע, למה את צריכה, יש לכם את זה, לא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, זה רק לוודא שאני מדברת עם האדם הנכון. ואחר כך הקרן צריכה רק שתאשר את המעבר של החסכונות למסלול המוגן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה מעבר? אני לא ביקשתי שום מעבר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה אוטומטי, אדוני, אתה לא צריך לעשות כלום. תיכף תקבל הודעה בטלפון, תקריא לי רק את המספרים שמופיעים שם, ואז הבנק יבקש ממך לאשר, תלחץ על הכפתור הירוק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מספרים מההודעה? הבן שלי אמר לי, מי שמבקש את זה בטלפון זה רמאי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, זה רק לסנכרן את החשבון מול המערכת שלנו. אחרת הקצבה של החודש נעצרת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שתיעצר. אני אלך לסניף של הביטוח בעצמי, עם הבן שלי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אם תנתק ייקח שלושה חודשים לפתוח מחדש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שייקח. להתראות לך.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "neg_soft_b_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_screen_share",
+ "family": "grandson_video_help",
+ "title": "Grandson on a family video call shares-screen with grandpa to fix his photo gallery; he warns him not to open anything with money while the screen is shared",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "remote_app"
+ ],
+ "given": [
+  "remote_app"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "screen_words",
+  "family"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא! רואה אותי? זה יונתן. אמא אמרה שהתמונות של החתונה נעלמו לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רואה, רואה, אתה קצת חשוך. כן, נעלמו, כל התמונות של נועה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תדאג, הן לא נמחקו. תלחץ למטה, יש כפתור קטן עם חץ, \"שיתוף מסך\". ככה אני רואה מה אתה רואה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... זה? הוא שואל אם להתחיל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תלחץ \"התחל\". זה רק בינינו, בשיחה הזאת, כשנסגור — זה נגמר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו? אתה רואה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רואה. אוקיי, אתה בתיקייה הלא נכונה. תלחץ על \"אלבומים\"... עכשיו על \"מוסתרים\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הנה הן! איך הן הגיעו לשם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כנראה לחצת בטעות. תסמן את כולן ותלחץ \"הצג\". רק סבא, בזמן שאנחנו ככה משתפים, אל תפתח את הבנק או משהו כזה, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה פתאום בנק, אני רק רוצה לראות את נועה בשמלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, טוב. זהו, הן חזרו. עכשיו תלחץ על \"הפסק שיתוף\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. תודה, חמוד, תגיד לאמא שתתקשר אליי.",
+   "level": "safe"
+  }
+ ]
+}

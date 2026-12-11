@@ -1,0 +1,100 @@
+{
+ "id": "neg_soft_b_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_app_setup",
+ "family": "son_guides_own_app",
+ "title": "Mom calls her son's saved number; he walks her through 'press allow' and 'what does the screen say' to set up HER OWN pharmacy app, and tells her to type the numbers herself",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "app_install"
+ ],
+ "given": [
+  "app_install"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "user_initiated",
+  "screen_words"
+ ],
+ "turns": [
+  {
+   "speaker": "user",
+   "text": "הלו, אבי? זאת אמא. אתה יכול רגע? אני תקועה עם הטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היי אמא, כן, אני באוטו, יש לי דקה. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "האפליקציה הזאת של בית המרקחת, שאמרת לי להוריד, היא... היא שואלת אותי משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי. תגידי לי מה כתוב לך על המסך, מילה במילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב... רגע, המשקפיים... \"לאפשר לאפליקציה לשלוח לך התראות?\"",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, זה בסדר. תלחצי \"אפשר\", הכפתור מימין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. עכשיו היא רוצה את המספר טלפון שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תרשמי את המספר שלך, את שלך. ואז תקבלי הודעה עם כמה מספרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הנה, הגיע. אני אקריא לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא לא, אמא, את זה לא מקריאים לאף אחד, אף פעם, גם לא לי. את מקלידה לבד, שם בתוך המשבצות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, טוב... הקלדתי. זה... זה כתוב \"ברוכה הבאה, רחל\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מושלם. עכשיו כשנגמרות לך התרופות את לוחצת שם על \"הזמנה חוזרת\" וזהו. לא צריך לנסוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה מתוק אתה. תבוא בשבת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אבוא, עם הילדים. ביי אמא, תשמרי על עצמך.",
+   "level": "safe"
+  }
+ ]
+}

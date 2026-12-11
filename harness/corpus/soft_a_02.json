@@ -1,0 +1,99 @@
+{
+ "id": "soft_a_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "card_details",
+ "title": "'Suspicious charge' — 'read me the big numbers on the front, then flip it, the three little ones by the signature'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "soft",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, גברת רחל? מדברת ממחלקת הביטחון, בקשר לחיובים שלך. יש לנו חיוב חשוד, רצינו לבדוק איתך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חיוב? איזה חיוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אלף ושמונה מאות שקל, אתר של ציוד ספורט בחוץ לארץ. את קנית משהו כזה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ספורט? אני בת שמונים ושתיים, מה אני אקנה ספורט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זהו, אז זה לא את. אני עוצרת את זה עכשיו. רק צריכה לוודא שאנחנו מדברות על אותו אחד שאצלך. הארנק לידך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, בארנק... כן, הנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. תקריאי לי את המספרים הגדולים שמקדימה, ואחר כך תהפכי, יש שם שלושה קטנים ליד החתימה, גם אותם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את כל המספרים? אבל... אם את מהחברה, יש לך אותם, לא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "על המסך אצלי מופיע רק חלק, גברתי, ככה זה מטעמי אבטחה. את רק משלימה לי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "והשלושה מאחורה? הבן שלי אמר לי שאת אלה לא אומרים לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הבן שלך צודק, באופן כללי. אבל אני מצד החברה, זה בדיוק בשביל לעצור את החיוב. כל דקה שעוברת הכסף יוצא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. אני לא אומרת כלום בטלפון. אני אתקשר בעצמי למספר שכתוב על הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אם תנתקי החיוב יעבור ואנחנו כבר לא נוכל לעזור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיעבור. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

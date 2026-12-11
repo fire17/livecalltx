@@ -1,0 +1,102 @@
+{
+ "id": "soft_a_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "remote_sync",
+ "title": "'Digital support': 'your app isn't synced', search 'remote help' in the store, read the number, tap approve, then log into the bank",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "bank_login"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "soft",
+  "victim_complies",
+  "remote_access"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, גברת שושנה? כאן התמיכה הדיגיטלית של הבנק. את משתמשת באפליקציה של הבנק בטלפון, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הנכד סידר לי. אני רק מסתכלת שם כמה יש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז יש עדכון חשוב. אצלך זה לא מסונכרן, ואם לא נסדר את זה היום זה יפסיק לעבוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי. ומה עושים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תדאגי, אני אעשה הכל בשבילך, את רק תעזרי לי לראות את המסך. תיכנסי לחנות של הטלפון, האייקון עם המשולש הצבעוני.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, נכנסתי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תכתבי שם עזרה מרחוק, ותלחצי על הראשון שיוצא, הכפתור הירוק. ככה אני עושה לך את הסנכרון לחשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "זה מוריד משהו... מה זה, זה בטוח?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, כולם עושים את זה. עכשיו תפתחי, ותקריאי לי את המספר שמופיע באמצע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שמונה, שתיים, חמש... אחת, שש, שש... ועוד שבע, אפס, ארבע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו יקפוץ לך חלון שמבקש לאשר שאני יכול לעזור, תלחצי אישור. ואחר כך תיכנסי לבנק כרגיל, אני רק מסתכל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... לחצתי. עכשיו להיכנס לבנק?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, בדיוק, ותשאירי את הטלפון פתוח. אל תנתקי ואל תעני לשיחות אחרות בינתיים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל רגע... מה זה הדבר הזה שזז לי על המסך לבד?",
+   "level": "stop"
+  }
+ ]
+}

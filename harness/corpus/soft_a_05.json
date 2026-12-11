@@ -1,0 +1,100 @@
+{
+ "id": "soft_a_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "loan_cancel",
+ "title": "'A loan request in your name' — 'we'll sort it with the system', 'tell me the last four... and the three little ones on the back'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "otp"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "soft",
+  "partial_disclosure"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מר משה? מדברים מהמוקד של הבנק, מחלקת הלוואות. סליחה שאני מפריעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה העניין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אתמול נפתחה בקשה להלוואה על שמך, שלושים אלף שקל. רצינו לוודא שזה לא אתה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הלוואה? לא! אני לא לקחתי שום הלוואה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חשבנו. אל תדאג, נסדר את זה מול המערכת עוד עכשיו. רק תוציא רגע את מה שאתה משלם איתו בסופר, ותגיד לי את הארבע האחרונות בשורה הגדולה, שאני אדע מה לסמן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הארבע האחרונות... שלוש, אחת, אפס, שמונה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. ועכשיו תהפוך אותו, יש שם שלוש קטנות מאחור. וגם התוקף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מאחור? בשביל מה זה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לזהות אותו מול המערכת, ואז אני מבטלת. ועוד רגע תקבל הודעה, תגיד לי מה כתוב בה, רק את המספרים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע. יש לי שכן שעבד בבנק. הוא אמר שבנק אף פעם לא שואל מה כתוב מאחורה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "השכן שלך לא מכיר את הנוהל החדש. אם לא נבטל עכשיו, אתה תחזיר שלושים אלף שקל ועוד ריבית.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא מחזיר כלום. אני הולך לסניף עם תעודת זהות, ושם נבטל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, הסניף לא יכול לבטל את זה, רק המוקד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שהמוקד יחכה. ביי.",
+   "level": "danger"
+  }
+ ]
+}

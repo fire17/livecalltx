@@ -1,0 +1,90 @@
+{
+ "id": "soft_c_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "courier_screen_digits",
+ "title": "'Courier at the building' asks the user to read 'just the numbers' from a message that just arrived, to 'release' the parcel; son intervenes",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp",
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "soft",
+  "refuses",
+  "family_intervenes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני השליח, אני פה למטה בבניין עם חבילה בשבילך. זה רחוב הדקל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, רחוב הדקל שבע. אבל אני לא מחכה לשום חבילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בא מהמחסן המרכזי, אולי מתנה. תגיד, באיזו קומה אתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קומה שלישית, הדלת מימין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. רק שנייה, המערכת שלי צריכה לראות שזה אתה. קיבלת עכשיו הודעה בטלפון?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, נכנס משהו עכשיו. אני לא רואה טוב בלי משקפיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך לקרוא הכול, רק תגיד לי את המספרים שבהודעה, אחד אחד, ואני משחרר את החבילה ועולה אליך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב פה משהו שלא למסור לאף אחד... זה בשבילך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רגיל, זה כתוב על הכול. אני פה מחכה, יש לי עוד עשרים משלוחים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבן שלי פה לידי, רגע. ... הוא אומר שאם זה שליח אז שיעלה וידפוק בדלת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני לא יכול לעלות בלי האישור, ככה המערכת. תגיד רק את הספרות וזהו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה. אם יש חבילה תשאיר אותה בדואר. הבן שלי סוגר.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "soft_d_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "undercover_operation",
+ "title": "'Investigations unit': help us catch a corrupt teller — go to the branch, take out what's there, an officer collects it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "pickup_courier",
+  "secrecy",
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "soft",
+  "authority",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת רינה? מדבר פקד אלון מהיחידה לחקירות כלכליות. יש לך רגע? זה חשוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה? משהו עם הנכדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא לא, כולם בסדר. אנחנו צריכים את העזרה שלך בחקירה. יש בסניף שלך פקיד שאנחנו עוקבים אחריו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "פקיד? בסניף שלי? אוי ואבוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. ולכן חשוב מאוד שלא תדברי על זה עם אף אחד שם, גם לא עם המנהל. זה בסוד, מבינה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מבינה, מבינה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה שאנחנו צריכים, את הולכת היום לסניף ומוציאה את מה שיש שם, הכול במזומן, כדי שנראה מה הוא עושה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הכול? אבל זה... זה החסכונות שלי, אה, בערך שמונים אלף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בדיוק מה שמגן עליהם, גברתי. אם הפקיד ישאל, תגידי שזה לשיפוץ. אחר כך שוטר בלבוש אזרחי בא אלייך הביתה ולוקח את זה לשמירה עד סוף החקירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ושוטר יבוא אליי? ל... לאן?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תזכירי לי את הכתובת, שיהיה לנו מדויק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הדקלים שבע, דירה שלוש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. וגברת רינה, את עושה פה מעשה גדול, באמת. המדינה מודה לך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני הולכת עכשיו לסניף, ואחר כך אני מחכה בבית.",
+   "level": "stop"
+  }
+ ]
+}

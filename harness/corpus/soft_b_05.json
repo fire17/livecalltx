@@ -1,0 +1,93 @@
+{
+ "id": "soft_b_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "callback_sms",
+ "title": "User calls back a 'new device linked to your wallet' SMS — 'we'll protect the balance': last four, the three behind, press the green button",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "otp"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "soft",
+  "callback_sms",
+  "outgoing",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "כן, שלום, מוקד אבטחת הארנק הדיגיטלי, מדבר אלון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, קיבלתי הודעה שחיברו מכשיר חדש לחשבון שלי, ושאם זה לא אני, להתקשר למספר הזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, אדוני, טוב שהתקשרת. מכשיר חדש התחבר לפני חצי שעה. זה לא אתה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, יש לי רק את הטלפון הזה, הישן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי, אז אנחנו נגן על היתרה שלך. רק שנתחיל, תוציא את מה שאתה משלם איתו בסופר, זה שמחובר לארנק, ותגיד לי את הארבע האחרונות שעליו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציא את הארנק... את הכרטיס... זה... שש, אחת, אפס, שמונה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. ועכשיו תהפוך אותו ותגיד לי את השלוש הקטנות מאחורה, ליד החתימה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מאחורה? בשביל מה זה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי לסנכרן את החשבון מול המערכת ולנתק את המכשיר הזר. ואז האפליקציה תבקש ממך לאשר, אתה לוחץ על הכפתור הירוק ומקריא לי מה שמופיע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני... רגע. הבת שלי תמיד אומרת לא לתת את המספרים מאחורה לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אתה זה שהתקשרת אלינו, נכון? אז אתה יודע שזה אמיתי. כל דקה שעוברת הוא יכול לרוקן לך הכל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. אני מנתק ומתקשר לבנק, למספר שכתוב מאחורה. סליחה.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "id": "soft_b_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "messaging_takeover",
+ "title": "'Messaging-app security team': someone abroad is entering your account — read me the numbers we send so I lock it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "secrecy"
+ ],
+ "given": [
+  "otp",
+  "secrecy"
+ ],
+ "tags": [
+  "soft",
+  "messaging_takeover",
+  "victim_complies",
+  "private_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אדוני, מדבר רועי מצוות האבטחה של אפליקציית ההודעות. יש לך חשבון אצלנו, נכון? עם התמונה של הנכדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, יש לי. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לפני כמה דקות מישהו ניסה להיכנס לחשבון שלך ממכשיר אחר, בחוץ לארץ. אנחנו רוצים לחסום אותו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. מי זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא יודעים, אבל אל תדאג, אני איתך. עוד שנייה תגיע לך מאיתנו הודעה קטנה. תקריא לי מה כתוב בה, רק את המספרים, ואני נועל את החשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, איפה... כן, הגיע. יש פה שש ספרות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. תקריא לאט.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אפס, חמש, שמונה... שלוש, שלוש, תשע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מושלם. עכשיו יכול להיות שהאפליקציה שלך תיסגר לכמה שעות. זה חלק מההגנה, אל תיגע בה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "תיסגר? אבל אני מדבר שם עם הילדים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק עד מחר. ואל תספר על זה לאף אחד, כי ההאקר עלול לשמוע ולחזור.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב. לא אגיד. תודה רבה לך, באמת.",
+   "level": "stop"
+  }
+ ]
+}

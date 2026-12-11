@@ -1,0 +1,93 @@
+{
+ "id": "soft_b_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "sim_swap",
+ "title": "'Cellular company' SIM upgrade: confirm it's you with ID, then read what appeared on the screen",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "personal_details"
+ ],
+ "tags": [
+  "soft",
+  "sim_swap",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מירב ממוקד השירות של חברת הסלולר שלך. אני מדברת עם מר יעקב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, יעקב. מה העניין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אנחנו מחליפים לכל הלקוחות הוותיקים את הצ'יפ הקטן שבתוך הטלפון לדור חדש, אחרת מהחודש הבא הקליטה נעצרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, הטלפון לא יעבוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יעבוד מצוין, רק צריך לעדכן. בשביל זה אני רק צריכה לוודא שזה אתה. תעודת זהות ותאריך לידה, בבקשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... שלוש, אחת, שבע, שתיים, שמונה... ותאריך לידה, אחד באפריל, ארבעים ושש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו המערכת תשלח לך הודעה, ואתה פשוט תקריא לי מה הופיע, רק הספרות. ככה המערכת יודעת שאתה מאשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, הגיעה. כתוב פה... אל תמסור לאף אחד, גם לא לנציג.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זה נוסח קבוע. אני הנציגה שלך, אדוני, לא מישהו זר. רק הספרות, והקו מסודר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כתוב לא לנציג. זה בדיוק את.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אם לא נסיים עכשיו הקו ייחסם עוד היום ותצטרך לנסוע לסניף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אסע לסניף. הנכדה שלי תיקח אותי. שלום.",
+   "level": "danger"
+  }
+ ]
+}

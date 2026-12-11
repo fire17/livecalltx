@@ -1,0 +1,110 @@
+{
+ "id": "soft_d_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_lawyer",
+ "title": "Slow burn: 'lawyer' for a grandson after a crash — just put it on the lawyer's account so he can sort it before court",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "money_family",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "soft",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, זאת סבתא של עידו? מדבר עורך דין רוני כהן, אני מייצג את הנכד שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מייצג? מה זאת אומרת? מה קרה לעידו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא בסדר, הוא בריא, אל תדאגי. היה קצת... תאונה קטנה עם האוטו, הוא לא נפגע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, תודה לאל. איפה הוא? אני יכולה לדבר איתו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא עכשיו בתחנה, נותן עדות, לא מרשים לו טלפון. הוא ביקש שאני אתקשר דווקא אלייך, לא להורים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "למה לא להורים? אבא שלו בבית עכשיו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא מתבייש, את מבינה, הצד השני רוצה להגיש תלונה. אבל אני יכול לסדר את זה בשקט, הם מוכנים להתפשר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "להתפשר... כמה זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עשרים וחמישה אלף, וזה נגמר היום ולא נשאר לו כלום ברישום. רק תשימי את זה על החשבון של המשרד שלי, ואני מסדר מול הצד השני.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני... אני לא יודעת איך עושים את זה בכלל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה פשוט, אני אגיד לך את הפרטים ואת הולכת לבנק או שהנכדה עוזרת לך באינטרנט. רק בבקשה, לא לספר לאבא שלו, עידו ממש ביקש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... תגיד לי, אני כותבת. רגע, איפה העט.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "סניף ארבע מאות, ואני אגיד לך את המספר לאט.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ושלך, מה שם המשרד? בשביל הבנק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תכתבי רק על שמי, רוני כהן. ומהר, גברתי, הדיון בעוד שעתיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, כתבתי. אני מתלבשת והולכת לבנק.",
+   "level": "stop"
+  }
+ ]
+}

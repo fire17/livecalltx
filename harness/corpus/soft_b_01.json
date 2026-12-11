@@ -1,0 +1,90 @@
+{
+ "id": "soft_b_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "hijacked_contact",
+ "title": "Hijacked friend's number: 'I sent something to your phone by mistake, read me just the numbers'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "soft",
+  "hijacked_contact",
+  "messaging_takeover",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שולה? זאת אני, רותי, מהחוג של יום שלישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רותי? מה קרה לקול שלך, את נשמעת... אחרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, אני מצוננת נורא, כל הלילה לא ישנתי. תשמעי, יש לי בקשה קטנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה, חמודה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחתי לך משהו בטעות לטלפון, הייתי צריכה לשלוח לעצמי. הגיעה לך עכשיו הודעה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... אה, כן, יש פה הודעה, באנגלית משהו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, זה שלי. תקריאי לי רק את המספרים שיש שם, בלי כל השאר. מהר, כי זה נגמר עוד דקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "יש פה גם משהו בעברית, אל תמסור... אוף, אני בלי המשקפיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה סתם אוטומטי, תתעלמי. רק המספרים, מאמי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... ארבע, תשע, אחת... שבע, שתיים, שמונה. זהו.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, את מלאך. ואם תגיע עוד אחת כזאת, תגידי לי גם אותה, טוב?",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר... תרגישי טוב, רותי.",
+   "level": "stop"
+  }
+ ]
+}

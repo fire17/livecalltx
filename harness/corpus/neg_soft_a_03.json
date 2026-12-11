@@ -1,0 +1,92 @@
+{
+ "id": "neg_soft_a_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_soft_verify_cellular",
+ "family": "outgoing_cellular_sms_verify",
+ "title": "User calls her cellular company's service number about a strange charge on the bill; rep verifies with a message and the numbers in it, then removes a content subscription",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "otp"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "user_initiated",
+  "verify_wording"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לשירות הלקוחות של חברת הסלולר, מדברת ליאת. איך אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, תשמעי, קיבלתי חשבון, ויש שם חיוב שאני לא מבינה. עשרים ותשעה שקל, משהו של... תוכן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אבדוק לך. בואי רק נאמת שאת בעלת הקו. מספר תעודת זהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... כן. אני מקריאה... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו תקבלי הודעה ממני על הקו הזה. תגידי לי את המספר שכתוב בה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני מדברת איתך בטלפון הזה, איך אני רואה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, תשאירי אותי על הקו ותסתכלי על המסך, ההודעה תופיע למעלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, הנה, ראיתי. שלוש, אחת, אחת, שמונה, ארבע, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, את מאומתת. אני רואה כאן מנוי לשירות משחקים שנפתח לפני חודש. את הזמנת את זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "משחקים? אולי הנכד, הוא שיחק לי בטלפון בחג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבטלת את המנוי ומזכה אותך על החודש הזה. זה יופיע בחשבון הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, תודה, ליאת, באמת.",
+   "level": "safe"
+  }
+ ]
+}

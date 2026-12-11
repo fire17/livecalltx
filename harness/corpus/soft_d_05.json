@@ -1,0 +1,102 @@
+{
+ "id": "soft_d_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "safekeeping_machine",
+ "title": "'Police cyber unit': your account was breached, take the cash out and feed it into a machine at the kiosk for safekeeping",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "crypto",
+  "secrecy"
+ ],
+ "given": [
+  "cash",
+  "crypto"
+ ],
+ "tags": [
+  "soft",
+  "authority",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת אסתר? כאן רס\"ר גיל מהיחידה למניעת הונאות במשטרה. יש לנו מידע שהחשבון שלך בבנק נפרץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נפרץ? מה זה אומר, לקחו לי כסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד לא, ובגלל זה אני מתקשר. אנחנו צריכים לגן על היתרה לפני שהם מגיעים אליה, עוד היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה אני עושה? לבטל את הכרטיס?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אל תבטלי כלום ואל תדברי עם הבנק, אנחנו חושדים שיש שם מישהו מבפנים. את הולכת לכספומט ומוציאה במזומן כמה שאפשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "במזומן? ואז מה, אני שומרת בבית?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, בבית זה מסוכן. ליד הקופת חולים יש קיוסק עם מכונה כזאת, אפורה. מכניסים שם את השטרות, וזה נשמר בכספת דיגיטלית על השם שלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מכונה בקיוסק? אף פעם לא שמעתי על זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה נוהל חדש של המשטרה, גברתי, ככה שומרים על הכסף עד שהחקירה נגמרת. אני אשאר איתך על הקו, ואני אגיד לך על מה ללחוץ שם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "והמכונה הזאת, היא של המשטרה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, זה מוגן לגמרי. ואם מישהו בקיוסק שואל, תגידי שזה בשביל הנכד, שלא יתחילו שאלות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... הוצאתי כבר שמונה אלף. אני הולכת לקיוסק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. כשאת שם, תכניסי שטר שטר, ותקריאי לי מה כתוב על המסך בסוף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני פה מול המכונה. מכניסה עכשיו.",
+   "level": "stop"
+  }
+ ]
+}

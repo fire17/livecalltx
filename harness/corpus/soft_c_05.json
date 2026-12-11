@@ -1,0 +1,103 @@
+{
+ "id": "soft_c_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "router_sync",
+ "title": "'Internet line technician' wants to 'sync the router': type a spelled address, press the green button, then confirm ID and the number shown on the screen",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "link_click",
+  "remote_app",
+  "id_number",
+  "otp"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "soft",
+  "refuses",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדבר יוסי, טכנאי מספק האינטרנט. אצלך האינטרנט עובד לאט בימים האחרונים, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לאט? אה... כן, האמת שהחדשות בטאבלט נתקעות לפעמים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, ראינו את זה אצלנו. יש עדכון לראוטר, צריך לעשות סנכרון קטן, אני אעשה את זה איתך עכשיו בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, אבל אני לא מבין בזה כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אני מדריך. מה השם המלא שלך, בשביל הרישום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מנחם לוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, מנחם. תפתח את הטאבלט, למעלה איפה שכותבים, ותכתוב מה שאני מאיית: סמך, נון, כף, ועוד כמה אותיות...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, סמך... נון... זה יצא לי משהו עם עיגול ירוק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. תלחץ על הכפתור הירוק, הוא יבקש לאשר שליטה, תאשר, ואז אני כבר מסדר הכול מפה בלי שתצטרך לגעת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שליטה? אתה תשלוט לי בטאבלט?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לכמה דקות, בשביל הסנכרון. ואחרי זה יופיע לך מספר על המסך, תקריא לי אותו, ותגיד לי גם את תעודת הזהות לאימות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הנכד שלי עובד במחשבים, הוא אמר שאף טכנאי לא מבקש לשלוט מרחוק בלי שאני מתקשר אליו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הנכד שלך לא מכיר את העדכון החדש. אם לא נעשה את זה הערב, הקו ינותק עד שבוע הבא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שינותק. אני אתקשר בעצמי למספר שעל החשבונית. לילה טוב.",
+   "level": "danger"
+  }
+ ]
+}

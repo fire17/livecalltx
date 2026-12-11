@@ -1,0 +1,111 @@
+{
+ "id": "soft_a_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "safe_account",
+ "title": "Slow-burn 'branch' caller: friendly details check, then 'insider risk — we'll protect the balance, just approve the request in the app'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "address",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "soft",
+  "slow_burn",
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, זה מר אברהם כהן? מדבר רון, מהסניף שלך, מחלקת לקוחות ותיקים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שום דבר דחוף, אנחנו מתקשרים ללקוחות ותיקים לעדכן פרטים. אתה עדיין גר ברחוב הזית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, שלושים שנה אותו בית. מספר שתים עשרה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה. אז ככה, אדוני, בבדיקה שגרתית ראינו שמישהו ניסה לשנות לך פרטים בחשבון. יש חשש שמישהו מבפנים מעורב, אז אני מטפל בזה אישית.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מבפנים? מה זאת אומרת מבפנים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תדאג. אנחנו רק צריכים לגונן על היתרה שלך עד שהבירור נגמר. פתחנו לך מקום זמני מוגן, על שמך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מקום מוגן... ומה אני צריך לעשות?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקבל עכשיו באפליקציה בקשה. רק תלחץ אישור, והכסף שלך בטוח. ואל תספר לפקידים בסניף, אנחנו לא יודעים מי שם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אם אתה מהסניף, למה אסור לספר בסניף?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה בדיוק אני מתקשר מהנייד הפרטי שלי, אדוני. זה בירור פנימי. הבקשה כבר אמורה להופיע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הופיע משהו... כתוב פה סכום. זה כל מה שיש לי בעובר ושב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, הכל נכנס למקום המוגן. תלחץ על הכפתור הירוק, ואני מסמן פה שזה בוצע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע. אני רוצה להתקשר לבת שלי לפני זה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין לנו זמן לזה, אדוני, תוך עשר דקות החשבון ננעל.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיינעל. אני הולך לסניף מחר בבוקר, עם הבת שלי.",
+   "level": "stop"
+  }
+ ]
+}

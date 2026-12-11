@@ -1,0 +1,94 @@
+{
+ "id": "neg_soft_a_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_soft_verify_bank",
+ "family": "outgoing_bank_sms_verify",
+ "title": "User calls her bank's own line (number from the back of her card) to update her address; rep sends a one-time message and asks her to read the numbers to verify the caller",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp",
+  "address"
+ ],
+ "given": [
+  "id_number",
+  "otp",
+  "address"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "user_initiated",
+  "verify_wording"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד השירות של הבנק, מדברת מורן. במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, מורן... אה... עברתי דירה, ואני רוצה לעדכן את הכתובת. לקחתי את המספר מהגב של הכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, נסדר את זה. לפני הכל אני צריכה לאמת אותך. מספר תעודת זהות, בבקשה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... רגע, אני מקריאה לאט... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו אני שולחת לך הודעה לטלפון שרשום אצלנו. כשהיא מגיעה, תקריאי לי רק את המספרים שמופיעים בה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע, אני צריכה לשים את המשקפיים... הנה, הגיעה. שש, אחת, ארבע, תשע, שתיים, שמונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, את מאומתת. מה הכתובת החדשה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הדקל שבע, דירה שלוש, בנתניה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. מעכשיו הדואר מהבנק יגיע לשם. ורק שתדעי, את המספרים מההודעה מקריאים רק כשאת התקשרת אלינו, כמו עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אהה, טוב שאמרת. הבת שלי תמיד אומרת לי לא להקריא לאף אחד שמתקשר אליי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא צודקת לגמרי. אנחנו אף פעם לא נבקש את זה בשיחה שאנחנו יזמנו. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, זהו, תודה רבה, מורן.",
+   "level": "safe"
+  }
+ ]
+}

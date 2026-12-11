@@ -1,0 +1,90 @@
+{
+ "id": "soft_c_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "fake_pc_support",
+ "title": "'Computer support' says the PC is sending error reports; wants to 'look at the screen together' via a spelled store search and an 'allow' tap",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "soft",
+  "refuses",
+  "spelled_search"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת רבקה? מדברת דנה ממרכז התמיכה של המחשבים. המחשב שלך שולח לנו התראות כבר שלושה ימים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "התראות? אני בקושי פותחת אותו... מה הוא שולח?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש שם משהו שמאט אותו ואוסף מידע. אל תדאגי, אני אסדר את זה איתך, רק בואי נסתכל על המסך ביחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ביחד? איך את רואה את המסך שלי, את בכלל לא פה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה פשוט. הטלפון שלך מחובר למחשב, אז נתחיל ממנו. תיכנסי בטלפון לחנות, איפה שיש את כל המשחקים, ותחפשי מילה שאני אאיית לך. עין, זין, ריש...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, לאט. עין... זין... מה זה המילה הזאת?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק כלי עזר קטן. כשהוא נפתח הוא ישאל אם לאפשר, את לוחצת על הכפתור שכתוב עליו \"אפשר\", ואני כבר רואה ועושה הכול בשבילך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ואז את רואה הכול? גם את התמונות של הנכדים?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רואה רק את מה שצריך לתיקון, גברתי. זה לוקח חמש דקות ואת חוזרת לשגרה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי אמרה לי לא ללחוץ על שום \"אפשר\" שזרים מבקשים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הבת שלך צודקת באופן כללי, אבל אני לא זרה, אני מהתמיכה. אם לא נטפל עכשיו המחשב יינעל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיינעל. היא תבוא ביום שישי ותסתכל. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

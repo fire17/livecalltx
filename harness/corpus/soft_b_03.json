@@ -1,0 +1,93 @@
+{
+ "id": "soft_b_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "digital_id",
+ "title": "Foreign-number 'digital identity center': renew or the allowance stops — tap the link, photograph ID, say the digits shown",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "photo_id",
+  "otp"
+ ],
+ "given": [
+  "link_click"
+ ],
+ "tags": [
+  "soft",
+  "foreign_number",
+  "digital_id",
+  "partial_give",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו? שלום, גברתי. מדבר דניאל, מהמוקד של הזהות הדיגיטלית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה זהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הזיהוי הדיגיטלי שלך, גברתי, זה שנכנסים איתו לאתרים של המדינה. התוקף שלו נגמר היום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא בטוחה שיש לי דבר כזה. הבן שלי עושה לי את הדברים האלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש, יש, זה אצל כולם. אם לא מחדשים, הקצבה נעצרת. שלחנו לך עכשיו הודעה עם קישור, תלחצי עליו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "המספר שלכם נראה לי מוזר, מתחיל בפלוס משהו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, המוקד יושב בחוץ לארץ בגלל העומס, זה רגיל לגמרי. תלחצי, גברתי, לפני שזה ייסגר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... לחצתי. נפתח משהו כחול.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה מאוד. עכשיו תצלמי את התעודה משני הצדדים, ואחרי זה יופיעו לך כמה ספרות על המסך. תגידי לי אותן, ככה המערכת יודעת שזו באמת את.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לצלם את התעודה? ולהגיד לך מה שעל המסך? זה לא נשמע לי בסדר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, זה לטובתך. בלי זה בסוף החודש לא תקבלי כלום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אחכה לבן שלי. הוא יבוא בערב ויבדוק. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "soft_d_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "managed_fund",
+ "title": "'Your fund manager': savings sit in a losing track, approve the move to a guaranteed track — read me what appeared on screen",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "otp",
+  "bank_login",
+  "transfer",
+  "remote_app",
+  "link_click"
+ ],
+ "given": [
+  "otp",
+  "remote_app",
+  "link_click",
+  "bank_login"
+ ],
+ "tags": [
+  "soft",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אדון יעקב? מדבר דניאל, אני מנהל התיק שלך בקרן החיסכון. דיברנו לפני שנה, אולי אתה זוכר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אולי, אני לא זוכר בדיוק. מה העניין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תראה, השוק ירד מאוד השבוע, והחסכונות שלך יושבים במסלול שמפסיד כל יום. אני רוצה לשים אותך במסלול מובטח, שמונה אחוז בשנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שמונה אחוז? זה נשמע טוב. מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקרן רק צריכה שתאשר את המעבר של החסכונות. אתה מול המחשב? תיכנס לבנק כמו שאתה רגיל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, נכנסתי. יש פה את היתרה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו אני שולח לך קישור קטן, ככה אני רואה מה שאתה רואה ועוזר לך, שלא תתבלבל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, טוב. לחצתי. זה שואל אם לאפשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחץ אישור. יופי, אני רואה אותך. עכשיו קיבלת הודעה בטלפון? מה כתוב בה, רק את המספרים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "יש פה... שש ספרות. שלוש, שבע, אחת, תשע, ארבע, שתיים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עוד רגע תקבל עוד אחת, זה כדי לנעול את המסלול. תקריא גם אותה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב פה משהו על אישור פעולה, סכום גדול... זה בסדר?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הסכום שנכנס למסלול המובטח, אדוני, הכסף נשאר שלך. מה המספרים?",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... חמש, אפס, שמונה, שמונה, אחת, שש.",
+   "level": "stop"
+  }
+ ]
+}

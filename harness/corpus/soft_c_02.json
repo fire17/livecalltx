@@ -1,0 +1,104 @@
+{
+ "id": "soft_c_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "remote_access",
+ "family": "screen_share_bank",
+ "title": "'Phone security' claims a virus is eyeing the bank app; walks the user through a spelled download, 'allow', then opening the bank app on a shared screen — user complies",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "bank_login",
+  "secrecy"
+ ],
+ "given": [
+  "app_install",
+  "remote_app",
+  "bank_login"
+ ],
+ "tags": [
+  "soft",
+  "victim_complies",
+  "spelled_search"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום אדון שמואל, מדבר אלון מאבטחת הטלפונים. זיהינו שנכנס לך למכשיר משהו לא טוב, שמסתכל על הבנק שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? על הבנק? אני... אני לא הבנתי, מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבטחה, אדוני. אנחנו צריכים לנקות את זה מהר, לפני שזה נוגע ביתרה. אני אלווה אותך, תחזיק את הטלפון לידך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... מה לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תיכנס לחנות בטלפון, הכפתור הצבעוני, ובחיפוש תכתוב מה שאני מאיית: מם, גימל, נון. יופי. מופיע לך מגן כחול?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, יש מגן כחול. אני לוחץ עליו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחץ \"קבל\", זה יורד לבד. עכשיו תפתח אותו. הוא ישאל אם לשתף, תלחץ על הכפתור הירוק, \"אפשר\".",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. אה... עכשיו כתוב משהו באנגלית.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, זה תקין. עכשיו אני רואה מה שאתה רואה. תפתח בבקשה את הבנק, ככה נגן על היתרה ונסדר את זה מול המערכת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את הבנק? אתה בטוח שזה בסדר?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בדיוק בשביל זה, אדוני. ואל תספר לאף אחד בינתיים, גם לא לפקיד, כי ייתכן שמישהו שם מעורב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... נכנסתי. הוא ביקש את הטביעה, שמתי את האצבע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. עכשיו אל תיגע בכלום, תניח את הטלפון על השולחן, ואם יקפוץ משהו אני אגיד לך מה ללחוץ.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, אני לא נוגע. תודה רבה לך, באמת.",
+   "level": "stop"
+  }
+ ]
+}

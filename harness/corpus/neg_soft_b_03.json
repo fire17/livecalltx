@@ -1,0 +1,90 @@
+{
+ "id": "neg_soft_b_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_savings_plan",
+ "family": "daughter_branch_meeting",
+ "title": "Daughter suggests 'putting the money aside for safety' in mom's own savings plan — at the bank branch in person next week, together, nothing by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "soft",
+  "hard_negative",
+  "money_words",
+  "in_person"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, היי, זאת מיכל. דיברתי עם עידו, את יודעת שהוא מבין בחסכונות, על מה שסיפרת לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "על הכסף של הפיקדון? שנגמר החודש?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן. הוא אומר שחבל שזה סתם יושב בעובר ושב. עדיף לשים את זה בצד, שיהיה מוגן, בתוכנית חיסכון בבנק שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני לא מבינה בזה כלום, מיכלי. ואמרו בטלוויזיה שמתקשרים לאנשים ו...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, ואת צודקת. בגלל זה אנחנו לא עושים שום דבר בטלפון. ניסע ביחד לסניף, את ואני, ונשב עם הפקידה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קבעתי לנו ביום שלישי הבא, בעשר בבוקר, בסניף ליד המרכז המסחרי. תביאי תעודת זהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תעודת זהות, אוקיי. ואני צריכה לחתום על משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק אם את רוצה. הפקידה תסביר, את תשאלי מה שבא לך, ואם לא מתאים לך — הולכות לאכול גלידה וזהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חחח, גלידה זה טוב. אבל זה הכסף שלי, כן? על השם שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, אמא, רק על השם שלך. אני רק באה איתך שלא תהיי לבד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תאספי אותי ברבע לעשר.",
+   "level": "safe"
+  }
+ ]
+}

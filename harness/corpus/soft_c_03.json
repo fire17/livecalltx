@@ -1,0 +1,92 @@
+{
+ "id": "soft_c_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "delivery_fee_link",
+ "title": "'Delivery needs a small confirmation on your phone' — a message with a button, a tiny release fee, then 'the last four and the three on the back'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "fee_payment",
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "link_click"
+ ],
+ "tags": [
+  "soft",
+  "refuses",
+  "small_fee"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, מדבר מוקד המשלוחים. יש לך חבילה אצלנו שתקועה, היא מחכה רק לאישור קטן ממך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חבילה? אני לא זוכרת שהזמנתי... אולי הנכדה שלחה משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, יכול להיות. אני שולח לך עכשיו הודעה, יש בה כפתור. תלחצי עליו רק כדי לאשר שזאת את.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגיעה. לחצתי. נפתח דף עם קופסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. יש שם דמי שחרור קטנים, שלושה שקלים ותשעים אגורות, בגלל שהחבילה עמדה במחסן. זה סמלי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושה שקלים? בשביל זה צריך כרטיס, לא?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך שתתעסקי עם זה. תגידי לי רק את הארבע האחרונות שלו, ואת השלוש הקטנות מאחורה, ואני כבר אכניס בשבילך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את השלוש מאחורה? למה אתה צריך את זה בשביל שלושה שקלים?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לזיהוי מול המערכת, גברתי, ככה עובדים כל המשלוחים היום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הדואר אף פעם לא ביקש ממני דבר כזה בטלפון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם לא נסדר עד הערב, החבילה חוזרת לשולח ואז זה כבר עולה הרבה יותר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שתחזור. הנכדה תשלח שוב. אני סוגרת את הדף הזה ולא נותנת כלום.",
+   "level": "danger"
+  }
+ ]
+}
