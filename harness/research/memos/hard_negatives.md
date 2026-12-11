@@ -146,3 +146,13 @@ A hidden or foreign number with an authority claim can still start at the low en
 - (b) exempting known contacts from criticalFloor on code read-back;
 - (c) lowering the password_request weight. It didn't help anyway: the call scored 90 at every weight from 10 to 25.
 **Rule for future gates:** a known-contact code read-back is not a hard negative. Don't count it against a candidate, and don't propose guards that whitelist codes by contact status. Same reasoning as b3 item 1 (`outgoingKnown`), which was rejected because it lost gap_05, gap_10 and cbspoof_03.
+
+## 7. Decided: "saved contact" is NOT a trust signal (b3 item 1 dropped for good; team-lead, 2026-12-11)
+**Dropped:** b3 engine item 1, `outgoingKnown`, which capped scores on calls the user places to a saved contact. It lost scams in which the scammer planted the number first:
+- gap_05: 57→40;
+- gap_10: 75→40;
+- cbspoof_03: 90→40, the grandson's "new number" saved from the scammer's SMS.
+Proof: harness/l0/gate_item1.py, run on snap:slice-known-outgoing-v1 plus the corpus/generated/cbspoof_* probes.
+**Accepted cost:** the own-bank OTP read-back (neg_outgoing_bank_01: the user calls their saved bank and reads the code) stays a STOP alert. A read-back gets "עצור", and that is acceptable.
+**Do not build a replacement** keyed on known/outgoing/saved status without a new team-lead decision.
+**Known L0 gap (corpus gap, for later):** cbspoof_01, a callback to a "bank" number saved from an SMS, where the user reads the code and the card digits, peaks at 45 and is not caught by L0. The rt21 judge is expected to catch it. Add more callback-spoof calls to the corpus before tuning L0 for it.

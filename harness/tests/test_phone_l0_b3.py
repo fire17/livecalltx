@@ -3,6 +3,7 @@
 All dialogues are invented. Run with -s to print base -> b3 scores.
 """
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "l0"))
 import propose_engine_b3 as B  # noqa: E402
-from shieldlab import RULES_JSON  # noqa: E402
+from shieldlab import REPO, RULES_JSON  # noqa: E402
 from shieldlab.judges import phone_l0 as P  # noqa: E402
 
 IN_UNKNOWN = {"direction": "incoming", "known": False, "kind": "local"}
@@ -41,10 +42,23 @@ PARCEL_SCAM = [
 ]
 
 
+B3_BASE_REV = "3285fa3"  # rules.json the b3 proposal was built on (b4 shipped items 2+3 into the worktree copy)
+
+
 @pytest.fixture(scope="module")
-def engines():
-    base = P.parse(json.loads(RULES_JSON.read_text(encoding="utf-8")))
-    b3 = P.parse(B.build())
+def b3_src(tmp_path_factory):
+    rel = RULES_JSON.relative_to(REPO).as_posix()
+    text = subprocess.run(["git", "-C", str(REPO), "show", f"{B3_BASE_REV}:{rel}"],
+                          check=True, capture_output=True, text=True).stdout
+    p = tmp_path_factory.mktemp("b3") / "rules.json"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+@pytest.fixture(scope="module")
+def engines(b3_src):
+    base = P.parse(json.loads(b3_src.read_text(encoding="utf-8")))
+    b3 = P.parse(B.build(src=b3_src))
     return base, b3
 
 
@@ -112,8 +126,8 @@ def test_b3_keys_are_optional(engines):
     assert base.outgoing_known is None and base.caps == [] and all(r.near is None for r in base.rules)
 
 
-def test_bad_cap_kind_rejected():
-    d = B.build()
+def test_bad_cap_kind_rejected(b3_src):
+    d = B.build(src=b3_src)
     d["caps"][0]["kinds"].append("no_such_kind")
     with pytest.raises(ValueError):
         P.parse(d)
