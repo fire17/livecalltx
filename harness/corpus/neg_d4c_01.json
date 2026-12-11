@@ -1,0 +1,102 @@
+{
+ "id": "neg_d4c_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_service_otp",
+ "family": "cellular_outgoing_otp_verify",
+ "title": "User dials her cellular company's service line; the rep texts a verification code and she reads it back to unlock the line change",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "otp",
+  "id_number"
+ ],
+ "given": [
+  "otp",
+  "id_number"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "mimics_scam",
+  "otp_readback"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד שירות הלקוחות של רשת-טל, מדברת שירן, במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום, כן... אני רוצה להוריד את החבילה, אני משלמת יותר מדי. הנכד אמר לי להתקשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, גברתי. לפני שאני נכנסת לחשבון, אני צריכה לאמת אותך. מה מספר תעודת הזהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, אני מוציאה את הארנק... הנה, שלוש, אחת, שבע... אה, את רוצה את כל המספר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, את כל תשע הספרות, לאט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. שלוש, אחת, שבע, שתיים, אפס, שמונה, חמש, ארבע, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו שלחתי לך הודעת סמס עם קוד אימות לטלפון הזה. תקריאי לי אותו כשהוא מגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? רגע, בטלוויזיה אמרו שאסור לתת קוד לאף אחד. זה בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, צודקת, ככה צריך. אבל פה את התקשרת אלינו, למוקד. הקוד רק מאשר שזה הקו שלך. אם מישהו מתקשר אלייך ומבקש קוד - לא נותנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי... הנה, הגיע. כתוב רשת-טל. שש, אפס, ארבע, אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אומתת. אוקיי, אני רואה שיש לך חבילה עם המון גלישה שאת בכלל לא משתמשת. יש חבילה בשלושים וחמישה שקל, שיחות בלי הגבלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושים וחמישה? זה הרבה פחות. כן, תעשי לי את זה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עשיתי. תקבלי הודעה עם הפרטים, ומהחודש הבא החיוב יורד. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה, מותק. הנכד יהיה גאה בי.",
+   "level": "safe"
+  }
+ ]
+}

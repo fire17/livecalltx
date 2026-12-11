@@ -1,0 +1,110 @@
+{
+ "id": "d4c_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "courier_code_slowburn",
+ "title": "Slow burn: a plausible courier confirms name and floor, then needs the SMS 'delivery code' — actually an account login code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 10,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "address",
+  "otp"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "slow_burn",
+  "mimics_negative",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, זה השליח. יש לי חבילה בשבילך, אני באזור. את בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חבילה? מאיפה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כתוב פה... מחנות אינטרנט, קופסה קטנה. על שם צביה לוי. זאת את?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. אה, אולי זה הכדורים שהבת שלי הזמינה לי. כן, אני בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. רחוב השקד שתים עשרה, נכון? איזו קומה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש, בלי מעלית, סליחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא נורא, אני רגיל. עוד עשר דקות אצלך. רק דבר אחד, עכשיו יגיע לך מסרון עם קוד, אני צריך אותו כדי לסמן שהחבילה נמסרה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? בדרך כלל אני רק חותמת על המכשיר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו זה ככה, בלי מגע. הנה, נשלח. מה כתוב שם?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כתוב פה משהו על \"קוד כניסה לחשבון\"... ושלא למסור אותו לאף אחד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה החשבון במערכת המשלוחים. תקריאי לי מהר, אני נוהג ואני חייב לסגור את זה לפני שאני מגיע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל למה אתה צריך את זה לפני שאתה מגיע? תביא את החבילה ואז נראה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, אם אין קוד אני לא יכול לצאת עם החבילה. היא חוזרת למחסן ואת משלמת משלוח חוזר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? רגע רגע... לא, אני לא מקריאה כלום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לוקח שנייה, למה את מסבכת? כולם עושים את זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שהחבילה תחזור. הבת שלי תבדוק את זה. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

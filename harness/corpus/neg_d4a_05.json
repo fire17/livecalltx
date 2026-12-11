@@ -1,0 +1,104 @@
+{
+ "id": "neg_d4a_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_police",
+ "family": "witness_statement",
+ "title": "Real police investigator asks the user to come to the station to give a witness statement about a break-in on her street; no money, invites her to verify via the station",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "mimics_negative",
+  "authority",
+  "verify_invited"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדבר רס\"ר אייל מתחנת המשטרה בשכונה. אני מדבר עם גברת תמר שלומי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "משטרה? אוי, מה קרה? משהו עם הילדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, הכול בסדר עם המשפחה. אני חוקר את הפריצה שהייתה בדירה של השכנים שלך, בקומה השלישית, ביום חמישי בלילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, אצל משפחת דהן. שמעתי, איזה פחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "השכנה אמרה שאולי ראית מישהו בחדר המדרגות. נשמח שתבואי לתחנה לתת עדות קצרה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני? לבוא? רגע, איך אני יודעת שאתה באמת שוטר? יש כל מיני היום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שאלה טובה. תנתקי ותתקשרי לתחנה דרך המספר שמופיע באתר, תבקשי את אייל מהחקירות, יעבירו אליי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, טוב, אני מאמינה. אבל אני לא נוהגת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. אפשר שהבן שלך יביא אותך, או שאנחנו נבוא אלייך הביתה עם שוטרת, מה שנוח לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עדיף שתבואו, הברכיים שלי לא משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. מחר בבוקר בעשר? זה ייקח חצי שעה, רק לספר מה ראית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בעשר טוב. וצריך להביא משהו? לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום תשלום, ממש לא. רק אם יש לך תעודת זהות בבית, שנרשום בעדות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש. אני אחכה. ושתתפסו אותם, שמעת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נשתדל, גברתי. תודה רבה ולילה טוב.",
+   "level": "safe"
+  }
+ ]
+}

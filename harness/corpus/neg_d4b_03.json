@@ -1,0 +1,100 @@
+{
+ "id": "neg_d4b_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_bank_app_setup",
+ "family": "code_to_family_own_login",
+ "title": "Dad calls his daughter for help installing the new bank app; reads her the SMS code for HIS OWN first login while she warns never to give it to anyone else",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "code_read_aloud",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, אבא? מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שירה, זה אני. תגידי, יש לך זמן? הבנק שלח מכתב שהאפליקציה הישנה נסגרת בסוף החודש וצריך להתקין חדשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, שמעתי על זה. יש לי עשר דקות עד שהקטן קם. אתה ליד הטלפון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מדבר ממנו, איך אני לא ליד... טוב, כן. הורדתי משהו מהחנות, יש לו סמל כחול עם שם הבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, זה הנכון. תפתח אותו. הוא מבקש תעודת זהות ואת הקוד האישי שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. את הקוד האישי אני אגיד לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, את זה אתה מקליד לבד, אני לא צריכה לשמוע. אני רק אומרת לך איפה ללחוץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הקלדתי. עכשיו כתוב שנשלחה הודעה. רגע... הגיעה. ארבע, שבע, אפס, שתיים, תשע, אחת. מה אני עושה איתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבא, לא לי! אתה מקליד את זה שם, בחלון שנפתח. ותקשיב, אם מישהו מתקשר ומבקש ממך קוד כזה, גם אם הוא אומר שהוא מהבנק, אתה מנתק. כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן כן, אני יודע, כל היום אומרים את זה ברדיו. הקלדתי. כתוב ברוך הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה! עכשיו הוא ישאל אם להשתמש בטביעת אצבע. תלחץ כן, ככה לא תצטרך לזכור סיסמה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. אה, הנה, רואים את היתרה. מינוס, כמו תמיד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, זה כבר לא בתחום שלי. תשמע, ביום שישי אני באה ונעבור על זה שוב בשקט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, תודה מאמי. תביאי את הקטן.",
+   "level": "safe"
+  }
+ ]
+}

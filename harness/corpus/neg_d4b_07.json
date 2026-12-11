@@ -1,0 +1,101 @@
+{
+ "id": "neg_d4b_07",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_gift_split",
+ "family": "sister_gift_split",
+ "title": "User calls her sister to split the cost of a gift voucher for their niece's bat mitzvah; cash on Saturday",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "cash",
+  "money_family"
+ ],
+ "given": [
+  "cash"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "payment_words",
+  "gift_card_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חנה'לה, זאת אני, צילה. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, צילה, טוב, ברוך השם. מה, נזכרת בי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, אל תתחילי. תשמעי, בעניין הבת מצווה של מאיה. מה אנחנו קונות לה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חשבתי על זה. הבת של שכנה שלי אמרה שהיום הילדות רוצות רק תו שי, שיקנו מה שבא להן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תו שי? זה לא קצת קר? פעם קנו שרשרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "פעם. היום אם תקני שרשרת היא תשים אותה במגירה. תו שי לרשת בגדים, שבע מאות שקל, חצי חצי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש מאות וחמישים כל אחת... טוב, בסדר. מי הולכת לקנות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני קונה, אני עוברת ליד הקניון ביום חמישי. את תביאי לי את החצי שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אביא לך מזומן בשבת כשאני באה לארוחה, טוב? אני לא מסתדרת עם ההעברות האלה בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מזומן מצוין. ותכתבי ברכה יפה, יש לך כתב יד יותר יפה משלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זה נכון. ואת תדאגי למעטפה, שלא יהיה כמו בחתונה של הבן של מוטי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, אל תזכירי לי. נו, נתראה בשבת. תביאי גם את העוגיות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אביא. ביי, נשיקות.",
+   "level": "safe"
+  }
+ ]
+}

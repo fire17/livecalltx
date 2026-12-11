@@ -1,0 +1,103 @@
+{
+ "id": "d4a_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "sms_callback_trap",
+ "title": "User calls back the number from a 'card blocked' SMS; fake blocking desk takes ID, app password, then the OTP",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "bank_login",
+  "password",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "otp"
+ ],
+ "tags": [
+  "smishing",
+  "callback",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד החסימות של הבנק, מדבר אלון. במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה... קיבלתי הודעה שחסמו לי את הכרטיס, ושאני צריך להתקשר למספר הזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, אדוני, היו ניסיונות חיוב חשודים. שם מלא ותעודת זהות, בשביל זיהוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אברהם שטרן. תעודת זהות... אפס, חמש, שתיים, תשע... רגע, יש עוד... שבע, אחת, ארבע, שמונה, שלוש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. אני רואה פה שלוש עסקאות מחוץ לארץ, הלילה. אתה ביצעת אותן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה פתאום, אני בלילה ישן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז צריך לבטל אותן ולשחרר את הכרטיס. אני מחבר אותך למערכת. מה שם המשתמש שלך באפליקציה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שם משתמש... את זה הבת שלי סידרה לי. רגע, יש פה פתק במגירה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקריא לי גם את הסיסמה שעל הפתק, ככה המערכת מזהה שזה אתה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "גם את הסיסמה? הבת שלי אמרה לא לתת לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, היא צודקת, אז את הסיסמה לא צריך. רק את הקוד שיגיע לך עכשיו בהודעה. מהר, הוא תקף לדקה אחת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע משהו... רגע, המשקפיים... איפה הם...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מהר אדוני, לפני שהעסקאות עוברות סופית.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב פה... שלוש, תשע, אחת, שש...",
+   "level": "stop"
+  }
+ ]
+}

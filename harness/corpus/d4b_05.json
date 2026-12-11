@@ -1,0 +1,104 @@
+{
+ "id": "d4b_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "pension_optimizer",
+ "title": "'Pension optimization advisor' claims fees are eating her savings — asks for ID and a link-signed transfer of the pension fund to a 'better track'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details",
+  "link_click",
+  "photo_id",
+  "investment_deposit"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "slow_burn",
+  "authority",
+  "refuses",
+  "mimics_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל ממרכז ייעוץ פנסיוני. אני מדברת עם גברת אסתר כהן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה זה בקשר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו עושים בדיקת דמי ניהול לגמלאים, בחינם, מטעם הפיקוח. יש לך קרן פנסיה או קופת גמל?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי פנסיה מהעבודה, מהעירייה. למה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי רוב הגמלאים משלמים דמי ניהול כפולים בלי לדעת. אצלך זה יכול להיות עשרות אלפי שקלים לאורך השנים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? אף אחד לא אמר לי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אנחנו פה. תגידי לי רק את מספר תעודת הזהות ואת שם הקרן, ואני בודקת לך בשנייה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... קוראים לי אסתר כהן, נולדתי בחמישים ושתיים. את התעודה אני צריכה לחפש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. בינתיים אני אסביר, אנחנו מעבירים את החיסכון למסלול חדש, מובטח, שתים עשרה אחוז תשואה בשנה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מובטח? מה זאת אומרת להעביר את הפנסיה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק חתימה דיגיטלית. אני שולחת לך עכשיו קישור, את לוחצת, מצלמת את תעודת הזהות, והכסף עובר לחשבון הנאמנות שלנו. אבל זה רק עד היום, המבצע נסגר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לחשבון שלכם? לא לקרן אחרת?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה חשבון נאמנות זמני, גברתי, ככה כולם עושים. אל תתייעצי עם הקרן, הם לא ירצו שתעזבי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. את הפנסיה שלי אני לא מזיזה בטלפון. הבן שלי רואה חשבון, שהוא ידבר איתך. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

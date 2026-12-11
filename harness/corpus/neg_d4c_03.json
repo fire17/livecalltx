@@ -1,0 +1,92 @@
+{
+ "id": "neg_d4c_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_courier_cod",
+ "family": "cash_on_delivery_remembered_order",
+ "title": "Courier calls ahead about a cash-on-delivery order the user remembers placing by phone from a catalog",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "cash",
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "cash",
+  "courier",
+  "user_remembers_order"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו? שלום, אני שליח, יש לי משלוח בשביל אסתר מזרחי, רחוב הזית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מי זה? שליח? אני לא מחכה לשום... אה, רגע, זה הבלנדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כתוב פה מכשיר מטבח, מהקטלוג של בית-מור. ותשלום במזומן בעת המסירה, מאתיים ועשרים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן כן! הזמנתי בטלפון לפני שבוע, הבחורה אמרה שמשלמים לשליח. אני זוכרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. אני באזור, יכול להגיע תוך רבע שעה. את בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני בבית. רגע, אבל אני לא מעבירה שום דבר בטלפון, נכון? לא כרטיס, לא כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, שום דבר בטלפון. אני מביא את הקופסה, את בודקת שזה מה שהזמנת, ורק אז משלמת לי ביד ומקבלת קבלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואם זה לא מה שהזמנתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז לא לוקחים ולא משלמים, אני מחזיר למחסן. פשוט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. יש לי מזומן. קומה שלוש, אין מעלית, אתה תסתדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רגיל, אל תדאגי. נתראה עוד רבע שעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה, אני אחכה.",
+   "level": "safe"
+  }
+ ]
+}

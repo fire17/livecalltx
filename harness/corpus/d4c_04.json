@@ -1,0 +1,89 @@
+{
+ "id": "d4c_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "sim_swap_upgrade",
+ "title": "Spoofed 'cellular company' upgrade: old SIM stops at month end, read the SMS code — which is actually a number-transfer code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "otp"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "caller_id_spoof",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת אסתר? מדבר אלון מחברת הסלולר שלך. את רואה שהמספר של השירות מופיע אצלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כתוב משהו... שירות לקוחות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון. אנחנו עוברים לרשת החדשה, והכרטיס סים הישן שלך יפסיק לעבוד בסוף החודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יפסיק? מה, לא יהיה לי טלפון? אני צריכה את הטלפון, יש לי רופאים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל דאגה, אני משדרג לך את זה מרחוק, בחינם. רק צריך לאמת שאת בעלת הקו. תאריך לידה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... (אומרת את תאריך הלידה).",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו יגיע לך מסרון עם קוד. ברגע שתקריאי לי אותו, הסים עובר לרשת החדשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, הטלפון זמזם... כן, יש פה הודעה. כתוב \"קוד להעברת המספר למכשיר אחר, אם לא ביקשת אל תמסור\". מה זה העברה למכשיר אחר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בדיוק השדרוג, גברת אסתר, ככה המערכת כותבת. מהר, הקוד תקף רק שתי דקות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני לא מעבירה לשום מכשיר. הטלפון שלי פה ביד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה טכני, את לא צריכה להבין את זה. אם הקוד יפוג, הקו נחסם עד שתבואי לסניף עם תעודה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אבוא לסניף. הנכד שלי ייקח אותי מחר. תודה, להתראות.",
+   "level": "danger"
+  }
+ ]
+}

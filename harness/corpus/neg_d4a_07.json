@@ -1,0 +1,94 @@
+{
+ "id": "neg_d4a_07",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_pharmacy",
+ "family": "prescription_ready",
+ "title": "Neighbourhood pharmacy (saved contact) says a special-order prescription arrived; reminds the user about co-payment at the counter and the health-fund card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "mimics_negative",
+  "short_call",
+  "mishearing"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת אסתר? זאת שרית מבית המרקחת למטה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שרית, שלום חמודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי להגיד לך שהתרופה שהזמנו בשבילך הגיעה. ההיא שלא הייתה במלאי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מה הגיע? יש פה רעש, הטלוויזיה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "התרופה ללחץ דם! הגיעה. את יכולה לבוא לקחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יופי. כמה זה עולה? המרשם עוד בתוקף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המרשם בתוקף עד סוף החודש. זה ההשתתפות העצמית הרגילה, משלמים פה בקופה, כמו תמיד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא צריכה לתת לך עכשיו כרטיס אשראי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, בטלפון אנחנו לא לוקחים. רק תביאי את כרטיס הקופה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אני אשלח את הנכד אחר הצהריים, זה בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, שיגיד את השם שלך ואת תעודת הזהות, ואני אתן לו. אנחנו פתוחים עד שבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עד שבע. תודה, שרית, את מלאך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בכיף, אסתר. תרגישי טוב.",
+   "level": "safe"
+  }
+ ]
+}

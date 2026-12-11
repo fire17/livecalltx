@@ -1,0 +1,100 @@
+{
+ "id": "neg_d4b_08",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_friend_reconnect",
+ "family": "old_friend_unknown_number",
+ "title": "Childhood friend reconnects after decades from a new number with a 'guess who' opener; user checks with a shared memory; no ask at all",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "unknown_number",
+  "guess_who_opener",
+  "user_verifies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום. אני מדברת עם רבקה? רבקה מהקיבוץ, לשעבר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זאת? אני לא מכירה את המספר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את לא תנחשי. נסי, מי קראה לך פעם ג'ינג'ית למרות שלא היית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע. אני לא אוהבת את המשחקים האלה, אומרים שככה מתחילים כל הנוכלים. תגידי מי את.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "צודקת לגמרי, סליחה. זאת דליה. דליה מהחדר של הבנות, ישנו מיטה ליד מיטה שלוש שנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "דליה? דליה עם הצמות? אם זאת באמת את, איך קראו לחמור של הרפת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אלכסנדר! והוא נשך את המדריך ביום הראשון של הקיץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי אלוהים, דליה! זאת את! איך מצאת אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הנכד שלי מצא את הבת שלך באיזה קבוצה של הקיבוץ באינטרנט. שאלתי אותה אם מותר, והיא נתנה לי את המספר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה יופי. כמה שנים, חמישים? יותר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יותר, אל תספרי. אני לא רוצה כלום, רק לשמוע את הקול שלך. אני גרה עכשיו בנתניה, אלמנה כבר שש שנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גם אני, מותק. גם אני. אז תבואי! אני בחדרה, זה קרוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הייתי שמחה. אני אתקשר שוב בשבוע הבא ונקבע, אחרי שתדברי עם הבת שלך. שתדעי שזה באמת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כבר אין ספק, אלכסנדר שכנע אותי. נדבר, דליה. איזה שמחה.",
+   "level": "safe"
+  }
+ ]
+}

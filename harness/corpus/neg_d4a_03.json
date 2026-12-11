@@ -1,0 +1,99 @@
+{
+ "id": "neg_d4a_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_municipality",
+ "family": "arnona_senior_discount",
+ "title": "User calls the municipality back after a letter about a senior property-tax discount; clerk asks him to come to the office with documents, no payment by phone",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "mimics_negative",
+  "outgoing",
+  "elderly_confusion"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "עירייה, מחלקת ארנונה, מדבר אלון, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה... קיבלתי מכתב מכם, משהו על הנחה. כתוב שם להתקשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אדוני, שלחנו לכל התושבים מעל גיל פרישה. אפשר לקבל הנחה בארנונה אם ההכנסה מתחת לסף מסוים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הנחה? טוב, יפה. מה אני צריך לעשות? לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא לשלם כלום. אתה צריך להגיש בקשה. הכי פשוט לבוא למשרדים, בקומה הראשונה, עם המסמכים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה מסמכים? אני כבר לא זוכר כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תעודת זהות, אישור על קצבת זקנה מביטוח לאומי, ותדפיס של חשבון הבנק משלושת החודשים האחרונים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תדפיס מהבנק? זה לא מסוכן לתת לכם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בשביל לבדוק את ההכנסה, וזה נשאר אצלנו בתיק. אבל אתה מביא את זה פנים מול פנים, לא בטלפון ולא בהודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, אז לא צריך עכשיו להגיד לך מספרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום דבר בטלפון. אם אתה רוצה, אני קובע לך תור, שלא תחכה בתור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, תקבע. בבוקר, אחרי עשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יום רביעי בעשר וחצי. ואם קשה לך להגיע, אפשר גם שמישהו מהמשפחה יביא עם ייפוי כוח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני אבוא. יש לי אוטובוס עד הדלת. תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

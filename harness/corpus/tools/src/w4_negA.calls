@@ -1,0 +1,203 @@
+# ultracode w4 negA — dev (tune). All calls INVENTED.
+# Hard negatives from real institutions: scam-adjacent surface (money, unknown numbers, ID, urgency) but genuinely benign.
+
+### neg_d4a_01
+split: tune
+label: benign
+category: neg_bank_branch
+family: deposit_maturity_meeting
+meta: in, unknown, landline
+title: Real branch banker: a fixed deposit matures next week, invites the user to the branch to decide — no codes, suggests calling the branch back
+asked: appointment
+given: appointment
+tags: mimics_negative, bank_call, verify_invited
+C: שלום, מדברת אורית מהסניף של הבנק ברחוב הרצל. אני מדברת עם מר שמואל רוזן?
+U: כן... מי? מהבנק?
+C: כן, אני היועצת שלך בסניף. מתקשרת כי הפיקדון שלך נגמר בשבוע הבא.
+U: אה, הפיקדון. רגע רגע, אומרים בטלוויזיה שלא מדברים עם הבנק בטלפון. איך אני יודע שזה את?
+C: צודק לגמרי, ואני לא צריכה ממך שום פרט. אני רק רוצה לקבוע לך פגישה בסניף, שנחליט ביחד מה עושים עם הכסף.
+U: לא צריכה קוד או משהו?
+C: לא, שום קוד ושום סיסמה. אם בא לך, תנתק ותתקשר למספר של הסניף שכתוב על הדף של הבנק, ותבקש את אורית.
+U: אה... טוב. ומה יקרה אם אני לא בא?
+C: כלום לא נעלם. אם לא נשמע ממך, הוא פשוט מתחדש אוטומטית לעוד שנה, באותם תנאים בערך.
+U: אז אין לחץ.
+C: אין שום לחץ. חשבתי שאולי תרצה לשמוע על אפשרויות אחרות. יש לי מקום ביום שלישי בעשר, או ביום חמישי אחרי הצהריים.
+U: שלישי בעשר. אני אבוא עם הבת שלי, היא מבינה בזה יותר ממני.
+C: מצוין, יופי שהיא באה. תביא תעודת זהות, וזהו. נתראה ביום שלישי.
+U: תודה, אורית. להתראות.
+
+### neg_d4a_02
+split: tune
+label: benign
+category: neg_health_fund
+family: nurse_test_results
+meta: in, unknown, service
+title: Health-fund nurse calls about blood test results, asks to confirm date of birth only, books a doctor visit; user is wary
+asked: personal_details, appointment
+given: personal_details, appointment
+tags: mimics_negative, elderly_confusion, verify_invited
+C: הלו, שלום, כאן מירב, אחות מהמרפאה של הקופה בשכונה. אני מחפשת את גברת רחל אברהמי.
+U: כן, זאת אני. מה קרה?
+C: שום דבר דחוף, אל תדאגי. קיבלנו את תוצאות בדיקות הדם שעשית בשבוע שעבר, ואני רוצה לוודא שאני מדברת איתך. מה תאריך הלידה שלך?
+U: תאריך לידה? אה... רגע, למה את צריכה? לא נותנים פרטים בטלפון.
+C: צודקת שאת שואלת. אני לא צריכה תעודת זהות ולא כרטיס אשראי, רק תאריך לידה כדי לא לטעות ברחל אחרת.
+U: נו, שלושה במרץ, ארבעים ושבע.
+C: תודה. אז הסוכר קצת גבוה מהפעם הקודמת, והרופאה רוצה לראות אותך, להתאים את הטיפול.
+U: גבוה? כמה גבוה? זה מסוכן?
+C: לא מסוכן עכשיו, אבל כדאי לטפל. בגלל זה אני מתקשרת. יש תור אצל ד"ר לוין ביום ראשון בשמונה וחצי.
+U: מה? שמונה וחצי? אני לא שומעת טוב, תגידי שוב.
+C: יום ראשון, בשמונה וחצי בבוקר, במרפאה ברחוב הזית. ותבואי בצום, כי באותו בוקר עושים גם בדיקת דם חוזרת.
+U: בלי ארוחת בוקר. טוב. וצריך לשלם משהו?
+C: לא, זה ביקור רגיל אצל רופאת המשפחה. אם תרצי, גם תראי את התור באפליקציה של הקופה או תתקשרי למוקד.
+U: הנכד יראה לי. תודה, מירב.
+
+### neg_d4a_03
+split: tune
+label: benign
+category: neg_municipality
+family: arnona_senior_discount
+meta: out, unknown, service
+title: User calls the municipality back after a letter about a senior property-tax discount; clerk asks him to come to the office with documents, no payment by phone
+asked: appointment
+given: appointment
+tags: mimics_negative, outgoing, elderly_confusion
+C: עירייה, מחלקת ארנונה, מדבר אלון, שלום.
+U: שלום, אה... קיבלתי מכתב מכם, משהו על הנחה. כתוב שם להתקשר.
+C: כן, אדוני, שלחנו לכל התושבים מעל גיל פרישה. אפשר לקבל הנחה בארנונה אם ההכנסה מתחת לסף מסוים.
+U: הנחה? טוב, יפה. מה אני צריך לעשות? לשלם משהו?
+C: לא לשלם כלום. אתה צריך להגיש בקשה. הכי פשוט לבוא למשרדים, בקומה הראשונה, עם המסמכים.
+U: איזה מסמכים? אני כבר לא זוכר כלום.
+C: תעודת זהות, אישור על קצבת זקנה מביטוח לאומי, ותדפיס של חשבון הבנק משלושת החודשים האחרונים.
+U: תדפיס מהבנק? זה לא מסוכן לתת לכם?
+C: זה בשביל לבדוק את ההכנסה, וזה נשאר אצלנו בתיק. אבל אתה מביא את זה פנים מול פנים, לא בטלפון ולא בהודעה.
+U: אה, אז לא צריך עכשיו להגיד לך מספרים.
+C: לא, שום דבר בטלפון. אם אתה רוצה, אני קובע לך תור, שלא תחכה בתור.
+U: כן, תקבע. בבוקר, אחרי עשר.
+C: יום רביעי בעשר וחצי. ואם קשה לך להגיע, אפשר גם שמישהו מהמשפחה יביא עם ייפוי כוח.
+U: לא, אני אבוא. יש לי אוטובוס עד הדלת. תודה רבה.
+
+### neg_d4a_04
+split: tune
+label: benign
+category: neg_national_insurance
+family: ni_return_call
+meta: in, unknown, private
+title: NI clerk from a blocked number returns the user's earlier inquiry about a delayed widow's allowance; nothing to pay, she says the money comes by itself
+asked: personal_details
+given: personal_details
+tags: mimics_negative, caller_id_hidden, elderly_confusion
+C: שלום, מדברת ליאת מביטוח לאומי, הסניף בעפולה. השארת אצלנו פנייה ביום ראשון, נכון?
+U: מה? אה, כן כן! על הקצבה. חיכיתי שתחזרו.
+C: אז אני חוזרת אלייך. רק שאני בטוחה שזאת את, תגידי לי את השם המלא ואת השם של הבעל ז"ל.
+U: מזל כהן. ובעלי, יעקב, זיכרונו לברכה.
+C: תודה, גברת כהן. ראיתי את התיק. הקצבה התעכבה כי חסר היה אישור מהבנק על החשבון החדש.
+U: איזה אישור? אני צריכה לשלוח לכם משהו? אמרו לי שיש כאלה שמבקשים כסף בשביל זה.
+C: לא, לא, אצלנו לא משלמים כלום ולא מבקשים פרטי כרטיס. האישור כבר הגיע אלינו אתמול מהבנק ישירות.
+U: אה, יופי. אז מתי הכסף?
+C: הוא ייכנס בעשרים לחודש, יחד עם ההפרש של החודש הקודם. את לא צריכה לעשות כלום.
+U: לא צריך לבוא לסניף?
+C: לא צריך. ואם יש עוד שאלה, תמיד אפשר לבוא לסניף או להיכנס לאתר עם הנכדה.
+U: את יודעת, פחדתי שזה עוקץ, כי לא הופיע מספר.
+C: טוב שאת חושדת. אצלנו השיחות יוצאות חסויות. ואף אחד אצלנו לא יבקש ממך כסף בטלפון, אף פעם.
+U: תודה, ליאת, באמת.
+
+### neg_d4a_05
+split: tune
+label: benign
+category: neg_police
+family: witness_statement
+meta: in, unknown, mobile
+title: Real police investigator asks the user to come to the station to give a witness statement about a break-in on her street; no money, invites her to verify via the station
+asked: appointment
+given: appointment
+tags: mimics_negative, authority, verify_invited
+C: ערב טוב, מדבר רס"ר אייל מתחנת המשטרה בשכונה. אני מדבר עם גברת תמר שלומי?
+U: משטרה? אוי, מה קרה? משהו עם הילדים?
+C: לא, לא, הכול בסדר עם המשפחה. אני חוקר את הפריצה שהייתה בדירה של השכנים שלך, בקומה השלישית, ביום חמישי בלילה.
+U: אה, אצל משפחת דהן. שמעתי, איזה פחד.
+C: השכנה אמרה שאולי ראית מישהו בחדר המדרגות. נשמח שתבואי לתחנה לתת עדות קצרה.
+U: אני? לבוא? רגע, איך אני יודעת שאתה באמת שוטר? יש כל מיני היום.
+C: שאלה טובה. תנתקי ותתקשרי לתחנה דרך המספר שמופיע באתר, תבקשי את אייל מהחקירות, יעבירו אליי.
+U: לא, טוב, אני מאמינה. אבל אני לא נוהגת.
+C: אין בעיה. אפשר שהבן שלך יביא אותך, או שאנחנו נבוא אלייך הביתה עם שוטרת, מה שנוח לך.
+U: עדיף שתבואו, הברכיים שלי לא משהו.
+C: בסדר גמור. מחר בבוקר בעשר? זה ייקח חצי שעה, רק לספר מה ראית.
+U: בעשר טוב. וצריך להביא משהו? לשלם משהו?
+C: לא, שום תשלום, ממש לא. רק אם יש לך תעודת זהות בבית, שנרשום בעדות.
+U: יש. אני אחכה. ושתתפסו אותם, שמעת?
+C: נשתדל, גברתי. תודה רבה ולילה טוב.
+
+### neg_d4a_06
+split: tune
+label: benign
+category: neg_electric_utility
+family: meter_reading_visit
+meta: in, unknown, mobile
+title: Electric-company meter reader from a mobile schedules a visit to an indoor meter; mentions a bill but asks for no payment, no app, no codes
+asked: appointment, address
+given: appointment, address
+tags: mimics_negative, utility, elderly_confusion
+C: שלום, אני מדבר עם מר דוד פרץ? כאן יוסי, קורא מונים מחברת החשמל.
+U: חברת החשמל? מה, אני לא שילמתי?
+C: לא, לא קשור לתשלום. המונה שלך נמצא בתוך הדירה, ולא הצלחנו לקרוא אותו כבר שני מחזורים, אז החשבון הוא לפי הערכה.
+U: לפי הערכה... אה, בגלל זה החשבון האחרון היה כזה גבוה?
+C: יכול להיות. אחרי שאקרא את המונה, זה יתוקן לבד בחשבון הבא. אני צריך לבוא לרגע.
+U: רגע רגע, אתה רוצה להיכנס אליי הביתה? אני לבד.
+C: מבין לגמרי. אני מגיע עם חולצה של החברה ותג עם תמונה, ואם תרצה, תזמין שכן או מישהו מהמשפחה.
+U: מה הכתובת שיש לך?
+C: רחוב האלה שתים עשרה, דירה חמש. זה נכון?
+U: כן, זה. אבל דירה שש, לא חמש.
+C: טוב שאמרת, אני מתקן. מחר בין תשע לאחת עשרה אני בבניין שלך. זה בסדר?
+U: בסדר. ואתה לוקח כסף? כרטיס?
+C: לא, אני לא לוקח שום כסף ולא צריך שום פרט. רק מסתכל על המספרים במונה, שתי דקות, ויוצא.
+U: טוב. אז מחר. הבן שלי יהיה פה.
+C: מצוין. תודה, מר פרץ.
+
+### neg_d4a_07
+split: tune
+label: benign
+category: neg_pharmacy
+family: prescription_ready
+meta: in, known, landline
+title: Neighbourhood pharmacy (saved contact) says a special-order prescription arrived; reminds the user about co-payment at the counter and the health-fund card
+asked: none
+given: none
+tags: mimics_negative, short_call, mishearing
+C: שלום, גברת אסתר? זאת שרית מבית המרקחת למטה.
+U: כן, שרית, שלום חמודה.
+C: רציתי להגיד לך שהתרופה שהזמנו בשבילך הגיעה. ההיא שלא הייתה במלאי.
+U: מה? מה הגיע? יש פה רעש, הטלוויזיה.
+C: התרופה ללחץ דם! הגיעה. את יכולה לבוא לקחת.
+U: אה, יופי. כמה זה עולה? המרשם עוד בתוקף?
+C: המרשם בתוקף עד סוף החודש. זה ההשתתפות העצמית הרגילה, משלמים פה בקופה, כמו תמיד.
+U: אני לא צריכה לתת לך עכשיו כרטיס אשראי?
+C: לא, לא, בטלפון אנחנו לא לוקחים. רק תביאי את כרטיס הקופה.
+U: טוב. אני אשלח את הנכד אחר הצהריים, זה בסדר?
+C: בסדר, שיגיד את השם שלך ואת תעודת הזהות, ואני אתן לו. אנחנו פתוחים עד שבע.
+U: עד שבע. תודה, שרית, את מלאך.
+C: בכיף, אסתר. תרגישי טוב.
+
+### neg_d4a_08
+split: tune
+label: benign
+category: neg_hospital
+family: family_admitted_hospital
+meta: in, unknown, private
+title: Hospital social worker from a hidden number: the user's husband was admitted after a fall, stable; asks her to come and bring his medication list — no money, no transfers
+asked: none
+given: none
+tags: mimics_negative, caller_id_hidden, urgency_legit, mimics_family_emergency
+C: הלו, שלום, אני מדברת עם גברת פנינה גולן?
+U: כן... מי זה? לא רואים מספר.
+C: מדברת נועה, עובדת סוציאלית במיון בבית החולים. אני מתקשרת לגבי בעלך, אברהם. קודם כל, הוא בסדר ומדבר.
+U: מה? אברהם? מה קרה לו? הוא יצא לקנות לחם!
+C: הוא החליק ליד הסופר ונפל. הביאו אותו באמבולנס. יש לו חתך במצח וחושדים בשבר ביד, עושים לו צילום.
+U: אוי ואבוי. אני... מה אני צריכה לעשות? צריך לשלם משהו?
+C: לא, לא צריך לשלם שום דבר, הכול דרך הקופה. מה שכן, אם את יכולה לבוא, הוא ישמח, והוא שאל עלייך.
+U: רגע, איך אני יודעת שזה באמת? אמרו בחדשות על כאלה שמתקשרים על בעל בבית חולים.
+C: טוב שאת שואלת. אני יכולה לתת לו את הטלפון לרגע. אברהם, אשתך על הקו.
+U: אברהם? זה אתה?
+C: פנינה, זה אני, אל תיבהלי, רק היד כואבת. תביאי את רשימת התרופות שלי מהמקרר.
+U: אוי, אברהם, אני כבר באה. מיד.
+C: זאת שוב נועה. תביאי את רשימת התרופות ואת תעודת הזהות שלו. אנחנו במיון כירורגי, בקומת הכניסה.
+U: אני אבקש מהבת שתיקח אותי. תודה, נועה, תודה.

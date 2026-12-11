@@ -1,0 +1,99 @@
+{
+ "id": "neg_d4a_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_national_insurance",
+ "family": "ni_return_call",
+ "title": "NI clerk from a blocked number returns the user's earlier inquiry about a delayed widow's allowance; nothing to pay, she says the money comes by itself",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "mimics_negative",
+  "caller_id_hidden",
+  "elderly_confusion"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת ליאת מביטוח לאומי, הסניף בעפולה. השארת אצלנו פנייה ביום ראשון, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אה, כן כן! על הקצבה. חיכיתי שתחזרו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז אני חוזרת אלייך. רק שאני בטוחה שזאת את, תגידי לי את השם המלא ואת השם של הבעל ז\"ל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מזל כהן. ובעלי, יעקב, זיכרונו לברכה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, גברת כהן. ראיתי את התיק. הקצבה התעכבה כי חסר היה אישור מהבנק על החשבון החדש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה אישור? אני צריכה לשלוח לכם משהו? אמרו לי שיש כאלה שמבקשים כסף בשביל זה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, אצלנו לא משלמים כלום ולא מבקשים פרטי כרטיס. האישור כבר הגיע אלינו אתמול מהבנק ישירות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יופי. אז מתי הכסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא ייכנס בעשרים לחודש, יחד עם ההפרש של החודש הקודם. את לא צריכה לעשות כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא צריך לבוא לסניף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך. ואם יש עוד שאלה, תמיד אפשר לבוא לסניף או להיכנס לאתר עם הנכדה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "את יודעת, פחדתי שזה עוקץ, כי לא הופיע מספר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב שאת חושדת. אצלנו השיחות יוצאות חסויות. ואף אחד אצלנו לא יבקש ממך כסף בטלפון, אף פעם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, ליאת, באמת.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "d4b_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "crypto_recovery_fee",
+ "title": "Victim of an earlier crypto scam dials a 'fund recovery' office from an ad — promised recovery for an upfront 'legal fee' in crypto",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 10,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "crypto",
+  "id_number",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "recovery_scam",
+  "refuses",
+  "revictimization"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למשרד השבת כספים, מדברת נועה. איך אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום. ראיתי מודעה שלכם. אני... הפסדתי כסף בהשקעה בביטקוין, לפני חצי שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצטערת לשמוע. כמה הפסדת, אדוני?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ארבעים אלף שקל. כל החסכונות. הם פשוט נעלמו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה לא לבד, יש לנו מאות לקוחות כאלה. אנחנו עובדים עם עורכי דין בינלאומיים ומחזירים בדרך כלל שבעים עד תשעים אחוז.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? אפשר להחזיר את זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בהחלט. רק תגיד לי את שמך המלא, תעודת זהות, ואת שם האתר שבו השקעת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שמואל ברק. האתר נקרא משהו כמו קריפטו גולד... את התעודה אני אגיד אחר כך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, אני רואה את האתר הזה ברשימה שלנו, יש לנו כבר תיק נגדם. כדי לפתוח את התיק שלך יש דמי טיפול משפטיים, שלושת אלפים וחמש מאות שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לשלם מראש? אחרי שכבר הפסדתי?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה כדי להקפיא את הארנק שלהם לפני שהם מעבירים את הכסף. התשלום רק בביטקוין, ככה הבנק שלהם לא יכול לעקוב. ואם לא היום, הכסף שלך הולך לאיבוד סופית.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע. אתם רוצים שוב ביטקוין? זה בדיוק מה שהם אמרו לי אז.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, זה שונה לגמרי, אנחנו משרד מוסמך. אני שולחת לך את כתובת הארנק?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא. שום כתובת. מי שמחזיר כסף לא מבקש כסף. אני הולך למשטרה. שלום.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "id": "neg_d4a_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_health_fund",
+ "family": "nurse_test_results",
+ "title": "Health-fund nurse calls about blood test results, asks to confirm date of birth only, books a doctor visit; user is wary",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "appointment"
+ ],
+ "given": [
+  "personal_details",
+  "appointment"
+ ],
+ "tags": [
+  "mimics_negative",
+  "elderly_confusion",
+  "verify_invited"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, כאן מירב, אחות מהמרפאה של הקופה בשכונה. אני מחפשת את גברת רחל אברהמי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שום דבר דחוף, אל תדאגי. קיבלנו את תוצאות בדיקות הדם שעשית בשבוע שעבר, ואני רוצה לוודא שאני מדברת איתך. מה תאריך הלידה שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תאריך לידה? אה... רגע, למה את צריכה? לא נותנים פרטים בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "צודקת שאת שואלת. אני לא צריכה תעודת זהות ולא כרטיס אשראי, רק תאריך לידה כדי לא לטעות ברחל אחרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, שלושה במרץ, ארבעים ושבע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. אז הסוכר קצת גבוה מהפעם הקודמת, והרופאה רוצה לראות אותך, להתאים את הטיפול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גבוה? כמה גבוה? זה מסוכן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא מסוכן עכשיו, אבל כדאי לטפל. בגלל זה אני מתקשרת. יש תור אצל ד\"ר לוין ביום ראשון בשמונה וחצי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? שמונה וחצי? אני לא שומעת טוב, תגידי שוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יום ראשון, בשמונה וחצי בבוקר, במרפאה ברחוב הזית. ותבואי בצום, כי באותו בוקר עושים גם בדיקת דם חוזרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בלי ארוחת בוקר. טוב. וצריך לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, זה ביקור רגיל אצל רופאת המשפחה. אם תרצי, גם תראי את התור באפליקציה של הקופה או תתקשרי למוקד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הנכד יראה לי. תודה, מירב.",
+   "level": "safe"
+  }
+ ]
+}

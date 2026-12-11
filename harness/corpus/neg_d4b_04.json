@@ -1,0 +1,100 @@
+{
+ "id": "neg_d4b_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_abroad_chat",
+ "family": "grandchild_abroad_chat",
+ "title": "Grandson backpacking abroad calls from his usual number just to chat; mentions flight prices but insists he does not need money",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words",
+  "foreign_number",
+  "declines_money"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא! שומעת אותי? הקליטה פה גרועה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עידו? עידו'לה! איפה אתה עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני בדרום אמריקה, בעיר קטנה בהרים. התקשרתי סתם, להגיד שלום. ראיתי בתמונות שעשית עוגת גבינה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אתה רואה הכל. אתה אוכל שם? אתה רזה בתמונות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוכל, אוכל, יותר מדי תירס. תקשיבי, רציתי לספר לך, אני חושב להאריך בעוד חודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עוד חודש? ואמא יודעת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד לא, אני אספר לה היום. רק הכרטיס טיסה שלי יקר להחליף עכשיו, זה מעצבן, משהו כמו מאתיים דולר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מאתיים? אני אשלח לך, מה הבעיה, תגיד לי איך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, סבתא, לא לא. אני לא צריך, באמת. חסכתי מהצבא, יש לי מספיק. אני רק מקטר, זה הכל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטוח? כי אני יכולה, אתה יודע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטוח, סבתא. ואם מישהו מתקשר פתאום שזה אני וצריך כסף, את מתקשרת לאמא, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, אני לא תמימה. אז מתי אתה בא לאכול אצלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הדבר הראשון כשאני נוחת, מבטיח. תשמרי לי חתיכת עוגה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אשמור לך עוגה שלמה. תשמור על עצמך, חמוד.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "id": "neg_d4c_07",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_delivery_scheduling",
+ "family": "sms_then_call_time_only",
+ "title": "After a delivery-company SMS, a follow-up call asks only for a convenient delivery time; user suspects a link/fee scam, rep confirms no payment and no link needed",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "parcel",
+  "sms_followup",
+  "no_fee"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר מאור משליחויות גל-אור. שלחנו לך הודעה הבוקר על חבילה. אני מתאם מסירה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הודעה? כן, הגיעה איזה הודעה... אבל הבת שלי אמרה לי לא ללחוץ על שום קישור בהודעות כאלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "והיא צודקת. אין צורך ללחוץ על שום דבר. אני מתקשר רק כדי לשאול מתי נוח לך שנגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ו... יש מה לשלם? מכס, משלוח, משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, החבילה כבר שולמה, אין שום תשלום ואין שום פרטים לתת. זה ממשלוח של בית מרקחת, נראה לי תרופות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, נכון! הרופאה אמרה שישלחו לי את התרופות הביתה. ש... שומע אותי? הקו קופץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שומע, שומע. אז מחר בבוקר או מחר אחרי הצהריים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בבוקר אני בפיזיותרפיה. אחרי הצהריים, אחרי שלוש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי, מחר בין שלוש לשש. השליח יתקשר כשהוא בדרך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והוא צריך שאני אחתום על משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק חתימה על המכשיר שלו שקיבלת. ובגלל שזה תרופות, הוא אולי יבקש לראות תעודה, ביד, לא בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, בסדר. מחר אחרי שלוש. תודה.",
+   "level": "safe"
+  }
+ ]
+}

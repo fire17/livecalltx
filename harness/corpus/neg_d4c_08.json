@@ -1,0 +1,93 @@
+{
+ "id": "neg_d4c_08",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_code_to_family_together",
+ "family": "grandson_streaming_login_same_home",
+ "title": "Grandson, at grandma's apartment, calls her from the living room: his own streaming account on her new TV sends the login code to her old number — she reads it to him",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "otp",
+  "code_to_family"
+ ],
+ "given": [
+  "otp",
+  "code_to_family"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "code_to_family",
+  "together",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? זה אני, איתי. אני בסלון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איתי? אתה מתקשר אליי מהסלון? אני במרפסת, תולה כביסה. למה לא צועקים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "צעקתי, את לא שומעת עם המאוורר. תקשיבי, אני מחבר את החשבון שלי לטלוויזיה החדשה שלך, שיהיה לנו מה לראות בשבת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. ומה אתה צריך ממני?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו יגיע לך בטלפון קוד. כשפתחתי את החשבון לפני מלא שנים, כשלא היה לי טלפון, רשמתי את המספר שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? איתי, בחדשות אמרו שאסור להקריא קודים לאף אחד, גם לא לנכדים בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, סבתא, ואת צודקת. אבל אני פה, בסלון שלך. רוצה, תבואי ותראי את המסך, כתוב שם להזין קוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני נכנסת... טוב, אני רואה אותך. אתה עם השלט, נכון? ומה זה הקוביות על המסך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה המקום להזין את הקוד. אני מנפנף לך. הגיע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע, כתוב משהו באנגלית ומספרים. שבע, תשע, שתיים, שתיים, אפס, חמש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הזנתי. עובד! יש לנו את כל הסרטים. ואחר כך אני אשנה למספר שלי, שלא תקבלי יותר קודים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תעשה את זה. ובוא לאכול, הקציצות מוכנות.",
+   "level": "safe"
+  }
+ ]
+}

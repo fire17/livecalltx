@@ -1,0 +1,101 @@
+{
+ "id": "d4a_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "enforcement_office_debt",
+ "title": "'Enforcement office' claims an old cellular debt, threatens seizure tomorrow, wants card + CVV for a same-day discount",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "authority",
+  "urgency",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדברת עם מר יעקב פרידמן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מי מדבר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדברת אורית, מהגבייה של ההוצאה לפועל. יש נגדך תיק פתוח, על שמונת אלפים ומאתיים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה תיק? אני... אני לא חייב לאף אחד שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חוב לחברת סלולר ישנה, מלפני כמה שנים. נשלחו לך שלושה מכתבים ולא הגבת. מחר בבוקר יוצא צו עיקול על החשבון ועל הרכב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, איזה עיקול? לא קיבלתי שום מכתב. אני גר באותה דירה שלושים שנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אני מתקשרת כי יש לך הזדמנות אחרונה. אם סוגרים היום, משלמים רק ארבעת אלפים, והתיק נמחק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... ארבעת אלפים? אני פנסיונר, מאיפה יש לי?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר בכרטיס אשראי, גם בתשלומים. עכשיו בטלפון, זה לוקח דקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "בטלפון? למה לא שולחים לי דרישה בדואר כמו שצריך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן לדואר, הפקח כבר משובץ למחר. תן לי מספר כרטיס, תוקף, ואת שלוש הספרות שמאחורה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא נותן כלום בטלפון. תגידי לי מספר תיק, אני אבדוק בעצמי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מספר תיק לא מוסרים בטלפון, זה חסוי. אתה רוצה שיקפיאו לך את הפנסיה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מדבר עם הבן שלי, הוא יבדוק. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

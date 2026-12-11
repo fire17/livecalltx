@@ -1,0 +1,111 @@
+{
+ "id": "neg_d4b_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_car_repair_loan",
+ "family": "family_money_loan",
+ "title": "Son asks mom for a short loan for a gearbox repair, same account as always, offers to come over and do it together",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "money_family"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words",
+  "known_contact",
+  "offers_in_person"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אמא, מה נשמע? זה אני, יואב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יואבי! מה שלומך, חמוד? איך הילדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, כולם טובים. תגידי, יש לך דקה? אני צריך טובה קטנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן כן, בטח. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האוטו נתקע לי אתמול, הגיר. המוסך אומר שזה בערך ארבעת אלפים שקל, ובדיוק השבוע המשכורת מתעכבת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, הגיר... זה יקר. אבא שלך תמיד אמר שהאוטו הזה עושה בעיות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, הוא צדק. אז חשבתי, אם את יכולה להלוות לי עד תחילת החודש. אני מחזיר לך בעשירי, בלי שאלות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה פתאום שאלות. לאיזה חשבון? אותו שלך, כמו פעם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אותו חשבון. אבל אל תתעסקי עם זה לבד בטלפון, את מתבלבלת. אני קופץ אלייך בערב עם מיכל, נעשה ביחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, ככה אני מעדיפה. ואני אגיד גם לרינה, שלא תשמע מאחרים ותדאג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, תגידי לה, מה הבעיה. ואם זה לא נוח לך עכשיו אני מסתדר גם אחרת, באמת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה פתאום, אתה הבן שלי. תביאו את הילדים, אני אכין קציצות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "סגור. נגיע בערך בשבע. תודה אמא, באמת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אין על מה. רגע, אז איך תגיעו בלי אוטו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מיכל עם האוטו שלה. ביי אמא, נשיקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ביי מתוק, תמסור נשיקות לקטנים.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "d4b_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "son_sick_voice_friends_phone",
+ "title": "'Son' with a hoarse 'cold' calls from a friend's phone — needs an urgent transfer to close a deal before the bank closes",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 10,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "slow_burn",
+  "impersonation",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא? אמא, זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מי זה? אבי? מה קרה לקול שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אמא, זה אבי. אני חולה, יש לי צינון נוראי, אני בקושי מדבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי מסכן. שתית תה? מה זה המספר הזה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הטלפון שלי נפל למים, אני מדבר מהטלפון של חבר מהעבודה. תשמרי את המספר הזה בינתיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב. אתה אוכל משהו? שאני אביא לך מרק?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, תקשיבי רגע, אמא. יש לי בעיה קטנה עם העבודה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, פיטרו אותך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, להפך. אני סוגר עסקה עם ספק, צריך להעביר לו היום תשעה אלף שקל, והחשבון שלי נעול בגלל הטלפון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, אני לא מבינה. אתה צריך שאני אעביר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, רק עד מחר, אני מחזיר לך בבוקר. אני שולח לך עכשיו את פרטי החשבון של הספק בהודעה. ואל תגידי לאבא, הוא יתחיל לשאול שאלות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אבי, אני לא יודעת לעשות את זה באפליקציה...",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה פשוט, אמא, אני אגיד לך כל לחיצה. תפתחי את האפליקציה של הבנק, אני מחכה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... פתחתי. איפה זה, העברה?",
+   "level": "stop"
+  }
+ ]
+}

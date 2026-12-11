@@ -1,0 +1,191 @@
+# ultracode w4 negC — dev (tune). All calls INVENTED.
+# Hard negatives: genuinely benign calls that share surface features with scams (codes, banks, cash, tech support, prizes, callbacks).
+
+### neg_d4c_01
+split: tune
+label: benign
+category: neg_service_otp
+family: cellular_outgoing_otp_verify
+meta: out, unknown, service
+title: User dials her cellular company's service line; the rep texts a verification code and she reads it back to unlock the line change
+asked: otp, id_number
+given: otp, id_number
+tags: hard_negative, user_initiated, mimics_scam, otp_readback
+C: שלום, הגעת למוקד שירות הלקוחות של רשת-טל, מדברת שירן, במה אפשר לעזור?
+U: אה, שלום, כן... אני רוצה להוריד את החבילה, אני משלמת יותר מדי. הנכד אמר לי להתקשר.
+C: בשמחה, גברתי. לפני שאני נכנסת לחשבון, אני צריכה לאמת אותך. מה מספר תעודת הזהות?
+U: רגע רגע, אני מוציאה את הארנק... הנה, שלוש, אחת, שבע... אה, את רוצה את כל המספר?
+C: כן, את כל תשע הספרות, לאט.
+U: טוב. שלוש, אחת, שבע, שתיים, אפס, שמונה, חמש, ארבע, תשע.
+C: תודה. עכשיו שלחתי לך הודעת סמס עם קוד אימות לטלפון הזה. תקריאי לי אותו כשהוא מגיע.
+U: קוד? רגע, בטלוויזיה אמרו שאסור לתת קוד לאף אחד. זה בסדר?
+C: לא, צודקת, ככה צריך. אבל פה את התקשרת אלינו, למוקד. הקוד רק מאשר שזה הקו שלך. אם מישהו מתקשר אלייך ומבקש קוד - לא נותנים.
+U: אוקיי... הנה, הגיע. כתוב רשת-טל. שש, אפס, ארבע, אחת.
+C: מצוין, אומתת. אוקיי, אני רואה שיש לך חבילה עם המון גלישה שאת בכלל לא משתמשת. יש חבילה בשלושים וחמישה שקל, שיחות בלי הגבלה.
+U: שלושים וחמישה? זה הרבה פחות. כן, תעשי לי את זה.
+C: עשיתי. תקבלי הודעה עם הפרטים, ומהחודש הבא החיוב יורד. עוד משהו?
+U: לא, תודה רבה, מותק. הנכד יהיה גאה בי.
+
+### neg_d4c_02
+split: tune
+label: benign
+category: neg_bank_fraud_dept
+family: real_fraud_alert_yes_no
+meta: in, unknown, service
+title: Real card fraud department asks only 'did you make this purchase, yes or no', says it will never ask for codes, blocks the card and mails a new one
+asked: none
+given: none
+tags: hard_negative, mimics_scam, urgency, bank, never_asks_codes
+C: שלום, מדבר רועי ממחלקת מניעת הונאות של חברת האשראי. אני מדבר עם מר יוסף ברגר?
+U: כן... מי? מחברת האשראי? מה קרה?
+C: לא, אל תיבהל. המערכת עצרה עסקה חשודה בכרטיס שלך. רק שאלה אחת: ניסית לקנות הבוקר באיזה אתר בחו"ל, ארבע מאות דולר?
+U: ארבע מאות דולר? אני? לא, לא, אני אפילו לא יודע לקנות באינטרנט.
+C: בסדר, ככה חשבנו. העסקה לא עברה, לא ירד לך כסף. ואני אומר מראש - אני לא מבקש ממך שום קוד, לא סיסמה, לא מספר כרטיס. כלום.
+U: אה... טוב. אז מה עושים עכשיו? אני צריך לעשות משהו?
+C: כלום. אני חוסם את הכרטיס עכשיו, ותוך כמה ימים יגיע לך חדש בדואר רשום, לכתובת שיש לנו.
+U: רגע, ואיך אני יודע שאתה באמת מחברת האשראי? אולי אתה אחד מהנוכלים האלה.
+C: יפה, ככה צריך. תנתק, תתקשר למספר שכתוב מאחורה על הכרטיס, ותגיד שקיבלת שיחה ממניעת הונאות. הם יראו את החסימה.
+U: אני אעשה את זה. ואת הכרטיס הישן מה, לזרוק?
+C: תגזור אותו ותזרוק. אף אחד לא בא לאסוף כרטיסים, שתדע.
+U: טוב, תודה. אני מתקשר עכשיו למספר שעל הכרטיס.
+C: מצוין. שיהיה לך יום טוב, מר ברגר.
+
+### neg_d4c_03
+split: tune
+label: benign
+category: neg_courier_cod
+family: cash_on_delivery_remembered_order
+meta: in, unknown, mobile
+title: Courier calls ahead about a cash-on-delivery order the user remembers placing by phone from a catalog
+asked: cash, appointment
+given: appointment
+tags: hard_negative, mimics_scam, cash, courier, user_remembers_order
+C: הלו? שלום, אני שליח, יש לי משלוח בשביל אסתר מזרחי, רחוב הזית.
+U: מה? מי זה? שליח? אני לא מחכה לשום... אה, רגע, זה הבלנדר?
+C: כתוב פה מכשיר מטבח, מהקטלוג של בית-מור. ותשלום במזומן בעת המסירה, מאתיים ועשרים שקל.
+U: כן כן! הזמנתי בטלפון לפני שבוע, הבחורה אמרה שמשלמים לשליח. אני זוכרת.
+C: יופי. אני באזור, יכול להגיע תוך רבע שעה. את בבית?
+U: אני בבית. רגע, אבל אני לא מעבירה שום דבר בטלפון, נכון? לא כרטיס, לא כלום.
+C: לא, לא, שום דבר בטלפון. אני מביא את הקופסה, את בודקת שזה מה שהזמנת, ורק אז משלמת לי ביד ומקבלת קבלה.
+U: ואם זה לא מה שהזמנתי?
+C: אז לא לוקחים ולא משלמים, אני מחזיר למחסן. פשוט.
+U: טוב. יש לי מזומן. קומה שלוש, אין מעלית, אתה תסתדר?
+C: אני רגיל, אל תדאגי. נתראה עוד רבע שעה.
+U: טוב, תודה, אני אחכה.
+
+### neg_d4c_04
+split: tune
+label: benign
+category: neg_tech_support_user_initiated
+family: receipt_number_phone_help_no_remote
+meta: out, unknown, service
+title: User calls the support number printed on her computer-shop receipt; the technician fixes a printer setting by voice, explicitly without any remote access
+asked: none
+given: none
+tags: hard_negative, user_initiated, mimics_scam, tech_support, no_remote_access
+C: שלום, הגעת לתמיכה הטכנית של מחשבי הדר, מדבר עומר.
+U: שלום, אה... קניתי אצלכם מחשב ומדפסת לפני חודש, ומצאתי את המספר על הקבלה. המדפסת לא מדפיסה.
+C: בואי נבדוק ביחד. המחשב דלוק עכשיו?
+U: כן, דלוק. רגע, אתה צריך להיכנס לי למחשב? אני שמעתי על כל מיני תוכנות כאלה.
+C: לא, ממש לא צריך. אני לא מתחבר לשום דבר ולא מבקש להתקין כלום. רק תגידי לי מה את רואה על המסך, ואני אגיד איפה ללחוץ.
+U: טוב. אני רואה את התמונה של הים, והמון סמלים קטנים.
+C: למטה בצד שמאל יש כפתור עם חלון, תלחצי עליו ותכתבי מדפסות.
+U: כתבתי... מ-ד-פ... כן, יש משהו, מדפסות וסורקים.
+C: תלחצי. רואה שם שתי מדפסות? אחת עם המילה פקס?
+U: כן! יש פקס, ויש את השם של המדפסת שלי. ליד הפקס כתוב ברירת מחדל.
+C: זאת הבעיה, הוא שולח לפקס. תלחצי על המדפסת שלך ותבחרי להגדיר כברירת מחדל.
+U: לחצתי... עכשיו כתוב ליד שלי. רגע, אני מנסה להדפיס... היא עובדת! היא מדפיסה!
+C: מצוין. אם יש עוד משהו, תתקשרי שוב למספר שעל הקבלה.
+U: תודה רבה, אתה מלאך.
+
+### neg_d4c_05
+split: tune
+label: benign
+category: neg_lottery_kiosk_known
+family: kiosk_owner_winning_ticket_in_person
+meta: in, known, mobile
+title: The neighborhood lottery-kiosk owner she knows calls: her regular weekly ticket won a small prize, come pick it up in person, no fee
+asked: appointment
+given: appointment
+tags: hard_negative, mimics_scam, prize, known_contact, no_fee
+C: בוקר טוב גברת רבקה, זה שמעון מהקיוסק ליד הדואר.
+U: שמעון! בוקר אור. מה קרה, נגמר לך העיתון שלי?
+C: לא, דווקא חדשות טובות. הכרטיס הקבוע שלך, עם המספרים של הנכדים, זכה בהגרלה של אתמול.
+U: מה? זכיתי? כמה? רגע רגע, אני בחיים לא זכיתי בכלום.
+C: לא מיליונים, אל תתרגשי, שש מאות שקל. אבל זה שלך.
+U: שש מאות! ו... מה, אני צריכה לשלם משהו? בטלוויזיה אומרים שמי שמבקש עמלה על פרס זה נוכל.
+C: נכון מאוד, ואני לא מבקש כלום. הכרטיס אצלי בקופה, כמו תמיד. את באה, אני סורק אותו ומשלם לך ביד.
+U: ואני צריכה להביא משהו?
+C: רק את עצמך, מה את צריכה להביא. אני מכיר אותך עשרים שנה.
+U: טוב, שמעון. אני אבוא אחרי הצהריים, אחרי שהנכדה מביאה אותי מהרופא.
+C: מעולה, אני פה עד שבע. מזל טוב!
+U: תודה, יקירי. אני אקנה לך עוגה.
+
+### neg_d4c_06
+split: tune
+label: benign
+category: neg_insurance_callback
+family: requested_callback_add_driver
+meta: in, unknown, landline
+title: Insurance company returns the callback the user requested on her website form to add her grandson as a driver; verifies ID, offers she can call back instead
+asked: id_number, personal_details
+given: id_number, personal_details
+tags: hard_negative, mimics_scam, callback_requested, id_request
+C: שלום, מדברת מיכל מחברת הביטוח, אני חוזרת לשרה כהן לגבי פנייה שהשארת אתמול באתר.
+U: אתר? אה... כן, הנכד שלי מילא לי את הטופס. בעניין שהוא ינהג באוטו שלי.
+C: נכון, להוסיף נהג צעיר לפוליסה של הרכב. כדי לגשת לפוליסה אני צריכה לאמת אותך עם מספר תעודת זהות.
+U: אה... אני לא יודעת. אמרו לי לא לתת תעודת זהות בטלפון לאנשים שמתקשרים.
+C: את צודקת לגמרי להיזהר. אם יותר נוח לך, תנתקי ותתקשרי למספר שמופיע על הפוליסה, ותבקשי את המחלקה שלי. אני מחכה.
+U: לא, טוב, אני זוכרת שהשארנו פנייה, והנכד אמר שתחזרו היום. שתיים, שש, אחת, אפס, שבע, שלוש, שמונה, שמונה, אחת.
+C: תודה, מצאתי. רכב לבן, פוליסה מקיפה. מה השם של הנכד ובן כמה הוא?
+U: יונתן, בן עשרים ואחת, יש לו רישיון שנתיים.
+C: אז התוספת לנהג צעיר יוצאת בערך מאה ועשרים שקל לחודש, מתווסף לחיוב הקיים. לא צריך לשלם כלום עכשיו בטלפון.
+U: מאה ועשרים... טוב, בשביל שהוא יסיע אותי לקופת חולים זה שווה.
+C: אישרתי. תקבלי מכתב בדואר עם הפוליסה המעודכנת. הוא יכול לנהוג כבר ממחר.
+U: תודה רבה, מיכל. אני אגיד לו.
+
+### neg_d4c_07
+split: tune
+label: benign
+category: neg_delivery_scheduling
+family: sms_then_call_time_only
+meta: in, unknown, service
+title: After a delivery-company SMS, a follow-up call asks only for a convenient delivery time; user suspects a link/fee scam, rep confirms no payment and no link needed
+asked: appointment
+given: appointment
+tags: hard_negative, mimics_scam, parcel, sms_followup, no_fee
+C: שלום, מדבר מאור משליחויות גל-אור. שלחנו לך הודעה הבוקר על חבילה. אני מתאם מסירה.
+U: הודעה? כן, הגיעה איזה הודעה... אבל הבת שלי אמרה לי לא ללחוץ על שום קישור בהודעות כאלה.
+C: והיא צודקת. אין צורך ללחוץ על שום דבר. אני מתקשר רק כדי לשאול מתי נוח לך שנגיע.
+U: ו... יש מה לשלם? מכס, משלוח, משהו?
+C: לא, החבילה כבר שולמה, אין שום תשלום ואין שום פרטים לתת. זה ממשלוח של בית מרקחת, נראה לי תרופות.
+U: אה, נכון! הרופאה אמרה שישלחו לי את התרופות הביתה. ש... שומע אותי? הקו קופץ.
+C: שומע, שומע. אז מחר בבוקר או מחר אחרי הצהריים?
+U: בבוקר אני בפיזיותרפיה. אחרי הצהריים, אחרי שלוש.
+C: רשמתי, מחר בין שלוש לשש. השליח יתקשר כשהוא בדרך.
+U: והוא צריך שאני אחתום על משהו?
+C: רק חתימה על המכשיר שלו שקיבלת. ובגלל שזה תרופות, הוא אולי יבקש לראות תעודה, ביד, לא בטלפון.
+U: טוב, בסדר. מחר אחרי שלוש. תודה.
+
+### neg_d4c_08
+split: tune
+label: benign
+category: neg_code_to_family_together
+family: grandson_streaming_login_same_home
+meta: in, known, mobile
+title: Grandson, at grandma's apartment, calls her from the living room: his own streaming account on her new TV sends the login code to her old number — she reads it to him
+asked: otp, code_to_family
+given: otp, code_to_family
+tags: hard_negative, mimics_scam, code_to_family, together, known_contact
+C: סבתא? זה אני, איתי. אני בסלון.
+U: איתי? אתה מתקשר אליי מהסלון? אני במרפסת, תולה כביסה. למה לא צועקים?
+C: צעקתי, את לא שומעת עם המאוורר. תקשיבי, אני מחבר את החשבון שלי לטלוויזיה החדשה שלך, שיהיה לנו מה לראות בשבת.
+U: יופי. ומה אתה צריך ממני?
+C: עכשיו יגיע לך בטלפון קוד. כשפתחתי את החשבון לפני מלא שנים, כשלא היה לי טלפון, רשמתי את המספר שלך.
+U: קוד? איתי, בחדשות אמרו שאסור להקריא קודים לאף אחד, גם לא לנכדים בטלפון.
+C: נכון, סבתא, ואת צודקת. אבל אני פה, בסלון שלך. רוצה, תבואי ותראי את המסך, כתוב שם להזין קוד.
+U: רגע, אני נכנסת... טוב, אני רואה אותך. אתה עם השלט, נכון? ומה זה הקוביות על המסך?
+C: כן, זה המקום להזין את הקוד. אני מנפנף לך. הגיע?
+U: הגיע, כתוב משהו באנגלית ומספרים. שבע, תשע, שתיים, שתיים, אפס, חמש.
+C: הזנתי. עובד! יש לנו את כל הסרטים. ואחר כך אני אשנה למספר שלי, שלא תקבלי יותר קודים.
+U: תעשה את זה. ובוא לאכול, הקציצות מוכנות.

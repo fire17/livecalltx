@@ -1,0 +1,89 @@
+{
+ "id": "neg_d4b_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_ride",
+ "family": "grandchild_ride_doctor",
+ "title": "Granddaughter with an ear infection asks grandpa for a ride to the clinic; asks not to worry mom, grandpa will tell her anyway",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "ride"
+ ],
+ "given": [
+  "ride"
+ ],
+ "tags": [
+  "hard_negative",
+  "urgency",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא? היי, זאת נועה. אתה ער?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נועה'לה! בטח ער, השעה עשר בבוקר. מה קרה, את נשמעת חולה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן... האוזן כואבת לי מאתמול בלילה. קבעתי תור לרופאה בקופה באחת עשרה וחצי, ואין לי איך להגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה עם אמא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא במשמרת עד הערב, אל תתקשר אליה עכשיו, היא תיבהל ותעזוב הכל. אני אספר לה בצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני בכל זאת אשלח לה הודעה שאני איתך, שלא תשמע אחר כך ותכעס עליי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב, טוב, צודק. רק תכתוב שזה כלום, אוזן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, רגע, איזה קופה? זאת ליד הדואר או החדשה ברחוב הדקל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "החדשה, ליד הסופר. יש שם חניה מאחורה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי. אני יוצא עוד רבע שעה. תהיי למטה עם מעיל, קר בחוץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבא, אתה הכי. תביא גם את המשקפיים שלך, בפעם שעברה לא ראית את השלט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חחח, חוצפנית. ראיתי מצוין. ביי, אני בדרך.",
+   "level": "safe"
+  }
+ ]
+}

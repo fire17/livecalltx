@@ -1,0 +1,92 @@
+{
+ "id": "neg_d4c_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_insurance_callback",
+ "family": "requested_callback_add_driver",
+ "title": "Insurance company returns the callback the user requested on her website form to add her grandson as a driver; verifies ID, offers she can call back instead",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details"
+ ],
+ "given": [
+  "id_number",
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "callback_requested",
+  "id_request"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל מחברת הביטוח, אני חוזרת לשרה כהן לגבי פנייה שהשארת אתמול באתר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתר? אה... כן, הנכד שלי מילא לי את הטופס. בעניין שהוא ינהג באוטו שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, להוסיף נהג צעיר לפוליסה של הרכב. כדי לגשת לפוליסה אני צריכה לאמת אותך עם מספר תעודת זהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אני לא יודעת. אמרו לי לא לתת תעודת זהות בטלפון לאנשים שמתקשרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את צודקת לגמרי להיזהר. אם יותר נוח לך, תנתקי ותתקשרי למספר שמופיע על הפוליסה, ותבקשי את המחלקה שלי. אני מחכה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, טוב, אני זוכרת שהשארנו פנייה, והנכד אמר שתחזרו היום. שתיים, שש, אחת, אפס, שבע, שלוש, שמונה, שמונה, אחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, מצאתי. רכב לבן, פוליסה מקיפה. מה השם של הנכד ובן כמה הוא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יונתן, בן עשרים ואחת, יש לו רישיון שנתיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז התוספת לנהג צעיר יוצאת בערך מאה ועשרים שקל לחודש, מתווסף לחיוב הקיים. לא צריך לשלם כלום עכשיו בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מאה ועשרים... טוב, בשביל שהוא יסיע אותי לקופת חולים זה שווה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אישרתי. תקבלי מכתב בדואר עם הפוליסה המעודכנת. הוא יכול לנהוג כבר ממחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, מיכל. אני אגיד לו.",
+   "level": "safe"
+  }
+ ]
+}

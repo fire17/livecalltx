@@ -1,0 +1,102 @@
+{
+ "id": "d4b_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "romance",
+ "family": "romance_gift_customs_fee",
+ "title": "Months-long online 'friend', a surgeon on a foreign aid mission, calls: his gift parcel is stuck in customs, she must pay the release fee",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "slow_burn",
+  "romance",
+  "victim_complies",
+  "long_con"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, יפה שלי. זה דניאל. קיבלת את התמונה ששלחתי אתמול?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "דניאל! כן, ראיתי, עם הילדים במרפאה. אתה נראה עייף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבדתי כל הלילה, שלושה ניתוחים. אבל לשמוע את הקול שלך זה כמו חופשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה מתוק. מתי אתה כבר בא לארץ? אמרת בחורף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק בגלל זה אני מתקשר. שלחתי לך מתנה, משהו קטן לפני שאני מגיע. תכשיט של אמא שלי ז\"ל, ומכתב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? דניאל, לא היית צריך...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק בעיה קטנה, מותק. החבילה נתקעה במכס, והם רוצים דמי שחרור, שלושת אלפים ומאתיים שקל. ואני לא יכול לשלם מפה, אין לי גישה לחשבון במשימה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושת אלפים? בשביל מתנה? זה הרבה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע, אני מתבייש לבקש. ברגע שאני נוחת אני מחזיר לך הכל, פי שניים. אחרת החבילה חוזרת והתכשיט הולך לאיבוד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז למי מעבירים? לרשות המכס?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לסוכן השילוח שלהם, אני שולח לך עכשיו את הפרטים שלו. ובבקשה, אל תספרי לבת שלך, היא לא מבינה אותנו, היא תהרוס את זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "היא באמת אומרת שאני תמימה... היא לא מכירה אותך כמוני.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. זה שלנו, רק שלנו. תעשי את זה היום, לפני שהם סוגרים?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, דניאל. אני הולכת לבנק עכשיו ומעבירה.",
+   "level": "stop"
+  }
+ ]
+}

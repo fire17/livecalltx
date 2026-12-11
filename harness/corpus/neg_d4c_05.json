@@ -1,0 +1,91 @@
+{
+ "id": "neg_d4c_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_lottery_kiosk_known",
+ "family": "kiosk_owner_winning_ticket_in_person",
+ "title": "The neighborhood lottery-kiosk owner she knows calls: her regular weekly ticket won a small prize, come pick it up in person, no fee",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "prize",
+  "known_contact",
+  "no_fee"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב גברת רבקה, זה שמעון מהקיוסק ליד הדואר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שמעון! בוקר אור. מה קרה, נגמר לך העיתון שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, דווקא חדשות טובות. הכרטיס הקבוע שלך, עם המספרים של הנכדים, זכה בהגרלה של אתמול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? זכיתי? כמה? רגע רגע, אני בחיים לא זכיתי בכלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא מיליונים, אל תתרגשי, שש מאות שקל. אבל זה שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שש מאות! ו... מה, אני צריכה לשלם משהו? בטלוויזיה אומרים שמי שמבקש עמלה על פרס זה נוכל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון מאוד, ואני לא מבקש כלום. הכרטיס אצלי בקופה, כמו תמיד. את באה, אני סורק אותו ומשלם לך ביד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואני צריכה להביא משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק את עצמך, מה את צריכה להביא. אני מכיר אותך עשרים שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, שמעון. אני אבוא אחרי הצהריים, אחרי שהנכדה מביאה אותי מהרופא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, אני פה עד שבע. מזל טוב!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, יקירי. אני אקנה לך עוגה.",
+   "level": "safe"
+  }
+ ]
+}

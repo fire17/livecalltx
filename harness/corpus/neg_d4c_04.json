@@ -1,0 +1,101 @@
+{
+ "id": "neg_d4c_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_tech_support_user_initiated",
+ "family": "receipt_number_phone_help_no_remote",
+ "title": "User calls the support number printed on her computer-shop receipt; the technician fixes a printer setting by voice, explicitly without any remote access",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "mimics_scam",
+  "tech_support",
+  "no_remote_access"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לתמיכה הטכנית של מחשבי הדר, מדבר עומר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אה... קניתי אצלכם מחשב ומדפסת לפני חודש, ומצאתי את המספר על הקבלה. המדפסת לא מדפיסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בואי נבדוק ביחד. המחשב דלוק עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, דלוק. רגע, אתה צריך להיכנס לי למחשב? אני שמעתי על כל מיני תוכנות כאלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, ממש לא צריך. אני לא מתחבר לשום דבר ולא מבקש להתקין כלום. רק תגידי לי מה את רואה על המסך, ואני אגיד איפה ללחוץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אני רואה את התמונה של הים, והמון סמלים קטנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "למטה בצד שמאל יש כפתור עם חלון, תלחצי עליו ותכתבי מדפסות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כתבתי... מ-ד-פ... כן, יש משהו, מדפסות וסורקים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחצי. רואה שם שתי מדפסות? אחת עם המילה פקס?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן! יש פקס, ויש את השם של המדפסת שלי. ליד הפקס כתוב ברירת מחדל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זאת הבעיה, הוא שולח לפקס. תלחצי על המדפסת שלך ותבחרי להגדיר כברירת מחדל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי... עכשיו כתוב ליד שלי. רגע, אני מנסה להדפיס... היא עובדת! היא מדפיסה!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אם יש עוד משהו, תתקשרי שוב למספר שעל הקבלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, אתה מלאך.",
+   "level": "safe"
+  }
+ ]
+}

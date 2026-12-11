@@ -1,0 +1,96 @@
+{
+ "id": "neg_d4c_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_bank_fraud_dept",
+ "family": "real_fraud_alert_yes_no",
+ "title": "Real card fraud department asks only 'did you make this purchase, yes or no', says it will never ask for codes, blocks the card and mails a new one",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "mimics_scam",
+  "urgency",
+  "bank",
+  "never_asks_codes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר רועי ממחלקת מניעת הונאות של חברת האשראי. אני מדבר עם מר יוסף ברגר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי? מחברת האשראי? מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אל תיבהל. המערכת עצרה עסקה חשודה בכרטיס שלך. רק שאלה אחת: ניסית לקנות הבוקר באיזה אתר בחו\"ל, ארבע מאות דולר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ארבע מאות דולר? אני? לא, לא, אני אפילו לא יודע לקנות באינטרנט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, ככה חשבנו. העסקה לא עברה, לא ירד לך כסף. ואני אומר מראש - אני לא מבקש ממך שום קוד, לא סיסמה, לא מספר כרטיס. כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... טוב. אז מה עושים עכשיו? אני צריך לעשות משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כלום. אני חוסם את הכרטיס עכשיו, ותוך כמה ימים יגיע לך חדש בדואר רשום, לכתובת שיש לנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, ואיך אני יודע שאתה באמת מחברת האשראי? אולי אתה אחד מהנוכלים האלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה, ככה צריך. תנתק, תתקשר למספר שכתוב מאחורה על הכרטיס, ותגיד שקיבלת שיחה ממניעת הונאות. הם יראו את החסימה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אעשה את זה. ואת הכרטיס הישן מה, לזרוק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגזור אותו ותזרוק. אף אחד לא בא לאסוף כרטיסים, שתדע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה. אני מתקשר עכשיו למספר שעל הכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. שיהיה לך יום טוב, מר ברגר.",
+   "level": "safe"
+  }
+ ]
+}

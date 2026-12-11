@@ -1,0 +1,103 @@
+{
+ "id": "d4a_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "traffic_fine_link",
+ "title": "'Traffic police fines dept': unpaid speeding ticket, hearing can be cancelled by paying through the SMS link",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "fee_payment",
+  "card_number",
+  "otp"
+ ],
+ "given": [
+  "link_click",
+  "card_number"
+ ],
+ "tags": [
+  "authority",
+  "smishing",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, גברת שושנה לוי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כאן מחלקת הדוחות של משטרת התנועה. יש על שמך דוח מהירות שלא שולם, ונקבע לך דיון בבית משפט לתעבורה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "דוח? אני כבר שנתיים לא נוהגת בכלל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרכב עדיין רשום על שמך, גברתי. הדוח מלפני חצי שנה, ועכשיו נוסף קנס פיגורים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אולי הנכד לקח את האוטו. הוא לא סיפר לי כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יכול להיות. אם לא תופיעי לדיון, יוצא צו הבאה. אבל אפשר לשלם עכשיו והדיון מתבטל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "צו הבאה? אוי. איך משלמים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחנו לך הודעה עם קישור. תלחצי עליו עכשיו, בזמן שאני על הקו, ההנחה רק עד סוף היום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני לא רואה טוב... יש פה הודעה עם קישור ארוך כזה, באנגלית.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זה הוא. תלחצי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. זה פתח דף... מבקש מספר כרטיס.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תמלאי את הפרטים, ואחר כך יגיע לך קוד אישור, תקריאי לי אותו שאני אסגור את התיק.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב, אני ממלאת... איפה כתוב התוקף?",
+   "level": "stop"
+  }
+ ]
+}

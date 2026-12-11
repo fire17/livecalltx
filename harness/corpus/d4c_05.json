@@ -1,0 +1,106 @@
+{
+ "id": "d4c_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "ni_details_update",
+ "title": "'NI old-age pensions': mandatory details update by tomorrow or the pension stops — ID, account, then bank code and password",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 10,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "bank_details",
+  "otp",
+  "bank_login",
+  "secrecy"
+ ],
+ "given": [
+  "id_number",
+  "bank_details",
+  "otp"
+ ],
+ "tags": [
+  "victim_complies",
+  "authority",
+  "mishearing",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן הביטוח הלאומי, מחלקת קצבאות זקנה. מר אברהם כהן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מי? תדבר יותר חזק, אני לא שומע טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הביטוח הלאומי! אדוני, יש עדכון פרטים חובה לכל מקבלי קצבת זקנה. מי שלא מעדכן עד מחר, הקצבה נעצרת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "נעצרת? אבל אני מקבל כל חודש, בעשרים...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, ובשביל זה צריך לעדכן. תעודת זהות בבקשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... (מקריא את מספר הזהות).",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו מספר החשבון בבנק שאליו נכנסת הקצבה, ומספר הסניף.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אתם כבר יודעים, אתם שולחים לשם כל חודש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המערכת עברה שדרוג, אדוני, הנתונים נמחקו. בלי זה אין קצבה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי... רגע, איפה הפנקס של הצ'קים... (מקריא את מספר החשבון).",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו הבנק ישלח לך קוד לאישור, ואחרי זה תגיד לי גם את הסיסמה לאתר הבנק, כדי שנחבר את הקצבה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הסיסמה של הבנק? מה, לביטוח לאומי?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה חיבור ישיר בין המערכות. ואל תספר לבנק שהתקשרנו, הם מעכבים את זה. הקוד הגיע?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע משהו... רגע, אני לא רואה טוב... שבע, ואחרי זה...",
+   "level": "stop"
+  }
+ ]
+}

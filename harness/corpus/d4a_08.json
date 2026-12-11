@@ -1,0 +1,101 @@
+{
+ "id": "d4a_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "court_settlement_threat",
+ "title": "Spoofed 'magistrates court clerk': lawsuit hearing in two days, settle today by transfer + ID photo, don't tell the kids — victim hangs up",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "photo_id",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "caller_id_spoof",
+  "authority",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדברת עם גברת אסתר מזרחי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... רגע, רשום אצלי על המסך \"בית משפט\". מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, גברתי, כאן מזכירות בית משפט השלום. הוגשה נגדך תביעה, על חוב של כרטיס אשראי ישן. הדיון בעוד יומיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תביעה? עליי? אני בת שמונים ושתיים, מה פתאום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבינה. בגלל זה התקשרנו, יש אפשרות להסדר פשרה לפני הדיון, ואז התיק נמחק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל איזה כרטיס? אין לי כרטיס כזה בכלל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רשום על שמך. הסכום אחרי הנחה הוא שלושת אלפים וארבע מאות. אם משלמים היום, לא צריך להגיע לבית משפט.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בית משפט מתקשר לבקש כסף? זה מוזר לי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הליך מקוצר חדש. תשלחי לי צילום של תעודת הזהות בוואטסאפ, ואחר כך העברה בנקאית. ואם תתייעצי עם הילדים, ההנחה מתבטלת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה שהילדים יבטלו הנחה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי זו צריכה להיות הסכמה אישית שלך בלבד. יש לך שתי דקות להחליט.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "יודעת מה? אם יש תביעה, שישלחו לי מכתב רשום הביתה. אני מנתקת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אם תנתקי ייצא נגדך פסק דין בהיעדר—",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום.",
+   "level": "danger"
+  }
+ ]
+}

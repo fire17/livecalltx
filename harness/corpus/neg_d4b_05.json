@@ -1,0 +1,99 @@
+{
+ "id": "neg_d4b_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "news_scam_talk_friend_laugh",
+ "title": "Old friend tells how a fake 'grandson in trouble' caller failed her dog-name test; both laugh about it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords",
+  "scam_talk_mentioned"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אסתר? זאת פנינה. את לא תאמיני מה היה לי הבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "פנינה! מה, עוד פעם הנכדה שברה משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, יותר טוב. מתקשר אליי בחור, בוכה, סבתא סבתא, עשיתי תאונה, המשטרה פה, צריך לשלם עכשיו אחרת עוצרים אותי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. ומה עשית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אומרת לו, חמוד, איך קוראים לכלב של סבתא? והוא שותק. ואז אומר, אה... רקסי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חחחח! רקסי! ולכלבה שלך קוראים שוקו!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק! ואין לי בכלל נכד, יש לי רק נכדות! אז אמרתי לו, רקסי מתקשר אליך מחר, וניתקתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני מתה. ולא פחדת קצת בהתחלה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האמת שלשנייה הלב דפק. אבל אז הוא ביקש שאני לא אספר לאף אחד וישר הבנתי. אף נכדה שלי לא שומרת סוד שלוש דקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חחח, נכון. את סיפרת לבת שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, היא אמרה שאני צריכה ללמד את כל החוג. אז ביום שלישי אני מביאה עוגה ומספרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אביא את הבורקס. ותגידי לכולן לשאול על הכלב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "על הכלב, על החתול, על הדודה. ביי מאמי, נתראה בשלישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ביי, ותני ליטוף לשוקו.",
+   "level": "safe"
+  }
+ ]
+}

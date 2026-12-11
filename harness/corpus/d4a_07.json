@@ -1,0 +1,101 @@
+{
+ "id": "d4a_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "tax_lien_trust_account",
+ "title": "Fake Tax Authority collector: lien on the bank account over 'unpaid capital-gains tax' — lift it by paying a lawyer's trust account",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "authority",
+  "urgency",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אדון שמעון אזולאי? מדבר יוסי גבאי, ממחלקת גבייה ברשות המסים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, נרשם עיקול על חשבון הבנק שלך, בגלל חוב מס שבח על הדירה שמכרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הדירה? מכרתי לפני ארבע שנים, הכל שולם, עורך דין טיפל בזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לפי המערכת נשאר הפרש של שנים עשר אלף שקל. העיקול נכנס לתוקף מחר, והפנסיה שלך תיתקע בחשבון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אף אחד לא שלח לי כלום!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המכתבים הלכו לכתובת הישנה. בגלל זה אני מתקשר אישית. אפשר להסיר את העיקול עוד היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איך מסירים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעבירים את הסכום לחשבון נאמנות של עורך דין שעובד מולנו. אם יתברר שאתה צודק, הכסף חוזר. ואל תערב את העורך דין הקודם, זה רק יסבך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "חשבון של עורך דין? לא ישר לרשות המסים?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "ככה זה מהיר יותר, אחרת זה לוקח שבועות והפנסיה תקועה. תן לי מספר תעודת זהות, אני פותח לך בקשה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש, אחת, אפס... אה... שמונה, שש, שתיים, תשע, ארבע, אחת.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו תרשום את מספר החשבון של הנאמנות ותעביר עוד היום.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רושם... אני הולך לסניף מיד אחרי הצהריים.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "id": "d4b_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandson_fight_compensation",
+ "title": "'Mediator' says grandson beat someone at a club; the victim will drop the complaint for cash compensation tonight — grandmother has her daughter call the grandson and refuses",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "cash",
+  "pickup_courier",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses",
+  "verification_callback",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "גברת חנה? שלום, אני מתקשר בקשר לנכד שלך, ליאור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ליאור? מה איתו? מי מדבר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קוראים לי משה, אני מגשר. אתמול בלילה היה ריב במועדון, וליאור היכה בחור, שבר לו את האף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? ליאור? הוא ילד שקט, הוא לא מרביץ לאף אחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, ראו את זה במצלמות. המשפחה של הבחור רוצה להגיש תלונה במשטרה. אם זה קורה, יש לו תיק פלילי, וזה סוף הלימודים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי... ומה אתה רוצה ממני?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המשפחה מוכנה לוותר על התלונה תמורת פיצוי, עשרים אלף שקל במזומן, עוד הערב. השליח שלהם יבוא אלייך. ולא לספר לאף אחד, גם לא לליאור, הוא ביקש, הוא מפחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע. הבת שלי פה לידי. נורית! תתקשרי לליאור, עכשיו!",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אין זמן לזה, המשפחה מחכה לתשובה עד שמונה!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שקט רגע... היא מדברת איתו. הוא אומר שהוא בבסיס, בצבא, מאז יום ראשון. לא היה בשום מועדון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא משקר לך, הוא מתבייש. תחשבי על העתיד שלו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא בבסיס, אדוני, אני שומעת אותו בעצמי. אתה רמאי. אל תתקשר לפה יותר.",
+   "level": "danger"
+  }
+ ]
+}

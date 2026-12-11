@@ -1,0 +1,104 @@
+{
+ "id": "neg_d4b_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_family_tech_help",
+ "family": "son_os_update",
+ "title": "Son calls to walk mom through a phone system update; tells her the lock code is hers to type, not to say aloud",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "tech_words",
+  "known_contact"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, היי. ראיתי בקבוצה ששאלת למה הטלפון כל הזמן מציק עם איזו הודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן! כל בוקר קופץ לי משהו, עדכון זמין, עדכון זמין. פחדתי ללחוץ, אמרו בטלוויזיה שיש וירוסים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה שפחדת. אבל את זה הטלפון עצמו שולח, זה לא קישור מהודעה. רוצה שנעשה ביחד עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אבל לאט. רגע, אני מחפשת את המשקפיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין לחץ. כשתמצאי, תיכנסי להגדרות, גלגל השיניים האפור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מצאתי. נכנסתי. יש פה המון דברים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגללי למטה, כללי, ואז עדכון תוכנה. מה כתוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב הורד והתקן. ואז הוא מבקש... את הקוד של הטלפון. אני אגיד לך אותו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אמא, זה רק בשבילך, את מקלידה לבד. אף אחד לא צריך לשמוע אותו, גם לא אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הקלדתי. עכשיו יש פס כחול שמתמלא לאט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. תחברי למטען ותשאירי אותו. הוא יכבה וידלק לבד, זה בסדר, לא שברת כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והתמונות של הנכדים לא ימחקו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל נשאר. אם משהו נראה מוזר אחר כך, תצלמי לי את המסך ותשלחי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי. אתה גאון, אתה יודע? כמו אבא שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, אבא לא ידע להדליק את הטלוויזיה. ביי אמא, אני מתקשר בערב לבדוק.",
+   "level": "safe"
+  }
+ ]
+}

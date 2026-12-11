@@ -1,0 +1,100 @@
+{
+ "id": "neg_d4a_08",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_hospital",
+ "family": "family_admitted_hospital",
+ "title": "Hospital social worker from a hidden number: the user's husband was admitted after a fall, stable; asks her to come and bring his medication list — no money, no transfers",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "mimics_negative",
+  "caller_id_hidden",
+  "urgency_legit",
+  "mimics_family_emergency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, אני מדברת עם גברת פנינה גולן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זה? לא רואים מספר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדברת נועה, עובדת סוציאלית במיון בבית החולים. אני מתקשרת לגבי בעלך, אברהם. קודם כל, הוא בסדר ומדבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אברהם? מה קרה לו? הוא יצא לקנות לחם!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא החליק ליד הסופר ונפל. הביאו אותו באמבולנס. יש לו חתך במצח וחושדים בשבר ביד, עושים לו צילום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. אני... מה אני צריכה לעשות? צריך לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא צריך לשלם שום דבר, הכול דרך הקופה. מה שכן, אם את יכולה לבוא, הוא ישמח, והוא שאל עלייך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, איך אני יודעת שזה באמת? אמרו בחדשות על כאלה שמתקשרים על בעל בבית חולים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב שאת שואלת. אני יכולה לתת לו את הטלפון לרגע. אברהם, אשתך על הקו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אברהם? זה אתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "פנינה, זה אני, אל תיבהלי, רק היד כואבת. תביאי את רשימת התרופות שלי מהמקרר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אברהם, אני כבר באה. מיד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זאת שוב נועה. תביאי את רשימת התרופות ואת תעודת הזהות שלו. אנחנו במיון כירורגי, בקומת הכניסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אבקש מהבת שתיקח אותי. תודה, נועה, תודה.",
+   "level": "safe"
+  }
+ ]
+}

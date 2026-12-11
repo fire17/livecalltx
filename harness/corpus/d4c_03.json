@@ -1,0 +1,104 @@
+{
+ "id": "d4c_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "licence_refund_overpay",
+ "title": "'Computer company licences dept' refunds a cancelled antivirus subscription via remote app, then 'over-refunds' and demands the difference back",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "bank_login",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "app_install",
+  "remote_app",
+  "bank_login"
+ ],
+ "tags": [
+  "victim_complies",
+  "refund_trick"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, אני מדבר עם מר יוסף? אני מתקשר מהחברה של המחשב, מחלקת רישיונות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה מחשב? שומע אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, כן. המחשב שלך בבית, אדוני. היה לך מנוי אנטי-וירוס, נכון? החברה סוגרת את השירות בארץ ומחזירה לכולם כסף. שלוש מאות תשעים ותשעה שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... באמת היה משהו כזה, הנכד התקין לי פעם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, בדיוק. כדי להחזיר לך את הכסף תוריד תוכנה קטנה למחשב, ככה אני מכניס את ההחזר ישר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "תוכנה? אני לא כל כך מבין בזה, אולי נחכה לנכד?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין צורך, זה שתי דקות, אני מדריך אותך. תפתח את המחשב ותכתוב בדיוק מה שאני אומר. יש כפתור ירוק? תלחץ ותגיד לי את המספר שמופיע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, יש פה מספר... (מקריא את המספר מהמסך).",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, אני רואה את המסך שלך. עכשיו תיכנס לחשבון הבנק באינטרנט, שנראה ביחד שההחזר נכנס.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "לבנק? טוב... איפה רשמתי את הסיסמה... נכנסתי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, אוי, אדוני, תראה מה קרה! הקלדתי בטעות שלושים ותשעה אלף במקום שלוש מאות תשעים ותשעה. אני אפוטר!",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? באמת כתוב פה המון כסף... איך זה קרה?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה חייב להחזיר את ההפרש היום, בהעברה, אני אגיד לך לאן. ואל תספר לבנק, אחרת יחסמו לך את החשבון וגם אותי יפטרו.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי, טוב, אני לא רוצה שתפוטר בגללי... תגיד לי מה לכתוב.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "d4a_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "staged_protected_account",
+ "title": "Day two of a fake 'security check': yesterday was harmless review, today savings move to a 'temporary protected account' in tranches",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy",
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "slow_burn",
+  "caller_id_spoof",
+  "victim_complies",
+  "multi_day"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב גברת מרים, זה דני מהבנק, ממחלקת אבטחת לקוחות. דיברנו אתמול על הבדיקה, זוכרת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן כן, דני. עברנו על התנועות בחשבון. הכל היה בסדר, לא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רוב הדברים בסדר. אבל הבדיקה העלתה משהו. הלילה מישהו ניסה להיכנס לחשבון שלך מחוץ לארץ.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מחוץ לארץ? אוי. ומה עכשיו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תדאגי, חסמנו את זה. עכשיו רק צריך לוודא שהחשבון סגור לגמרי, עד שנחליף לך את הפרטים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... מה צריך לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "פתחנו לך חשבון זמני, מוגן, על שמך. מעבירים אליו את החסכונות לכמה ימים, עד שסוגרים את הפרצה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "להעביר את החסכונות? את כל הכסף?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא הכל בבת אחת. היום שלושים אלף, מחר עוד קצת. ככה הפורץ לא שם לב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל זה נשאר על שמי, כן?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, על שמך. ואל תספרי לאף אחד, גם לא לפקידה בסניף, יש לנו חשד שמישהו שם מדליף. תיכנסי לאפליקציה, העברה לחשבון אחר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי... רגע, איפה זה... העברה... כן, מצאתי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. אני מקריא לך מספר חשבון וסניף, תרשמי לאט. ואז יגיע לך קוד, תקריאי לי אותו ואני מאשר מהצד שלנו.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רשמתי. שלושים אלף... הגיע קוד. שש, אפס, שתיים...",
+   "level": "stop"
+  }
+ ]
+}

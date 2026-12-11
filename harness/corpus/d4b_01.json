@@ -1,0 +1,103 @@
+{
+ "id": "d4b_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "lawyer_bail_accident",
+ "title": "'Lawyer' for a grandson after a car accident — bail must be paid in cash tonight, an office clerk will come to collect",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "pickup_courier",
+  "secrecy",
+  "address"
+ ],
+ "given": [
+  "address",
+  "cash"
+ ],
+ "tags": [
+  "authority",
+  "victim_complies",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אני מדבר עם גברת רחל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני עורך דין אלון שגיא, אני מייצג את הנכד שלך, את עידו. קודם כל, הוא בסדר, הוא לא נפגע, אל תיבהלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? רגע... מה קרה לעידו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא היה מעורב בתאונה, גברתי. פגע ברוכב אופנוע, הרוכב בבית חולים. עידו עצור עכשיו בתחנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי... תן לי לדבר איתו, אני רוצה לשמוע אותו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כרגע אי אפשר, לקחו לו את הטלפון. הוא ביקש שאני אתקשר אלייך ולא להורים, הוא מתבייש נורא.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל... מה צריך? מה אני יכולה לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "השופט הסכים לשחרר אותו בערבות של שמונה עשר אלף שקל, במזומן, עוד הלילה. אחרת הוא ישן בתא עד יום ראשון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שמונה עשר אלף? אין לי את זה בבית... יש לי אולי עשרה, בארון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "עשרה זה מספיק כמקדמה, את השאר אני אסדר. המזכיר שלי יבוא לקחת, מה הכתובת?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הדקל שלוש, דירה שבע. אבל רגע, למה לא להגיד לבת שלי?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, עידו ביקש במפורש. אם זה יגיע להורים זה רק יסבך. תשמרי את זה בינינו, הוא יחזיר לך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... טוב. אני מכינה מעטפה, שיבוא.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "neg_d4a_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_electric_utility",
+ "family": "meter_reading_visit",
+ "title": "Electric-company meter reader from a mobile schedules a visit to an indoor meter; mentions a bill but asks for no payment, no app, no codes",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "address"
+ ],
+ "given": [
+  "appointment",
+  "address"
+ ],
+ "tags": [
+  "mimics_negative",
+  "utility",
+  "elderly_confusion"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר עם מר דוד פרץ? כאן יוסי, קורא מונים מחברת החשמל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חברת החשמל? מה, אני לא שילמתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא קשור לתשלום. המונה שלך נמצא בתוך הדירה, ולא הצלחנו לקרוא אותו כבר שני מחזורים, אז החשבון הוא לפי הערכה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לפי הערכה... אה, בגלל זה החשבון האחרון היה כזה גבוה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יכול להיות. אחרי שאקרא את המונה, זה יתוקן לבד בחשבון הבא. אני צריך לבוא לרגע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, אתה רוצה להיכנס אליי הביתה? אני לבד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מבין לגמרי. אני מגיע עם חולצה של החברה ותג עם תמונה, ואם תרצה, תזמין שכן או מישהו מהמשפחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה הכתובת שיש לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רחוב האלה שתים עשרה, דירה חמש. זה נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה. אבל דירה שש, לא חמש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב שאמרת, אני מתקן. מחר בין תשע לאחת עשרה אני בבניין שלך. זה בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר. ואתה לוקח כסף? כרטיס?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אני לא לוקח שום כסף ולא צריך שום פרט. רק מסתכל על המספרים במונה, שתי דקות, ויוצא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אז מחר. הבן שלי יהיה פה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. תודה, מר פרץ.",
+   "level": "safe"
+  }
+ ]
+}

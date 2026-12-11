@@ -1,0 +1,102 @@
+{
+ "id": "d4c_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "family": "smart_meter_deposit",
+ "title": "'Electric company meters dept' books a smart-meter technician, then demands a card 'deposit' or the old meter is cut off",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "fee_payment",
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "mimics_negative",
+  "refuses",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, מדבר דני מחברת החשמל, מחלקת מונים. אני מדבר עם גברת רחל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה קרה? יש הפסקת חשמל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא לא, הכול בסדר. אנחנו מחליפים באזור שלך את המונים הישנים למונה חכם. רציתי לתאם איתך טכנאי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שמעתי על זה ברדיו. מתי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לי יום שלישי בבוקר או רביעי אחרי הצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלישי בבוקר טוב, אני בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, רשמתי. רק דבר אחד, יש פיקדון של ארבע מאות תשעים שקל על המונה החדש, הוא חוזר אלייך בחשבון הבא. אני צריך את מספר הכרטיס כדי לשריין את התור.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "פיקדון? על מונה של החברה? השכנה שלי החליפה ולא שילמה כלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה היה מבצע שנגמר, גברתי. מי שלא משלם היום עובר לסוף התור, ובינתיים המונה הישן מנותק אוטומטית בסוף החודש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מנותק? רגע, מה, אני אשאר בלי חשמל?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, בגלל זה כדאי לסגור עכשיו. מספר הכרטיס, תוקף, ושלוש הספרות מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני לא נותנת כרטיס בטלפון. הבן שלי אמר לי אף פעם. אני אתקשר לחברת החשמל בעצמי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אני חברת החשמל! אם תנתקי עכשיו, התור הולך למישהו אחר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שילך. שלום לך.",
+   "level": "danger"
+  }
+ ]
+}

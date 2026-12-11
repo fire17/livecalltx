@@ -1,0 +1,101 @@
+{
+ "id": "d4c_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "health_fund_refund",
+ "title": "'Health fund refunds department': you were double-charged for medicines — read us the SMS code so the refund lands",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "otp"
+ ],
+ "tags": [
+  "victim_complies",
+  "authority",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל מקופת החולים, מחלקת החזרים. אני מדברת עם מר שמעון גבאי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי? מהקופה? קרה משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא לא, הכול טוב. עשינו בדיקה של תשלומים, ויצא שגבו ממך כפל על התרופות בשנה האחרונה. מגיע לך החזר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "החזר? אה... כמה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שש מאות ושמונים שקל. זה נכנס ישר לחשבון שלך, רק צריך לאמת שזה אתה. תעודת זהות בבקשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, יש לי את זה פה בארנק... (מקריא את מספר הזהות).",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו המערכת שולחת לך הודעה עם קוד, תקריא לי אותו כדי שההחזר ייכנס לחשבון הנכון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע רגע, הטלפון צפצף... כן, הגיע. כתוב פה \"אל תמסור את הקוד לאף אחד\".",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זה סטנדרטי, זה לא מתייחס אלינו, אנחנו הקופה. תקריא לי את המספרים מהר, יש לי עוד הרבה ממתינים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כתוב לא למסור... אני לא יודע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אם לא תקריא עכשיו, ההחזר מתבטל והכסף חוזר לאוצר. חבל, זה הכסף שלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי... רגע, לא רואה כלום בלי המשקפיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מחכה, אין בעיה. רק מהר, הקוד תקף שתי דקות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב טוב, מצאתי. זה מתחיל ב... שלוש, ואחרי זה...",
+   "level": "stop"
+  }
+ ]
+}

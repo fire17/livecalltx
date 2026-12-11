@@ -1,0 +1,104 @@
+{
+ "id": "d4c_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "remote_access",
+ "family": "pension_digital_form",
+ "title": "'Pension fund retiree service' — re-sign beneficiaries form digitally via a screen-sharing app, then 'verify identity' in the bank app",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "app_install",
+  "remote_app",
+  "bank_login",
+  "secrecy"
+ ],
+ "given": [
+  "link_click",
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "refuses",
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מר משה? מדברת ליאת מקרן הפנסיה, מחלקת שירות לגמלאים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום. מה העניין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו עוברים לטפסים דיגיטליים. כל הגמלאים צריכים לחתום מחדש על טופס מוטבים, אחרת אם חלילה משהו קורה, הכסף לא מגיע למשפחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... זה חשוב. מה אני צריך לעשות? אני לא כל כך עם הטלפונים האלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אני פה. אני שולחת לך הודעה עם קישור לאפליקציה של שיתוף מסך, תוריד אותה, ככה אני ממלאת את הטופס בשבילך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הגיעה הודעה. אני לוחץ... זה מוריד, זה מוריד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו תפתח ותלחץ \"אשר\" על כל מה שהוא שואל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, כתוב פה... לתת לאפליקציה \"לשלוט במכשיר\". זה בסדר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זה רק כדי שאוכל למלא את הטופס. תאשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אישרתי. מה עכשיו?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, אני רואה. עכשיו בשביל לאמת את הזהות שלך, תפתח בבקשה את האפליקציה של הבנק. הקרן צריכה לראות שהחשבון פעיל.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "של הבנק? למה הפנסיה צריכה לראות את הבנק שלי?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה נוהל חדש, אדוני. ותעשה לי טובה, אל תסגור את המסך ואל תענה לשיחות אחרות בינתיים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, זה לא נשמע לי. אני סוגר את זה ומתקשר לבת שלי.",
+   "level": "stop"
+  }
+ ]
+}

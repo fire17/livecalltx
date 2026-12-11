@@ -1,0 +1,101 @@
+{
+ "id": "d4b_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "daughter_in_law_wallet_abroad",
+ "title": "'Daughter-in-law' stranded abroad after losing her wallet — asks for a money-transfer service payment to a 'hotel clerk'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "impersonation",
+  "refuses",
+  "foreign_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו? אבא? זאת אני, שירה! שומע אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שירה? מה... הקו גרוע. איפה את?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני ביוון, בכנס של העבודה. אבא, קרה לי משהו נורא, גנבו לי את התיק, עם הארנק והדרכון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי לא. ויואב? הוא איתך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, יואב בארץ עם הילדים, אני לא רוצה להבהיל אותו, הוא בדיוק בלחץ בעבודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה את צריכה, מתוקה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המלון לא נותן לי לצאת בלי לשלם, והקונסוליה פותחת רק מחר. אני צריכה שתעביר לי ארבעת אלפים שקל דרך חברת העברות כספים, על שם פקיד הקבלה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "על שם הפקיד? למה לא על שמך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי אין לי דרכון לקבל את הכסף, אבא. רק תגיד לי את השם המלא שלך ותעודת זהות, שאני ארשום אותך כשולח. ואל תספר ליואב, אני אספר לו לבד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מנחם לוי... רגע, את לא יודעת איך קוראים לי? שירה, איך קוראים לכלב שלכם?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה? אבא, זה לא הזמן! אני תקועה פה, אני בוכה!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני שואל. איך קוראים לו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני... הקו נשבר... רק תעביר את הכסף, אני מתחננת!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לשירה שלנו אין שום כלב, יש לה חתולה. אני מתקשר עכשיו ליואב. ביי.",
+   "level": "danger"
+  }
+ ]
+}

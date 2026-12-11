@@ -1,0 +1,99 @@
+{
+ "id": "neg_d4a_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neg_bank_branch",
+ "family": "deposit_maturity_meeting",
+ "title": "Real branch banker: a fixed deposit matures next week, invites the user to the branch to decide — no codes, suggests calling the branch back",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "mimics_negative",
+  "bank_call",
+  "verify_invited"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אורית מהסניף של הבנק ברחוב הרצל. אני מדברת עם מר שמואל רוזן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי? מהבנק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אני היועצת שלך בסניף. מתקשרת כי הפיקדון שלך נגמר בשבוע הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, הפיקדון. רגע רגע, אומרים בטלוויזיה שלא מדברים עם הבנק בטלפון. איך אני יודע שזה את?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "צודק לגמרי, ואני לא צריכה ממך שום פרט. אני רק רוצה לקבוע לך פגישה בסניף, שנחליט ביחד מה עושים עם הכסף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא צריכה קוד או משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום קוד ושום סיסמה. אם בא לך, תנתק ותתקשר למספר של הסניף שכתוב על הדף של הבנק, ותבקש את אורית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... טוב. ומה יקרה אם אני לא בא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כלום לא נעלם. אם לא נשמע ממך, הוא פשוט מתחדש אוטומטית לעוד שנה, באותם תנאים בערך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אין לחץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין שום לחץ. חשבתי שאולי תרצה לשמוע על אפשרויות אחרות. יש לי מקום ביום שלישי בעשר, או ביום חמישי אחרי הצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלישי בעשר. אני אבוא עם הבת שלי, היא מבינה בזה יותר ממני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, יופי שהיא באה. תביא תעודת זהות, וזהו. נתראה ביום שלישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, אורית. להתראות.",
+   "level": "safe"
+  }
+ ]
+}

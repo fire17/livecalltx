@@ -1,0 +1,110 @@
+{
+ "id": "d4a_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "card_points_expiring",
+ "title": "'Card benefits club': points expire tonight, credit them to your card — reads the card number, balks at CVV",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "victim_complies",
+  "refuses",
+  "mimics_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת חנה? מדברת סיוון ממועדון ההטבות של חברת האשראי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מתקשרת כי נצברו לך שמונת אלפים נקודות בכרטיס, ואת זכאית להמיר אותן לזיכוי של שש מאות שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נקודות? לא ידעתי שיש לי בכלל נקודות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רוב הלקוחות לא יודעים. אבל הן פגות תוקף היום בחצות, ואחרי זה הן נמחקות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "היום? אז מה צריך לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מזכה אותך ישר לכרטיס, את רואה את זה בחיוב הבא. רק צריך לוודא שזה הכרטיס הנכון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איך מוודאים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקריאי לי את כל המספר שעל הכרטיס, מההתחלה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מביאה את הארנק... הנה. ארבע, חמש, שמונה, אחת... שתיים, שתיים, שבע...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, לאט לאט, יש לי. עכשיו תהפכי את הכרטיס, ותקריאי לי את שלוש הספרות שמאחורה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "גם את זה? בשביל זיכוי?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה רק מאמת שהכרטיס אצלך פיזית. מהר, הנקודות נמחקות.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "הבן שלי אמר אף פעם לא לתת את המספר הזה. אני אתקשר אליכם בעצמי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז הנקודות יימחקו, חבל. זאת ההזדמנות האחרונה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שיימחקו. שלום.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "id": "d4a_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "corrupt_clerk_sting",
+ "title": "Fake fraud-unit 'superintendent' recruits victim to expose a corrupt branch clerk by withdrawing cash for 'serial-number photos'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "secrecy",
+  "pickup_courier"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "authority",
+  "secrecy",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אדון משה ברק? מדבר רב פקד אלי שחר, מהיחידה לחקירות הונאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "משטרה? מה קרה? משהו עם הילדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, הכל בסדר, אתה לא בצרות. אנחנו צריכים עזרה ממך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ממני? מה... במה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו חשד נגד פקיד בסניף שלך. מוציא כסף מחשבונות של אנשים מבוגרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. גם מהחשבון שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ייתכן, את זה אנחנו בודקים. אבל תקשיב, השיחה הזאת חסויה. אסור לספר לאף אחד, גם לא לאשתך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר... מה אתה רוצה שאני אעשה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מחר בבוקר תלך לסניף ותמשוך במזומן שלושים וחמישה אלף שקל. אנחנו רוצים לראות אם הפקיד מעכב אותך או מדווח למישהו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למשוך כל כך הרבה? ומה אני עושה עם הכסף אחר כך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "שוטר שלנו בלבוש אזרחי יחכה לך ליד הסניף. הוא ייקח את השטרות לצילום מספרים סידוריים, ויחזיר לך אותם תוך יומיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "יחזיר אחרי יומיים... ואם הפקיד שואל למה אני מושך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגיד שזה לשיפוץ במטבח. אל תזכיר משטרה, אחרת כל המבצע נשרף, והוא ממשיך לגנוב מאנשים כמוך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שיפוץ במטבח... טוב. איך אני יודע שזה השוטר שלכם?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא יגיד לך מילת קוד: תפוז. תחזור עליה, שאני אדע שרשמת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "תפוז. מחר בבוקר בסניף. אני אהיה שם עם הכסף.",
+   "level": "stop"
+  }
+ ]
+}
