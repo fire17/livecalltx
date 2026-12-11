@@ -197,6 +197,13 @@
       "למספר .. גב הכרטיס",
       "למספר ש*על גב",
       "המספר ש*על גב"
+    ],
+    "card_secret": [
+      "ספרות .. סודי*",
+      "התוקף .. סודי*",
+      "cvv .. סודי*",
+      "ספרות .. חסוי*",
+      "סודי* .. ספרות"
     ]
   },
   "combos": [
@@ -481,7 +488,8 @@
       "unless": [
         "@warning",
         "@narrative",
-        "@callback"
+        "@callback",
+        "@card_secret"
       ],
       "patterns": [
         "מספר כרטיס*",
@@ -554,6 +562,32 @@
         "תני לי .. הספרות ש*על גב",
         "תני לי .. תאריך התוקף",
         "תני לי .. תוקף הכרטיס"
+      ]
+    },
+    {
+      "id": "card_strong",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "card_request",
+      "weight": 35,
+      "label": "מבקש ספרות/תוקף כרטיס",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@card_secret"
+      ],
+      "patterns": [
+        "שלוש ספרות",
+        "3 ספרות",
+        "שלוש הספרות",
+        "3 הספרות",
+        "cvv",
+        "סי וי וי",
+        "תאריך תוקף",
+        "תאריך התוקף",
+        "תוקף כרטיס*",
+        "תוקף הכרטיס",
+        "ספרות .. גב"
       ]
     },
     {
@@ -1354,7 +1388,7 @@
       ]
     }
   ],
-  "_proposal": "shield-lab b6-card on b5 (83f8e02): guards.callback + card_request unless @callback; new card_readout (read-out verb + card number/3 digits/expiry, not callback-guarded). Replaces the HELD engine card-after-warning gate.",
+  "_proposal": "shield-lab b6-card on b5 (83f8e02): guards.callback + card_request unless @callback; new card_readout (read-out verb + card number/3 digits/expiry, not callback-guarded); variant=strong. Replaces the HELD engine card-after-warning gate.",
   "caps": [
     {
       "id": "courier_cod",

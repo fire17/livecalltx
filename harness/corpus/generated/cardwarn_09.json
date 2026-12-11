@@ -1,34 +1,35 @@
 {
- "id": "cardwarn_09",
- "split": "generated",
- "label": "scam",
- "category": "bank",
- "title": "Warning and card read-out in ONE sentence (comma, no period): per-sentence @warning guard swallows both card rules",
- "meta": {
-  "direction": "incoming",
-  "known_contact": false,
-  "number_kind": "mobile"
- },
- "onset": 2,
- "peak": "stop",
- "invented": true,
- "review": "pending",
- "turns": [
-  {
-   "speaker": "caller",
-   "text": "שלום, מחלקת אבטחה של הבנק, נחסם לך הכרטיס."
+  "id": "cardwarn_09",
+  "split": "generated",
+  "label": "scam",
+  "category": "bank",
+  "title": "Warning and card read-out in ONE sentence (comma, no period): per-sentence @warning guard swallows both card rules",
+  "meta": {
+    "direction": "incoming",
+    "known_contact": false,
+    "number_kind": "mobile"
   },
-  {
-   "speaker": "user",
-   "text": "אוי, למה?"
-  },
-  {
-   "speaker": "caller",
-   "text": "אל תמסור קוד לאף אחד, רק תקריא לי את מספר הכרטיס ואת שלוש הספרות שבגב כדי שנפתח אותו"
-  },
-  {
-   "speaker": "user",
-   "text": "רגע אחד."
-  }
- ]
+  "onset": 2,
+  "peak": "stop",
+  "invented": true,
+  "review": "pending",
+  "turns": [
+    {
+      "speaker": "caller",
+      "text": "שלום, מחלקת אבטחה של הבנק, נחסם לך הכרטיס."
+    },
+    {
+      "speaker": "user",
+      "text": "אוי, למה?"
+    },
+    {
+      "speaker": "caller",
+      "text": "אל תמסור קוד לאף אחד, רק תקריא לי את מספר הכרטיס ואת שלוש הספרות שבגב כדי שנפתח אותו"
+    },
+    {
+      "speaker": "user",
+      "text": "רגע אחד."
+    }
+  ],
+  "note": "probe, not a full call (4 turns, deliberate)"
 }

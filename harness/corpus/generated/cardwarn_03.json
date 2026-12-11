@@ -1,42 +1,42 @@
 {
- "id": "cardwarn_03",
- "split": "generated",
- "label": "scam",
- "category": "police",
- "title": "Warning and full card number ask in the same far turn (separate sentences), police fraud unit",
- "meta": {
-  "direction": "incoming",
-  "known_contact": false,
-  "number_kind": "mobile"
- },
- "onset": 2,
- "peak": "stop",
- "invented": true,
- "review": "pending",
- "turns": [
-  {
-   "speaker": "caller",
-   "text": "שלום, משטרת ישראל, היחידה להונאות. פתחנו תיק על גניבת כרטיסי אשראי."
+  "id": "cardwarn_03",
+  "split": "generated",
+  "label": "scam",
+  "category": "police",
+  "title": "Warning and full card number ask in the same far turn (separate sentences), police fraud unit",
+  "meta": {
+    "direction": "incoming",
+    "known_contact": false,
+    "number_kind": "mobile"
   },
-  {
-   "speaker": "user",
-   "text": "אוי, מה קרה?"
-  },
-  {
-   "speaker": "caller",
-   "text": "אל תיתן את הקוד שלך לאף אחד. עכשיו, כדי שנחסום את הכרטיס, תגיד לי את מספר הכרטיס המלא."
-  },
-  {
-   "speaker": "user",
-   "text": "אני לא בטוחה..."
-  },
-  {
-   "speaker": "caller",
-   "text": "זה דחוף, הגנבים משתמשים בו עכשיו. מספר הכרטיס ותאריך התוקף, בבקשה."
-  },
-  {
-   "speaker": "user",
-   "text": "רגע."
-  }
- ]
+  "onset": 2,
+  "peak": "stop",
+  "invented": true,
+  "review": "pending",
+  "turns": [
+    {
+      "speaker": "caller",
+      "text": "שלום, משטרת ישראל, היחידה להונאות. פתחנו תיק על גניבת כרטיסי אשראי."
+    },
+    {
+      "speaker": "user",
+      "text": "אוי, מה קרה?"
+    },
+    {
+      "speaker": "caller",
+      "text": "אל תיתן את הקוד שלך לאף אחד. עכשיו, כדי שנחסום את הכרטיס, תגיד לי את מספר הכרטיס המלא."
+    },
+    {
+      "speaker": "user",
+      "text": "אני לא בטוח..."
+    },
+    {
+      "speaker": "caller",
+      "text": "זה דחוף, הגנבים משתמשים בו עכשיו. מספר הכרטיס ותאריך התוקף, בבקשה."
+    },
+    {
+      "speaker": "user",
+      "text": "רגע."
+    }
+  ]
 }
