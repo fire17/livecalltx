@@ -63,5 +63,13 @@ def test_b6_case(rules, name):
     assert max(f6) == b6_peak and tr6[-1][2] == b6_req
 
 
+def test_remote_low_blends_after_verdict(rules):
+    """Turn 1 shows L0 (no verdict yet); from turn 2 b6 blends round(0.3*46 + 0.7*10) = 21, F1-core floors at 46.
+    Kotlin twin: FusionB6Test.remoteLowDoesNotFloor asserts the same 21 right after the first verdict."""
+    lines = [("caller", "סבא, תלחץ על שיתוף מסך, ככה אני רואה מה אתה רואה."), ("caller", "טוב, תודה, אני אחכה.")]
+    assert run(rules, lines, "none")[1] == [46, 46]
+    assert run(rules, lines, "b6a")[1] == [46, 21]
+
+
 def test_b6a_is_card_warning_plus_remote():
     assert G.NARROWS["b6a"] == frozenset({"cardw", "remote"})

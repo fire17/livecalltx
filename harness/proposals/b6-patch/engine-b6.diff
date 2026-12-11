@@ -1,0 +1,135 @@
+--- a/app/src/main/java/com/fire17/livecalltx/shield/Rules.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/Rules.kt
+@@ -26,6 +26,8 @@
+     val outgoingKnown: OutgoingKnown? = null,
+     /** b3: optional top-level `caps[]` - non-critical score ceilings by active kinds. */
+     val caps: List<Cap> = emptyList(),
++    /** b6: the `guards.warning` phrases as one matcher (null when absent); the engine remembers a far-side hit. */
++    internal val warning: Matcher? = null,
+ ) {
+     val suspiciousAt: Int get() = bands.getValue("suspicious")
+     val dangerAt: Int get() = bands.getValue("danger")
+@@ -174,7 +176,8 @@
+             }
+ 
+             return Rules(o.optInt("version", 1), bands, sc.getDouble("repeatDecay"), stack, sc.getInt("criticalFloor"), sc.optInt("comboCap", 100),
+-                sc.getString("criticalAdvice"), ctx, fallback, cats, rules, combos, ok, caps)
++                sc.getString("criticalAdvice"), ctx, fallback, cats, rules, combos, ok, caps,
++                guards["warning"]?.takeIf { it.isNotEmpty() }?.let { compile(it) })
+         }
+ 
+         private fun strings(a: JSONArray): List<String> = List(a.length()) { a.getString(it) }
+--- a/app/src/main/java/com/fire17/livecalltx/shield/ShieldEngine.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/ShieldEngine.kt
+@@ -23,6 +23,7 @@
+     private var criticalAdvice: String? = null
+     private var last: Assessment = Assessment.SAFE
+     private var prevSentences: List<String> = emptyList()  // b3: previous turn (either speaker) for `unlessNear`
++    private var warned = false                             // b6: far side said a guards.warning phrase this call
+ 
+     @Synchronized
+     fun onTurn(turn: ShieldTurn, ctx: CallContext): Assessment {
+@@ -31,6 +32,7 @@
+         if (sentences.isEmpty()) return last
+         val near = prevSentences + sentences
+         prevSentences = sentences
++        if (!warned && turn.speaker == Speaker.FAR) rules.warning?.let { w -> warned = sentences.any { w.matches(it) } }
+         val firedNow = ArrayList<Rules.Rule>()
+         for (r in rules.rules) {
+             if (!r.speaker.matches(turn.speaker)) continue
+@@ -64,10 +66,10 @@
+     @Synchronized
+     fun peek(turns: List<ShieldTurn>, ctx: CallContext): Assessment {
+         val h = HashMap(hits); val k = HashMap(lastKindTurn); val f = LinkedHashMap(firedRules)
+-        val ti = turnIndex; val ca = criticalAdvice; val l = last; val ps = prevSentences
++        val ti = turnIndex; val ca = criticalAdvice; val l = last; val ps = prevSentences; val w = warned
+         return try { var a = last; for (t in turns) a = onTurn(t, ctx); a } finally {
+             hits.clear(); hits.putAll(h); lastKindTurn.clear(); lastKindTurn.putAll(k); firedRules.clear(); firedRules.putAll(f)
+-            turnIndex = ti; criticalAdvice = ca; last = l; prevSentences = ps
++            turnIndex = ti; criticalAdvice = ca; last = l; prevSentences = ps; warned = w
+         }
+     }
+ 
+@@ -77,7 +79,7 @@
+     @Synchronized
+     fun reset() {
+         hits.clear(); lastKindTurn.clear(); firedRules.clear()
+-        turnIndex = 0; criticalAdvice = null; last = Assessment.SAFE; prevSentences = emptyList()
++        turnIndex = 0; criticalAdvice = null; last = Assessment.SAFE; prevSentences = emptyList(); warned = false
+     }
+ 
+     private fun contribution(r: Rules.Rule): Double {
+@@ -137,7 +139,7 @@
+             level == Level.SAFE -> ""
+             else -> info?.advice ?: ""
+         }
+-        return Assessment(score, level, category, info?.he ?: "", top, critical, advice, kinds)
++        return Assessment(score, level, category, info?.he ?: "", top, critical, advice, kinds, warned)
+     }
+ 
+     private fun contextFactor(ctx: CallContext): Double {
+--- a/app/src/main/java/com/fire17/livecalltx/shield/ShieldTypes.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/ShieldTypes.kt
+@@ -40,6 +40,7 @@
+     val critical: Boolean,          // e.g. I am reading a one-time code aloud
+     val advice: String,             // one short Hebrew instruction for the user, "" when safe
+     val kinds: Set<String> = emptySet(), // b5: rule kinds behind the score (rules.json "kind"), for the F1 floor
++    val warned: Boolean = false,         // b6: a guards.warning phrase was heard on the FAR side this call (sticky)
+ ) {
+     companion object {
+         val SAFE = Assessment(0, Level.SAFE, "", "", emptyList(), false, "")
+--- a/app/src/main/java/com/fire17/livecalltx/shield/Fusion.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/Fusion.kt
+@@ -25,8 +25,9 @@
+     private var critical = false
+     private var turns = 0          // committed turns this call
+     private var verdictTurn = 0    // [turns] when the last verdict arrived
++    private var warned = false     // b6: any L0 assessment so far saw a far-side guards.warning phrase
+ 
+-    fun reset() { l0 = Assessment.SAFE; ema = null; verdict = null; shown = Level.SAFE; critical = false; turns = 0; verdictTurn = 0 }
++    fun reset() { l0 = Assessment.SAFE; ema = null; verdict = null; shown = Level.SAFE; critical = false; turns = 0; verdictTurn = 0; warned = false }
+ 
+     /** b5 F1: one more COMMITTED turn (peeks don't count): ages the judge's last verdict. */
+     fun committed() { turns++ }
+@@ -40,6 +41,7 @@
+      */
+     fun l0(a: Assessment): Assessment {
+         if (a.critical) critical = true
++        if (a.warned) warned = true
+         if (a.critical || a.score >= l0.score) l0 = a
+         return fuse()
+     }
+@@ -54,6 +56,12 @@
+ 
+     fun levelFor(score: Int): Level = Level.forScore(score)
+ 
++    private fun floorAllowed(kind: String) = when (kind) {
++        "card_request" -> !warned
++        "remote_access" -> l0.score >= Level.DANGER.from + REMOTE_FLOOR_MARGIN
++        else -> true
++    }
++
+     private fun floorOf(level: Level) = level.from
+ 
+     /** Which layer is driving the shown score: "rules", "judge" or "both" (UI hint only). */
+@@ -76,7 +84,10 @@
+             !live -> l0.score.coerceIn(0, 100)
+             else -> (L0_WEIGHT * l0.score + (1 - L0_WEIGHT) * js).roundToInt().coerceIn(0, 100)
+         }
+-        val score = if (!critical && l0.kinds.any { it in CORE_REQUESTS }) max(blended, l0.score.coerceIn(0, 100)) else blended
++        // b6 (shield-lab gate_f1 b6a): a card ask floors only while the far side has said no @warning phrase ("I won't
++        // ask for any detail"), and a remote-access ask floors only at L0 >= danger + REMOTE_FLOOR_MARGIN.
++        val floors = l0.kinds.any { it in CORE_REQUESTS && floorAllowed(it) }
++        val score = if (!critical && floors) max(blended, l0.score.coerceIn(0, 100)) else blended
+         val raw = if (critical) Level.STOP else levelFor(score)
+         shown = when {
+             raw.ordinal > shown.ordinal -> raw
+@@ -107,6 +118,8 @@
+         const val STALE_TURNS = 3
+         /** b5 F1: request kinds the judge can never pull below L0 (shield-lab gate_f1 REQ_CORE; NOT id_request/install). */
+         val CORE_REQUESTS = setOf("code_request", "card_request", "remote_access", "payment", "money_request")
++        /** b6: remote_access floors only at L0 >= danger (50) + this (= 55; screen-share alone scores 46). */
++        const val REMOTE_FLOOR_MARGIN = 5
+         const val CRITICAL_ADVICE = "עצור! אל תמסור את הקוד"
+         fun genericAdvice(level: Level) = when (level) {
+             Level.STOP -> "עצור! זו כנראה הונאה. אל תמסור שום פרט – נתק עכשיו ותתקשר בעצמך למספר הרשמי."
