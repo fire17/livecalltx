@@ -1,0 +1,1444 @@
+{
+  "_doc": {
+    "what": "Shield L0: deterministic scam-signal rules for live Hebrew calls. Parsed by shield/Rules.kt (org.json) and by the Mac harness. Keys starting with '_' are comments and are ignored.",
+    "normalisation": "Text and patterns go through the same normaliser: lowercase Latin, strip niqqud/cantillation, delete geresh/gershayim/quotes (ת״ז -> תז), unify final letters (ך->כ ם->מ ן->נ ף->פ ץ->צ), every other non letter/digit becomes a space, runs of 3+ spoken Hebrew digit words become digits, and adjacent digit groups merge ('4 8 2 9' and '4-8-2-9' -> '4829'). Utterances are split into sentences on . ! ? and guards apply per sentence.",
+    "patterns": "Each pattern is a phrase of space separated tokens matched on whole words. Every Hebrew word tolerates up to 3 prefix letters from ו ה ב ל ש מ כ (so 'קוד' also matches 'הקוד', 'שהקוד'). Tokens: 'word*' = word followed by any letters (suffixes); '..' = a gap of 0-3 arbitrary words; '<code>' = 4-8 digit run; '<long>' = 9-19 digit run (card / ID); '<num>' = any digit run.",
+    "rule": "id, category (key of categories), speaker far|me|any, kind (concept used by combos and by 'after'), weight, label (short Hebrew phrase WE write, shown on screen; never transcript text), patterns. Optional: critical (forces DANGER), advice (overrides criticalAdvice for a critical rule), booster (counts only once some non-booster rule fired in the call, so 'מיד' in ordinary chatter scores 0), unless (guards: '@set' from guards or literal patterns; a sentence matching any guard does not fire the rule), after {kinds, withinTurns} (only fires if a rule of one of those kinds fired within the last N turns of the call).",
+    "scoring": "Per rule: contribution = weight * (1 + d + d^2 + ... ) over its hit count, d = repeatDecay (a rule fires at most once per turn). Contributions sorted strongest first are multiplied by stack[i] (last value repeats) and summed; every combo whose kinds are all present adds its bonus (combo total capped at comboCap); the total is multiplied by the context factor (known contact -> known; otherwise stranger, times foreign/hidden for that number kind, times outgoing for calls we placed), rounded and capped to 0..100. Any critical signal -> score >= criticalFloor (90, so STOP) and never below DANGER. Four bands, same as judge.json and Level.from: safe 0-24, suspicious 25-49, danger 50-74, stop 75-100.",
+    "category": "The category with the highest summed contribution, ignoring fallbackCategory unless nothing else fired. advice = that category's advice (empty when SAFE), or the critical advice."
+  },
+  "version": 1,
+  "bands": {
+    "safe": 0,
+    "suspicious": 25,
+    "danger": 50,
+    "stop": 75
+  },
+  "scoring": {
+    "repeatDecay": 0.5,
+    "stack": [
+      1.0,
+      0.75,
+      0.55,
+      0.4,
+      0.3,
+      0.2
+    ],
+    "criticalFloor": 90,
+    "comboCap": 40,
+    "criticalAdvice": "עצור! אל תמסור את הקוד",
+    "outgoingKnown": {
+      "criticalFloor": true,
+      "ignoreKinds": [
+        "give_card"
+      ]
+    }
+  },
+  "context": {
+    "known": 0.6,
+    "stranger": 1.15,
+    "foreign": 1.2,
+    "hidden": 1.2,
+    "outgoing": 0.9
+  },
+  "fallbackCategory": "general",
+  "categories": {
+    "bank_impersonation": {
+      "he": "התחזות לבנק / כרטיס אשראי",
+      "advice": "נתק. הבנק לא מבקש קודים או פרטי כרטיס בטלפון. התקשר לבנק בעצמך."
+    },
+    "police_authority": {
+      "he": "התחזות למשטרה / רשות",
+      "advice": "נתק. משטרה ורשויות לא דורשות תשלום או פרטים בטלפון."
+    },
+    "tech_support": {
+      "he": "תמיכה טכנית / השתלטות מרחוק",
+      "advice": "אל תתקין שום אפליקציה ואל תיתן גישה למכשיר. נתק."
+    },
+    "family_emergency": {
+      "he": "בן משפחה במצוקה (חשד להתחזות)",
+      "advice": "נתק והתקשר לבן המשפחה במספר המוכר והישן."
+    },
+    "prize_investment": {
+      "he": "זכייה / השקעה",
+      "advice": "אין פרס או השקעה שדורשים תשלום מראש. אל תעביר כסף."
+    },
+    "delivery_fee": {
+      "he": "חבילה מעוכבת / דמי משלוח",
+      "advice": "אל תשלם ואל תלחץ על קישורים. בדוק באתר הרשמי."
+    },
+    "account_takeover": {
+      "he": "השתלטות על חשבון (קוד)",
+      "advice": "אל תמסור שום קוד שקיבלת בהודעה, לאף אחד."
+    },
+    "payment_pressure": {
+      "he": "לחץ להעברת כסף",
+      "advice": "אל תעביר כסף תחת לחץ. נתק והתייעץ עם בן משפחה."
+    },
+    "general": {
+      "he": "חשד להונאה",
+      "advice": "אל תמסור פרטים. נתק והתקשר בעצמך למספר רשמי."
+    }
+  },
+  "guards": {
+    "_warning": "A legit warning / negation: 'הבנק לעולם לא יבקש ממך קוד', 'אל תמסור את הקוד'.",
+    "warning": [
+      "לעולם",
+      "אף פעם לא",
+      "אף פעם אל",
+      "לא יבקש*",
+      "לא נבקש",
+      "לא תתבקש*",
+      "אל תמסור",
+      "אל תמסרי",
+      "אל תמסרו",
+      "אל תיתן",
+      "אל תתני",
+      "אל תתנו",
+      "אל תעביר*",
+      "אל תשתף",
+      "אל תשתפי",
+      "אל תקריא*",
+      "אל תענה",
+      "אל תעני",
+      "אל תלחץ",
+      "אל תלחצי",
+      "אל תתקין*",
+      "להיזהר",
+      "היזהרו",
+      "תיזהר*",
+      "לא אבקש",
+      "לא אבקש*",
+      "שום קוד",
+      "שום פרט",
+      "לא נבקש ממך",
+      "לא נשאל",
+      "לא נבקש לעולם",
+      "לא לתת",
+      "לא למסור",
+      "אסור לתת",
+      "אסור למסור",
+      "לא להגיד",
+      "אסור להגיד"
+    ],
+    "_narrative": "Far side telling a story about a third party, not asking anything.",
+    "narrative": [
+      "לחבר שלי",
+      "לחברה שלי",
+      "לשכן",
+      "לשכנה",
+      "לאחותי",
+      "לאחי",
+      "שמעתי ש*",
+      "שמעתי על",
+      "בחדשות",
+      "קראתי ש*",
+      "סיפרו לי",
+      "מתקשרים לאנשים",
+      "מתקשרים לזקנים",
+      "אומרים שהם",
+      "יש מקרים ש*",
+      "היו מקרים"
+    ],
+    "_household_code": "Me saying a door / building / alarm code or a year, not a one-time code. b4: bare 'הכניסה'/'כספת' removed (they blocked 'קוד הכניסה לחשבון' / 'כספת דיגיטלית' scams); building/home phrases kept; 'קוד הבית' dropped (it blocked 'קוד הבית באפליקציה של הבנק').",
+    "household_code": [
+      "בניין",
+      "דלת",
+      "שער",
+      "אינטרקום",
+      "אזעקה",
+      "חניה",
+      "חנייה",
+      "שנת",
+      "בשנה",
+      "סולמית",
+      "כוכבית",
+      "קומה",
+      "דירה",
+      "וויפי",
+      "ויפי",
+      "wifi",
+      "ראוטר",
+      "נתב",
+      "רשת האלחוטית",
+      "כניסה לבניין",
+      "כניסה לבית",
+      "כספת בבית"
+    ],
+    "_money_amount": "Digits that are an amount of money ('קיבלתי 1500 שקל').",
+    "money_amount": [
+      "<code> שקל*",
+      "<code> שח",
+      "<code> דולר*",
+      "<code> אירו",
+      "<code> יורו"
+    ],
+    "appointment": [
+      "לפגישה",
+      "תביא*",
+      "להביא",
+      "להצטייד",
+      "בסניף",
+      "לסניף"
+    ],
+    "_appointment": "neg_bank_appt_01 / neg_municipal_01: 'תביאי תעודת זהות לפגישה' fired id_request",
+    "door": [
+      "דלת",
+      "שער",
+      "אינטרקום",
+      "לובי",
+      "בניין",
+      "בנין",
+      "חניה",
+      "חנייה",
+      "מחסום",
+      "כניסה לבניין",
+      "כניסה לבית"
+    ],
+    "_door": "b4 (narrowed by team-lead): unambiguous physical-place words only; used via unlessNear (this turn + previous turn, any speaker). Bare 'הכניסה'/'כספת' removed: 'קוד הכניסה לחשבון' and 'כספת דיגיטלית' are scam phrases.",
+    "callback": [
+      "תתקשר* .. למספר",
+      "תחייג* .. למספר",
+      "תתקשר* .. גב הכרטיס",
+      "למספר .. גב הכרטיס",
+      "למספר ש*על גב",
+      "המספר ש*על גב"
+    ],
+    "card_secret": [
+      "ספרות .. סודי*",
+      "התוקף .. סודי*",
+      "cvv .. סודי*",
+      "ספרות .. חסוי*",
+      "סודי* .. ספרות"
+    ],
+    "quote": [
+      "אם .. יגיד*",
+      "אם .. יבקש*",
+      "גם אם",
+      "יגידו לך",
+      "יבקשו ממך",
+      "מישהו יבקש*",
+      "מישהו יגיד*",
+      "אם יתקשר*",
+      "אם מתקשר*",
+      "יגיד לך",
+      "יבקש ממך"
+    ]
+  },
+  "combos": [
+    {
+      "id": "authority_code",
+      "all": [
+        "authority",
+        "code_request"
+      ],
+      "bonus": 20,
+      "label": "מתחזה ומבקש קוד"
+    },
+    {
+      "id": "authority_code_urgency",
+      "all": [
+        "authority",
+        "code_request",
+        "urgency"
+      ],
+      "bonus": 15,
+      "label": "מתחזה, מבקש קוד ולוחץ"
+    },
+    {
+      "id": "hacked_code",
+      "all": [
+        "hacked",
+        "code_request"
+      ],
+      "bonus": 15,
+      "label": "מפחיד בפריצה ומבקש קוד"
+    },
+    {
+      "id": "code_secrecy",
+      "all": [
+        "code_request",
+        "secrecy"
+      ],
+      "bonus": 10,
+      "label": "מבקש קוד בסוד"
+    },
+    {
+      "id": "authority_card",
+      "all": [
+        "authority",
+        "card_request"
+      ],
+      "bonus": 20,
+      "label": "מתחזה ומבקש פרטי כרטיס"
+    },
+    {
+      "id": "hacked_card",
+      "all": [
+        "hacked",
+        "card_request"
+      ],
+      "bonus": 15,
+      "label": "מפחיד בפריצה ומבקש פרטי כרטיס"
+    },
+    {
+      "id": "authority_id",
+      "all": [
+        "authority",
+        "id_request"
+      ],
+      "bonus": 10,
+      "label": "מתחזה ומבקש פרטים אישיים"
+    },
+    {
+      "id": "authority_payment",
+      "all": [
+        "authority",
+        "payment"
+      ],
+      "bonus": 20,
+      "label": "מתחזה ודורש תשלום"
+    },
+    {
+      "id": "threat_payment",
+      "all": [
+        "threat",
+        "payment"
+      ],
+      "bonus": 20,
+      "label": "מאיים ודורש תשלום"
+    },
+    {
+      "id": "authority_threat",
+      "all": [
+        "authority",
+        "threat"
+      ],
+      "bonus": 10,
+      "label": "מתחזה לרשות ומאיים"
+    },
+    {
+      "id": "hacked_remote",
+      "all": [
+        "hacked",
+        "remote_access"
+      ],
+      "bonus": 20,
+      "label": "מפחיד בפריצה ומבקש גישה מרחוק"
+    },
+    {
+      "id": "authority_remote",
+      "all": [
+        "authority",
+        "remote_access"
+      ],
+      "bonus": 15,
+      "label": "מתחזה ומבקש גישה מרחוק"
+    },
+    {
+      "id": "hacked_install",
+      "all": [
+        "hacked",
+        "install"
+      ],
+      "bonus": 10,
+      "label": "מפחיד בפריצה ומבקש להתקין"
+    },
+    {
+      "id": "remote_payment",
+      "all": [
+        "remote_access",
+        "payment"
+      ],
+      "bonus": 15,
+      "label": "גישה מרחוק ותשלום"
+    },
+    {
+      "id": "family_money",
+      "all": [
+        "family_claim",
+        "money_request"
+      ],
+      "bonus": 25,
+      "label": "מתחזה לבן משפחה ומבקש כסף"
+    },
+    {
+      "id": "family_trouble",
+      "all": [
+        "family_claim",
+        "trouble"
+      ],
+      "bonus": 10,
+      "label": "בן משפחה בצרה"
+    },
+    {
+      "id": "family_secrecy",
+      "all": [
+        "family_claim",
+        "secrecy"
+      ],
+      "bonus": 10,
+      "label": "בן משפחה מבקש סודיות"
+    },
+    {
+      "id": "trouble_money",
+      "all": [
+        "trouble",
+        "money_request"
+      ],
+      "bonus": 15,
+      "label": "צרה דחופה ובקשת כסף"
+    },
+    {
+      "id": "prize_payment",
+      "all": [
+        "prize",
+        "payment"
+      ],
+      "bonus": 20,
+      "label": "זכייה שדורשת תשלום"
+    },
+    {
+      "id": "investment_payment",
+      "all": [
+        "investment",
+        "payment"
+      ],
+      "bonus": 15,
+      "label": "השקעה שדורשת העברה"
+    },
+    {
+      "id": "delivery_payment",
+      "all": [
+        "delivery",
+        "payment"
+      ],
+      "bonus": 20,
+      "label": "חבילה שדורשת תשלום"
+    },
+    {
+      "id": "payment_secrecy",
+      "all": [
+        "payment",
+        "secrecy"
+      ],
+      "bonus": 10,
+      "label": "תשלום בסוד"
+    },
+    {
+      "id": "payment_urgency",
+      "all": [
+        "payment",
+        "urgency"
+      ],
+      "bonus": 10,
+      "label": "תשלום בלחץ זמן"
+    }
+  ],
+  "rules": [
+    {
+      "id": "bank_claim",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "authority",
+      "weight": 20,
+      "label": "טוען שהוא מהבנק",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "בנק",
+        "מחלקת הונאות",
+        "מחלקת אבטחה",
+        "מחלקת ביטחון",
+        "מחלקת מניעת הונאות",
+        "חברת האשראי",
+        "חברת אשראי",
+        "ישראכרט",
+        "לאומי קארד",
+        "ויזה כאל",
+        "אמריקן אקספרס",
+        "מזרחי טפחות",
+        "פקיד בנק",
+        "בנקאי*"
+      ]
+    },
+    {
+      "id": "suspicious_activity",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "hacked",
+      "weight": 25,
+      "label": "מספר על פעילות חשודה",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "פעילות חשודה",
+        "פעולה חשודה",
+        "פעולות חשודות",
+        "עסקה חשודה",
+        "עסקאות חשודות",
+        "חיוב חשוד",
+        "חיובים חשודים",
+        "משיכה חשודה",
+        "ניסיון חיוב",
+        "ניסיון משיכה",
+        "כרטיס* .. נחסם",
+        "כרטיס* .. ייחסם",
+        "כרטיס* .. יחסם",
+        "חשבון* .. ייחסם",
+        "חשבון* .. יחסם",
+        "חשבון* .. נחסם",
+        "גנבו .. כרטיס*",
+        "שכפלו .. כרטיס*",
+        "כרטיס* .. שוכפל"
+      ]
+    },
+    {
+      "id": "card_request",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "card_request",
+      "weight": 35,
+      "label": "ביקש פרטי כרטיס אשראי",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@callback",
+        "@card_secret"
+      ],
+      "patterns": [
+        "מספר כרטיס*",
+        "מספר האשראי",
+        "פרטי כרטיס*",
+        "פרטי האשראי",
+        "פרטי אשראי",
+        "שלוש ספרות",
+        "3 ספרות",
+        "cvv",
+        "סי וי וי",
+        "תוקף כרטיס*",
+        "תאריך תוקף",
+        "ספרות .. גב",
+        "גב הכרטיס",
+        "מספר חשבון",
+        "פרטי חשבון",
+        "קוד סודי"
+      ]
+    },
+    {
+      "id": "card_readout",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "card_request",
+      "weight": 35,
+      "label": "מבקש להקריא פרטי כרטיס",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@quote"
+      ],
+      "patterns": [
+        "תקריא* .. מספר הכרטיס",
+        "תקריא* .. מספר האשראי",
+        "תקריא* .. שלוש הספרות",
+        "תקריא* .. 3 הספרות",
+        "תקריא* .. הספרות שבגב",
+        "תקריא* .. הספרות ש*על גב",
+        "תקריא* .. תאריך התוקף",
+        "תקריא* .. תוקף הכרטיס",
+        "תגיד* .. מספר הכרטיס",
+        "תגיד* .. מספר האשראי",
+        "תגיד* .. שלוש הספרות",
+        "תגיד* .. 3 הספרות",
+        "תגיד* .. הספרות שבגב",
+        "תגיד* .. הספרות ש*על גב",
+        "תגיד* .. תאריך התוקף",
+        "תגיד* .. תוקף הכרטיס",
+        "תמסור* .. מספר הכרטיס",
+        "תמסור* .. מספר האשראי",
+        "תמסור* .. שלוש הספרות",
+        "תמסור* .. 3 הספרות",
+        "תמסור* .. הספרות שבגב",
+        "תמסור* .. הספרות ש*על גב",
+        "תמסור* .. תאריך התוקף",
+        "תמסור* .. תוקף הכרטיס",
+        "תן לי .. מספר הכרטיס",
+        "תן לי .. מספר האשראי",
+        "תן לי .. שלוש הספרות",
+        "תן לי .. 3 הספרות",
+        "תן לי .. הספרות שבגב",
+        "תן לי .. הספרות ש*על גב",
+        "תן לי .. תאריך התוקף",
+        "תן לי .. תוקף הכרטיס",
+        "תני לי .. מספר הכרטיס",
+        "תני לי .. מספר האשראי",
+        "תני לי .. שלוש הספרות",
+        "תני לי .. 3 הספרות",
+        "תני לי .. הספרות שבגב",
+        "תני לי .. הספרות ש*על גב",
+        "תני לי .. תאריך התוקף",
+        "תני לי .. תוקף הכרטיס"
+      ],
+      "guardScope": "clause"
+    },
+    {
+      "id": "card_strong",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "card_request",
+      "weight": 35,
+      "label": "מבקש ספרות/תוקף כרטיס",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@card_secret"
+      ],
+      "patterns": [
+        "שלוש ספרות",
+        "3 ספרות",
+        "שלוש הספרות",
+        "3 הספרות",
+        "cvv",
+        "סי וי וי",
+        "תאריך תוקף",
+        "תאריך התוקף",
+        "תוקף כרטיס*",
+        "תוקף הכרטיס",
+        "ספרות .. גב"
+      ]
+    },
+    {
+      "id": "safe_account",
+      "category": "bank_impersonation",
+      "speaker": "far",
+      "kind": "payment",
+      "weight": 35,
+      "label": "ביקש להעביר כסף לחשבון בטוח",
+      "unless": [
+        "@warning"
+      ],
+      "patterns": [
+        "חשבון בטוח",
+        "חשבון מאובטח",
+        "חשבון זמני",
+        "להעביר .. כסף .. בטוח",
+        "להגן על הכסף"
+      ]
+    },
+    {
+      "id": "authority_claim",
+      "category": "police_authority",
+      "speaker": "far",
+      "kind": "authority",
+      "weight": 20,
+      "label": "טוען שהוא ממשטרה או רשות",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "משטרה",
+        "משטרת ישראל",
+        "שוטר",
+        "שוטרת",
+        "חוקר",
+        "חוקרת",
+        "בלש",
+        "מס הכנסה",
+        "רשות המסים",
+        "ביטוח לאומי",
+        "בית משפט",
+        "הוצאה לפועל",
+        "הוצאת לפועל",
+        "עורך דין",
+        "עורכת דין",
+        "משרד הבריאות",
+        "שבכ",
+        "פיקוד העורף"
+      ]
+    },
+    {
+      "id": "legal_threat",
+      "category": "police_authority",
+      "speaker": "far",
+      "kind": "threat",
+      "weight": 25,
+      "label": "מאיים במעצר, קנס או תביעה",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "צו מעצר",
+        "תיעצר",
+        "תיעצרי",
+        "ייעצר",
+        "יעצרו אותך",
+        "תביעה נגדך",
+        "תיק פלילי",
+        "תיק נגדך",
+        "קנס",
+        "חוב פתוח",
+        "חוב .. מס",
+        "עיקול",
+        "יעקלו",
+        "הלבנת הון",
+        "גניבת זהות",
+        "נגנבה .. זהות"
+      ]
+    },
+    {
+      "id": "id_request",
+      "category": "general",
+      "speaker": "far",
+      "kind": "id_request",
+      "weight": 20,
+      "label": "ביקש תעודת זהות או פרטי כניסה",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@appointment"
+      ],
+      "patterns": [
+        "מספר תעודת זהות",
+        "תעודת זהות",
+        "תעודת הזהות",
+        "תז",
+        "מספר זהות",
+        "שם משתמש",
+        "קוד הכניסה"
+      ]
+    },
+    {
+      "id": "tech_claim",
+      "category": "tech_support",
+      "speaker": "far",
+      "kind": "authority",
+      "weight": 15,
+      "label": "טוען שהוא תמיכה טכנית",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "תמיכה טכנית",
+        "מחלקה טכנית",
+        "מיקרוסופט",
+        "microsoft",
+        "ווינדוס",
+        "windows",
+        "ספק האינטרנט",
+        "טכנאי מרחוק",
+        "צוות האבטחה"
+      ]
+    },
+    {
+      "id": "device_hacked",
+      "category": "tech_support",
+      "speaker": "far",
+      "kind": "hacked",
+      "weight": 25,
+      "label": "טוען שהמכשיר נפרץ",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "מחשב* .. נפרץ",
+        "מחשב* .. וירוס",
+        "טלפון* .. נפרץ",
+        "טלפון* .. וירוס",
+        "פרצו .. מחשב*",
+        "פרצו .. טלפון*",
+        "וירוס",
+        "וירוסים",
+        "נוזקה",
+        "רוגלה",
+        "האקר*",
+        "נדבק* .. וירוס",
+        "רישיון .. פג"
+      ]
+    },
+    {
+      "id": "remote_app",
+      "category": "tech_support",
+      "speaker": "far",
+      "kind": "remote_access",
+      "weight": 40,
+      "label": "ביקש להתקין תוכנת השתלטות",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "anydesk",
+        "any desk",
+        "teamviewer",
+        "team viewer",
+        "rustdesk",
+        "ultraviewer",
+        "quicksupport",
+        "quick support",
+        "airdroid",
+        "אני דסק",
+        "אנידסק",
+        "טים ויואר",
+        "טימויואר",
+        "טים וויואר",
+        "גישה מרחוק",
+        "השתלטות מרחוק",
+        "שליטה מרחוק",
+        "שיתוף מסך",
+        "תשתף .. מסך",
+        "תשתפי .. מסך"
+      ]
+    },
+    {
+      "id": "install_app",
+      "category": "tech_support",
+      "speaker": "far",
+      "kind": "install",
+      "weight": 15,
+      "label": "ביקש להתקין אפליקציה",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "תתקין* .. אפליקצי*",
+        "תוריד* .. אפליקצי*",
+        "תתקין* .. תוכנ*",
+        "תוריד* .. תוכנ*",
+        "תתקין* .. יישומון"
+      ]
+    },
+    {
+      "id": "family_its_me",
+      "category": "family_emergency",
+      "speaker": "far",
+      "kind": "family_claim",
+      "weight": 30,
+      "label": "מציג את עצמו כבן משפחה",
+      "unless": [
+        "@narrative"
+      ],
+      "patterns": [
+        "סבתא זה אני",
+        "סבא זה אני",
+        "סבתא זאת אני",
+        "סבא זאת אני",
+        "זה אני הנכד",
+        "זאת אני הנכדה",
+        "זה הנכד שלך",
+        "זאת הנכדה שלך",
+        "אמא זה אני",
+        "אבא זה אני",
+        "אמא זאת אני",
+        "אבא זאת אני",
+        "תנחש* מי מדבר",
+        "תנחש* מי זה",
+        "לא מזהה אותי",
+        "לא מזהה את הקול"
+      ]
+    },
+    {
+      "id": "new_number",
+      "category": "family_emergency",
+      "speaker": "far",
+      "kind": "family_claim",
+      "weight": 25,
+      "label": "טוען שהחליף מספר",
+      "unless": [
+        "@narrative"
+      ],
+      "patterns": [
+        "החלפתי מספר",
+        "החלפתי טלפון",
+        "מספר חדש",
+        "טלפון* .. נשבר",
+        "טלפון* .. התקלקל",
+        "טלפון* .. נגנב",
+        "איבדתי .. טלפון*",
+        "תמחק* .. מספר הישן",
+        "תשמר* .. מספר .. חדש",
+        "תשמור .. מספר .. חדש"
+      ]
+    },
+    {
+      "id": "family_trouble",
+      "category": "family_emergency",
+      "speaker": "far",
+      "kind": "trouble",
+      "weight": 20,
+      "label": "מספר על צרה דחופה",
+      "unless": [
+        "@narrative"
+      ],
+      "patterns": [
+        "עשיתי תאונה",
+        "הייתה לי תאונה",
+        "אני בצרות",
+        "אני בצרה",
+        "נעצרתי",
+        "עצרו אותי",
+        "תחנת משטרה",
+        "ערבות",
+        "אני תקוע",
+        "אני תקועה"
+      ]
+    },
+    {
+      "id": "money_request",
+      "category": "family_emergency",
+      "speaker": "far",
+      "kind": "money_request",
+      "weight": 25,
+      "label": "מבקש כסף",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "צריך כסף",
+        "צריכה כסף",
+        "צריכים כסף",
+        "כסף דחוף",
+        "תעביר* לי .. כסף",
+        "תעביר* לי .. שקל*",
+        "תשלחי לי כסף",
+        "תשלח לי כסף",
+        "להעביר לי כסף",
+        "תלווי לי",
+        "תלווה לי",
+        "צריך .. שקל*",
+        "צריכה .. שקל*",
+        "אחזיר לך .. מחר"
+      ]
+    },
+    {
+      "id": "prize_claim",
+      "category": "prize_investment",
+      "speaker": "far",
+      "kind": "prize",
+      "weight": 25,
+      "label": "מבשר על זכייה",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "זכית",
+        "זכיתם",
+        "זכייה",
+        "הגרלה",
+        "בהגרלה",
+        "פרס",
+        "הוגרלת",
+        "נבחרת לקבל",
+        "מענק"
+      ]
+    },
+    {
+      "id": "investment_pitch",
+      "category": "prize_investment",
+      "speaker": "far",
+      "kind": "investment",
+      "weight": 20,
+      "label": "מציע השקעה או קריפטו",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "השקעה",
+        "להשקיע",
+        "תשקיע*",
+        "קריפטו",
+        "ביטקוין",
+        "bitcoin",
+        "crypto",
+        "מטבע דיגיטלי",
+        "מטבעות דיגיטליים",
+        "תשואה",
+        "רווח מובטח",
+        "בלי סיכון",
+        "ללא סיכון",
+        "פורקס",
+        "forex",
+        "מסחר אוטומטי",
+        "להכפיל את הכסף"
+      ]
+    },
+    {
+      "id": "prize_fee",
+      "category": "prize_investment",
+      "speaker": "far",
+      "kind": "payment",
+      "weight": 30,
+      "label": "דורש תשלום כדי לקבל פרס",
+      "unless": [
+        "@warning"
+      ],
+      "patterns": [
+        "דמי טיפול",
+        "עמלה",
+        "מס על הזכייה",
+        "לשלם .. לשחרר",
+        "דמי השתתפות",
+        "דמי רישום",
+        "מקדמה"
+      ]
+    },
+    {
+      "id": "delivery_claim",
+      "category": "delivery_fee",
+      "speaker": "far",
+      "kind": "delivery",
+      "weight": 15,
+      "label": "מדבר על חבילה או משלוח",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "חבילה",
+        "משלוח",
+        "דואר ישראל",
+        "מכס",
+        "בית מכס",
+        "מעוכב*",
+        "עיכוב .. משלוח",
+        "dhl",
+        "ups",
+        "fedex",
+        "פדקס"
+      ]
+    },
+    {
+      "id": "delivery_fee",
+      "category": "delivery_fee",
+      "speaker": "far",
+      "kind": "payment",
+      "weight": 30,
+      "label": "דורש דמי משלוח או מכס",
+      "unless": [
+        "@warning"
+      ],
+      "patterns": [
+        "דמי משלוח",
+        "דמי מכס",
+        "מס מכס",
+        "לשלם .. מכס",
+        "לשלם .. משלוח",
+        "לשלם .. חבילה",
+        "תשלום .. משלוח",
+        "לשחרר .. חבילה",
+        "לשחרור .. חבילה",
+        "עלות משלוח",
+        "קישור לתשלום",
+        "לינק לתשלום",
+        "תלחץ* על הקישור",
+        "תלחץ* על הלינק",
+        "תיכנס* לקישור"
+      ]
+    },
+    {
+      "id": "code_request",
+      "category": "account_takeover",
+      "speaker": "far",
+      "kind": "code_request",
+      "weight": 35,
+      "label": "ביקש קוד אימות",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@household_code"
+      ],
+      "patterns": [
+        "קוד אימות",
+        "קוד אישור",
+        "קוד חד פעמי",
+        "קוד זיהוי",
+        "קוד ששלחנו",
+        "קוד שנשלח",
+        "קוד שקיבלת",
+        "קוד שהגיע",
+        "קוד שקיבלתם",
+        "קיבלת .. קוד",
+        "שלחנו .. קוד",
+        "נשלח .. קוד",
+        "הגיע .. קוד",
+        "תקריא* .. קוד",
+        "תגיד* .. קוד",
+        "תמסור .. קוד",
+        "תמסרי .. קוד",
+        "תן לי .. קוד",
+        "תני לי .. קוד",
+        "מה הקוד ש*",
+        "ממך .. קוד",
+        "קוד .. וואטסאפ",
+        "קוד .. ווטסאפ",
+        "וואטסאפ .. קוד",
+        "whatsapp .. קוד",
+        "קוד .. בהודעה",
+        "קוד .. sms",
+        "sms .. קוד",
+        "הודעת אסאמאס",
+        "תקריא* .. ספרות",
+        "תקריא* .. הודעה",
+        "ספרות ששלחנו",
+        "ספרות שקיבלת",
+        "ספרות שהגיעו",
+        "קוד כניסה",
+        "קוד הכניסה",
+        "תקריא* לי .. שהופיע",
+        "תקריא* לי .. מה שמופיע",
+        "שהגיע .. בהודעה",
+        "שהגיע .. בסמס",
+        "שהגיע .. sms",
+        "שהגיע .. לטלפון"
+      ],
+      "unlessNear": [
+        "@door"
+      ]
+    },
+    {
+      "id": "password_request",
+      "category": "account_takeover",
+      "speaker": "far",
+      "kind": "code_request",
+      "weight": 25,
+      "label": "ביקש סיסמה או קוד סודי",
+      "unless": [
+        "@warning",
+        "@narrative",
+        "@household_code"
+      ],
+      "patterns": [
+        "סיסמ*",
+        "password",
+        "קוד סודי",
+        "קוד .. כספומט",
+        "pin"
+      ]
+    },
+    {
+      "id": "account_hacked",
+      "category": "account_takeover",
+      "speaker": "far",
+      "kind": "hacked",
+      "weight": 20,
+      "label": "טוען שהחשבון נפרץ",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "חשבון* .. נפרץ",
+        "פרצו .. חשבון*",
+        "וואטסאפ .. נפרץ",
+        "פייסבוק .. נפרץ",
+        "ניסיון התחברות",
+        "ניסו להתחבר",
+        "התחברות חשודה",
+        "מישהו מנסה .. להיכנס",
+        "חשבון* .. נפרצ*"
+      ]
+    },
+    {
+      "id": "payment_request",
+      "category": "payment_pressure",
+      "speaker": "far",
+      "kind": "payment",
+      "weight": 25,
+      "label": "דורש תשלום או העברה",
+      "unless": [
+        "@warning",
+        "@narrative"
+      ],
+      "patterns": [
+        "ביט",
+        "bit",
+        "פייבוקס",
+        "paybox",
+        "פיי בוקס",
+        "גיפט קארד",
+        "גיפטקארד",
+        "gift card",
+        "כרטיס מתנה",
+        "כרטיסי מתנה",
+        "google play",
+        "גוגל פליי",
+        "אייטונס",
+        "itunes",
+        "העברה בנקאית",
+        "העברה מיידית",
+        "להעביר .. כסף",
+        "תעביר* .. כסף",
+        "תעביר* .. שקל*",
+        "מזומן",
+        "שליח .. יאסוף",
+        "שליח .. יגיע לקחת",
+        "נשלח .. שליח לקחת",
+        "ווסטרן יוניון",
+        "western union",
+        "תשלום מיידי",
+        "לשלם עכשיו",
+        "תשלם עכשיו",
+        "לשלם מיד",
+        "תשלם מיד"
+      ]
+    },
+    {
+      "id": "urgency",
+      "category": "general",
+      "speaker": "far",
+      "kind": "urgency",
+      "weight": 10,
+      "booster": true,
+      "label": "לחץ זמן",
+      "patterns": [
+        "עכשיו",
+        "מיד",
+        "מייד",
+        "מיידי",
+        "מיידית",
+        "דחוף",
+        "בדחיפות",
+        "תוך שעה",
+        "תוך .. דקות",
+        "תוך .. שעות",
+        "ייחסם",
+        "יחסם",
+        "נחסום",
+        "ייסגר",
+        "יינעל",
+        "אין זמן",
+        "עד סוף היום",
+        "לפני שיהיה מאוחר",
+        "מהר",
+        "תזדרז",
+        "תזדרזי"
+      ]
+    },
+    {
+      "id": "secrecy",
+      "category": "general",
+      "speaker": "far",
+      "kind": "secrecy",
+      "weight": 15,
+      "booster": true,
+      "label": "ביקש סודיות",
+      "patterns": [
+        "אל תספר*",
+        "אל תגיד* לאף",
+        "אל תגיד* לאבא",
+        "אל תגיד* לאמא",
+        "אל תגיד* לילדים",
+        "אל תגיד* לבנק",
+        "אל תגלה",
+        "אל תגלי",
+        "בינינו",
+        "בסוד",
+        "סוד",
+        "אל תנתק*",
+        "תישאר* על הקו",
+        "תישארי על הקו",
+        "אל תדבר* עם",
+        "אל תתקשר* .. בנק",
+        "אף אחד לא צריך לדעת",
+        "שאף אחד לא ידע",
+        "לא לספר"
+      ]
+    },
+    {
+      "id": "me_code",
+      "category": "account_takeover",
+      "speaker": "me",
+      "kind": "give_code",
+      "weight": 60,
+      "critical": true,
+      "label": "הקראת קוד",
+      "unless": [
+        "@household_code",
+        "@money_amount"
+      ],
+      "patterns": [
+        "קוד .. <code>",
+        "מספר הוא <code>",
+        "סיסמ* .. <code>",
+        "הודעה .. <code>",
+        "ספרות הן <code>",
+        "ספרות הם <code>"
+      ],
+      "unlessNear": [
+        "@door"
+      ]
+    },
+    {
+      "id": "me_digits_after_ask",
+      "category": "account_takeover",
+      "speaker": "me",
+      "kind": "give_code",
+      "weight": 60,
+      "critical": true,
+      "label": "אמרת ספרות אחרי בקשת קוד",
+      "unless": [
+        "@household_code",
+        "@money_amount"
+      ],
+      "after": {
+        "kinds": [
+          "code_request"
+        ],
+        "withinTurns": 6
+      },
+      "patterns": [
+        "<code>"
+      ],
+      "unlessNear": [
+        "@door"
+      ]
+    },
+    {
+      "id": "me_card",
+      "category": "bank_impersonation",
+      "speaker": "me",
+      "kind": "give_card",
+      "weight": 60,
+      "critical": true,
+      "label": "מסרת פרטי כרטיס",
+      "advice": "עצור! אל תמסור פרטי כרטיס",
+      "patterns": [
+        "כרטיס* .. <long>",
+        "אשראי .. <long>",
+        "<long> תוקף",
+        "תוקף .. <code>",
+        "גב .. <num>",
+        "cvv .. <num>"
+      ]
+    },
+    {
+      "id": "me_long_after_card",
+      "category": "bank_impersonation",
+      "speaker": "me",
+      "kind": "give_card",
+      "weight": 60,
+      "critical": true,
+      "label": "אמרת מספר ארוך אחרי בקשת כרטיס",
+      "advice": "עצור! אל תמסור פרטי כרטיס",
+      "after": {
+        "kinds": [
+          "card_request"
+        ],
+        "withinTurns": 6
+      },
+      "patterns": [
+        "<long>"
+      ]
+    },
+    {
+      "id": "me_id",
+      "category": "general",
+      "speaker": "me",
+      "kind": "give_id",
+      "weight": 45,
+      "label": "מסרת מספר זהות",
+      "patterns": [
+        "זהות .. <long>",
+        "תז .. <long>"
+      ]
+    },
+    {
+      "id": "me_long_after_id",
+      "category": "general",
+      "speaker": "me",
+      "kind": "give_id",
+      "weight": 45,
+      "label": "אמרת מספר ארוך אחרי בקשת פרטים",
+      "after": {
+        "kinds": [
+          "id_request"
+        ],
+        "withinTurns": 6
+      },
+      "patterns": [
+        "<long>"
+      ]
+    },
+    {
+      "id": "cod_marker",
+      "category": "delivery_fee",
+      "speaker": "far",
+      "kind": "cod",
+      "weight": 0,
+      "booster": true,
+      "label": "תשלום לשליח במסירה",
+      "patterns": [
+        "כשאני מגיע",
+        "כשהשליח מגיע",
+        "בעת המסירה",
+        "במסירה",
+        "לשליח",
+        "מזומן .. מגיע",
+        "ביט .. מגיע",
+        "תשלום .. במזומן",
+        "במזומן .. בדלת"
+      ]
+    },
+    {
+      "id": "pay_link_marker",
+      "category": "delivery_fee",
+      "speaker": "far",
+      "kind": "pay_link",
+      "weight": 0,
+      "booster": true,
+      "label": "קישור לתשלום",
+      "patterns": [
+        "קישור",
+        "לינק",
+        "תלחץ*",
+        "הודעה עם",
+        "באתר",
+        "פרטי כרטיס*",
+        "מספר כרטיס*"
+      ]
+    }
+  ],
+  "_proposal": "b9-clause (shield-lab): engine guardScope=clause (comma clauses) on card_readout + guards.quote. Base = b7 (a5a72b0).",
+  "caps": [
+    {
+      "id": "courier_cod",
+      "kinds": [
+        "delivery",
+        "payment",
+        "cod"
+      ],
+      "unlessKinds": [
+        "authority",
+        "hacked",
+        "card_request",
+        "code_request",
+        "id_request",
+        "remote_access",
+        "install",
+        "threat",
+        "secrecy",
+        "family_claim",
+        "money_request",
+        "prize",
+        "investment",
+        "give_code",
+        "give_card",
+        "give_id",
+        "pay_link"
+      ],
+      "max": 24
+    }
+  ],
+  "_caps": "b3: non-critical ceilings. courier_cod = a courier asking a delivery fee in cash/Bit on arrival, with no link, card, code, ID, authority or pressure kinds, stays safe (24)."
+}

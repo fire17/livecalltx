@@ -152,6 +152,14 @@ def sentences(text: str) -> list[str]:
     return [n for n in (normalise(p) for p in SENTENCE.split(text)) if n]
 
 
+# b9 (cardwarn_09): comma clauses, for rules with "guardScope": "clause". Commas between digits ("1,000") don't split.
+CLAUSE = re.compile(r"[!?;:\n\r]+|(?<![0-9])\.|\.(?![0-9])|(?<![0-9]),|,(?![0-9])|،")
+
+
+def clauses(text: str) -> list[str]:
+    return [n for n in (normalise(p) for p in CLAUSE.split(text)) if n]
+
+
 # ---------------- pattern compiler (Rules.compile / phrase) ----------------
 
 PREFIX = "[והבלשמכ]{0,3}"
@@ -221,6 +229,7 @@ class Rule:
     pattern: Matcher
     guard: Matcher | None
     near: Matcher | None = None  # b3: `unlessNear` guards, checked on every sentence of this turn and the previous one
+    clause: bool = False  # b9: "guardScope": "clause" -> also fires on a comma clause whose own text has no guard hit
 
     def matches_speaker(self, who: str) -> bool:
         return self.speaker == "any" or self.speaker == who
@@ -273,6 +282,12 @@ class Rules:
             "suspicious" if score >= b["suspicious"] else "safe"
 
 
+def _scope(rid: str, v) -> bool:
+    if v not in ("sentence", "clause"):
+        raise ValueError(f"rule {rid}: bad guardScope {v}")
+    return v == "clause"
+
+
 def parse(o: dict) -> Rules:
     b = o["bands"]
     bands = {"safe": b.get("safe", 0), "suspicious": b["suspicious"], "danger": b["danger"], "stop": b["stop"]}
@@ -316,7 +331,8 @@ def parse(o: dict) -> Rules:
         rules.append(Rule(rid, cat, sp, r.get("kind", rid), int(r["weight"]), r["label"], bool(r.get("critical", False)),
                           r.get("advice") or None, bool(r.get("booster", False)),
                           (frozenset(a["kinds"]), int(a["withinTurns"])) if a else None,
-                          Matcher(patterns), Matcher(unless) if unless else None, Matcher(near) if near else None))
+                          Matcher(patterns), Matcher(unless) if unless else None, Matcher(near) if near else None,
+                          _scope(rid, r.get("guardScope", "sentence"))))
     kinds = {x.kind for x in rules}
     for x in rules:
         if x.after:
@@ -407,7 +423,7 @@ class Engine:
             return self.last
         near = self.prev_sents + sents
         self.prev_sents = sents
-        now = []
+        now, cls = [], None
         for r in self.r.rules:
             if not r.matches_speaker(who):
                 continue
@@ -415,7 +431,12 @@ class Engine:
                 kinds, within = r.after
                 if not any(k in self.last_kind_turn and self.turn - self.last_kind_turn[k] <= within for k in kinds):
                     continue
-            if any(r.fires_on(s) for s in sents) and not r.blocked_near(near):
+            hit = any(r.fires_on(s) for s in sents)
+            if not hit and r.clause:
+                if cls is None:
+                    cls = clauses(text)
+                hit = any(r.fires_on(c) for c in cls)
+            if hit and not r.blocked_near(near):
                 now.append(r)
         for r in now:
             self.hits[r.id] = self.hits.get(r.id, 0) + 1

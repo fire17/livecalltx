@@ -1,0 +1,55 @@
+--- a/app/src/main/java/com/fire17/livecalltx/shield/Rules.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/Rules.kt
+@@ -59,6 +59,8 @@
+         internal val guard: Matcher?,
+         /** b3 `unlessNear`: a guard checked on every sentence of this turn AND the previous turn (either speaker). */
+         internal val near: Matcher? = null,
++        /** b9 `"guardScope": "clause"`: when no whole sentence fires, also try each comma clause on its own. */
++        internal val clause: Boolean = false,
+     ) {
+         /** True when this normalised sentence fires the rule (pattern hit and no guard hit). */
+         fun firesOn(sentence: String): Boolean = pattern.matches(sentence) && guard?.matches(sentence) != true
+@@ -140,6 +142,8 @@
+                     booster = r.optBoolean("booster", false), after = after,
+                     pattern = compile(patterns), guard = if (unless.isEmpty()) null else compile(unless),
+                     near = if (near.isEmpty()) null else compile(near),
++                    clause = when (r.optString("guardScope", "sentence")) { "sentence" -> false; "clause" -> true
++                        else -> throw IllegalArgumentException("rule $id: bad guardScope") },
+                 )
+             }
+             val kinds = rules.map { it.kind }.toSet()
+@@ -254,6 +258,8 @@
+     private val HUNDRED = mapOf("מאה" to 1, "מאתימ" to 2, "מאתיימ" to 2)
+     private const val HUNDREDS = "מאות"
+     private val SENTENCE = Regex("[!?;:\\n\\r]+|(?<!\\d)\\.|\\.(?!\\d)")
++    /** b9: sentence breaks plus commas (not between digits: "1,000") and the Arabic comma. */
++    private val CLAUSE = Regex("[!?;:\\n\\r]+|(?<!\\d)\\.|\\.(?!\\d)|(?<!\\d),|,(?!\\d)|\u060C")
+ 
+     /** One spoken number group: a single digit word ("שבע") or a whole number ("ארבעים ושמונה", "שלוש מאות ועשר"). */
+     private class Group(val digits: String, val compound: Boolean, val next: Int)
+@@ -349,4 +355,7 @@
+ 
+     /** Split an utterance into normalised sentences (guards apply per sentence). */
+     fun sentences(text: String): List<String> = text.split(SENTENCE).map { normalise(it) }.filter { it.isNotEmpty() }
++
++    /** b9: comma clauses, used only by rules with `"guardScope": "clause"`. */
++    fun clauses(text: String): List<String> = text.split(CLAUSE).map { normalise(it) }.filter { it.isNotEmpty() }
+ }
+--- a/app/src/main/java/com/fire17/livecalltx/shield/ShieldEngine.kt
++++ b/app/src/main/java/com/fire17/livecalltx/shield/ShieldEngine.kt
+@@ -32,11 +32,14 @@
+         val near = prevSentences + sentences
+         prevSentences = sentences
+         val firedNow = ArrayList<Rules.Rule>()
++        var clauses: List<String>? = null  // b9: split lazily, only when a clause-scoped rule needs it
+         for (r in rules.rules) {
+             if (!r.speaker.matches(turn.speaker)) continue
+             val a = r.after
+             if (a != null && a.kinds.none { k -> lastKindTurn[k]?.let { turnIndex - it <= a.withinTurns } == true }) continue
+-            if (sentences.any { r.firesOn(it) } && !r.blockedNear(near)) firedNow += r
++            val hit = sentences.any { r.firesOn(it) } ||
++                (r.clause && (clauses ?: ShieldText.clauses(turn.text).also { clauses = it }).any { r.firesOn(it) })
++            if (hit && !r.blockedNear(near)) firedNow += r
+         }
+         for (r in firedNow) {
+             hits[r.id] = (hits[r.id] ?: 0) + 1
