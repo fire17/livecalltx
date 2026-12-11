@@ -1,0 +1,79 @@
+{
+ "id": "neg_ni_visit_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "national_insurance",
+ "family": "ni_assessment",
+ "title": "Real Bituach Leumi assessor schedules a home visit for a nursing-care benefit; confirms address, nothing to pay",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative",
+  "authority_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מביטוח לאומי, מאגף הסיעוד. אני מדברת עם גברת פנינה עמר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הגשתם בקשה לגמלת סיעוד, ואני רוצה לתאם ביקור של מעריכה בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הבן שלי הגיש. מתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ביום רביעי בעשר. הכתובת שלכם רחוב השקד שלוש, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, קומה ראשונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. כדאי שאחד הילדים יהיה איתך. ותכיני את המכתבים מהרופאים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "צריך לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום דבר. המעריכה תבוא עם תעודה של ביטוח לאומי. אם יש שאלה, אפשר לבדוק באתר או בסניף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

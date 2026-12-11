@@ -1,0 +1,73 @@
+{
+ "id": "neg_advisor_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "financial_advisor",
+ "title": "User's known pension advisor discusses moving the fund to a lower-risk track; signing happens at the office",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "investment_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום רפי, זה אבי מהסוכנות, הסוכן של הפנסיה שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, אבי, שלום. מה העניינים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי לדבר על המסלול השקעה שלך. בגיל שלך כדאי לעבור למסלול יותר סולידי, פחות מניות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה חושב? כי הבורסה עלתה השנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עלתה, אבל עוד שלוש שנים אתה פורש, ולא כדאי להסתכן. זה בלי עלות, רק שינוי מסלול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, אם אתה אומר. מה צריך לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תבוא למשרד, נחתום על טופס, ואני אשלח לחברה. לא צריך להעביר שום כסף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, אני אבוא ביום חמישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. תביא תעודת זהות. נתראה.",
+   "level": "safe"
+  }
+ ]
+}

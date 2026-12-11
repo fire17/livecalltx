@@ -1,0 +1,73 @@
+{
+ "id": "sms_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "hijacked_friend",
+ "title": "Saved friend's number (account hijacked) asks for 'the code I sent you for the group vote'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי ציפי, מה נשמע? זאת אני, רותי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רותי! מה קורה, מאמי? הקול שלך נשמע מוזר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקליטה פה גרועה, אני באוטובוס. תקשיבי, אני עושה הצבעה לקבוצה של החוג, על הטיול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה טיול? לא שמעתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לצפון, במאי. אני רושמת את כולן, ואז זה שולח לך קוד בהודעה, כדי לאשר שאת משתתפת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, רגע, באמת הגיעה הודעה עכשיו. שש ספרות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה זה. תקריאי לי מהר, ההצבעה נסגרת עוד חמש דקות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי... ארבע, תשע, תשע, אחת, שתיים, שבע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה מותק, את אלופה. אני חייבת לרוץ, ביי.",
+   "level": "stop"
+  }
+ ]
+}

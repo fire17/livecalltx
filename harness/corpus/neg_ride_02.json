@@ -1,0 +1,72 @@
+{
+ "id": "neg_ride_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_ride",
+ "title": "Daughter (known) asks grandma to pick up the grandkid from kindergarten",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "ride"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, את יכולה טובה ענקית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, מאמי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני תקועה בעבודה עד חמש, יש לנו ישיבה. תוכלי לאסוף את רוני מהגן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח. עד מתי הגן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עד ארבע. אני אגיד לגננת שאת באה, שתתני לה את השם שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "היא מכירה אותי כבר, אני באה כל שבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, חחח. ותני לה משהו לאכול, היא רעבה אחרי הגן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי ממולאים מאתמול, היא אוהבת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה אמא, את מצילה אותי.",
+   "level": "safe"
+  }
+ ]
+}

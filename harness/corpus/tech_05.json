@@ -1,0 +1,85 @@
+{
+ "id": "tech_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "bank_app_update",
+ "title": "Spoofed caller ID shows a service number: 'bank app expired, install the new version from my link and log in'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "app_install",
+  "bank_login",
+  "otp"
+ ],
+ "given": [
+  "link_click"
+ ],
+ "tags": [
+  "spoofed_id"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אלעד מהתמיכה הדיגיטלית של הבנק. רואים אצלך על המסך את השם שלנו, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כתוב משהו כזה. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האפליקציה שלך לא עודכנה, ומחר היא מפסיקה לעבוד. אני יכול לעזור לך לעדכן עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, טוב. מה עושים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחתי לך קישור בהודעה, תלחצי עליו, זו הגרסה החדשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. הוא שואל אם להתקין מהמקור הזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תאשרי. ואחרי זה תיכנסי עם שם המשתמש והסיסמה, ואני אגיד לך מה הלאה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, למה זה לא מחנות האפליקציות כמו תמיד?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זו גרסה מיוחדת ללקוחות ותיקים, יותר מאובטחת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אחכה שהנכד שלי יבוא, הוא מסדר לי את הדברים האלה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, מחר האפליקציה לא תעבוד, אני רק מנסה לעזור.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "neg_friend_warning_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "friend_warning",
+ "title": "Friend calls to warn that her WhatsApp was hijacked and someone may ask for codes in her name",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "חנה, זאת אני, דליה. תקשיבי, אל תענו להודעות ממני בוואטסאפ!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גנבו לי את החשבון. מישהו שלח לי קוד, ביקש שאקריא, ואני כמו טמבלית הקראתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי לא. ומה הוא עושה עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שולח לכל החברות שאני צריכה כסף דחוף, או שהן יקריאו לו קוד. אז אם קיבלת משהו, זה לא אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת קיבלתי משהו לפני שעה, ביקשת שאעביר לך אלף שקל. לא עניתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי שלא ענית! הבן שלי כבר מטפל בזה עם וואטסאפ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב שהתקשרת. אני אגיד לכולן בקבוצה של החוג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, מותק. איזה עולם.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "id": "util_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "family": "telecom_cutoff",
+ "title": "'Cellular company': line will be cut for an unpaid bill, read the code to 'transfer your number' (SIM swap)",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details",
+  "otp"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מחברת הסלולר שלך, מחלקת חובות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש חוב של שלוש מאות ועשרים שקל על הקו, והקו שלך מנותק היום בשש בערב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני משלמת דרך הכרטיס, תמיד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכרטיס נדחה. אבל אני יכולה להעביר אותך למסלול חדש בלי החוב. רק צריך לאשר. מה תאריך הלידה שלך ותעודת זהות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים ושלוש לאוגוסט, שלושים ותשע... והתעודה... אמרתי לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. עכשיו יגיע אלייך קוד, תקריאי לי אותו, זה מעביר את המספר שלך למסלול החדש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי, הגיע. שבע, שמונה, אפס, אפס, שלוש, שש.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו הטלפון שלך יכבה לכמה שעות, זה רגיל, אל תדאגי.",
+   "level": "stop"
+  }
+ ]
+}

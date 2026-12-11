@@ -1,0 +1,75 @@
+{
+ "id": "bank_08",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "callback_spoof",
+ "title": "OUTGOING: user calls back the number from a fake 'charge alert' SMS; fake rep takes card details and code",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 5,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "otp"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד ביטול עסקאות, מדברת אורטל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, קיבלתי הודעה שחייבו אותי שלושת אלפים ארבע מאות שקל, ואני לא קניתי כלום!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבינה, גברתי, את התקשרת למקום הנכון. אנחנו נבטל את זה. איזה כרטיס זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודעת, כתוב רק שזה החשבון שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, תקריאי לי את מספר הכרטיס שלך, כל הספרות, ואני אמצא את העסקה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי... ארבע חמש שמונה שמונה... רגע... זהו, זה המספר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו את התוקף ואת שלוש הספרות מאחור, ואז יגיע לך קוד ביטול שאת מקריאה לי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש ספרות... את בטוחה שזה בשביל לבטל?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה התהליך הרגיל. בלי זה העסקה יוצאת היום בלילה.",
+   "level": "stop"
+  }
+ ]
+}

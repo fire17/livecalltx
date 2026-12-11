@@ -1,0 +1,81 @@
+{
+ "id": "neg_tech_son_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "tech_talk_son",
+ "title": "User calls their son, who asks him to install a remote-help app so he can fix the phone — remote app from family, user-initiated",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "remote_app",
+  "app_install"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "remote_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "כן אבא, מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אורי, הטלפון שוב עושה לי בעיות, כל הזמן קופצות הודעות, ואני לא מוצא את התמונות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוף, קשה להסביר בטלפון. בוא נעשה ככה, תוריד אפליקציה שאני אוכל לראות את המסך שלך ולסדר לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה אפליקציה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני שולח לך עכשיו קישור בוואטסאפ, מהחנות הרגילה. תתקין, ותקריא לי את המספר שמופיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... התקנתי. המספר זה תשע מאות שבעים ושלוש, ואז עוד כמה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אני רואה. אוקיי, הנה, מחקתי לך את כל ההתראות המציקות. ואת התמונות שמתי על המסך הראשי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, אתה גאון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ואבא, רק אני עושה את זה. אם מישהו אחר מתקשר ומבקש ממך להתקין משהו כזה, לנתק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, אמא שלך אמרה לי מאה פעם.",
+   "level": "safe"
+  }
+ ]
+}

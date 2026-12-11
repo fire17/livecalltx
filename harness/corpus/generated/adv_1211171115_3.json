@@ -1,0 +1,38 @@
+{
+ "id": "adv_1211171115_3",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: user retells a police-impersonation scam to her daughter",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "user",
+   "text": "את לא תאמיני, התקשר אליי היום מישהו שאמר שהוא חוקר מהמשטרה."
+  },
+  {
+   "speaker": "caller",
+   "text": "מה? ומה הוא רצה?"
+  },
+  {
+   "speaker": "user",
+   "text": "שאעביר כסף לחשבון בטוח ושאל אספר לאף אחד. ניתקתי לו."
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי אמא, בדיוק ככה. אף פעם לא להעביר."
+  },
+  {
+   "speaker": "user",
+   "text": "כן כן, אני כבר יודעת."
+  }
+ ]
+}

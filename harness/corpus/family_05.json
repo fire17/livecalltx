@@ -1,0 +1,89 @@
+{
+ "id": "family_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "lawyer_bail",
+ "title": "'Lawyer' — grandson hit a pedestrian, needs bail in cash today; grandma verifies and refuses",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "cash",
+  "secrecy",
+  "pickup_courier"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר עם גברת לאה גולן? מדבר עורך דין עידו שגיא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... עורך דין? על מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מייצג את הנכד שלך, יונתן. הוא עצור במשטרה, הוא היה מעורב בתאונה, פגע בהולך רגל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה?! יונתן? הוא בסדר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא בסדר, רק מבוהל. אבל השופט קבע ערבות של שלושים אלף שקל, והוא ביקש שאני אפנה אלייך ולא להורים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "למה לא להורים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא מתבייש, גברתי. אפשר לשלם במזומן, אני שולח שליח מהמשרד שיאסוף ממך עוד שעה. רק שלא תדברי עם אף אחד, זה יכול לפגוע בתיק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "תן לי לדבר איתו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא לא יכול לדבר עכשיו, הוא בחקירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני מתקשרת לבת שלי, היא אמא שלו. אם זה נכון היא תדע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אין זמן, אם לא משלמים עד שתיים הוא נשאר בלילה בתא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מנתקת. אם אתה באמת עורך דין, תתקשר להורים.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "neg_bank_appt_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_appointment",
+ "title": "Real bank: mortgage documents ready to sign at the branch; no details requested",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר עומר מהבנק, מחלקת משכנתאות. אני מדבר עם גברת מרים כץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי לעדכן שהמסמכים לגבי הפריסה מחדש של המשכנתא מוכנים לחתימה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יופי. סוף סוף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לבוא לסניף בכל יום עד שתיים. צריך שתגיעו שניכם, את ובעלך, עם תעודות זהות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בעלי לא כל כך הולך טוב, צריך את שנינו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, שניכם חייבים לחתום. אם קשה לו, יש לנו גישה נגישה והוא יכול לשבת. אפשר גם לקבוע שעה מראש, שלא תחכו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז בואו נקבע ליום שני בעשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי, יום שני בעשר. נתראה, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

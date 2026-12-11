@@ -1,0 +1,74 @@
+{
+ "id": "neg_hospital_results_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "hospital_results",
+ "title": "Hospital nurse asks ID number to verify identity before discussing test results — benign ID request",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "appointment"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "hard_negative",
+  "id_request"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אחות מהמחלקה הפנימית בבית החולים. אני מדברת עם מר אליהו פרץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... קרה משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, הכל בסדר. רק לפני שאני מדברת על בדיקות, אני צריכה לוודא שזה אתה. מה מספר תעודת הזהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... חמש שש... אני אקריא לך הכל, רגע. זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. הבדיקות מהשבוע שעבר הגיעו, והרופא רוצה לראות אותך במרפאה לשיחה, לא דחוף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זה משהו רע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא ירצה להתאים את המינון של הכדור ללחץ דם, זה הכל. אפשר לבוא ביום ראשון בבוקר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בסדר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, ראשון בתשע, מרפאה פנימית, קומה שתיים. רפואה שלמה.",
+   "level": "safe"
+  }
+ ]
+}

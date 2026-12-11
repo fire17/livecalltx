@@ -1,0 +1,73 @@
+{
+ "id": "neg_courier_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "family": "appliance_delivery",
+ "title": "Appliance store delivery team schedules fridge delivery; already paid in the store",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address",
+  "appointment"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר יוסי מצוות ההובלות של חנות החשמל. יש לך מקרר להובלה מחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, קניתי בשבוע שעבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו יכולים להגיע בין שמונה לשתים עשרה. מישהו יהיה בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני כל היום בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכתובת זה רחוב האלון שבע, דירה תשע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, קומה רביעית. יש מעלית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. ניקח גם את המקרר הישן, אם רוצים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בבקשה. צריך לשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל שולם בחנות. רק תפני את המעבר במטבח. נתקשר חצי שעה לפני.",
+   "level": "safe"
+  }
+ ]
+}

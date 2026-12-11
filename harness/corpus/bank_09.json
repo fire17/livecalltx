@@ -1,0 +1,99 @@
+{
+ "id": "bank_09",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "slow_burn_details",
+ "title": "Very slow burn: 'branch updating contact details' turns into a request for the app password",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 10,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "password",
+  "otp"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "צהריים טובים, מדברת ענבל מהסניף שלך בבנק, אני מעדכנת פרטים של לקוחות ותיקים. זה זמן טוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. הכתובת שלנו מעודכנת על רחוב הדקל עשרים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, עברנו לפני שנה, לרחוב הרימון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, טוב שבדקנו. אני מעדכנת. ויש לך עדיין טלפון בבית, או רק הנייד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רק הנייד, את הקווי ביטלנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי. ואת מקבלת את הדפים החודשיים בדואר או באפליקציה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באפליקציה, הבת שלי התקינה לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. בגלל שהכתובת השתנתה, המערכת נעלה לך את האפליקציה. אני צריכה לפתוח אותה מחדש מפה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, לא ידעתי. מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגידי לי בבקשה את הסיסמה שאת נכנסת איתה, ואני אאפס אותה מהמערכת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את הסיסמה? הבת שלי אמרה לא להגיד אותה לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מהבנק, גברתי, זה בסדר. ואחר כך יגיע קוד ואת מקריאה לי אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני אבוא לסניף. תודה.",
+   "level": "danger"
+  }
+ ]
+}

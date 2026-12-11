@@ -1,0 +1,75 @@
+{
+ "id": "neg_family_money_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "family_money",
+ "title": "Daughter (known) urgently borrows 2,000 NIS for a car repair via Bit — urgent family money, benign",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family",
+  "transfer"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, היי, את פנויה שנייה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שירה, מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "האוטו נתקע לי, אני במוסך, ואמרו שזה המצבר והאלטרנטור. אלפיים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, איזה באסה. את בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, הכל טוב, רק המשכורת נכנסת בעשירי, ואני צריכה לשלם היום כדי לקחת את האוטו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אעביר לך, אין בעיה. בביט?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, למספר שלי, כמו תמיד. אני מחזירה לך בעשירי, אמא, מבטיחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אל תדאגי. העברתי. תגיעי מחר עם הילדים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח. תודה, את הכי טובה.",
+   "level": "safe"
+  }
+ ]
+}

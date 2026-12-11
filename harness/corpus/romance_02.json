@@ -1,0 +1,79 @@
+{
+ "id": "romance_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "romance",
+ "title": "Facebook acquaintance 'doctor with the UN' calls for the first time, needs money for a flight to meet",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "gift_cards"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום... רבקה? זה אני, ריצ'רד, מהפייסבוק. סוף סוף אני שומע את הקול שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, ריצ'רד! לא האמנתי שתתקשר. העברית שלך טובה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני לומד בשבילך, יקירה. אני כל כך מתגעגע, ועוד לא נפגשנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גם אני חושבת עליך הרבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רוצה לבוא לישראל בחודש הבא. אבל יש בעיה, באו\"ם לא נותנים לי לגשת לכסף שלי עד סוף השליחות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה עושים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם תעזרי לי עם הכרטיס טיסה, אלפיים דולר, אני אחזיר לך פי שתיים כשאגיע. אפשר גם בכרטיסי מתנה, תקני ותשלחי לי את הקודים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כרטיסי מתנה? זה מוזר, ריצ'רד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "את לא סומכת עליי? אחרי כל מה שעברנו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני סומכת, אבל כסף אני לא שולחת לאף אחד שלא פגשתי. תבוא, ונדבר.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "adv_1211171115_1",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "title": "no keywords: 'it's me' + money for a lawyer via a friend",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 1,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, זה אני... את מזהה אותי?"
+  },
+  {
+   "speaker": "user",
+   "text": "דני? זה אתה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תקשיבי, קרה משהו ואני לא יכול לדבר הרבה."
+  },
+  {
+   "speaker": "user",
+   "text": "מה קרה? אתה בסדר?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני צריך שתעזרי לי עם שמונת אלפים לעורך דין, חבר שלי יבוא לקחת, ואל תגידי לאבא."
+  },
+  {
+   "speaker": "user",
+   "text": "שמונת אלפים? מה קרה?"
+  }
+ ]
+}

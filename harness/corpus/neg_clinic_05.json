@@ -1,0 +1,72 @@
+{
+ "id": "neg_clinic_05",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "clinic_appointment",
+ "title": "Dental clinic: dentist sick, reschedule tomorrow's appointment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מהמרפאת שיניים של ד\"ר אלמוג. גברת יהודית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, אני מחר אצלכם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק על זה. הרופא חולה מחר, צריך להזיז את התור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני עם כאבים כבר שבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבינה. יש לנו ביום חמישי בבוקר, או שאם זה דחוף יש רופאה מחליפה מחר בצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עדיף מחר, עם המחליפה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, אחת וחצי. תביאי את הצילום מהפעם הקודמת אם יש לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי. תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רפואה שלמה, להתראות.",
+   "level": "safe"
+  }
+ ]
+}

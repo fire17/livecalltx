@@ -1,0 +1,75 @@
+{
+ "id": "prize_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "prize",
+ "title": "'Radio station' — won a vacation; pay shipping/registration by card now",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו! אנחנו בשידור? לא, סתם צוחק. שלום, מדבר מתחנת רדיו, מהתוכנית של הבוקר. זכית!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זכיתי? במה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסוף שבוע זוגי באילת, מלון חמישה כוכבים, הכל כלול!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, איזה כיף. אבל אני לא זוכרת שהשתתפתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הגרלנו מבין המאזינים שהתקשרו השנה. רק צריך דמי רישום של מאה תשעים ותשעה שקל, ואנחנו שולחים לך את השוברים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מאה תשעים ותשעה... טוב, זה לא הרבה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. תגידי לי את מספר הכרטיס, תוקף, ואת השלוש ספרות מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציאה את הכרטיס... אוקיי, אני מקריאה לך.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. ועכשיו את תקבלי הודעה עם קוד, אל תמחקי אותה, אני אתקשר עוד דקה לבקש אותו.",
+   "level": "stop"
+  }
+ ]
+}

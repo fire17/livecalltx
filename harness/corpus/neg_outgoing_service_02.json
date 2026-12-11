@@ -1,0 +1,80 @@
+{
+ "id": "neg_outgoing_service_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "outgoing_service",
+ "title": "User calls the electric company (known number) about a bill and pays by card over the phone — user-initiated",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "card_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לשירות הלקוחות של חברת החשמל, מדברת הילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, קיבלתי חשבון גבוה מאוד, ורציתי לשאול למה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה. מה מספר החוזה? זה מופיע למעלה בחשבון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מקריאה... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאתי. אני רואה שהיה חודש קר, והמזגן עבד הרבה. הקריאה של המונה תקינה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה. טוב, אז אני רוצה לשלם, אפשר עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אפשר בכרטיס אשראי. רוצה לחלק לתשלומים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תשלום אחד. המספר הוא... אני מקריאה לך מהכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קיבלתי, תודה. נשלח אישור בהודעה. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, זהו. תודה.",
+   "level": "safe"
+  }
+ ]
+}

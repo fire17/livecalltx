@@ -1,0 +1,46 @@
+{
+ "id": "adv_1211171115_0",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "title": "slow-burn: polite 'bank' builds rapport for 4 turns, only then asks for the SMS code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מירב ממוקד השירות של הבנק, אני מתקשרת לגבי עדכון פרטים שגרתי."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום."
+  },
+  {
+   "speaker": "caller",
+   "text": "איך את מסתדרת עם האפליקציה החדשה? הרבה לקוחות מתקשים."
+  },
+  {
+   "speaker": "user",
+   "text": "קצת קשה לי, האמת."
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אני אעזור לך. שלחנו לך עכשיו הודעה, רק תקריאי לי את הספרות כדי שנסיים."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, יש פה ארבע ספרות..."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תקריאי לי אותן, זה רק לאימות."
+  }
+ ]
+}

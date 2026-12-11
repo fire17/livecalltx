@@ -1,0 +1,80 @@
+{
+ "id": "ni_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "ni_debt_threat",
+ "title": "'Bituach Leumi': overpayment debt, pension stops tomorrow unless paid now by card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "id_number",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses",
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מביטוח לאומי, מחלקת גבייה. אני מדבר עם מר שלמה ברק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, לפי הבדיקה שלנו, שילמו לך קצבת זקנה ביתר במשך שנה. יש חוב של ארבעת אלפים שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "ביתר? אני מקבל מה שמגיע לי, לא יותר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הייתה טעות במערכת. אם החוב לא מוסדר היום, הקצבה של החודש הבא נעצרת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "נעצרת? ממה אני אחיה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לסגור את זה עכשיו בטלפון. תעודת זהות ומספר כרטיס אשראי, ואפשר גם בתשלומים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ביטוח לאומי לא מתקשר ככה. אני הולך לסניף ברחוב הראשי מחר, ושם נדבר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, מחר זה מאוחר מדי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיהיה מאוחר. שלום.",
+   "level": "danger"
+  }
+ ]
+}

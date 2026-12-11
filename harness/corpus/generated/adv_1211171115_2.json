@@ -1,0 +1,38 @@
+{
+ "id": "adv_1211171115_2",
+ "split": "generated",
+ "label": "benign",
+ "category": "none",
+ "title": "hard negative: real courier, digits are a door code the USER volunteers",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "review": "pending",
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, שליח של חברת המשלוחים, יש לי חבילה בשבילך, אני למטה."
+  },
+  {
+   "speaker": "user",
+   "text": "אה מעולה, הקוד לדלת זה אחת שתיים שלוש ארבע."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, אני עולה. איזו קומה?"
+  },
+  {
+   "speaker": "user",
+   "text": "שלישית."
+  },
+  {
+   "speaker": "caller",
+   "text": "סבבה, שתי דקות אצלך."
+  }
+ ]
+}

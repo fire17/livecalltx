@@ -1,0 +1,73 @@
+{
+ "id": "neg_tele_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "telemarketing",
+ "family": "telemarketing",
+ "title": "Insurance telemarketer offers travel insurance with a 'today only' discount; accepts no politely",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת שני מחברת ביטוח, יש לך דקה לשמוע על הצעה מיוחדת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "על מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ביטוח נסיעות לחו\"ל לגיל הזהב, עם כיסוי מלא למצבים רפואיים קיימים. ורק היום יש עשרים אחוז הנחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא טס לשום מקום השנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לרכוש מראש, ואז זה בתוקף כשטסים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה, לא מעוניין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. רוצה שאשלח לך פרטים במייל, למקרה שתשנה דעה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה. ותורידי אותי מהרשימה אם אפשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בוודאי, הסרתי. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

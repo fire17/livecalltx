@@ -1,0 +1,73 @@
+{
+ "id": "neg_card_pickup_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "family": "card_ready",
+ "title": "Card company (service number): replacement card ready, activate by calling the number on the back",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "card_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מחברת כרטיסי האשראי, מדברת נטלי. אני מדברת עם מר דוד אוחיון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכרטיס החדש שלך נשלח אלייך בדואר רשום, בגלל שהישן פג תוקף בסוף החודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, טוב. ומה אני צריך לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כשהוא מגיע, תפעיל אותו בטלפון שרשום על גב הכרטיס, או בכספומט. אני לא צריכה ממך שום פרט עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והישן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את הישן תגזור לחתיכות אחרי שהחדש עובד. אם לא הגיע תוך שבועיים, תתקשר אלינו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, תודה רבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, יום נעים.",
+   "level": "safe"
+  }
+ ]
+}

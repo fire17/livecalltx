@@ -1,0 +1,74 @@
+{
+ "id": "neg_outgoing_service_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "outgoing_service",
+ "title": "User calls the cellular provider to cancel a content service; rep sends a verification code, user reads it",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, שירות לקוחות, מדבר ניר, במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, יש לי חיוב בחשבון על משהו שאני לא מכיר, שירות תוכן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני בודק. כן, יש פה שירות משחקים, עשרים שקל בחודש. רוצה לבטל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בטח, אני לא משחק בשום משחק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשביל לבטל אני שולח לך קוד לטלפון, שאני אדע שזה בעל הקו. תקריא לי כשמגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. שלוש, אחת, שש, שש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, בוטל. וגם החזרתי לך את החיוב של החודש האחרון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, תודה רבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

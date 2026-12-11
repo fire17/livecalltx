@@ -1,0 +1,89 @@
+{
+ "id": "remote_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "remote_access",
+ "title": "'Health fund': mandatory app for prescriptions requires screen-sharing setup",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "otp"
+ ],
+ "given": [
+  "app_install"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל מקופת החולים, מהמוקד הדיגיטלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מהחודש הבא המרשמים עוברים רק דרך האפליקציה, ואני רואה שאצלך זה לא מחובר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני לא מסתדרת עם אפליקציות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, בשביל זה אני פה, אני אעשה הכל בשבילך. יש לך סמארטפון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, יש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. תורידי בבקשה אפליקציה שנקראת \"עזרה מרחוק\", ככה אני רואה את המסך שלך ומחברת אותך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... מצאתי. מורידה. כתוב שהיא תוכל לראות הכל במסך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה רגיל. תאשרי, ואז תקריאי לי את המספר שמופיע ואת הקוד שיגיע בהודעה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "גם קוד? אתם קופת חולים, לא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לאימות שזו את.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אלך לסניף מחר ואשאל שם. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

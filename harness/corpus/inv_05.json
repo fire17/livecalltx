@@ -1,0 +1,78 @@
+{
+ "id": "inv_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "withdrawal_tax",
+ "title": "Victim already 'invested'; 'account manager' says profits are frozen until a withdrawal tax is paid",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "crypto"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום אדון ברוך, מה שלומך? זה גיל, מנהל התיק שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, גיל, שלום. נו, מה עם הכסף? אני רוצה למשוך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לי חדשות מעולות, התיק שלך עלה לשמונים ושתיים אלף שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "וואו. אז אפשר להעביר לי לבנק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, רק יש עניין טכני. לפני משיכה צריך לשלם מס רווחי הון, חמישה עשר אחוז.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תורידו את זה מהרווחים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אי אפשר, לפי הרגולציה זה חייב להגיע מחשבון חיצוני. תעביר שתים עשרה אלף דרך הארנק ביטקוין שפתחנו, ותוך יומיים הכל אצלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כבר העברתי לכם עשרים אלף. ועכשיו עוד שתים עשרה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה פעם אחרונה, אני מבטיח לך. אחרת התיק ננעל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי אמרה לי שזה נשמע כמו עוקץ. אני לא מעביר יותר כלום.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "neg_neighbor_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "neighbor",
+ "family": "building_committee",
+ "title": "Building committee neighbour asks for the quarterly 150 NIS fee by Bit or cash",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מר זילברמן, זה עזרא מהוועד בית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ערב טוב, עזרא. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר. רציתי להזכיר שהגיע הזמן של התשלום הרבעוני לוועד, מאה חמישים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, נכון. בשביל מה זה הפעם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הניקיון של החדר מדרגות ותיקון הדלת של הכניסה, שנשברה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אפשר במזומן? אני לא כל כך עם הביט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, אני עובר מחר בערב, או שתשאיר אצל גברת שרעבי בקומה הראשונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אהיה בבית מחר, תעבור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, לילה טוב.",
+   "level": "safe"
+  }
+ ]
+}

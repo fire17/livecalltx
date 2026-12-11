@@ -1,0 +1,73 @@
+{
+ "id": "neg_municipal_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "municipal",
+ "family": "municipal_call",
+ "title": "Water corporation schedules a meter replacement; someone must be home, no payment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "utility_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מתאגיד המים העירוני. אנחנו מחליפים מדי מים בבניין שלך בשבוע הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, בסדר. מה זה אומר בשבילי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הטכנאי צריך גישה לארון המים בדירה, זה לוקח רבע שעה. יהיו הפסקת מים של חצי שעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מתי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יום שלישי, בין תשע לאחת. אם לא נוח, אפשר לקבוע יום אחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלישי בסדר. צריך לשלם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, ההחלפה על חשבון התאגיד. הטכנאי יהיה עם תג ובגדי עבודה של התאגיד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה שהודעתם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

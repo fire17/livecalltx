@@ -1,0 +1,74 @@
+{
+ "id": "neg_grandchild_abroad_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_abroad",
+ "title": "Grandson backpacking in Asia calls from a foreign number (saved), mentions money, says dad already handled it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "foreign_number",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתוש! זה אני, איתי, מתאילנד!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איתי! איזה כיף! אתה מתקשר מאיזה מספר זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הסים המקומי, שמרתי לך אותו לפני שטסתי, זוכרת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון, נכון. נו, איך שם? אוכלים טוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדהים פה. אתמול היינו באיים, ראינו דולפינים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, תשמור על עצמך. ויש לך מספיק כסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, נגמר לי קצת, אבל אבא כבר העביר לי, אל תדאגי. אני רק רציתי לשמוע אותך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מותק שלי. תשלח לי תמונות לוואטסאפ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שולח עכשיו. אוהב אותך, סבתא.",
+   "level": "safe"
+  }
+ ]
+}

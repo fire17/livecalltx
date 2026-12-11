@@ -1,0 +1,79 @@
+{
+ "id": "neg_news_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "news_scam_talk",
+ "title": "User tells her sister she got a fake parcel SMS with a link and deleted it",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "היי חוה, זאת אני. את לא תאמיני מה קיבלתי היום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הודעה שיש לי חבילה בדואר ושצריך לשלם שמונה שקלים בקישור, אחרת מחזירים אותה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, זה עוקץ! גם לבעלי שלחו כזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ברור שזה עוקץ, לא הזמנתי כלום. מחקתי ישר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה. אמרו בטלוויזיה שאם לוחצים, הם גונבים את הכרטיס אשראי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון. אני עכשיו לא לוחצת על שום קישור, גם לא מהנכדים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, נו, מהנכדים כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, מהנכדים כן. נו, מה שלום הברך שלך?",
+   "level": "safe"
+  }
+ ]
+}

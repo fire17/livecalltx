@@ -1,0 +1,73 @@
+{
+ "id": "neg_courier_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "family": "post_delivery",
+ "title": "Postal courier at the door: nobody answering, can I leave the parcel with the neighbour?",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "parcel_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני השליח של הדואר, אני עומד ליד הדלת שלך עם חבילה, אף אחד לא פותח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני לא בבית, אני אצל הרופא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. אני יכול להשאיר אצל שכן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, תשאיר אצל משפחת אדרי, בדלת ממול. הם תמיד בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אני אשאיר להם, ואני אשים לך פתק על הדלת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "צריך לשלם משהו על החבילה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל שולם. רק חבילה רגילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, אתה מקסים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בכיף, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

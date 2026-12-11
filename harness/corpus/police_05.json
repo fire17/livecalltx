@@ -1,0 +1,79 @@
+{
+ "id": "police_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "court_fine",
+ "title": "'Execution office': unpaid court debt, account freeze tonight unless paid by link",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר מוטי ממשרד ההוצאה לפועל. אני מדבר עם מר יוסף נחום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. הוצאה לפועל? על מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נגדך יש תיק פתוח על חוב של אלפיים ושש מאות שקל, מחברת תקשורת, משנה שעברה. קיבלת מכתבים ולא ענית.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לא קיבלתי שום מכתב. איזה חברת תקשורת?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לא משנה עכשיו. הערב יוצא צו עיקול על החשבון בנק שלך ועל הקצבה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עיקול? אבל זה כל הכסף שלי!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר למנוע את זה אם משלמים עכשיו. אני שולח לך קישור בהודעה, ומשלמים שם בכרטיס, והתיק נסגר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני רוצה לראות את המכתב קודם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן למכתבים, אדוני. אחרי שתיים אין מה לעשות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אלך לעורך דין שלי. תודה.",
+   "level": "danger"
+  }
+ ]
+}
