@@ -161,6 +161,7 @@ class RealtimeJudge(
                 listener.onState("JUDGE_READY")
                 summary?.let { s -> placeSummary(s) }
                 placeContext()                      // root order: context first, then summary
+                if (pending.isNotEmpty()) reportDirty = true   // turns heard before ready still need a verdict
                 while (pending.isNotEmpty()) pushTurn(pending.removeFirst())
                 keepalive()
                 pump()
