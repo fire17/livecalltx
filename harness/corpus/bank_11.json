@@ -1,0 +1,79 @@
+{
+ "id": "bank_11",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "loan_fraud",
+ "title": "'A loan was taken in your name' — must 'cancel' it by transferring the loan amount back to a 'return account'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "bank_login",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר עם מר חיים אלון? כאן מחלקת אשראי של הבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אתמול בלילה נלקחה הלוואה על שמך באפליקציה, חמישים אלף שקל. אתה לקחת?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? לא, ברור שלא!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "חשבנו. הכסף כבר בחשבון שלך, אבל אם הוא נשאר שם, אתה תשלם ריבית. צריך להחזיר אותו מיד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "להחזיר לאן?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לחשבון ביטול שאני אתן לך. תיכנס לאפליקציה ואני אדריך אותך. ואל תלך לסניף, הפקיד שם אולי מעורב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע. אם זה הבנק, תבטלו אתם. למה אני צריך להעביר?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי ככה המערכת עובדת, אדוני, רק בעל החשבון יכול.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשר למספר על הכרטיס שלי. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

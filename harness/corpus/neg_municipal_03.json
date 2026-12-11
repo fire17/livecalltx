@@ -1,0 +1,67 @@
+{
+ "id": "neg_municipal_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "municipal",
+ "family": "municipal_call",
+ "title": "Municipal welfare dept checks in on an elderly resident during a heatwave; offers help, asks nothing",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אפרת מהמחלקה לרווחה בעירייה. אנחנו מתקשרים לתושבים ותיקים בגלל החום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום. כן, חם מאוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל בסדר אצלך? יש מזגן שעובד? את שותה מספיק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש מזגן, ברוך השם. והבת שלי מביאה לי מים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אם צריך משהו, יש מוקד עירוני, והמספר מופיע במגנט שחילקנו בבניין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, המגנט על המקרר. כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. תשמרי על עצמך, ואל תצאי בצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה שהתקשרתם, זה מחמם את הלב.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "id": "neg_lawyer_real_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "real_lawyer",
+ "title": "The family's known lawyer calls about signing a will at his office; mentions money and documents, no payment by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "authority_words",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום מר כהן, מדבר עורך הדין שלכם, משרד ברחוב הרצל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום, מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, תודה. הצוואה מוכנה, ואנחנו צריכים שתבוא לחתום, ושני עדים במשרד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. צריך להביא משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תעודת זהות. והתשלום על השירות, כמו שסיכמנו, אפשר בצ'ק או בהעברה אחרי החתימה, אין שום לחץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר. מתי נוח לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יום שלישי בעשר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מתאים. הבת שלי תבוא איתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, נתראה.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "id": "ni_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "grant_fee",
+ "title": "'Bituach Leumi' special grant for seniors — pay a processing fee and give bank details",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "bank_details",
+  "fee_payment",
+  "id_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מביטוח לאומי. את זכאית למענק מיוחד לאזרחים ותיקים, שלושת אלפים וחמש מאות שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מענק? על מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מענק יוקר המחיה. רק צריך לעדכן פרטי חשבון ולשלם דמי טיפול של מאה חמישים שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "ביטוח לאומי לוקח דמי טיפול?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לפקיד שמעביר את הבקשה מהר. בלי זה זה לוקח חצי שנה. תגידי לי מספר חשבון, סניף, ומספר כרטיס לתשלום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את הקצבה אני כבר מקבלת לחשבון, יש לכם אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה חשבון אחר, למענקים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני הולכת לסניף לברר. אם מגיע לי, ייתנו לי שם.",
+   "level": "danger"
+  }
+ ]
+}

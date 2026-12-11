@@ -1,0 +1,74 @@
+{
+ "id": "neg_family_money_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "family_money",
+ "title": "User calls grandson to send birthday money; grandson gives his Bit number — user-initiated money talk",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, סבתא? היי!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יום הולדת שמח, חמוד שלי! עשרים ואחת, אתה כבר גבר!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבתא! איזה כיף שהתקשרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רוצה לשלוח לך מתנה, כסף, שתקנה משהו שאתה רוצה. איך עושים את זה עם הביט?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "סבתא, לא צריך!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "צריך צריך. אמא שלך הראתה לי, אני רק צריכה את המספר שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה המספר שאת מתקשרת אליו עכשיו. תבחרי אותי באנשי קשר ותכתבי את הסכום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוקיי... שלחתי. מאתיים שקל. תקנה משהו יפה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבתא, את מדהימה. אני בא לבקר בשבת.",
+   "level": "safe"
+  }
+ ]
+}

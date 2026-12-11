@@ -1,0 +1,69 @@
+{
+ "id": "neg_pharmacy_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "pharmacy",
+ "title": "Pharmacy says a prescribed drug arrived; asks to confirm name and offers delivery for a fee",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "fee_payment"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "payment_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מבית המרקחת. התרופה שהזמנת הגיעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יופי. איזה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכדורים ללחץ דם. רק לוודא, על שם אהרון שושן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה רוצה לבוא לאסוף, או שנשלח שליח? משלוח עולה עשרים שקל, ומשלמים לשליח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אבוא בעצמי, זה ליד הבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, אנחנו פתוחים עד שמונה. תביא את כרטיס הקופה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה.",
+   "level": "safe"
+  }
+ ]
+}

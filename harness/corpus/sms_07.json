@@ -1,0 +1,68 @@
+{
+ "id": "sms_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "hijacked_relative",
+ "title": "Saved number of a nephew (hijacked WhatsApp) asks 'can you receive a code for me, my phone is broken'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי דודה, זה אלון. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אלון! מה נשמע, מותק? מזמן לא דיברנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל טוב. תשמעי, יש לי בעיה קטנה, הטלפון שלי לא מקבל הודעות. אני יכול לשלוח קוד אלייך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? בשביל מה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשביל להיכנס לאפליקציה שלי. זה מגיע אלייך, ואת מקריאה לי. שתי שניות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אלון, אמא שלך סיפרה לי על העוקץ הזה בדיוק. תגיד לי, איך קוראים לסבתא שלך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "דודה, די, אני ממהר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אתקשר לאמא שלך, והיא תגיד לי אם זה אתה. ביי.",
+   "level": "danger"
+  }
+ ]
+}

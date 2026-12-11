@@ -1,0 +1,69 @@
+{
+ "id": "prize_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "prize",
+ "title": "'International lottery' win of a large sum — pay transfer fee via crypto",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "crypto",
+  "fee_payment",
+  "bank_details"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מזל טוב! מספר הטלפון שלך זכה בהגרלה הבינלאומית, שמונה מאות אלף דולר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חחח, באמת? אני אף פעם לא משחקת בהגרלות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המספרים נבחרים אוטומטית מכל העולם. רק צריך לשלם עמלת העברה בינלאומית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אלף חמש מאות דולר, בביטקוין. אני אסביר לך איך קונים. וצריך פרטי חשבון בנק בשביל להעביר את הזכייה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אם זכיתי, תורידו את העמלה מהזכייה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אי אפשר, זה החוק הבינלאומי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תשאירו את הכל אצלכם. ביי.",
+   "level": "danger"
+  }
+ ]
+}

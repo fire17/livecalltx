@@ -1,0 +1,73 @@
+{
+ "id": "neg_survey_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "telemarketing",
+ "family": "survey",
+ "title": "Opinion poll before municipal elections; asks age bracket and city, no identifying details",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "personal_questions"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אנחנו ממכון סקרים, עורכים סקר לקראת הבחירות לעירייה. יש לך שלוש דקות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "באיזו קבוצת גיל אתה? עד ארבעים, ארבעים עד שישים, או מעל שישים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מעל שישים, הרבה מעל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, תודה. ובאיזו עיר אתה גר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בנתניה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ומה הנושא הכי חשוב לך בעירייה, תחבורה, ניקיון או ביטחון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ניקיון. הרחוב שלנו מלוכלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה רבה, זהו. אנחנו לא שומרים שום פרט מזהה. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "id": "neg_tech_son_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "tech_talk_son",
+ "title": "Son warns about 'safe account' scam and teaches dad to check the bank app — banking/fraud keywords, no request",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אבא, יש לך עשר דקות? אני רוצה להראות לך משהו באפליקציה של הבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תפתח את האפליקציה. רואה למטה \"התראות\"? שמתי לך שכל חיוב מעל מאה שקל שולח לך הודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יפה. ולמה זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי שאם מישהו גונב, תדע מיד. ואבא, אם מישהו מתקשר ואומר שהוא מהבנק ושצריך להעביר כסף לחשבון בטוח, זה תמיד עוקץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שמעתי ברדיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "וגם אם הוא יודע את השם שלך ואת הארבע ספרות של הכרטיס, זה לא אומר כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הבנתי. אז מה אני עושה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מנתק ומתקשר אליי. או לבנק, למספר שעל הכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, בסדר. אתה מגזים אבל בסדר.",
+   "level": "safe"
+  }
+ ]
+}

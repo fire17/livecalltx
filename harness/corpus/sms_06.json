@@ -1,0 +1,52 @@
+{
+ "id": "sms_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "code_by_mistake",
+ "title": "'Wrong number for my son's code' — friendly, very short, user gives the code immediately",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סליחה גברת, נראה לי שהבן שלי רשם בטעות את המספר שלך באיזה אתר. הגיע לך קוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, משהו הגיע עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, תודה, זה שלו. תגידי לי אותו, הוא צריך להיכנס לחשבון של האוניברסיטה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "חמש, אחת, אחת, ארבע, שבע, אפס.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה רבה, שיהיה לך יום טוב.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "id": "neg_clinic_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "family": "vaccine_reminder",
+ "title": "Health fund reminder: flu vaccine available, come to the clinic, no appointment needed",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מקופת החולים, יש לך דקה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי להזכיר שהחיסון נגד שפעת כבר במרפאה, ומומלץ מאוד בגילך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן, כל שנה אני מתחסנת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. אפשר לבוא בלי תור, ראשון עד חמישי, שמונה עד אחת עשרה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ובעלי גם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, שניכם. רק תביאו כרטיס קופה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה שהזכרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בריאות!",
+   "level": "safe"
+  }
+ ]
+}

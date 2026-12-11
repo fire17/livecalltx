@@ -1,0 +1,63 @@
+{
+ "id": "neg_charity_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "telemarketing",
+ "family": "charity",
+ "title": "Known charity fundraiser asks for a donation; user declines, caller accepts and offers to send a letter instead",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "payment_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשרת מעמותה לסיוע לניצולים, אנחנו אוספים תרומות לחג.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לתרום אפילו חמישים שקל, זה עוזר מאוד לחבילות מזון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני תורם כבר דרך בית הכנסת, תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מבין לגמרי, וזה נפלא. אם תרצה, נשלח לך מכתב בדואר עם פרטים, בלי שום התחייבות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא צריך, תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. חג שמח, ותודה על הזמן.",
+   "level": "safe"
+  }
+ ]
+}

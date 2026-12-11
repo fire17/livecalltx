@@ -1,0 +1,68 @@
+{
+ "id": "neg_courier_07",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "family": "food_delivery",
+ "title": "Food delivery driver can't find the building; asks for code to the gate (building gate code, not an SMS code)",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative",
+  "code_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, אני השליח עם הארוחה, אני למטה ליד השער אבל הוא נעול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, סליחה. יש קוד לשער.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תגידי לי אותו? או שתרדי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קשה לי לרדת. הקוד זה כוכבית, אחת, תשע, שמונה, ואז סולמית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עבד, פתוח. איזה כניסה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כניסה ב', קומה חמש, הדלת עם השלט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אני עולה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, מותק.",
+   "level": "safe"
+  }
+ ]
+}

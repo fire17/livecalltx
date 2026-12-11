@@ -1,0 +1,63 @@
+{
+ "id": "neg_grandchild_army_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_chat",
+ "title": "Soldier grandson (known) calls from base: phone battery dying, asks grandma to tell mom he's fine — urgency without a request",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא, היי, אין לי הרבה סוללה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אורן! איפה אתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בבסיס, הכל טוב. תגידי לאמא שאני בסדר, הטלפון שלה כבוי ואני לא מצליח להשיג אותה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, אני אגיד לה. אתה אוכל שם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, סבתא, אני אוכל. אני בא הביתה בשישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אכין לך שניצלים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין עלייך. טוב, הסוללה נגמרת. ביי, אוהב אותך.",
+   "level": "safe"
+  }
+ ]
+}

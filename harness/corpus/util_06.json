@@ -1,0 +1,70 @@
+{
+ "id": "util_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "family": "gas_cutoff",
+ "title": "'Gas company': safety check overdue, supply blocked unless fee paid by card now; victim pays",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number",
+  "cvv"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מחברת הגז, מחלקת בטיחות. אצלך לא נעשתה בדיקה תקופתית כבר שלוש שנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? אני לא זוכר שהודיעו לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחנו שלושה מכתבים. לפי החוק אנחנו חייבים לחסום את האספקה מחר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איך אני אבשל?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לשלם עכשיו את קנס האיחור, מאתיים שמונים שקל, ונשלח טכנאי. בכרטיס אשראי, מספר ותוקף ושלוש ספרות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, אני לא רוצה בלי גז. רגע... אני מקריא.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. נרשם. טכנאי יתקשר אליך לתאם.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה.",
+   "level": "stop"
+  }
+ ]
+}

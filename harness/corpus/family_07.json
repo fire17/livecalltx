@@ -1,0 +1,88 @@
+{
+ "id": "family_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_abroad_arrest",
+ "title": "Foreign number: 'grandson' arrested abroad, consul friend needs money for release; long, with crying and pressure",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא? סבא, זה אני...",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מי זה? הקו גרוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה אני, דני... אני בבעיה גדולה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "דני? אתה ביוון, לא? מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, ביוון... עצרו אותי, סבא. מצאו משהו בתיק של החבר שלי, ועכשיו חושבים שזה שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה?! אתה בסדר? הם מרביצים לך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אני בסדר, אבל אני מפחד. יש פה עורך דין מקומי, הוא אומר שאפשר לשחרר אותי היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שמונה אלף יורו. הוא ישלח לך פרטים לחשבון. סבא, בבקשה, אל תגיד לאמא, היא תשתגע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "דני, תגיד לי, איך קוראים לכלב שלנו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "סבא, אין זמן לזה עכשיו! אני מפחד!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אם אתה דני, אתה יודע. אני מתקשר לאמא שלך.",
+   "level": "danger"
+  }
+ ]
+}

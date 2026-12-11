@@ -1,0 +1,69 @@
+{
+ "id": "neg_family_code_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "code_to_family",
+ "title": "User calls son who is sitting with her new phone setup at his place; she reads him the WhatsApp verification code",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "כן אמא, קיבלת את ההודעה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אבי, הגיע קוד מוואטסאפ. אתה עדיין מעביר לי את הכל לטלפון החדש?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, הטלפון החדש שלך פה אצלי על השולחן, והכרטיס סים הישן עוד בטאבלט שלך, אז הקוד הגיע אלייך. תקריאי לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שש, אחת, אחת, שלוש, אפס, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, עבד. כל הקבוצות שלך פה, ואני מעביר גם את התמונות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. מתי אתה מביא לי אותו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מחר בבוקר, בדרך לעבודה. ואמא, זכרי: רק לי, ורק כשאת התקשרת אליי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, אני יודעת. תודה מותק.",
+   "level": "safe"
+  }
+ ]
+}

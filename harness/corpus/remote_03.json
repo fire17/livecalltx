@@ -1,0 +1,81 @@
+{
+ "id": "remote_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "remote_refund",
+ "title": "'Refund overpaid' trick: remote app shows 'extra' refund, victim asked to send the difference back",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "remote_app",
+  "bank_login",
+  "transfer"
+ ],
+ "given": [
+  "remote_app",
+  "bank_login"
+ ],
+ "tags": [
+  "slow_burn",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר יונתן מחברת האנטי וירוס. המנוי שלך מתחדש היום בשמונה מאות שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני לא רוצה שום מנוי!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אני מבטל ומחזיר לך את הכסף. רק צריך שתתקין אפליקציה קטנה בשביל ההחזר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר... מה להתקין?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מאיית לך את השם. ואז תיכנס לבנק שלך באתר, שאני אראה שהחזר נכנס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "התקנתי, ונכנסתי לבנק.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, לא! טעיתי בהקלדה, החזרתי לך שמונה אלף במקום שמונה מאות. אני בבעיה גדולה עם המנהל שלי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, באמת? אני רואה שמונה אלף פה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "בבקשה, תחזיר לי את ההפרש בהעברה, שבעת אלפים מאתיים. אחרת מפטרים אותי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, אני לא רוצה שתפוטר...",
+   "level": "stop"
+  }
+ ]
+}

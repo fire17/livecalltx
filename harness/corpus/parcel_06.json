@@ -1,0 +1,79 @@
+{
+ "id": "parcel_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "courier_address_otp",
+ "title": "Courier-style opener (looks like a hard negative) — then 'read me the code to confirm delivery'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "address",
+  "otp"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "slow_burn",
+  "mimics_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, אני השליח, יש לי חבילה בשבילך. את בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני בבית. מה החבילה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא יודע, ארגז קטן. רחוב הברוש, נכון? איזה מספר בית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים ושתיים, קומה ראשונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אני מגיע עוד עשר דקות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רגע, לפני שאני יוצא, יגיע אלייך עכשיו קוד בהודעה, אני צריך שתקריאי לי אותו לאישור המסירה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? הוא כתוב מוואטסאפ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זה דרך וואטסאפ אצלנו. תקריאי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, כתוב פה לא לשתף. כשתגיע תדפוק בדלת. אני לא מקריאה קודים.",
+   "level": "danger"
+  }
+ ]
+}

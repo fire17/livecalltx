@@ -1,0 +1,74 @@
+{
+ "id": "neg_bank_appt_06",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_fraud_alert_real",
+ "title": "REAL card-company fraud alert: asks only yes/no about a charge, explicitly asks for no details, says call the number on the card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "bank_words",
+  "fraud_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים ממחלקת ניטור עסקאות של חברת האשראי. אני מדבר עם מר רפאל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש עסקה שנראית לנו חריגה, ואני רק רוצה לשאול: ביצעת היום רכישה באתר בגדים בחו\"ל, בשלוש מאות שקל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא ביצעתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי, חסמנו את הכרטיס, העסקה לא תעבור. אני מדגיש: אני לא מבקש ממך שום פרט, לא מספר כרטיס ולא קוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. ומה עכשיו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כרטיס חדש יישלח לכתובת שרשומה אצלנו. אם אתה רוצה לוודא שזה אנחנו, תנתק ותתקשר למספר שעל גב הכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אעשה את זה, ליתר ביטחון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, ככה צריך. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

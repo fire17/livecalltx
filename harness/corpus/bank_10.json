@@ -1,0 +1,90 @@
+{
+ "id": "bank_10",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "family": "card_courier",
+ "title": "'Card fraud unit': card cloned, a courier will collect the old card — and the PIN 'to cancel it'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "pickup_courier",
+  "password",
+  "card_number"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "slow_burn",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדבר אבי מחברת האשראי, מחלקת אבטחה. אני מדבר עם גברת זהבה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, אל תיבהלי, אבל נראה שהכרטיס שלך שוכפל. היו עכשיו שתי עסקאות בחנות אלקטרוניקה באילת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באילת? אני בכלל בחיפה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. אנחנו חוסמים את הכרטיס ומוציאים לך חדש. השליח שלנו יבוא לאסוף את הישן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לאסוף? אני לא יכולה פשוט לגזור אותו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הוא צריך לעבור בדיקה מעבדתית, זה ראיה. מה הכתובת המדויקת?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הגפן תשע, קומה שנייה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. ועוד דבר, תכתבי על פתק את הקוד הסודי של הכרטיס ותשימי במעטפה איתו, ככה מבטלים אותו במערכת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את הקוד הסודי? אף פעם לא אמרו לי לתת אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לביטול, גברתי, אחרי זה הוא לא שווה כלום. השליח מגיע תוך שעה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני אכין מעטפה.",
+   "level": "stop"
+  }
+ ]
+}

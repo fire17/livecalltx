@@ -1,0 +1,90 @@
+{
+ "id": "inv_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "family": "celebrity_ad",
+ "title": "OUTGOING: user calls a number from a 'celebrity investment' ad; agent pushes deposit + remote app to 'open the account'",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "remote_app",
+  "card_number"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "outgoing_scam",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למחלקת הלקוחות של פלטפורמת ההשקעות, מדברת ליאת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, ראיתי פרסומת בפייסבוק עם איזה שחקן, שהוא הרוויח מזה הרבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, הרבה ישראלים מצטרפים. מה שמך, ומאיזו עיר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יצחק, מאשדוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נעים מאוד יצחק. אתה עובד או פנסיונר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "פנסיונר. יש לי קצת חיסכון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, זה בדיוק בשבילך. מתחילים בהפקדה של אלף מאתיים חמישים שקל, והמערכת שלנו סוחרת בשבילך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "ואיך אני יודע מה קורה עם הכסף?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אתקין לך את המערכת, רק תוריד אפליקציה של שיתוף מסך, ואני אפתח לך חשבון ואכניס את הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את הכרטיס את תכניסי?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, ככה זה הכי מהר. אז תוריד את האפליקציה, אני מחכה על הקו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רוצה לחשוב קודם. אני אחזור.",
+   "level": "danger"
+  }
+ ]
+}

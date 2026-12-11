@@ -1,0 +1,78 @@
+{
+ "id": "family_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_emergency",
+ "title": "'Hospital social worker': daughter in an accident, surgery requires immediate private payment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "card_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת עובדת סוציאלית מבית החולים. את אמא של מיכל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן! מה קרה למיכל?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא עברה תאונת דרכים, היא בהכרה אבל צריכה ניתוח דחוף. הקופה לא מאשרת את המנתח הבכיר בזמן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי אלוהים. אני באה עכשיו!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן, גברתי, הניתוח מתחיל עוד חצי שעה. צריך לשלם מקדמה של שנים עשר אלף שקל למנתח הפרטי. אפשר בכרטיס אשראי עכשיו בטלפון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רוצה לדבר איתה. איפה היא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא בהכנה לניתוח, אי אפשר. תני לי את הכרטיס ואני מעבירה למחלקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשרת לבעלה עכשיו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, כל דקה חשובה!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשרת לבעלה.",
+   "level": "danger"
+  }
+ ]
+}

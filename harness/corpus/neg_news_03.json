@@ -1,0 +1,73 @@
+{
+ "id": "neg_news_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "news_scam_talk",
+ "title": "Brother tells about a neighbour who nearly fell for a 'grandson in jail' scam — full family-emergency keywords",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום אחותי, את לא תאמיני מה קרה לשכנה שלנו, לרחל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "התקשר אליה מישהו, אמר שהוא עורך דין ושהנכד שלה עצור, ושצריך ערבות של עשרים אלף במזומן, ושלא תספר לאף אחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי. והיא נתנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כמעט. היא כבר הייתה בדרך לבנק, ואז הבת שלה התקשרה במקרה, והנכד בכלל היה בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה מזל. אנשים רעים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז אני אומר לך, אם מישהו מתקשר ככה, מנתקים ומתקשרים לילדים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ברור. אצלנו יש מילת קוד במשפחה, הנכדים יודעים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רעיון טוב, אני אעשה גם. טוב, אני חייב לרוץ. ביי.",
+   "level": "safe"
+  }
+ ]
+}

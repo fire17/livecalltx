@@ -1,0 +1,58 @@
+{
+ "id": "neg_wrong_number_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "other",
+ "family": "wrong_number",
+ "title": "Wrong number: caller looking for 'Moti the plumber', apologizes",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "unknown_caller"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, מוטי? זה בקשר לדוד שמש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אין פה מוטי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, סליחה, זה לא האינסטלטור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, טעית במספר, גברת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, סליחה, נתנו לי מספר לא נכון. יום טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "id": "parcel_05",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "customs_fee",
+ "title": "'Customs at the airport': parcel with valuables held, customs fee + 'release fee' by bank transfer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "fee_payment",
+  "id_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר מבית המכס בנמל התעופה. יש לך משלוח ששוחרר חלקית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "משלוח? ממי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "משולח בשם סטיבן, מאנגליה. יש בתוכו תכשיטים ומזומן. הוא רשום אלייך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "סטיבן... אה, כן, החבר שלי מהאינטרנט. הוא אמר ששלח מתנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. בשביל לשחרר, צריך לאמת זהות. תעודת זהות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני אגיד לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. יש מס יבוא ודמי שחרור, ביחד שבעת אלפים ושלוש מאות שקל, בהעברה בנקאית לחשבון שאני אתן.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שבעת אלפים? זה המון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש שם תכשיטים בשווי מאה אלף, גברתי. אחרי שמונה וארבעים ושמונה שעות זה מוחרם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תן לי את הפרטים, אני אלך לבנק.",
+   "level": "stop"
+  }
+ ]
+}

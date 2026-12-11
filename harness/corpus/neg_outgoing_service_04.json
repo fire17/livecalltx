@@ -1,0 +1,81 @@
+{
+ "id": "neg_outgoing_service_04",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "outgoing_bank",
+ "title": "User calls the bank's own number (known) to block a lost card; rep verifies with ID and secret question",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details"
+ ],
+ "given": [
+  "id_number",
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד הבנק, מדבר שי. במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, איבדתי את הארנק, ואני רוצה לחסום את הכרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצטער לשמוע. בשביל זיהוי, מספר תעודת זהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... אני מקריא לך לאט... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. ותשובה לשאלת האבטחה שבחרת, מה שם בית הספר היסודי שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בית ספר הגפן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון. אני חוסם את הכרטיס עכשיו. רוצה שנשלח כרטיס חדש לכתובת הרשומה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בבקשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, יגיע תוך חמישה ימי עסקים. ואם הארנק נמצא, הכרטיס הישן כבר לא יעבוד. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

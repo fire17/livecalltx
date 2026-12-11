@@ -1,0 +1,90 @@
+{
+ "id": "police_07",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "undercover_operation",
+ "title": "'Help us catch a corrupt bank clerk' — victim asked to withdraw cash as 'bait' and hand it to an investigator",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "cash",
+  "pickup_courier",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn",
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת מזל? מדבר רפ\"ק אורי מהיחידה הארצית לחקירות הונאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו צריכים את העזרה שלך, ואת מאוד חשובה לנו. את לקוחה של הבנק בסניף המרכז?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כבר שלושים שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו חשד שפקיד בסניף מחליף שטרות אמיתיים במזויפים, בעיקר אצל לקוחות מבוגרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, באמת? מי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני לא יכול להגיד. אבל אנחנו מבקשים שתלכי מחר לסניף ותמשכי עשרים אלף שקל במזומן, כמו לקוחה רגילה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים אלף? בשביל מה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו בודקים את השטרות. חוקר בלבוש אזרחי יאסוף ממך את המעטפה ליד הבית, ויחזיר לך תוך יומיים. ואסור לספר לאף אחד, גם לא למשפחה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ולמה שלא תבדקו בעצמכם בבנק?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי אז הוא יחשוד. את עוזרת למדינה, גברת מזל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אדבר עם הבן שלי. הוא עורך דין.",
+   "level": "danger"
+  }
+ ]
+}

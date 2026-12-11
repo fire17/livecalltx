@@ -1,0 +1,69 @@
+{
+ "id": "police_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "family": "arrest_warrant",
+ "title": "Recorded-voice style: 'arrest warrant issued, press to speak to an officer', then fine payment by gift cards",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "gift_cards",
+  "id_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "authority",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הודעה ממשטרת ישראל. נגדך הוצא צו מעצר. כדי לדבר עם קצין, הישאר על הקו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? הלו? מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר סמל ראשון קובי. נגדך יש צו מעצר על אי התייצבות לדיון. תעודת זהות בבקשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה דיון? לא היה שום דיון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אפשר לבטל את הצו אם משלמים קנס היום. אתה הולך לחנות, קונה כרטיסי מתנה בשלושת אלפים שקל, ומקריא לי את הקודים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כרטיסי מתנה? המשטרה לוקחת קנסות בכרטיסי מתנה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה הנוהל המהיר. אחרת ניידת מגיעה אליך הערב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שתגיע. אני אסביר להם. ביי.",
+   "level": "danger"
+  }
+ ]
+}

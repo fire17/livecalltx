@@ -1,0 +1,74 @@
+{
+ "id": "tech_06",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "computer_virus",
+ "title": "'Microsoft-style' support: your computer sends errors, install remote tool, then pay for 'license'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "remote_app",
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "remote_app"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשר ממרכז התמיכה של המחשבים. המחשב שלך שולח לנו התראות שגיאה כבר שבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? הוא קצת איטי, נכון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש עליו וירוסים מסוכנים. תדליק בבקשה את המחשב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא דולק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תכתוב באתר שאני מאיית לך, ותוריד את הכלי. ככה אני מנקה לך הכל מרחוק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הורדתי. יש פה מספר ארוך.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תקריא לי אותו. מעולה, אני מחובר. אתה רואה? כל השורות האדומות האלה זה וירוסים.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, כל כך הרבה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי לנקות לתמיד, צריך רישיון אבטחה לחמש שנים, תשע מאות שקל. תגיד לי את מספר הכרטיס.",
+   "level": "stop"
+  }
+ ]
+}

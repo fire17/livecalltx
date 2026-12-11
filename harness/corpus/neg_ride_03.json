@@ -1,0 +1,74 @@
+{
+ "id": "neg_ride_03",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_ride",
+ "title": "Granddaughter (known) asks for a lift from the dentist and mentions she forgot her wallet",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "ride",
+  "money_family"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא? זאת נוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נוי, מה קורה, מאמי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "סיימתי אצל רופא השיניים, והאוטובוס לא מגיע כבר חצי שעה. אתה יכול לאסוף אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח. איפה זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ליד הקניון, בכניסה של המרפאה. וגם שכחתי את הארנק בבית, אז אני לא יכולה לקחת מונית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אל תדאגי, אני מגיע עוד רבע שעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה סבא! אני אחכה בפנים, קר פה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תחכי בפנים. ואחר כך נלך לאכול משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יאללה!",
+   "level": "safe"
+  }
+ ]
+}

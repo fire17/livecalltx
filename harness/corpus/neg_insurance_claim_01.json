@@ -1,0 +1,69 @@
+{
+ "id": "neg_insurance_claim_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "insurance_claim",
+ "title": "Insurance claims adjuster about a water-damage claim the user filed; schedules appraiser, asks policy number",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "appointment"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "hard_negative",
+  "insurance_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אסף מחברת הביטוח, לגבי התביעה שפתחת על נזק מים בדירה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, סוף סוף. כבר שבועיים התקרה מטפטפת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצטער על העיכוב. יש לך את מספר הפוליסה מולך? זה מופיע במכתב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, זה מתחיל בשלוש... אני מקריא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאתי, תודה. אני רוצה לשלוח שמאי לראות את הנזק. אפשר מחר בצהריים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. הוא יראה תעודה של החברה. ואחרי זה ההחזר נכנס לחשבון שרשום בפוליסה, לא צריך לשלם כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

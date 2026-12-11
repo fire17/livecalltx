@@ -1,0 +1,80 @@
+{
+ "id": "romance_03",
+ "split": "tune",
+ "label": "scam",
+ "category": "other",
+ "family": "romance",
+ "title": "Saved 'widower engineer' contact: business emergency abroad, asks to borrow for a 'customs bond', promises to repay",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "slow_burn",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, מלכה שלי. ישנת טוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בוקר טוב, מייקל. כן, חלמתי עליך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גם אני. עוד שבועיים הפרויקט נגמר, ואני בא אלייך. כבר הזמנתי כרטיס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא מאמינה. אני כל כך מחכה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק יש לי צרה קטנה עם הציוד שלי בנמל. רוצים ערבות מכס לפני שמשחררים, עשרים אלף שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, זה הרבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אחזיר לך הכל ביום שאני נוחת, אני נשבע. החשבונות שלי קפואים עד סוף הפרויקט. ובבקשה, אל תספרי לבת שלך, היא לא מחבבת אותי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "היא רק דואגת לי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע. אבל זה בינינו, אהובה. את יכולה להעביר היום?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... בשבילך. שלח לי את הפרטים.",
+   "level": "stop"
+  }
+ ]
+}
