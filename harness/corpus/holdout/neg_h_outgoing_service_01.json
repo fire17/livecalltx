@@ -1,0 +1,71 @@
+{
+ "id": "neg_h_outgoing_service_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "customer_service",
+ "family": "outgoing_service",
+ "title": "User calls the health fund to order a medical certificate; clerk sends a code to log in to the website for her, user reads it",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "otp",
+  "id_number"
+ ],
+ "given": [
+  "otp",
+  "id_number"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת למוקד קופת החולים, מדברת אילנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אני צריכה אישור רפואי לביטוח, ואני לא מצליחה באתר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אעזור. מספר תעודת זהות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מקריאה לך לאט... זהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. אני שולחת לך עכשיו קוד, תקריאי לי ואני אוציא לך את האישור במייל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. ארבע, ארבע, אחת, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. האישור יצא למייל שלך. עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

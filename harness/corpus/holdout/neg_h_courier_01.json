@@ -1,0 +1,58 @@
+{
+ "id": "neg_h_courier_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "courier",
+ "family": "courier_address",
+ "title": "Courier with a parcel from an online order, asks to confirm apartment number, no payment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "hard_negative",
+  "parcel_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, שליח עם חבילה מהאתר שהזמנת ממנו, את בבית?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הזמנתי נעליים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. דירה עשר או דירה אחת עשרה? כתוב לא ברור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עשר, קומה שלישית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מגיע עוד חמש דקות. אין מה לשלם, הכל שולם באתר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה.",
+   "level": "safe"
+  }
+ ]
+}

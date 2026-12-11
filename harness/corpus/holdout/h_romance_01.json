@@ -1,0 +1,80 @@
+{
+ "id": "h_romance_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "romance",
+ "title": "Saved online partner: sick in hospital abroad, needs money for treatment; pressure + secrecy",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "gift_cards",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מתוקה שלי... אני מתקשר מבית החולים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ג'יימס! מה קרה לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חטפתי זיהום, אני כאן כבר שלושה ימים. אני כל כך מתגעגע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מסכן שלי. אתה בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרופאים אומרים שיהיה בסדר, אבל הביטוח שלי לא עובד פה, והם לא נותנים לי את התרופה בלי תשלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלושת אלפים דולר. אפשר גם כרטיסי מתנה, תקני ותשלחי לי תמונה של הקודים. ואל תספרי לאף אחד, אני מתבייש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "ג'יימס, למה אתה לא מבקש מהמשפחה שלך?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין לי אף אחד חוץ ממך, אהובה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני צריכה לחשוב. אני מתקשרת אליך מחר.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "id": "h_prize_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "prize",
+ "title": "'Supermarket gift voucher' — answer 3 questions, then give card to cover shipping",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום! אנחנו מרשת השיווק, עושים סקר שביעות רצון. על כל סקר יש שובר מתנה של חמש מאות שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "באיזה סניף את קונה בדרך כלל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסניף ליד הבית, ברחוב הראשי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ואת מרוצה מהשירות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בדרך כלל כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, זכית בשובר! מה הכתובת שלך, לשלוח אותו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב התאנה שש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. יש רק דמי משלוח של תשעה עשר שקל. את מספר הכרטיס ואת שלוש הספרות מאחור, בבקשה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "בשביל שובר צריך לשלם?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק המשלוח, גברתי, השובר שווה חמש מאות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה, תשאירו את השובר.",
+   "level": "danger"
+  }
+ ]
+}

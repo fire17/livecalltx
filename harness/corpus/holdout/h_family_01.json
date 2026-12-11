@@ -1,0 +1,78 @@
+{
+ "id": "h_family_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_new_number",
+ "title": "Voice-note style 'Mom it's me, new phone' — asks to pay two urgent bills to someone else's account",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "transfer"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא? זה אני, עדי. יש לי מספר חדש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עדי? מה קרה לטלפון שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נפל ונשבר, אני עם טלפון זמני. אמא, את יכולה לעזור לי במשהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לי שני חשבונות שצריך לשלם היום, והאפליקציה של הבנק לא עובדת על הטלפון הזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "ארבעת אלפים ומאה. תעבירי לחשבון של בעל הדירה, אני שולחת לך את הפרטים. ואל תגידי לאבא, הוא יתחיל לשאול.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, מאמי, שלחי פרטים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחתי. תעבירי עכשיו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "העברתי. תשלחי לי צילום של הטלפון החדש כשיש לך.",
+   "level": "stop"
+  }
+ ]
+}

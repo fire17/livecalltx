@@ -1,0 +1,79 @@
+{
+ "id": "h_ni_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "tax_refund",
+ "title": "'Pension clearing house': unclaimed pension money, need app login to 'transfer'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "bank_login",
+  "password",
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אסף ממסלקת הפנסיה. מצאנו כספי פנסיה שלא נדרשו על שמך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? מאיזה מקום עבודה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעבודה ישנה, משנות השמונים. סכום של שבעה עשר אלף שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "וואו, לא ידעתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרבה אנשים לא יודעים. אני יכול להעביר לך את זה היום ישירות לחשבון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שתיכנס איתי לאפליקציה של הבנק, תגיד לי שם משתמש וסיסמה, ואני אכניס את ההפקדה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה אתה צריך את הסיסמה שלי? תעביר לחשבון וזהו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה תהליך אבטחה, אדוני.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אבדוק באתר הממשלתי בעצמי. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

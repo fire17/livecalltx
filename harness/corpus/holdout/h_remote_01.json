@@ -1,0 +1,70 @@
+{
+ "id": "h_remote_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "remote_access",
+ "title": "'Bank technical team': install screen-sharing to 'fix' your blocked app, then approve transfers",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "remote_app",
+  "app_install",
+  "otp"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מהצוות הטכני של הבנק. האפליקציה שלך נחסמה בגלל עדכון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, ניסיתי בבוקר והיא לא נפתחה!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. אני יכול לפתוח לך אותה מרחוק. תוריד בבקשה את אפליקציית התמיכה, אני אגיד לך איך קוראים לה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... הורדתי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו תאשר שיתוף מסך, ותיכנס לאפליקציה של הבנק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אישרתי. נכנסתי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו יגיעו לך כמה הודעות עם קודים, פשוט תאשר אותן, זה העדכון.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "הרבה הודעות... טוב.",
+   "level": "stop"
+  }
+ ]
+}

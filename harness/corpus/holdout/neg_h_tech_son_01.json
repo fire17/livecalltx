@@ -1,0 +1,68 @@
+{
+ "id": "neg_h_tech_son_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "tech_talk_son",
+ "title": "Son troubleshooting mom's email password reset over the phone — passwords and codes discussed, no secret shared",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אמא, את מצליחה להיכנס למייל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, הוא כותב סיסמה שגויה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי, תלחצי על \"שכחתי סיסמה\". יגיע לך קוד לטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. להגיד לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אמא, אל תגידי לי. תכתבי אותו שם, במקום של הקוד, בעצמך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כתבתי. עכשיו הוא רוצה סיסמה חדשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תבחרי משהו שתזכרי, ותרשמי במחברת. זהו, את בפנים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני רואה את המיילים. תודה מותק.",
+   "level": "safe"
+  }
+ ]
+}

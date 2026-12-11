@@ -1,0 +1,64 @@
+{
+ "id": "neg_h_family_code_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "code_to_family",
+ "title": "User calls granddaughter who is booking her a train ticket online; reads the payment confirmation code",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סבתא, קיבלת קוד מהאשראי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, תמר. הגיע עכשיו. זה בשביל הכרטיס לרכבת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אני מזמינה לך לתל אביב ליום שלישי, עם הכרטיס שלך שנתת לי. תקריאי לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שבע, אפס, שתיים, חמש, חמש, שמונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, עבר. הכרטיס יגיע אלייך בהודעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה מותק. ואת באה לאסוף אותי בתחנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, סבתא.",
+   "level": "safe"
+  }
+ ]
+}

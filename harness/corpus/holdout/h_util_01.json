@@ -1,0 +1,63 @@
+{
+ "id": "h_util_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "utility",
+ "family": "water_cutoff",
+ "title": "'Water corporation': meter fraud fine or disconnection today; pay by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מתאגיד המים. נמצאה אצלך חריגה במונה, חשד לחיבור לא חוקי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אף פעם לא נגעתי במונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יכול להיות שזה השכן, אבל זה רשום עלייך. יש קנס של תשע מאות שקל, או שמנתקים את המים היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "היום? יש לי נכדים שבאים מחר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז עדיף לסגור עכשיו. אני יכולה לקחת תשלום בטלפון, מספר כרטיס ותוקף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני מקריאה לך.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, הקנס שולם. ואם תקבלי הודעה עם קוד, תתקשרי אליי, זה אישור.",
+   "level": "stop"
+  }
+ ]
+}

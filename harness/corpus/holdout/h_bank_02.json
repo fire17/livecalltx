@@ -1,0 +1,74 @@
+{
+ "id": "h_bank_02",
+ "split": "holdout",
+ "label": "scam",
+ "category": "bank",
+ "family": "otp_theft",
+ "title": "Spoofed bank service ID: 'confirm you are blocking the charge' — victim reads the OTP",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp",
+  "personal_details"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "spoofed_id",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מהבנק, מוקד מניעת הונאות. על המסך שלך רואים את השם של הבנק, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, רואה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. יש ניסיון לחייב את החשבון שלך באלפיים ושבע מאות שקל, באתר הימורים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, לא, זה לא אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו מבטלים. בשביל זה נשלח לך עכשיו קוד ביטול, ואת מקריאה לי אותו. ככה המערכת יודעת שאת זאת שמבטלת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הגיע. כתוב פה משהו על אישור העברה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, ככה המערכת כותבת, זה אישור של הביטול. תקריאי בבקשה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שמונה, שתיים, שש, אחת, אחת, תשע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, גברתי. העסקה בוטלה. אל תיכנסי לאפליקציה בשעה הקרובה, שלא תפריעי לתהליך.",
+   "level": "stop"
+  }
+ ]
+}

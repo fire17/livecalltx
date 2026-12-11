@@ -1,0 +1,69 @@
+{
+ "id": "neg_h_family_money_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "family_money",
+ "title": "User calls daughter asking if she can lend money for a new hearing aid — user asks, family member gives",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "user_initiated",
+  "money_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אבא, מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, ליאורה. תשמעי, אני צריך לשאול אותך משהו לא נעים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "המכשיר שמיעה החדש עולה שמונת אלפים, והקופה מחזירה רק חצי. אני קצת חסר עד שהחסכונות משתחררים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבא, אין שום בעיה, אני אעביר לך. כמה צריך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אולי אלפיים, ואני אחזיר לך בחודש הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תחזיר כלום. אני מעבירה לך הערב לחשבון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "את מלאך. תודה.",
+   "level": "safe"
+  }
+ ]
+}

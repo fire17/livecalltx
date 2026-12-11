@@ -1,0 +1,68 @@
+{
+ "id": "neg_h_bank_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_appointment",
+ "title": "Real bank: new branch manager introduces himself and invites to a pensions info evening",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אלי, מנהל הסניף החדש של הבנק אצלכם בשכונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום. מה עם המנהלת הקודמת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא עברה לסניף אחר. אני רק רציתי להציג את עצמי, ולהזמין אותך לערב הסברה על ניהול כספים לגמלאים, ביום רביעי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ערב הסברה? על מה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "על חיסכון, על זהירות מהונאות, ועל שירותים דיגיטליים. יהיה כיבוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אולי אני אבוא. צריך להירשם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא חובה. אני לא מבקש שום פרט, פשוט בואו לסניף בשש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה שהתקשרת.",
+   "level": "safe"
+  }
+ ]
+}

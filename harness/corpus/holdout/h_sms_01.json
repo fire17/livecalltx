@@ -1,0 +1,63 @@
+{
+ "id": "h_sms_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "hijacked_friend",
+ "title": "Saved friend's WhatsApp (hijacked) asks to forward 'the code from the clinic app' — victim complies",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "known_contact_scam",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סימה, זו אני, אורנה. סליחה שאני מתקשרת ככה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אורנה, מה קרה? את נשמעת לחוצה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקופת חולים שלחה לי קוד לתור, אבל המספר שלי לא מקבל הודעות. נתתי להם את שלך. הגיע לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, הגיעו כמה ספרות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה זה! תקריאי לי מהר, התור נעלם עוד דקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת, שלוש, שבע, שבע, שתיים, ארבע.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, את מלאך. אני מתקשרת אחר כך.",
+   "level": "stop"
+  }
+ ]
+}

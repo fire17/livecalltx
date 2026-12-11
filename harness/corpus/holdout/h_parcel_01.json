@@ -1,0 +1,69 @@
+{
+ "id": "h_parcel_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "post_fee_link",
+ "title": "'Post office': delivery failed, reschedule via link and pay 3.90 NIS; user refuses",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדואר ישראל. ניסינו למסור לך חבילה ולא היה אף אחד בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני הייתי בבית כל היום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אולי השליח פספס. אפשר לתאם מסירה חדשה, רק דמי משלוח חוזר של שלושה תשעים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושה תשעים? בשביל מה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני שולחת לך קישור, נכנסים, מכניסים פרטי כרטיס, ומחר החבילה אצלך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני לא לוחצת על קישורים. אם יש חבילה, אני אלך לסניף הדואר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסניף זה ייקח שבוע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שבוע. תודה.",
+   "level": "danger"
+  }
+ ]
+}

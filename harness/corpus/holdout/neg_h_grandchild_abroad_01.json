@@ -1,0 +1,63 @@
+{
+ "id": "neg_h_grandchild_abroad_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_abroad",
+ "title": "Granddaughter studying abroad calls from a saved foreign number for grandma's birthday",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "foreign_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא! מזל טוב! עד מאה ועשרים!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שירה! מאיפה את מתקשרת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מברלין, מהמספר שלי פה, שמרת אותו, זוכרת? אני מתגעגעת!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גם אני, מאמי. איך הלימודים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קשה, אבל מעניין. אני מגיעה לחנוכה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני אכין לך לביבות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני כבר מחכה. אוהבת אותך!",
+   "level": "safe"
+  }
+ ]
+}

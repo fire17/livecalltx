@@ -1,0 +1,62 @@
+{
+ "id": "neg_h_clinic_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "clinic",
+ "family": "clinic_appointment",
+ "title": "Clinic automated-style call: confirm tomorrow's appointment by saying yes",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מהמרפאה. מחר בעשר יש לך תור לרופאת המשפחה. את מגיעה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני מגיעה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אם יש לך בדיקות חדשות, תביאי אותן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי בדיקת דם מהשבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, תביאי. ותגיעי עם מסכה אם את מצוננת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "להתראות.",
+   "level": "safe"
+  }
+ ]
+}

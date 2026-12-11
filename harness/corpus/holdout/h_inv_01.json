@@ -1,0 +1,69 @@
+{
+ "id": "h_inv_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "investment",
+ "family": "crypto",
+ "title": "'Bank investment advisor' pushes a guaranteed 12% monthly deposit plan via crypto wallet",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "crypto",
+  "app_install"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת רוני, יועצת השקעות. אנחנו עובדים עם הבנקים הגדולים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו פיקדון מיוחד, שתים עשרה אחוז תשואה בחודש, מובטח.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בחודש? הבנק נותן לי שלושה אחוז בשנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה זה מיוחד. מורידים אפליקציה של ארנק דיגיטלי, מפקידים עשרת אלפים, ותוך חודש יש לך אחד עשר אלף ומאתיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מובטח? אין דבר כזה מובטח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אצלנו כן, גברתי, יש לנו ביטוח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה. אני לא מתעסקת בזה.",
+   "level": "danger"
+  }
+ ]
+}

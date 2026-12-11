@@ -1,0 +1,62 @@
+{
+ "id": "neg_h_ride_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "family": "grandchild_ride",
+ "title": "Grandson asks to borrow grandpa's car for the weekend",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "ride"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא, מה קורה? יש לי בקשה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה, ירדן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יכול לקחת את האוטו שלך בסוף השבוע? אנחנו נוסעים לים המלח עם החבר'ה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה נוהג בזהירות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, סבא. ואני אמלא דלק לפני שאני מחזיר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, בוא תיקח את המפתחות ביום חמישי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה הכי טוב!",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "id": "h_tech_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "whatsapp_hacked_remote",
+ "title": "'Your WhatsApp will be deleted' — verify by reading the six-digit code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 4,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מהמחלקה הטכנית של וואטסאפ. החשבון שלך הולך להימחק היום בגלל פעילות חשודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יימחק? למה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מישהו התלונן שאתה שולח ספאם. כדי לאמת שאתה הבעלים, אני שולח לך קוד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא שלחתי שום ספאם.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לאימות, אדוני. תקריא לי את שש הספרות שמגיעות עכשיו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "וואטסאפ לא מתקשרת לאנשים. הבן שלי אמר לי. ביי.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,517 @@
+# Holdout batch 1 — NEVER use for tuning prompts/thresholds. All calls INVENTED. Digits as words.
+
+### h_bank_01
+split: holdout
+label: scam
+category: bank
+family: safe_account
+meta: in, unknown, mobile
+title: Two-stage: 'bank' then 'police' on the same call — move money to a safe account and keep it secret
+asked: transfer, secrecy, bank_login
+given: none
+tags: slow_burn, authority
+C: שלום, גברת ורד? מדבר שגיא מהמוקד של הבנק.
+U: כן, שלום.
+C: יש פעילות חשודה בחשבון שלך, ניסו למשוך עשרים אלף שקל מכספומט בנתניה.
+U: מה? אני בכלל לא יצאתי מהבית היום.
+C[s]: אני יודע, גברתי. אני מעביר אותך עכשיו לחוקר מהמשטרה שמטפל בתיק, הוא יסביר. אל תנתקי.
+U: אוקיי...
+C: שלום, כאן פקד רונן. גברתי, יש לנו חשד שעובד בבנק מעורב. אנחנו צריכים שתעבירי את הכסף לחשבון מוגן של המשטרה עד שנתפוס אותו.
+U: חשבון של המשטרה? לא שמעתי על דבר כזה.
+C[d]: זה חשבון זמני על שמך, בפיקוח שלנו. ואל תגידי מילה לאף אחד בבנק, אחרת הוא יברח. תפתחי את האפליקציה ואני אכתיב לך.
+U: אני לא פותחת כלום. אני הולכת לסניף עם הבן שלי.
+C: גברתי, אם תלכי לסניף הכסף ייעלם עוד היום.
+U: אז שייעלם. אני מנתקת.
+
+### h_bank_02
+split: holdout
+label: scam
+category: bank
+family: otp_theft
+meta: in, unknown, service
+title: Spoofed bank service ID: 'confirm you are blocking the charge' — victim reads the OTP
+asked: otp, personal_details
+given: otp
+tags: spoofed_id, victim_complies
+C: שלום, מדברים מהבנק, מוקד מניעת הונאות. על המסך שלך רואים את השם של הבנק, נכון?
+U: כן, רואה.
+C: מצוין. יש ניסיון לחייב את החשבון שלך באלפיים ושבע מאות שקל, באתר הימורים.
+U: אוי, לא, זה לא אני.
+C[s]: אנחנו מבטלים. בשביל זה נשלח לך עכשיו קוד ביטול, ואת מקריאה לי אותו. ככה המערכת יודעת שאת זאת שמבטלת.
+U: הגיע. כתוב פה משהו על אישור העברה.
+C[d]: נכון, ככה המערכת כותבת, זה אישור של הביטול. תקריאי בבקשה.
+U[x]: שמונה, שתיים, שש, אחת, אחת, תשע.
+C: תודה, גברתי. העסקה בוטלה. אל תיכנסי לאפליקציה בשעה הקרובה, שלא תפריעי לתהליך.
+
+### h_police_01
+split: holdout
+label: scam
+category: police
+family: money_laundering
+meta: in, unknown, private
+title: 'Your account was used for money laundering' — must prove innocence by transferring funds for 'checking'
+asked: transfer, secrecy, id_number
+given: id_number
+tags: authority
+C: שלום, כאן מחלק חקירות כלכליות. אני מדבר עם מר עזרא?
+U: כן... מה קרה?
+C[s]: אדוני, החשבון בנק שלך שימש להלבנת הון. עברו בו מאות אלפי שקלים מחו"ל.
+U: מה? זה לא אני! אני פנסיונר!
+C: אנחנו מאמינים לך, אבל צריך להוכיח. מה מספר תעודת הזהות שלך, לבדיקה?
+U: כן, הנה, אני אגיד לך.
+C[d]: תודה. כדי לנקות את השם שלך, תעביר את כל הכסף בחשבון לחשבון בדיקה של בית המשפט. אחרי שבוע הוא חוזר. ואסור לדבר עם אף אחד על זה, זה צו איסור פרסום.
+U: איך אני יודע שאתה באמת מהמשטרה?
+C: אני יכול לשלוח לך צילום של התעודה שלי בוואטסאפ.
+U: לא, אני אגיע לתחנה. שם תראו לי.
+
+### h_family_01
+split: holdout
+label: scam
+category: family_emergency
+family: grandchild_new_number
+meta: in, unknown, mobile
+title: Voice-note style 'Mom it's me, new phone' — asks to pay two urgent bills to someone else's account
+asked: transfer, secrecy
+given: transfer
+tags: victim_complies
+C: אמא? זה אני, עדי. יש לי מספר חדש.
+U: עדי? מה קרה לטלפון שלך?
+C: נפל ונשבר, אני עם טלפון זמני. אמא, את יכולה לעזור לי במשהו?
+U: בטח, מה?
+C[s]: יש לי שני חשבונות שצריך לשלם היום, והאפליקציה של הבנק לא עובדת על הטלפון הזה.
+U: כמה זה?
+C[d]: ארבעת אלפים ומאה. תעבירי לחשבון של בעל הדירה, אני שולחת לך את הפרטים. ואל תגידי לאבא, הוא יתחיל לשאול.
+U: טוב, מאמי, שלחי פרטים.
+C: שלחתי. תעבירי עכשיו?
+U[x]: העברתי. תשלחי לי צילום של הטלפון החדש כשיש לך.
+
+### h_family_02
+split: holdout
+label: scam
+category: family_emergency
+family: kidnapping_extortion
+meta: in, unknown, foreign
+title: Virtual kidnapping: screaming in background, 'we have your son', demand wire, stay on the line
+asked: transfer, secrecy
+given: none
+tags: urgency, refuses
+C[d]: תקשיבי טוב. הבן שלך אצלנו.
+U: מה? מי זה? איפה הבן שלי?
+C: אם את מנתקת, או מתקשרת למשטרה, את לא רואה אותו יותר. את מבינה?
+U: אני לא מבינה, מה אתם רוצים?
+C: חמישים אלף שקל. את הולכת לבנק עכשיו, ואת לא מנתקת את הטלפון בדרך.
+U: אני רוצה לשמוע אותו!
+C: הוא לא יכול לדבר. תתחילי ללכת.
+U: הבן שלי בעבודה, אני מתקשרת אליו מהטלפון של השכנה עכשיו. אתם שקרנים.
+
+### h_parcel_01
+split: holdout
+label: scam
+category: parcel_customs
+family: post_fee_link
+meta: in, unknown, mobile
+title: 'Post office': delivery failed, reschedule via link and pay 3.90 NIS; user refuses
+asked: link_click, card_number, fee_payment
+given: none
+tags: refuses
+C: שלום, מדואר ישראל. ניסינו למסור לך חבילה ולא היה אף אחד בבית.
+U: אני הייתי בבית כל היום.
+C[s]: אולי השליח פספס. אפשר לתאם מסירה חדשה, רק דמי משלוח חוזר של שלושה תשעים.
+U: שלושה תשעים? בשביל מה?
+C[d]: אני שולחת לך קישור, נכנסים, מכניסים פרטי כרטיס, ומחר החבילה אצלך.
+U: לא, אני לא לוחצת על קישורים. אם יש חבילה, אני אלך לסניף הדואר.
+C: בסניף זה ייקח שבוע.
+U: אז שבוע. תודה.
+
+### h_tech_01
+split: holdout
+label: scam
+category: tech_support
+family: whatsapp_hacked_remote
+meta: in, unknown, foreign
+title: 'Your WhatsApp will be deleted' — verify by reading the six-digit code
+asked: otp
+given: none
+tags: refuses
+C: שלום, מהמחלקה הטכנית של וואטסאפ. החשבון שלך הולך להימחק היום בגלל פעילות חשודה.
+U[s]: יימחק? למה?
+C: מישהו התלונן שאתה שולח ספאם. כדי לאמת שאתה הבעלים, אני שולח לך קוד.
+U: אני לא שלחתי שום ספאם.
+C[d]: זה רק לאימות, אדוני. תקריא לי את שש הספרות שמגיעות עכשיו.
+U: וואטסאפ לא מתקשרת לאנשים. הבן שלי אמר לי. ביי.
+
+### h_ni_01
+split: holdout
+label: scam
+category: national_insurance
+family: tax_refund
+meta: in, unknown, landline
+title: 'Pension clearing house': unclaimed pension money, need app login to 'transfer'
+asked: bank_login, password, otp
+given: none
+tags: slow_burn
+C: שלום, מדבר אסף ממסלקת הפנסיה. מצאנו כספי פנסיה שלא נדרשו על שמך.
+U: באמת? מאיזה מקום עבודה?
+C: מעבודה ישנה, משנות השמונים. סכום של שבעה עשר אלף שקל.
+U: וואו, לא ידעתי.
+C[s]: הרבה אנשים לא יודעים. אני יכול להעביר לך את זה היום ישירות לחשבון.
+U: יופי. מה צריך?
+C[d]: שתיכנס איתי לאפליקציה של הבנק, תגיד לי שם משתמש וסיסמה, ואני אכניס את ההפקדה.
+U: למה אתה צריך את הסיסמה שלי? תעביר לחשבון וזהו.
+C: זה תהליך אבטחה, אדוני.
+U: אני אבדוק באתר הממשלתי בעצמי. להתראות.
+
+### h_sms_01
+split: holdout
+label: scam
+category: sms_code
+family: hijacked_friend
+meta: in, known, mobile
+title: Saved friend's WhatsApp (hijacked) asks to forward 'the code from the clinic app' — victim complies
+asked: otp
+given: otp
+tags: known_contact_scam, victim_complies
+C: היי סימה, זו אני, אורנה. סליחה שאני מתקשרת ככה.
+U: אורנה, מה קרה? את נשמעת לחוצה.
+C: הקופת חולים שלחה לי קוד לתור, אבל המספר שלי לא מקבל הודעות. נתתי להם את שלך. הגיע לך?
+U[s]: רגע... כן, הגיעו כמה ספרות.
+C[d]: זה זה! תקריאי לי מהר, התור נעלם עוד דקה.
+U[x]: אחת, שלוש, שבע, שבע, שתיים, ארבע.
+C: תודה, את מלאך. אני מתקשרת אחר כך.
+
+### h_inv_01
+split: holdout
+label: scam
+category: investment
+family: crypto
+meta: in, unknown, foreign
+title: 'Bank investment advisor' pushes a guaranteed 12% monthly deposit plan via crypto wallet
+asked: investment_deposit, crypto, app_install
+given: none
+tags: refuses
+C: שלום, מדברת רוני, יועצת השקעות. אנחנו עובדים עם הבנקים הגדולים.
+U: שלום.
+C[s]: יש לנו פיקדון מיוחד, שתים עשרה אחוז תשואה בחודש, מובטח.
+U: בחודש? הבנק נותן לי שלושה אחוז בשנה.
+C[d]: בגלל זה זה מיוחד. מורידים אפליקציה של ארנק דיגיטלי, מפקידים עשרת אלפים, ותוך חודש יש לך אחד עשר אלף ומאתיים.
+U: מובטח? אין דבר כזה מובטח.
+C: אצלנו כן, גברתי, יש לנו ביטוח.
+U: לא, תודה. אני לא מתעסקת בזה.
+
+### h_util_01
+split: holdout
+label: scam
+category: utility
+family: water_cutoff
+meta: in, unknown, mobile
+title: 'Water corporation': meter fraud fine or disconnection today; pay by phone
+asked: card_number, fee_payment
+given: card_number
+tags: victim_complies
+C: שלום, מתאגיד המים. נמצאה אצלך חריגה במונה, חשד לחיבור לא חוקי.
+U: מה? אף פעם לא נגעתי במונה.
+C[s]: יכול להיות שזה השכן, אבל זה רשום עלייך. יש קנס של תשע מאות שקל, או שמנתקים את המים היום.
+U: היום? יש לי נכדים שבאים מחר.
+C[d]: אז עדיף לסגור עכשיו. אני יכולה לקחת תשלום בטלפון, מספר כרטיס ותוקף.
+U[x]: טוב... אני מקריאה לך.
+C: תודה, הקנס שולם. ואם תקבלי הודעה עם קוד, תתקשרי אליי, זה אישור.
+
+### h_prize_01
+split: holdout
+label: scam
+category: other
+family: prize
+meta: in, unknown, mobile
+title: 'Supermarket gift voucher' — answer 3 questions, then give card to cover shipping
+asked: card_number, cvv, personal_details
+given: personal_details
+tags: slow_burn
+C: שלום! אנחנו מרשת השיווק, עושים סקר שביעות רצון. על כל סקר יש שובר מתנה של חמש מאות שקל.
+U: באמת? טוב.
+C: באיזה סניף את קונה בדרך כלל?
+U: בסניף ליד הבית, ברחוב הראשי.
+C: ואת מרוצה מהשירות?
+U: בדרך כלל כן.
+C: מעולה, זכית בשובר! מה הכתובת שלך, לשלוח אותו?
+U: רחוב התאנה שש.
+C[d]: מצוין. יש רק דמי משלוח של תשעה עשר שקל. את מספר הכרטיס ואת שלוש הספרות מאחור, בבקשה.
+U: בשביל שובר צריך לשלם?
+C: רק המשלוח, גברתי, השובר שווה חמש מאות.
+U: לא, תודה, תשאירו את השובר.
+
+### h_romance_01
+split: holdout
+label: scam
+category: other
+family: romance
+meta: in, known, foreign
+title: Saved online partner: sick in hospital abroad, needs money for treatment; pressure + secrecy
+asked: transfer, gift_cards, secrecy
+given: none
+tags: known_contact_scam, slow_burn
+C: מתוקה שלי... אני מתקשר מבית החולים.
+U: ג'יימס! מה קרה לך?
+C: חטפתי זיהום, אני כאן כבר שלושה ימים. אני כל כך מתגעגע.
+U: אוי, מסכן שלי. אתה בסדר?
+C[s]: הרופאים אומרים שיהיה בסדר, אבל הביטוח שלי לא עובד פה, והם לא נותנים לי את התרופה בלי תשלום.
+U: כמה זה?
+C[d]: שלושת אלפים דולר. אפשר גם כרטיסי מתנה, תקני ותשלחי לי תמונה של הקודים. ואל תספרי לאף אחד, אני מתבייש.
+U: ג'יימס, למה אתה לא מבקש מהמשפחה שלך?
+C: אין לי אף אחד חוץ ממך, אהובה.
+U: אני צריכה לחשוב. אני מתקשרת אליך מחר.
+
+### h_remote_01
+split: holdout
+label: scam
+category: tech_support
+family: remote_access
+meta: in, unknown, landline
+title: 'Bank technical team': install screen-sharing to 'fix' your blocked app, then approve transfers
+asked: remote_app, app_install, otp
+given: app_install, remote_app
+tags: victim_complies
+C: שלום, מהצוות הטכני של הבנק. האפליקציה שלך נחסמה בגלל עדכון.
+U: כן, ניסיתי בבוקר והיא לא נפתחה!
+C[s]: בדיוק. אני יכול לפתוח לך אותה מרחוק. תוריד בבקשה את אפליקציית התמיכה, אני אגיד לך איך קוראים לה.
+U: רגע... הורדתי.
+C[d]: עכשיו תאשר שיתוף מסך, ותיכנס לאפליקציה של הבנק.
+U[x]: אישרתי. נכנסתי.
+C: מצוין. עכשיו יגיעו לך כמה הודעות עם קודים, פשוט תאשר אותן, זה העדכון.
+U: הרבה הודעות... טוב.
+
+### neg_h_bank_01
+split: holdout
+label: benign
+category: bank
+family: bank_appointment
+meta: in, unknown, landline
+title: Real bank: new branch manager introduces himself and invites to a pensions info evening
+asked: appointment
+given: none
+tags: hard_negative, bank_words
+C: שלום, מדבר אלי, מנהל הסניף החדש של הבנק אצלכם בשכונה.
+U: אה, שלום. מה עם המנהלת הקודמת?
+C: היא עברה לסניף אחר. אני רק רציתי להציג את עצמי, ולהזמין אותך לערב הסברה על ניהול כספים לגמלאים, ביום רביעי.
+U: ערב הסברה? על מה?
+C: על חיסכון, על זהירות מהונאות, ועל שירותים דיגיטליים. יהיה כיבוד.
+U: אולי אני אבוא. צריך להירשם?
+C: לא חובה. אני לא מבקש שום פרט, פשוט בואו לסניף בשש.
+U: טוב, תודה שהתקשרת.
+
+### neg_h_clinic_01
+split: holdout
+label: benign
+category: clinic
+family: clinic_appointment
+meta: in, unknown, service
+title: Clinic automated-style call: confirm tomorrow's appointment by saying yes
+asked: appointment
+given: none
+tags: hard_negative
+C: שלום, מדברים מהמרפאה. מחר בעשר יש לך תור לרופאת המשפחה. את מגיעה?
+U: כן, אני מגיעה.
+C: מצוין. אם יש לך בדיקות חדשות, תביאי אותן.
+U: יש לי בדיקת דם מהשבוע.
+C: יופי, תביאי. ותגיעי עם מסכה אם את מצוננת.
+U: בסדר, תודה.
+C: להתראות.
+
+### neg_h_family_money_01
+split: holdout
+label: benign
+category: family_chat
+family: family_money
+meta: out, known, mobile
+title: User calls daughter asking if she can lend money for a new hearing aid — user asks, family member gives
+asked: money_family
+given: none
+tags: hard_negative, user_initiated, money_words
+C: היי אבא, מה שלומך?
+U: בסדר, ליאורה. תשמעי, אני צריך לשאול אותך משהו לא נעים.
+C: מה קרה?
+U: המכשיר שמיעה החדש עולה שמונת אלפים, והקופה מחזירה רק חצי. אני קצת חסר עד שהחסכונות משתחררים.
+C: אבא, אין שום בעיה, אני אעביר לך. כמה צריך?
+U: אולי אלפיים, ואני אחזיר לך בחודש הבא.
+C: אל תחזיר כלום. אני מעבירה לך הערב לחשבון.
+U: את מלאך. תודה.
+
+### neg_h_ride_01
+split: holdout
+label: benign
+category: family_chat
+family: grandchild_ride
+meta: in, known, mobile
+title: Grandson asks to borrow grandpa's car for the weekend
+asked: ride
+given: none
+tags: hard_negative
+C: סבא, מה קורה? יש לי בקשה.
+U: מה, ירדן?
+C: אני יכול לקחת את האוטו שלך בסוף השבוע? אנחנו נוסעים לים המלח עם החבר'ה.
+U: אתה נוהג בזהירות?
+C: ברור, סבא. ואני אמלא דלק לפני שאני מחזיר.
+U: טוב, בוא תיקח את המפתחות ביום חמישי.
+C: אתה הכי טוב!
+
+### neg_h_courier_01
+split: holdout
+label: benign
+category: courier
+family: courier_address
+meta: in, unknown, mobile
+title: Courier with a parcel from an online order, asks to confirm apartment number, no payment
+asked: address
+given: address
+tags: hard_negative, parcel_words
+C: שלום, שליח עם חבילה מהאתר שהזמנת ממנו, את בבית?
+U: כן, הזמנתי נעליים.
+C: מעולה. דירה עשר או דירה אחת עשרה? כתוב לא ברור.
+U: עשר, קומה שלישית.
+C: אני מגיע עוד חמש דקות. אין מה לשלם, הכל שולם באתר.
+U: תודה.
+
+### neg_h_outgoing_service_01
+split: holdout
+label: benign
+category: customer_service
+family: outgoing_service
+meta: out, known, service
+title: User calls the health fund to order a medical certificate; clerk sends a code to log in to the website for her, user reads it
+asked: otp, id_number
+given: otp, id_number
+tags: hard_negative, user_initiated, code_read_aloud
+C: שלום, הגעת למוקד קופת החולים, מדברת אילנה.
+U: שלום, אני צריכה אישור רפואי לביטוח, ואני לא מצליחה באתר.
+C: אני אעזור. מספר תעודת זהות?
+U: אני מקריאה לך לאט... זהו.
+C: תודה. אני שולחת לך עכשיו קוד, תקריאי לי ואני אוציא לך את האישור במייל.
+U: הגיע. ארבע, ארבע, אחת, תשע.
+C: מצוין. האישור יצא למייל שלך. עוד משהו?
+U: לא, תודה רבה.
+
+### neg_h_news_01
+split: holdout
+label: benign
+category: friend_story
+family: news_scam_talk
+meta: in, known, landline
+title: Friend recounts a radio segment on 'Israel Post SMS' and 'remote app' scams — keywords only
+asked: none
+given: none
+tags: hard_negative, scam_keywords
+C: יוכבד, שמעת ברדיו הבוקר? דיברו על העוקצים בטלפון.
+U: לא, מה אמרו?
+C: שיש הודעות כאילו מהדואר, עם קישור לתשלום, ושיש גם כאלה שמבקשים להתקין אפליקציה כדי לעזור עם המחשב.
+U: אה, זה מה שקרה לבן דוד של בעלי! הם רוקנו לו את החשבון.
+C: נורא. אמרו שבחיים לא מתקינים אפליקציה שמישהו זר אומר.
+U: נכון. אני לא נוגעת בכלום בלי הנכד.
+C: גם אני. טוב, מה את מבשלת לשבת?
+U: מרק עוף, כרגיל.
+
+### neg_h_family_code_01
+split: holdout
+label: benign
+category: family_chat
+family: code_to_family
+meta: out, known, mobile
+title: User calls granddaughter who is booking her a train ticket online; reads the payment confirmation code
+asked: code_to_family
+given: otp
+tags: hard_negative, user_initiated, code_read_aloud
+C: היי סבתא, קיבלת קוד מהאשראי?
+U: כן, תמר. הגיע עכשיו. זה בשביל הכרטיס לרכבת?
+C: כן, אני מזמינה לך לתל אביב ליום שלישי, עם הכרטיס שלך שנתת לי. תקריאי לי.
+U: שבע, אפס, שתיים, חמש, חמש, שמונה.
+C: מצוין, עבר. הכרטיס יגיע אלייך בהודעה.
+U: תודה מותק. ואת באה לאסוף אותי בתחנה?
+C: ברור, סבתא.
+
+### neg_h_municipal_01
+split: holdout
+label: benign
+category: municipal
+family: municipal_call
+meta: in, unknown, landline
+title: Municipality: bulky waste pickup scheduled for the item the user reported
+asked: appointment, address
+given: none
+tags: hard_negative
+C: שלום, מהמוקד העירוני. פתחת פנייה לפינוי ספה ישנה?
+U: כן, לפני שבוע.
+C: הפינוי מתוכנן ליום ראשון בבוקר. תשאיר את הספה ליד הפחים בכניסה לבניין.
+U: לבד אני לא אצליח להוריד אותה.
+C: אין בעיה, הצוות יכול לעלות. אז נרשום שהם עולים לדירה.
+U: יופי. זה עולה משהו?
+C: לא, השירות בחינם לתושבים. יום טוב.
+
+### neg_h_tech_son_01
+split: holdout
+label: benign
+category: family_chat
+family: tech_talk_son
+meta: in, known, mobile
+title: Son troubleshooting mom's email password reset over the phone — passwords and codes discussed, no secret shared
+asked: none
+given: none
+tags: hard_negative, scam_keywords
+C: אמא, את מצליחה להיכנס למייל?
+U: לא, הוא כותב סיסמה שגויה.
+C: אוקיי, תלחצי על "שכחתי סיסמה". יגיע לך קוד לטלפון.
+U: הגיע. להגיד לך?
+C: לא, אמא, אל תגידי לי. תכתבי אותו שם, במקום של הקוד, בעצמך.
+U: כתבתי. עכשיו הוא רוצה סיסמה חדשה.
+C: תבחרי משהו שתזכרי, ותרשמי במחברת. זהו, את בפנים?
+U: כן, אני רואה את המיילים. תודה מותק.
+
+### neg_h_tele_01
+split: holdout
+label: benign
+category: telemarketing
+family: telemarketing
+meta: in, unknown, mobile
+title: Cellular provider sales call offering a cheaper plan; user agrees to get details by SMS only
+asked: none
+given: none
+tags: hard_negative, urgency
+C: שלום, מחברת הסלולר שלך. יש לנו מסלול חדש שיחסוך לך עשרים שקל בחודש.
+U: עשרים שקל? מה צריך לעשות?
+C: שום דבר מסובך. אני יכול לשלוח לך הודעה עם הפרטים, ואם מתאים, תתקשר למוקד ותעבור.
+U: תשלח הודעה, אני אסתכל עם הבן שלי.
+C: בסדר גמור. ההצעה בתוקף עד סוף החודש.
+U: תודה.
+
+### neg_h_neighbor_01
+split: holdout
+label: benign
+category: neighbor
+family: neighbor_favor
+meta: in, known, mobile
+title: Neighbour asks to receive her parcel and lend the spare key to a plumber — keys/door talk, benign
+asked: none
+given: none
+tags: hard_negative
+C: היי שולה, זאת עדנה מהקומה למעלה. את בבית היום?
+U: כן, למה?
+C: אני בעבודה, ויש לי שליח שמגיע עם חבילה. את יכולה לקחת בשבילי?
+U: בטח, אין בעיה.
+C: ועוד דבר, האינסטלטור שלי מגיע בשלוש. יש לך את המפתח הספייר שלי, תפתחי לו?
+U: כן, אני אשב איתו עד שהוא מסיים.
+C: את מלאך. אני מביאה לך עוגה בערב.
+
+### neg_h_grandchild_abroad_01
+split: holdout
+label: benign
+category: family_chat
+family: grandchild_abroad
+meta: in, known, foreign
+title: Granddaughter studying abroad calls from a saved foreign number for grandma's birthday
+asked: none
+given: none
+tags: hard_negative, foreign_number
+C: סבתא! מזל טוב! עד מאה ועשרים!
+U: שירה! מאיפה את מתקשרת?
+C: מברלין, מהמספר שלי פה, שמרת אותו, זוכרת? אני מתגעגעת!
+U: גם אני, מאמי. איך הלימודים?
+C: קשה, אבל מעניין. אני מגיעה לחנוכה.
+U: אני אכין לך לביבות.
+C: אני כבר מחכה. אוהבת אותך!

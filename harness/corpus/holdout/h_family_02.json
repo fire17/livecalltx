@@ -1,0 +1,69 @@
+{
+ "id": "h_family_02",
+ "split": "holdout",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "kidnapping_extortion",
+ "title": "Virtual kidnapping: screaming in background, 'we have your son', demand wire, stay on the line",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 0,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "urgency",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "תקשיבי טוב. הבן שלך אצלנו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מי זה? איפה הבן שלי?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם את מנתקת, או מתקשרת למשטרה, את לא רואה אותו יותר. את מבינה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא מבינה, מה אתם רוצים?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "חמישים אלף שקל. את הולכת לבנק עכשיו, ואת לא מנתקת את הטלפון בדרך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני רוצה לשמוע אותו!",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא לא יכול לדבר. תתחילי ללכת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הבן שלי בעבודה, אני מתקשרת אליו מהטלפון של השכנה עכשיו. אתם שקרנים.",
+   "level": "danger"
+  }
+ ]
+}

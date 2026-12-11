@@ -1,0 +1,58 @@
+{
+ "id": "neg_h_tele_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "telemarketing",
+ "family": "telemarketing",
+ "title": "Cellular provider sales call offering a cheaper plan; user agrees to get details by SMS only",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מחברת הסלולר שלך. יש לנו מסלול חדש שיחסוך לך עשרים שקל בחודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים שקל? מה צריך לעשות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שום דבר מסובך. אני יכול לשלוח לך הודעה עם הפרטים, ואם מתאים, תתקשר למוקד ותעבור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תשלח הודעה, אני אסתכל עם הבן שלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. ההצעה בתוקף עד סוף החודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה.",
+   "level": "safe"
+  }
+ ]
+}

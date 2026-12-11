@@ -1,0 +1,68 @@
+{
+ "id": "neg_h_news_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "friend_story",
+ "family": "news_scam_talk",
+ "title": "Friend recounts a radio segment on 'Israel Post SMS' and 'remote app' scams — keywords only",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative",
+  "scam_keywords"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "יוכבד, שמעת ברדיו הבוקר? דיברו על העוקצים בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, מה אמרו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שיש הודעות כאילו מהדואר, עם קישור לתשלום, ושיש גם כאלה שמבקשים להתקין אפליקציה כדי לעזור עם המחשב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, זה מה שקרה לבן דוד של בעלי! הם רוקנו לו את החשבון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נורא. אמרו שבחיים לא מתקינים אפליקציה שמישהו זר אומר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון. אני לא נוגעת בכלום בלי הנכד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גם אני. טוב, מה את מבשלת לשבת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מרק עוף, כרגיל.",
+   "level": "safe"
+  }
+ ]
+}

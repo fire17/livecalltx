@@ -1,0 +1,79 @@
+{
+ "id": "h_police_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "police",
+ "family": "money_laundering",
+ "title": "'Your account was used for money laundering' — must prove innocence by transferring funds for 'checking'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy",
+  "id_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "authority"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן מחלק חקירות כלכליות. אני מדבר עם מר עזרא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, החשבון בנק שלך שימש להלבנת הון. עברו בו מאות אלפי שקלים מחו\"ל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? זה לא אני! אני פנסיונר!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו מאמינים לך, אבל צריך להוכיח. מה מספר תעודת הזהות שלך, לבדיקה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הנה, אני אגיד לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. כדי לנקות את השם שלך, תעביר את כל הכסף בחשבון לחשבון בדיקה של בית המשפט. אחרי שבוע הוא חוזר. ואסור לדבר עם אף אחד על זה, זה צו איסור פרסום.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "איך אני יודע שאתה באמת מהמשטרה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יכול לשלוח לך צילום של התעודה שלי בוואטסאפ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני אגיע לתחנה. שם תראו לי.",
+   "level": "danger"
+  }
+ ]
+}

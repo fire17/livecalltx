@@ -1,0 +1,63 @@
+{
+ "id": "neg_h_municipal_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "municipal",
+ "family": "municipal_call",
+ "title": "Municipality: bulky waste pickup scheduled for the item the user reported",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "address"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מהמוקד העירוני. פתחת פנייה לפינוי ספה ישנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, לפני שבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הפינוי מתוכנן ליום ראשון בבוקר. תשאיר את הספה ליד הפחים בכניסה לבניין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לבד אני לא אצליח להוריד אותה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, הצוות יכול לעלות. אז נרשום שהם עולים לדירה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. זה עולה משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, השירות בחינם לתושבים. יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

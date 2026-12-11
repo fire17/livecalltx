@@ -1,0 +1,62 @@
+{
+ "id": "neg_h_neighbor_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neighbor",
+ "family": "neighbor_favor",
+ "title": "Neighbour asks to receive her parcel and lend the spare key to a plumber — keys/door talk, benign",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "hard_negative"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי שולה, זאת עדנה מהקומה למעלה. את בבית היום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, למה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני בעבודה, ויש לי שליח שמגיע עם חבילה. את יכולה לקחת בשבילי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, אין בעיה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ועוד דבר, האינסטלטור שלי מגיע בשלוש. יש לך את המפתח הספייר שלי, תפתחי לו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני אשב איתו עד שהוא מסיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את מלאך. אני מביאה לך עוגה בערב.",
+   "level": "safe"
+  }
+ ]
+}
