@@ -65,6 +65,8 @@ class CallWatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        com.fire17.livecalltx.shield.Shield.ensure(applicationContext) // v0.4.0: the fraud shield's rules (local file)
+        attachJudge()
         goForeground(inCall = false)
         machine.autoRecord = true
         listen()
@@ -204,6 +206,31 @@ class CallWatchService : Service() {
             if (roll.create()) roll else null
         }
         return lt
+    }
+
+    /**
+     * v0.4.0 β: the L1 judge (Realtime 2.1, silent, text-only) for each call, ONLY when Settings → "בדיקה חכמה" is on
+     * and the APIPlan host+key are present (the same pinned proxy URL as the realtime21 engine). Otherwise the shield
+     * runs L0 alone. The key is read from the device key store at call start; it is never logged or shown.
+     */
+    private fun attachJudge() {
+        val app = applicationContext
+        com.fire17.livecalltx.shield.Shield.attachJudge { listener ->
+            if (!ShieldJudgeSetting.get(app)) return@attachJudge null
+            val store = DeviceStore(app)
+            val host = runCatching { Endpoint.normalizeHost(store.config().optString("host")) }.getOrNull()
+            val url = host?.let { ApiPlanRoute.realtime21Url(it) }
+            val key = store.key()
+            if (url == null || key == null || !ApiPlanRoute.allowsRealtime21(url)) return@attachJudge null
+            val cfg = app.assets.open(ShieldJudgeSetting.CONFIG_ASSET).bufferedReader(Charsets.UTF_8).use {
+                com.fire17.livecalltx.shield.JudgeProtocol.Config.parse(it.readText())
+            }
+            key.useValue { k ->
+                com.fire17.livecalltx.shield.RealtimeJudgeAdapter(url, k, cfg, listener, { v ->
+                    com.fire17.livecalltx.shield.Shield.onSummary(v.now, v.summary, v.asked, v.given)
+                })
+            }
+        }
     }
 
     /** ONE upstream session of [side] for the chosen engine (v0.3.14: built again by RolloverSide on rollover / reconnect). */

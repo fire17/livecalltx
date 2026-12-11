@@ -80,7 +80,11 @@ class CalibrationBoundaryTest {
             "android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.POST_NOTIFICATIONS",
             // v0.1.7 read-only Genie Link (exactly these three, nothing else):
             "android.permission.ACCESS_NETWORK_STATE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"), perms)
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            // v0.4.0 CallContext (the shield's caller card): the other side's number + whether it is a saved contact.
+            "android.permission.READ_CALL_LOG", "android.permission.READ_CONTACTS"), perms)
+        // 12 declared here; the merged APK has 13 (+ moe.shizuku.manager.permission.API_V23 from the Shizuku AAR), pinned in apk.yml.
+        assertEquals(12, perms.size)
         val settings = File(main, "java/com/fire17/livecalltx/ui/SettingsActivity.kt").readText()
         assertTrue(settings.contains("text = \"כלי בדיקה\"")); assertTrue(settings.contains("if (tools.toolsEnabled()) startActivity"))
         val activity = File(calibration, "CalibrationActivity.kt").readText()
@@ -103,6 +107,8 @@ class CalibrationBoundaryTest {
 
     @Test fun versionIs015() {
         val gradle = File(project, "build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 25; versionName = \"0.3.14\""))
+        // v0.4.0-b1: מגן שיחות, a separate app (own applicationId) so it installs beside LiveCallTX.
+        assertTrue(gradle.contains("versionCode = 100; versionName = \"0.4.0-b1\""))
+        assertTrue(gradle.contains("applicationId = \"com.fire17.livecalltx.shield\""))
     }
 }

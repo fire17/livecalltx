@@ -20,7 +20,7 @@ import com.fire17.livecalltx.shizu.services.shell.utils.FakeContext
 
 object ShellPolicy {
     /** The only package whose uid may drive the capture. */
-    const val OWN_PACKAGE = "com.fire17.livecalltx"
+    const val OWN_PACKAGE = "com.fire17.livecalltx.shield"
     /** Process.FIRST_APPLICATION_UID: app uids (any user) are at or above it. */
     const val FIRST_APPLICATION_UID = 10_000
     /** MediaRecorder.AudioSource.VOICE_UPLINK / VOICE_DOWNLINK / VOICE_COMMUNICATION. */

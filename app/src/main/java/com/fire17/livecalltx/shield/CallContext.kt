@@ -48,6 +48,9 @@ data class CallContext(
 
     fun toJson(): JSONObject = JSONObject().put("title", title).put("subtitle", subtitle)
         .put("direction", direction.id).put("known", known ?: JSONObject.NULL).put("kind", kind.id)
+        // shield-ui's short fields (local screen only): name, number ("" when hidden), dir "in"|"out"|"".
+        .put("name", displayName.orEmpty()).put("number", if (kind == NumberKind.HIDDEN) "" else number?.let { format(it) }.orEmpty())
+        .put("dir", when (direction) { Direction.INCOMING -> "in"; Direction.OUTGOING -> "out"; else -> "" })
 
     companion object {
         const val UNKNOWN_TITLE = "מספר לא מזוהה"

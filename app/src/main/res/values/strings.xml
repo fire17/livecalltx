@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_desc">מאפשר ל-LiveCallTX לקלוט את המיקרופון בזמן שיחה. לא קורא שום תוכן מהמסך.</string>
+    <string name="app_name">מגן שיחות</string>
+    <string name="a11y_desc">מאפשר למגן שיחות לקלוט את המיקרופון בזמן שיחה. לא קורא שום תוכן מהמסך.</string>
 </resources>

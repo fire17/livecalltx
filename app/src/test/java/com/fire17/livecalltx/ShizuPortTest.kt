@@ -78,10 +78,10 @@ class ShizuPortTest {
     @Test fun callerPolicy() {
         val own = 10_234
         assertTrue(ShellPolicy.isAllowedCaller(own, own, null))
-        assertTrue(ShellPolicy.isAllowedCaller(1_010_234, own, arrayOf("com.fire17.livecalltx"))) // same app, user 10
+        assertTrue(ShellPolicy.isAllowedCaller(1_010_234, own, arrayOf(ShellPolicy.OWN_PACKAGE))) // same app, user 10
         assertFalse(ShellPolicy.isAllowedCaller(10_999, own, arrayOf("com.other.app")))
         assertFalse(ShellPolicy.isAllowedCaller(10_999, own, null))
-        assertFalse(ShellPolicy.isAllowedCaller(2000, own, arrayOf("com.fire17.livecalltx"))) // shell is not an app uid
+        assertFalse(ShellPolicy.isAllowedCaller(2000, own, arrayOf(ShellPolicy.OWN_PACKAGE))) // shell is not an app uid
         assertFalse(ShellPolicy.isAllowedCaller(0, own, null))
         assertFalse(ShellPolicy.isAllowedCaller(1000, -1, null)) // own uid unknown: fail closed
         assertFalse(ShellPolicy.isAllowedCaller(10_234, -1, null))
@@ -247,9 +247,11 @@ class ShizuPortTest {
         assertTrue(Attribution.FORK_NOTICE.startsWith("FORK:"))
         assertTrue(Attribution.UI_TEXT.contains(Attribution.CREDIT)); assertTrue(Attribution.UI_TEXT.contains(Attribution.FORK_NOTICE))
         assertEquals("0205f73d92d91db3bc3572906e1899e717d7807d", Attribution.SOURCE_COMMIT)
-        // v0.3.4 label move: the full attribution + FORK notice is in Settings → אודות; the main screen keeps a tiny credit.
+        // v0.3.4 label move: the full attribution + FORK notice is in Settings → אודות.
+        // v0.4.0 requirement change (owner: no license/tech text on the call screen): the tiny credit line left the call
+        // screen; the FULL attribution (which contains CREDIT) stays in Settings → אודות, which satisfies GPL §7.
         assertTrue(File(main, "java/com/fire17/livecalltx/ui/SettingsActivity.kt").readText().contains("Attribution.UI_TEXT"))
-        assertTrue(File(main, "java/com/fire17/livecalltx/call/CallScreenView.kt").readText().contains("text = Attribution.CREDIT"))
+        assertFalse(File(main, "java/com/fire17/livecalltx/call/CallScreenView.kt").readText().contains("Attribution.CREDIT"))
         assertTrue(File(main, "java/com/fire17/livecalltx/ui/MainActivity.kt").readText().contains("CallScreenView.build("))
         assertTrue(File(main, "java/com/fire17/livecalltx/viz/FarSideVisualizerActivity.kt").readText().contains("Attribution.UI_TEXT"))
         val license = File(repo, "LICENSE").readText()
@@ -260,7 +262,9 @@ class ShizuPortTest {
         assertTrue(notice.contains("0205f73d92d91db3bc3572906e1899e717d7807d")); assertTrue(notice.contains("https://github.com/kitsumed/ShizuCallRecorder"))
         // The app is never named after the original project; the package id is ours.
         val manifest = File(main, "AndroidManifest.xml").readText()
-        assertTrue(manifest.contains("android:label=\"LiveCallTX\"")); assertFalse(manifest.contains("ShizuCallRecorder\""))
+        // v0.4.0 requirement change: the app is "מגן שיחות" (label from strings.xml), still never the upstream name.
+        assertTrue(manifest.contains("android:label=\"@string/app_name\""))
+        assertTrue(File(main, "res/values/strings.xml").readText().contains("<string name=\"app_name\">מגן שיחות</string>")); assertFalse(manifest.contains("ShizuCallRecorder\""))
         assertFalse(File(project, "build.gradle.kts").readText().contains("com.kitsumed"))
         // Every file copied from upstream keeps its copyright header and says how it was modified.
         val ported = (shizu.walkTopDown().filter { it.extension == "kt" } + aidl.walkTopDown().filter { it.extension == "aidl" }).toList()

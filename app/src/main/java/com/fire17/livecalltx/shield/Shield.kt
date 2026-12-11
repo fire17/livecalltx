@@ -1,0 +1,182 @@
+package com.fire17.livecalltx.shield
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * v0.4.0: the per-call fraud shield, IN MEMORY ONLY (like CallScreenState: never saved, never logged, never sent).
+ *  - L0 = [ShieldEngine] (rules from assets/shield/rules.json), runs on every FINAL turn of either side, in < 10 ms.
+ *  - L1 = an optional [Judge] (attached by the app via [attachJudge]); its verdicts are fused in by [Fusion].
+ *  - "ביקשו ממך" / "מסרת" chips come from [Chips] (fixed Hebrew labels we write, never the caller's words).
+ * Lock order: CallScreenState -> Shield. Shield never calls back into CallScreenState while holding its own lock
+ * ([onChange] runs after the lock is released).
+ */
+object Shield {
+    @Volatile private var engine: ShieldEngine? = null
+    private var fusion = Fusion()
+    private var judgeFactory: ((Judge.Listener) -> Judge?)? = null
+    private var judge: Judge? = null
+    private var generation = 0
+    private val asked = LinkedHashSet<String>()
+    private val given = LinkedHashSet<String>()
+    private var judgeNow = ""
+    private var summaryText = ""
+    private var lastAskAt = -1
+    private var turnNo = 0
+
+    @Volatile var context: CallContext = CallContext.NONE; private set
+    @Volatile var assessment: Assessment = Assessment.SAFE; private set
+    /** Called (outside the lock) whenever the shown assessment changes. Set once by CallScreenState. */
+    @Volatile var onChange: (() -> Unit)? = null
+
+    val ready: Boolean get() = engine != null
+
+    /** Load the rules (app start; tests pass the file text directly). A bad file leaves the shield off, never crashes. */
+    @Synchronized fun install(rulesJson: String): Boolean = runCatching {
+        val r = Rules.parse(rulesJson)
+        engine = ShieldEngine(r)
+        fusion = Fusion(categoryInfo = { r.categoryInfo(it) })
+        true
+    }.getOrDefault(false)
+
+    /** App/service start: load assets/shield/rules.json once. */
+    fun ensure(app: android.content.Context) {
+        if (engine != null) return
+        runCatching { app.assets.open(RULES_ASSET).bufferedReader(Charsets.UTF_8).use { install(it.readText()) } }
+    }
+    const val RULES_ASSET = "shield/rules.json"
+
+    /** The app plugs the L1 judge in here (null factory = L0 only). Takes effect from the next call. */
+    @Synchronized fun attachJudge(factory: ((Judge.Listener) -> Judge?)?) { judgeFactory = factory }
+
+    /** A call (or the demo) starts: fresh state + the CallContext priors. */
+    fun begin(ctx: CallContext) {
+        synchronized(this) {
+            resetLocked()
+            context = ctx
+            val gen = generation
+            judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }.getOrNull()
+        }
+        onChange?.invoke()
+    }
+
+    /** CallContext learned late (e.g. the number arrived after OFFHOOK). */
+    fun context(ctx: CallContext) { synchronized(this) { context = ctx }; onChange?.invoke() }
+
+    /** One FINAL turn. Partial text is never scored. */
+    fun onTurn(turn: ShieldTurn) {
+        if (turn.text.isBlank()) return
+        val changed = synchronized(this) {
+            val e = engine ?: return
+            turnNo++
+            val before = assessment
+            val a = runCatching { e.onTurn(turn, context) }.getOrNull() ?: return
+            Chips.read(turn, asked.isNotEmpty() && turnNo - lastAskAt <= 3, a.critical)?.let { (ask, give) ->
+                if (ask.isNotEmpty()) { asked.addAll(ask); lastAskAt = turnNo }
+                given.addAll(give)
+            }
+            assessment = fusion.l0(a)
+            runCatching { judge?.onTurn(turn, context) }
+            assessment != before
+        }
+        if (changed) onChange?.invoke()
+    }
+
+    private fun onVerdict(gen: Int, v: JudgeVerdict) {
+        synchronized(this) {
+            if (gen != generation) return
+            assessment = fusion.judge(v)
+            asked.addAll(v.asked.filter { it.isNotBlank() }.map { it.take(24) })
+            given.addAll(v.given.filter { it.isNotBlank() }.map { it.take(24) })
+            judgeNow = v.now.take(120)
+        }
+        onChange?.invoke()
+    }
+
+    /**
+     * The judge's rolling summary (RealtimeJudgeAdapter → RollingSummary.View): "מה קורה עכשיו", a longer summary, and
+     * asked/given labels. Model-written short Hebrew; lives in memory only, shown on the local screen only.
+     */
+    fun onSummary(now: String?, summary: String?, asked: List<String> = emptyList(), given: List<String> = emptyList()) {
+        synchronized(this) {
+            if (judge == null) return
+            now?.takeIf { it.isNotBlank() }?.let { judgeNow = it.take(120) }
+            summary?.let { summaryText = it.take(600) }
+            this.asked.addAll(asked.filter { it.isNotBlank() }.map { it.take(24) })
+            this.given.addAll(given.filter { it.isNotBlank() }.map { it.take(24) })
+        }
+        onChange?.invoke()
+    }
+
+    /** Call over: forget everything (and close the judge). */
+    fun end() { synchronized(this) { resetLocked(); context = CallContext.NONE }; onChange?.invoke() }
+
+    private fun resetLocked() {
+        generation++
+        runCatching { judge?.close() }; judge = null
+        engine?.reset(); fusion.reset()
+        assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0
+    }
+
+    /** "מה קורה עכשיו": the judge's line when it has one, else built from L0's strongest signals. */
+    @Synchronized fun now(): String {
+        val a = assessment
+        if (judgeNow.isNotBlank() && a.level != Level.SAFE) return judgeNow
+        return when {
+            a.critical -> "מסרת קוד אחרי שביקשו ממך אותו. זה בדיוק מה שהמתחזים צריכים."
+            a.signals.isEmpty() -> if (turnNo == 0) "מקשיב לשיחה…" else "לא זוהה שום דבר חשוד בינתיים."
+            else -> a.signals.take(2).joinToString(" · ") { it.label }
+        }
+    }
+
+    /** For the call screen only (local WebView). Score, level, labels, advice: fixed text from rules.json / here. */
+    @Synchronized fun json(): JSONObject {
+        val a = assessment
+        return JSONObject().put("ready", ready).put("score", a.score).put("level", a.level.id).put("levelHe", a.level.he)
+            .put("category", a.category).put("categoryHe", a.categoryHe).put("critical", a.critical)
+            .put("signals", JSONArray(a.signals.map { it.label })).put("advice", a.advice).put("now", now())
+            .put("asked", JSONArray(asked.toList())).put("given", JSONArray(given.toList()))
+            .put("summary", summaryText).put("source", fusion.source())
+    }
+
+    /** For the Genie Link / diag: numbers and labels only, never words from the call. */
+    @Synchronized fun diag(): String = "shield=${assessment.score}/${assessment.level.id}/${assessment.category.ifBlank { "none" }}"
+
+    /** Tests only. */
+    @Synchronized fun resetForTests() { resetLocked(); context = CallContext.NONE; judgeFactory = null; engine = null }
+}
+
+/**
+ * The chips: what the other side ASKED for, and what I GAVE. Fixed Hebrew labels, matched on simple stems.
+ * Far side → asked; me → given (digits count as "given" only right after a code ask, or when L0 flagged it critical).
+ */
+object Chips {
+    private val ASKS = listOf(
+        "קוד אימות" to Regex("קוד|סיסמה חד|OTP|SMS|הודעה עם מספר", RegexOption.IGNORE_CASE),
+        "פרטי כרטיס" to Regex("כרטיס|אשראי|CVV|תוקף|שלוש הספרות", RegexOption.IGNORE_CASE),
+        "תעודת זהות" to Regex("תעודת זהות|ת\\.ז|תז\\b|מספר זהות"),
+        "סיסמה" to Regex("סיסמ"),
+        "כסף" to Regex("להעביר|העברה|ביט|פייבוקס|bit|paybox|גיפט|כרטיס מתנה|קריפטו|ביטקוין|מזומן", RegexOption.IGNORE_CASE),
+        "התקנת אפליקציה" to Regex("anydesk|teamviewer|אני דסק|טים ויואר|תתקין|להתקין|תוריד", RegexOption.IGNORE_CASE),
+    )
+    private val DIGITS = Regex("(\\d[\\s-]?){4,}")
+
+    /** Returns (asked labels, given labels) for one turn, or null when nothing matched. */
+    fun read(turn: ShieldTurn, recentAsk: Boolean, critical: Boolean): Pair<List<String>, List<String>>? {
+        val t = turn.text
+        return when (turn.speaker) {
+            Speaker.FAR -> ASKS.filter { it.second.containsMatchIn(t) && looksLikeAsk(t) }.map { it.first }
+                .takeIf { it.isNotEmpty() }?.let { it to emptyList() }
+            Speaker.ME -> {
+                val give = ArrayList<String>()
+                if (DIGITS.containsMatchIn(t) && (recentAsk || critical)) give.add("קוד / ספרות")
+                if (Regex("כרטיס|אשראי").containsMatchIn(t) && DIGITS.containsMatchIn(t)) give.add("פרטי כרטיס")
+                if (Regex("העברתי|שלחתי כסף|התקנתי").containsMatchIn(t)) give.add(if (t.contains("התקנתי")) "התקנתי אפליקציה" else "כסף")
+                give.takeIf { it.isNotEmpty() }?.let { emptyList<String>() to it }
+            }
+        }
+    }
+
+    /** A request, not a warning ("הבנק לעולם לא יבקש קוד" is not an ask). */
+    private fun looksLikeAsk(t: String) = !Regex("לעולם|אף פעם|לא יבקש|אל תמסור|אל תמסרי").containsMatchIn(t)
+}

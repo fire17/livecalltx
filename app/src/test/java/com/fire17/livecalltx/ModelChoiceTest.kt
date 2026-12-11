@@ -102,7 +102,9 @@ class ModelChoiceTest {
         assertFalse(ModelChoice.needsDisclosure(Prefs(p.map)))
         assertEquals("ב-Live הקול של השיחה עובר ישר ל-OpenAI ועלול להישמר שם.", ModelChoice.DISCLOSURE)
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
-        val view = File(main, "call/CallScreenView.kt").readText()
+        // v0.4.0: the engine picker moved off the call screen into Settings → תמלול (call/EnginePicker.kt).
+        val view = File(main, "call/EnginePicker.kt").readText()
+        assertFalse(File(main, "call/CallScreenView.kt").readText().contains("ModelChoice"))
         assertTrue(view.contains("if (c == ModelChoice.LIVE && ModelChoice.needsDisclosure(a))"))
         assertTrue(view.contains("ModelChoice.DISCLOSURE"))
         val svc = File(main, "call/CallWatchService.kt").readText()

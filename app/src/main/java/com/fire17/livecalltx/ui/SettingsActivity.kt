@@ -20,6 +20,17 @@ import org.json.JSONObject
 
 /** Native user-entered key only; never retrieve clipboard data or redisplay the saved credential. */
 class SettingsActivity : Activity() {
+    private var onCallerResult: () -> Unit = {}
+    private fun callerGranted() = checkSelfPermission(android.Manifest.permission.READ_CALL_LOG) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7) onCallerResult()
+    }
+    companion object {
+        const val CALLER_RATIONALE = "כדי להראות מי מתקשר ולהזהיר במיוחד ממספרים לא מוכרים, המגן צריך לראות את מספר המתקשר " +
+            "ולבדוק אם הוא שמור באנשי הקשר. המידע נשאר בטלפון ולא נשמר ולא נשלח לשום מקום."
+    }
+
     private lateinit var store: DeviceStore
     private lateinit var state: TextView
     private lateinit var keyInput: EditText
@@ -58,6 +69,20 @@ class SettingsActivity : Activity() {
             return body
         }
         page.addView(TextView(this).apply { text = "הגדרות"; textSize = 24f; setTextColor(ink); paint.isFakeBoldText = true; setPadding(12, 8, 12, 8) })
+        // v0.4.0 (מגן שיחות): the demo, first and big: an invented scam call through the real screen + shield.
+        val demoSec = section("הדגמה")
+        demoSec.addView(TextView(this).apply { textSize = 14f; setTextColor(sub); text = "שיחת הונאה מומצאת, כדי לראות איך המגן מזהה ומזהיר בזמן אמת. בלי מיקרופון ובלי רשת." })
+        demoSec.addView(Button(this).apply { text = "הפעל הדגמה"; isAllCaps = false; setOnClickListener {
+            com.fire17.livecalltx.call.DemoCall.start(this@SettingsActivity); finish() } })
+        // v0.4.0 CallContext: who is calling. Optional; denied = the screen shows the number or "מספר לא מזוהה".
+        val protect = section("זיהוי המתקשר")
+        protect.addView(TextView(this).apply { textSize = 14f; setTextColor(sub); text = CALLER_RATIONALE })
+        val callerState = TextView(this).apply { textSize = 14f; setTextColor(ink) }
+        fun paintCaller() { callerState.text = if (callerGranted()) "✓ זיהוי המתקשר פעיל" else "זיהוי המתקשר כבוי" }
+        paintCaller(); protect.addView(callerState)
+        protect.addView(Button(this).apply { text = "אפשר זיהוי מתקשר"; isAllCaps = false; setOnClickListener {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_CALL_LOG, android.Manifest.permission.READ_CONTACTS), 7) } })
+        onCallerResult = { paintCaller() }
         val account = section("חשבון")
         account.addView(TextView(this).apply { textSize = 15f; setTextColor(ink); text = if (store.key() != null) "מפתח שמור במכשיר" else "אין מפתח שמור במכשיר" })
         account.addView(TextView(this).apply { textSize = 13f; setTextColor(sub); text = "המפתח מגיע לבד דרך הג'יני ונשמר מוצפן במכשיר." })
@@ -73,15 +98,29 @@ class SettingsActivity : Activity() {
                 else stopService(Intent(this@SettingsActivity, com.fire17.livecalltx.call.CallWatchService::class.java))
             }
         })
+        // v0.4.0: the transcription engine + "show Live's replies" moved here from the call screen.
+        val tx = section("תמלול")
+        tx.addView(com.fire17.livecalltx.call.EnginePicker.view(this, dark, ink, sub))
+        tx.addView(Switch(this).apply {
+            text = "הצג תשובות של Live"; textSize = 15f; setTextColor(ink); isChecked = com.fire17.livecalltx.call.LiveInstructions.showReplies(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> com.fire17.livecalltx.call.LiveInstructions.setShowReplies(this@SettingsActivity, on); com.fire17.livecalltx.call.CallScreenState.showReplies = on }
+        })
+        // v0.4.0 β: the L1 model judge (off by default; L0 on-device rules always run).
+        tx.addView(Switch(this).apply {
+            text = com.fire17.livecalltx.call.ShieldJudgeSetting.LABEL; textSize = 15f; setTextColor(ink)
+            isChecked = com.fire17.livecalltx.call.ShieldJudgeSetting.get(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> com.fire17.livecalltx.call.ShieldJudgeSetting.set(this@SettingsActivity, on) }
+        })
+        tx.addView(TextView(this).apply { text = com.fire17.livecalltx.call.ShieldJudgeSetting.EXPLAIN; textSize = 13f; setTextColor(sub) })
         val about = section("אודות")
         about.addView(TextView(this).apply {
             textSize = 13f; setTextColor(sub)
-            text = "LiveCallTX ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""}\n\n" +
+            text = "מגן שיחות ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""}\n\n" +
                 com.fire17.livecalltx.shizu.Attribution.UI_TEXT + "\n\n" + com.fire17.livecalltx.stt.LiveCall.WEBRTC_CREDIT
         })
         val dev = section("כלים למפתחים", collapsed = true)
         dev.addView(Button(this).apply { text = "ויזואלייזר — הצד השני"; setOnClickListener { startActivity(Intent(this@SettingsActivity, com.fire17.livecalltx.viz.FarSideVisualizerActivity::class.java)) } })
-        dev.addView(Button(this).apply { text = "הדגמה (Demo)"; setOnClickListener { startActivity(Intent(this@SettingsActivity, DemoActivity::class.java)) } })
+        dev.addView(Button(this).apply { text = "הדגמת תמלול ישנה"; setOnClickListener { startActivity(Intent(this@SettingsActivity, DemoActivity::class.java)) } })
         dev.addView(TextView(this).apply { textSize = 12f; setTextColor(sub); text = DevStatus.text(this@SettingsActivity) })
         val root = section("מתקדם", collapsed = true)
         fun label(text: String) { root.addView(TextView(this).apply { this.text = text; textSize = 14f; setTextColor(ink) }) }

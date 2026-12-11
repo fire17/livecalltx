@@ -90,9 +90,13 @@ class MainActivity : Activity() {
         val missing = mutableListOf<String>()
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.READ_PHONE_STATE
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) missing += Manifest.permission.POST_NOTIFICATIONS
+        // v0.4.0 CallContext (optional): who is calling. Denied = the screen shows the number or "מספר לא מזוהה".
+        listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS).forEach {
+            if (checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED) missing += it
+        }
         if (missing.isEmpty()) return
         askedAutoStart = true
-        AlertDialog.Builder(this).setTitle("הפעלה אוטומטית בכל שיחה")
+        AlertDialog.Builder(this).setTitle("הגנה בכל שיחה")
             .setMessage(AUTO_START_RATIONALE)
             .setNegativeButton("לא עכשיו", null)
             .setPositiveButton("אישור") { _, _ -> requestPermissions(missing.toTypedArray(), 2) }.show()
@@ -110,8 +114,9 @@ class MainActivity : Activity() {
 
     companion object {
         /** The app's own name in Hebrew (window title). */
-        val APP_TITLE = run { val text = "תמלול שיחה"; text }
-        const val AUTO_START_RATIONALE = "כדי שהאפליקציה תתחיל לבד בכל שיחה, היא צריכה לדעת מתי שיחה מתחילה ומתי היא נגמרת. " +
-            "האפליקציה לא קוראת את מספר הטלפון, לא את אנשי הקשר ולא את יומן השיחות. ההתראה מאפשרת לעצור בכל רגע."
+        val APP_TITLE = run { val text = "מגן שיחות"; text }
+        const val AUTO_START_RATIONALE = "כדי לשמור עליך בכל שיחה, מגן שיחות צריך לדעת מתי שיחה מתחילה ומתי היא נגמרת. " +
+            "כדי להראות מי מתקשר ולהזהיר ממספרים לא מוכרים, הוא בודק את מספר המתקשר מול אנשי הקשר שלך. " +
+            "שום דבר לא נשמר ולא נשלח. ההתראה מאפשרת לעצור בכל רגע."
     }
 }
