@@ -18,15 +18,20 @@ import java.util.concurrent.atomic.AtomicBoolean
  *  2. POST https://<pinned host>/v1/live/calls (Bearer key, application/sdp, x-apiplan-live-session). 201 => answer SDP +
  *     `Location: /v1/live/calls/clc_…` (kept in memory only, never shown, logged or reported).
  *  3. IMMEDIATELY attach wss://<pinned host>/v1/live/calls/clc_…/sideband and send [SESSION_UPDATE] (text only, Hebrew
- *     gpt-4o-transcribe, semantic_vad low, no responses). Audio is fed to WebRTC only AFTER `session.updated`.
+ *     gpt-4o-transcribe, semantic_vad low, no responses). Audio is fed to WebRTC after `session.updated` OR after 5 s,
+ *     whichever comes first (v0.3.6, owner AC812DF3); the timeout raises the visible warning NO_UPDATE.
  *  4. Transcripts (`conversation.item.input_audio_transcription.delta/.completed`) from the sideband AND the data
  *     channel, deduped by item id, go to [onEvent] as the same [TranscriptEvent.Turn]s Realtime produces.
- *  5. Cost guard (protocol §4), per session: 5-minute cap; hang up on ANY spoken output; hang up when no
- *     `session.updated` within 5 s; NEVER retry. Every end hangs up: POST …/hangup, then close sideband and peer.
+ *  5. v0.3.6 (owner ACD24339 + AC812DF3, MIND e6bf66db lifted the v0.3.5 conditions): the ONLY automatic hang-up is
+ *     the 5-minute cap per session. Spoken output and a missing `session.updated` are WARNINGS shown to the person
+ *     ("live:warn:SPOKE" / "live:warn:NO_UPDATE"), who can tap "נתק Live". NEVER retry. Every end hangs up:
+ *     POST …/hangup, then close sideband and peer.
+ *  6. v0.3.6 stagger: the far side's POST waits until the first side's sideband is attached (or it ended), at most
+ *     [STAGGER_MS] ([turn]): the server account refused two simultaneous POSTs (srv2 ledger, 502 + 502).
  *
- * Fixed state strings only go to [onState]: "live:http:<code>", [UPDATED], [READY], "socket_error:<REASON>",
- * "socket:stopped". REASON is a fixed label (GUARD_SPOKE, GUARD_NO_UPDATE, GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT,
- * ICE_FAILED, …). Never the key, the SDP, the clc handle or any text. Pure JVM (seams below), unit-tested with fakes.
+ * Fixed state strings only go to [onState]: "live:step:<POST|SIDEBAND|UPDATE|ICE|OK>", "live:http:<code>", [UPDATED],
+ * [READY], "live:warn:<SPOKE|NO_UPDATE>", "socket_error:<REASON>", "socket:stopped". REASON is a fixed label
+ * (GUARD_CAP, HTTP_<code>, SIDEBAND_TIMEOUT, SIDEBAND_CLOSED, ICE_FAILED, …). Never the key, the SDP, the clc handle or any text. Pure JVM (seams below), unit-tested with fakes.
  */
 class LiveCall(
     private val side: Int,
@@ -43,6 +48,9 @@ class LiveCall(
     private val timer: Timer = Timer.DEFAULT,
     /** Tests only. Production never passes it (scanned by LiveTranscriptionTest). */
     private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
+    /** v0.3.6 stagger: wait for this turn before the POST (the far side), or release it once attached (the first side). */
+    private val waitTurn: LiveTurn? = null,
+    private val releaseTurn: LiveTurn? = null,
 ) : LiveTranscription.SideSession {
 
     /** The peer connection (WebRtcPeer on the phone, a fake in tests). Never plays the remote audio. */
@@ -91,6 +99,9 @@ class LiveCall(
     @Volatile private var handle: String? = null
     @Volatile private var connected = false
     @Volatile private var updated = false
+    /** Audio flows to WebRTC: after session.updated, or after [UPDATE_MS] without it. */
+    @Volatile private var feeding = false
+    private val warned = HashSet<String>()
     @Volatile private var readySent = false
     private val timers = ArrayList<() -> Unit>()
     private val parser = TranscriptParser()
@@ -103,8 +114,8 @@ class LiveCall(
         Thread({ run() }, "lctx-live").start()
     }
 
-    /** Audio reaches WebRTC only once Live confirmed text-only (session.updated): before that, nothing is sent. */
-    override fun append(samples16k: ShortArray) { if (updated && !ended.get()) rtc?.push(samples16k) }
+    /** Audio reaches WebRTC once Live confirmed text-only (session.updated) or 5 s passed without it. */
+    override fun append(samples16k: ShortArray) { if (feeding && !ended.get()) rtc?.push(samples16k) }
     override fun finish() = terminate("socket:stopped")
     override fun cancel() = terminate("socket:stopped")
 
@@ -112,7 +123,7 @@ class LiveCall(
         override fun onConnected() { connected = true; maybeReady() }
         override fun onFailed() = fail("ICE_FAILED")
         override fun onChannelText(text: String) = onMessage(text, Channel.DATA)
-        override fun onRemoteSpeech() = fail("GUARD_SPOKE")
+        override fun onRemoteSpeech() = warn("SPOKE")
     }
 
     private fun run() {
@@ -124,8 +135,11 @@ class LiveCall(
             if (offer == null || !offer.startsWith("v=0") || offer.length > MAX_SDP) return fail("RTC_FAILED")
             if (ended.get()) return cleanup()
 
+            waitTurn?.await(STAGGER_MS) // never two POSTs at once on the same account
+            if (ended.get()) return cleanup()
             val calls = callsUrl(host)
             if (!allow(calls, ApiPlanRoute.LivePath.CALLS)) return fail("ROUTE_REFUSED")
+            onState(STEP + "POST")
             val resp = http.post(calls, key, "application/sdp", mapOf(SESSION_HEADER to sessionHeader(newSessionId())),
                 offer.toByteArray(Charsets.UTF_8))
             onState("live:http:${resp.status}")
@@ -137,6 +151,7 @@ class LiveCall(
             if (!resp.body.startsWith("v=0")) return fail("BAD_ANSWER")
 
             // §2: the sideband right after the 201, in parallel with ICE; srv2 ends the call if it is not attached in 30 s.
+            onState(STEP + "SIDEBAND")
             later(SIDEBAND_MS) { if (ws == null) fail("SIDEBAND_TIMEOUT") }
             later(ICE_MS) { if (!connected) fail("ICE_FAILED") }
             if (!peer.answer(resp.body)) return fail("ICE_FAILED")
@@ -148,10 +163,13 @@ class LiveCall(
                 RealtimeTranscriber.Dial.Failed -> return fail("SIDEBAND_TIMEOUT")
             }
             ws = conn
+            releaseTurn?.release() // the far side may POST now
             if (ended.get()) return cleanup()
-            // §3: text-only + input transcription, at once. No session.updated within 5 s => hang up (§4.3).
+            // §3: text-only + input transcription, at once. No session.updated within 5 s => a visible warning, and the
+            // audio starts anyway (owner AC812DF3: otherwise nothing would ever be sent).
             conn.sendText(SESSION_UPDATE)
-            later(UPDATE_MS) { if (!updated) fail("GUARD_NO_UPDATE") }
+            onState(STEP + "UPDATE")
+            later(UPDATE_MS) { if (!updated) { warn("NO_UPDATE"); feeding = true; maybeReady() } }
             while (!ended.get()) {
                 val raw = conn.read() ?: break
                 onMessage(raw, Channel.SIDEBAND)
@@ -167,11 +185,11 @@ class LiveCall(
         if (ended.get()) return
         val j = runCatching { JSONObject(raw) }.getOrNull() ?: return
         val type = j.optString("type")
-        if (spoke(type, j)) return fail("GUARD_SPOKE")
+        if (spoke(type, j)) warn("SPOKE")
         when {
-            type == "session.updated" -> if (!updated) { updated = true; onState(UPDATED); maybeReady() }
-            // The update was refused: Live would act as a voice agent (billed). Hang up (§3 / §4.3).
-            type == "error" -> if (!updated) fail("GUARD_NO_UPDATE")
+            type == "session.updated" -> if (!updated) { updated = true; feeding = true; onState(UPDATED); maybeReady() }
+            // The update was refused: Live may act as a voice agent (billed). Shown to the person, who decides.
+            type == "error" -> if (!updated) warn("NO_UPDATE")
             type.startsWith(TRANSCRIPTION) -> transcript(j, type, raw, channel)
         }
     }
@@ -198,7 +216,15 @@ class LiveCall(
     }
 
     private fun maybeReady() {
-        if (connected && updated && !readySent && !ended.get()) { readySent = true; onState(READY) }
+        if (ended.get() || readySent) return
+        if (feeding && !connected) { onState(STEP + "ICE"); return }
+        if (connected && feeding) { readySent = true; onState(STEP + "OK"); onState(READY) }
+    }
+
+    /** A visible warning, once per kind. Never a hang-up (v0.3.6). */
+    private fun warn(kind: String) {
+        if (ended.get()) return
+        if (synchronized(warned) { warned.add(kind) }) onState(WARN + kind)
     }
 
     private fun later(ms: Long, task: () -> Unit) {
@@ -220,6 +246,7 @@ class LiveCall(
     }
 
     private fun stop() {
+        releaseTurn?.release() // the first side ended: the far side need not wait any more
         synchronized(timers) { timers.forEach { c -> runCatching { c() } }; timers.clear() }
         cleanup()
         onEnd()
@@ -249,6 +276,9 @@ class LiveCall(
         /** Third-party notice for the bundled WebRTC library (io.github.webrtc-sdk:android, BSD-3-Clause). */
         const val WEBRTC_CREDIT = "Live 1.1 משתמש ב-WebRTC: Copyright (c) 2011, The WebRTC project authors. All rights reserved. " +
             "רישיון BSD-3-Clause (io.github.webrtc-sdk:android)."
+        const val STEP = "live:step:"
+        const val WARN = "live:warn:"
+        const val STAGGER_MS = 3_000L
         const val UPDATED = "live:updated"
         const val READY = "live:ready"
         const val CAP_MS = 5 * 60_000L
@@ -313,4 +343,13 @@ private object TimerPool {
     val pool: ScheduledExecutorService by lazy {
         Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "lctx-live-timer").apply { isDaemon = true } }
     }
+}
+
+/** v0.3.6: one call's "the first side is attached" signal, so the two Live POSTs never go out together. */
+class LiveTurn {
+    private val latch = java.util.concurrent.CountDownLatch(1)
+    fun release() = latch.countDown()
+    /** Waits until released, at most [ms]. */
+    fun await(ms: Long) { runCatching { latch.await(ms, TimeUnit.MILLISECONDS) } }
+    val released: Boolean get() = latch.count == 0L
 }

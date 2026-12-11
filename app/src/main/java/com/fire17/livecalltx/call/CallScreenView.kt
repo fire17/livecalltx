@@ -30,8 +30,7 @@ object CallScreenView {
 
     fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
-    /** Segmented "Realtime | Live". v0.3.5: memory only; repainted on every render, so it shows Realtime again
-     * the moment a call ends. */
+    /** Segmented "Realtime | Live". v0.3.6: the pick is remembered across calls (owner's order); repainted on every render. */
     private fun modelToggle(a: Activity, dark: Boolean, ink: Int, sub: Int): Toggle {
         val accent = if (dark) 0xFF3D7DD8.toInt() else 0xFF16498C.toInt()
         val track = if (dark) 0xFF253140.toInt() else 0xFFDCE4F0.toInt()
@@ -55,6 +54,11 @@ object CallScreenView {
                 textSize = 12.5f; setPadding(dp(a, 12), dp(a, 5), dp(a, 12), dp(a, 5))
                 isEnabled = c.available; contentDescription = if (c.available) c.label else "${c.label}, בקרוב"
                 setOnClickListener {
+                    // v0.3.6: the one-line disclosure, once, on the first pick of Live (owner AC812DF3).
+                    if (c == ModelChoice.LIVE && ModelChoice.needsDisclosure(a)) {
+                        ModelChoice.disclosed(a)
+                        runCatching { android.widget.Toast.makeText(a, ModelChoice.DISCLOSURE, android.widget.Toast.LENGTH_LONG).show() }
+                    }
                     if (ModelChoice.set(a, c)) {
                         paint()
                         // Applies to the call now (both sides reconnect cleanly) or to a call starting right after.
@@ -116,6 +120,11 @@ object CallScreenView {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val u = request?.url
                 if (u?.scheme == "lctx" && u.host == "fix") onFix(u.lastPathSegment ?: "")
+                // v0.3.6 Live banner: "נתק Live" and ✕ (dismiss).
+                if (u?.scheme == "lctx" && u.host == "live") when (u.lastPathSegment) {
+                    "disconnect" -> runCatching { a.startService(android.content.Intent(a, CallWatchService::class.java).setAction(CallWatchService.DISCONNECT_LIVE)) }
+                    "dismiss" -> CallScreenState.dismissBanner()
+                }
                 return true
             }
             override fun onPageFinished(view: WebView?, url: String?) { loaded = true; main.post { web.evaluateJavascript("window.CallScreen.render(${snapshot()});", null) } }

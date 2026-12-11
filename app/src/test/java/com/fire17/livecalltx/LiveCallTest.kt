@@ -2,13 +2,12 @@ package com.fire17.livecalltx
 
 import com.fire17.livecalltx.call.CallScreenState
 import com.fire17.livecalltx.call.CallSessionCore
-import com.fire17.livecalltx.call.ModelChoice
+import com.fire17.livecalltx.call.LiveBanner
 import com.fire17.livecalltx.diag.DiagStore
 import com.fire17.livecalltx.link.LinkStatus
 import com.fire17.livecalltx.shizu.tap.PcmFrames
 import com.fire17.livecalltx.shizu.tap.TranscriberWiring
 import com.fire17.livecalltx.stt.ApiPlanRoute
-import com.fire17.livecalltx.stt.EngineStatus
 import com.fire17.livecalltx.stt.LiveCall
 import com.fire17.livecalltx.stt.LivePcmFeed
 import com.fire17.livecalltx.stt.LiveTranscription
@@ -97,13 +96,13 @@ class LiveCallTest {
 
     @Before fun setUp() {
         http = FakeHttp(); sideband = FakeSideband(); timers = Timers()
-        ModelChoice.resetForTests(); DiagStore.reset(); CallScreenState.clear()
+        DiagStore.reset(); CallScreenState.clear()
     }
     private val made = CopyOnWriteArrayList<LiveCall>()
     private val cores = CopyOnWriteArrayList<CallSessionCore>()
     @After fun clean() {
         made.forEach { it.cancel() }; cores.forEach { it.stopped() }
-        ModelChoice.resetForTests(); DiagStore.reset(); CallScreenState.clear(); TranscriberWiring.sink = null
+        DiagStore.reset(); CallScreenState.clear(); TranscriberWiring.sink = null
     }
 
     private val rtcFactory = LiveCall.Rtc.Factory { side, l -> FakeRtc(side, l).also { it.offerSdp = sdpOffer; rtcs += it } }
@@ -211,53 +210,21 @@ class LiveCallTest {
         core.callEnded()
     }
 
-    // ---------------- 5. the chip ----------------
+    // ---------------- 5. v0.3.6: remembered pick, visible banner, warnings (no auto hang-up), stagger, half-success ----
 
-    @Test fun chipShowsLiveOnlyAfterBothSidesConnectedAndUpdated() {
-        val core = liveCore()
-        core.callStarted(CallScreenState.Kind.CELLULAR)
-        fun engine() = JSONObject(CallScreenState.snapshot(gateOn = true)).getString("engine")
-        assertEquals("Realtime", engine())
-        assertEquals(EngineStatus.LIVE_CONNECTING, JSONObject(CallScreenState.snapshot(gateOn = true)).getString("engineLine"))
-        waitFor("both sidebands") { sideband.conns.size == 2 && sideband.conns.all { it.sent.isNotEmpty() } }
-        rtcs.forEach { it.listener.onConnected() }
-        assertEquals("Realtime", engine())                     // connected, but no session.updated yet
-        sideband.conns[0].inbox += """{"type":"session.updated","session":{}}"""
-        Thread.sleep(80)
-        assertEquals("Realtime", engine())                     // only ONE side confirmed
-        sideband.conns[1].inbox += """{"type":"session.updated","session":{}}"""
-        waitFor("Live chip") { engine() == EngineStatus.LIVE_CHIP }
-        assertEquals("Live 1.1 (ניסיוני)", engine())
-        val viz = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
-        assertEquals("LIVE", viz.getString("engine_active")); assertTrue(viz.getBoolean("live_updated")); assertEquals(201, viz.getInt("live_http_status"))
-        // Audio reaches WebRTC only now, each side its own.
-        TranscriberWiring.sink!!(PcmFrames.SIDE_ME, ShortArray(160) { 1 })
-        TranscriberWiring.sink!!(PcmFrames.SIDE_FAR, ShortArray(320) { 2 })
-        assertEquals(setOf(160, 320), rtcs.map { it.pushed.get() }.toSet())
-        core.callEnded()
-        assertEquals("HUNG_UP", LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getString("live_end_reason"))
-        waitFor("hangups") { http.hangups == 2 }
-    }
+    private var livePick = true
 
-    @Test fun noAudioBeforeSessionUpdated() {
-        val c = call(); c.start(); ws()
-        c.append(ShortArray(160)); assertEquals(0, rtcs[0].pushed.get())
-        sideband.conns[0].inbox += """{"type":"session.updated"}"""
-        waitFor("updated") { states.contains(LiveCall.UPDATED) }
-        c.append(ShortArray(160)); assertEquals(160, rtcs[0].pushed.get())
-        c.cancel()
-    }
-
-    // ---------------- 6. the cost guard: every path hangs up BOTH and never retries ----------------
-
-    private fun liveCore(): CallSessionCore {
-        ModelChoice.pick(ModelChoice.LIVE)
+    /** A call session wired like CallWatchService (staggered sides), with optional HTTP / sideband overrides. */
+    private fun liveCore(h: LiveCall.Http? = null, d: RealtimeTranscriber.Dialer? = null): CallSessionCore {
+        livePick = true
         lateinit var core: CallSessionCore
-        core = CallSessionCore({ ModelChoice.current() == ModelChoice.LIVE }) {
+        core = CallSessionCore({ livePick }) {
             lateinit var lt: LiveTranscription
             lt = LiveTranscription(gate = { true }) { side, onEvent, onEnd ->
-                if (lt.wantLive) LiveCall(side, host, key, onEvent, { st -> core.liveState(lt, side, st) }, onEnd, rtcFactory, http, sideband,
-                    { u, p -> ApiPlanRoute.allowsLiveFor(u, hostHash, p) }, timers, gate = { true })
+                val me = side == PcmFrames.SIDE_ME
+                if (lt.wantLive) LiveCall(side, host, key, onEvent, { st -> core.liveState(lt, side, st) }, onEnd, rtcFactory, h ?: http, d ?: sideband,
+                    { u, p -> ApiPlanRoute.allowsLiveFor(u, hostHash, p) }, timers, gate = { true },
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
                 else null // Realtime: no socket in this JVM test (a null factory = nothing opens)
             }
             lt
@@ -266,83 +233,174 @@ class LiveCallTest {
         return core
     }
 
-    private fun tripAndCheck(reason: String, line: String, trip: (CallSessionCore) -> Unit) {
-        val core = liveCore()
+    private fun snap() = JSONObject(CallScreenState.snapshot(gateOn = true))
+    private fun bannerLines(): List<String> = snap().getJSONArray("liveBanner").let { a -> (0 until a.length()).map { a.getString(it) } }
+    private fun viz() = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
+    private fun bothUp() = waitFor("both sidebands") { sideband.conns.size == 2 && sideband.conns.all { it.sent.isNotEmpty() } }
+
+    @Test fun sidesAreStaggered_farPostsOnlyAfterMeSidebandIsAttached() {
+        val dialing = java.util.concurrent.CountDownLatch(1); val hold = java.util.concurrent.CountDownLatch(1); val n = AtomicInteger()
+        val slowFirst = RealtimeTranscriber.Dialer { u, k -> if (n.getAndIncrement() == 0) { dialing.countDown(); hold.await(2, TimeUnit.SECONDS) }; sideband.dial(u, k) }
+        val core = liveCore(d = slowFirst)
         core.callStarted(CallScreenState.Kind.CELLULAR)
-        waitFor("both sidebands") { sideband.conns.size == 2 && sideband.conns.all { it.sent.isNotEmpty() } }
-        val posts = http.posts.count { it.url.endsWith("/v1/live/calls") }
-        assertEquals(2, posts)
-        trip(core)
-        waitFor("both hung up ($reason)") { http.hangups == 2 && rtcs.all { it.closed } && sideband.conns.all { it.shut } }
-        assertFalse(core.transcription!!.wantLive)                // Realtime for the rest of this call
-        assertEquals(ModelChoice.REALTIME, ModelChoice.current())
-        val snap = JSONObject(CallScreenState.snapshot(gateOn = true))
-        assertEquals("Realtime", snap.getString("engine")); assertEquals(line, snap.getString("engineLine"))
-        val viz = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
-        assertEquals(reason, viz.getString("live_end_reason")); assertEquals("REALTIME", viz.getString("engine_active"))
-        // Never a retry: the person tapping Live again in THIS call does not reopen it, and nothing else is ever posted.
-        ModelChoice.pick(ModelChoice.LIVE); core.engineChanged()
-        timers.all.forEach { if (!it.cancelled) it.task() }
-        Thread.sleep(100)
-        assertEquals(posts, http.posts.count { it.url.endsWith("/v1/live/calls") })
-        assertEquals(2, sideband.dials.size)
-        assertFalse(core.transcription!!.wantLive)
+        assertTrue(dialing.await(3, TimeUnit.SECONDS))                       // me got its 201 and is attaching the sideband
+        Thread.sleep(300)
+        assertEquals("never two POSTs at once: far waits for me's sideband", 1, http.posts.count { it.url.endsWith("/v1/live/calls") })
+        hold.countDown()
+        waitFor("far POST after me attached") { http.posts.count { it.url.endsWith("/v1/live/calls") } == 2 }
+        assertEquals(LiveCall.STAGGER_MS, 3_000L)
         core.callEnded()
     }
 
-    @Test fun guardSpokenOutputEventHangsUpBoth() = tripAndCheck("GUARD_SPOKE", EngineStatus.LIVE_SPOKE) {
+    @Test fun staggerReleasesAfterThreeSecondsAtMost() {
+        val t = com.fire17.livecalltx.stt.LiveTurn()
+        val t0 = System.nanoTime(); t.await(200); val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue("waited $ms ms", ms in 150..2_000); assertFalse(t.released)
+        t.release(); val t1 = System.nanoTime(); t.await(5_000); assertTrue((System.nanoTime() - t1) / 1_000_000 < 500)
+    }
+
+    @Test fun bannerShowsEachSideAndLiveChipWhileLiveIsThePick() {
+        val core = liveCore()
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        assertEquals("Live 1.1", snap().getString("engine"))
+        bothUp()
+        assertEquals(listOf("אני: Live מתחבר…", "הצד השני: Live מתחבר…"), bannerLines())
+        rtcs.forEach { it.listener.onConnected() }
+        sideband.conns.forEach { it.inbox += """{"type":"session.updated","session":{}}""" }
+        waitFor("both connected") { bannerLines() == listOf("אני: Live מחובר", "הצד השני: Live מחובר") }
+        assertFalse(snap().getBoolean("liveProblem")); assertTrue(snap().getBoolean("liveCanDisconnect"))
+        val v = viz()
+        assertEquals("OK", v.getString("live_me_step")); assertEquals("OK", v.getString("live_far_step"))
+        assertEquals(201, v.getInt("live_me_http")); assertEquals(201, v.getInt("live_far_http")); assertTrue(v.getBoolean("live_updated"))
+        assertEquals("LIVE", v.getString("engine_active"))
+        TranscriberWiring.sink!!(PcmFrames.SIDE_ME, ShortArray(160) { 1 })
+        TranscriberWiring.sink!!(PcmFrames.SIDE_FAR, ShortArray(320) { 2 })
+        assertEquals(setOf(160, 320), rtcs.map { it.pushed.get() }.toSet())
+        core.callEnded()
+        assertEquals("HUNG_UP", viz().getString("live_end_reason"))
+        waitFor("hangups") { http.hangups == 2 }
+    }
+
+    @Test fun halfSuccess_failedSideIsShownAndTheWorkingSideStaysInLive() {
+        val far502 = object : LiveCall.Http {
+            override fun post(url: String, key: String, contentType: String?, headers: Map<String, String>, body: ByteArray): LiveCall.Resp {
+                val n = http.posts.count { it.url.endsWith("/v1/live/calls") }
+                return if (url.endsWith("/v1/live/calls") && n >= 1) { http.posts += Post(url, key, contentType, headers, ""); LiveCall.Resp(502, "{}", null) }
+                else http.post(url, key, contentType, headers, body)
+            }
+        }
+        val core = liveCore(h = far502)
+        core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("me up") { sideband.conns.size == 1 && sideband.conns[0].sent.isNotEmpty() }
+        rtcs.first { it.side == PcmFrames.SIDE_ME }.listener.onConnected()
+        sideband.conns[0].inbox += """{"type":"session.updated"}"""
+        waitFor("half") { bannerLines().contains(LiveBanner.ONE_SIDE) }
+        assertEquals(listOf("אני: Live מחובר", "הצד השני: Live לא עלה – שגיאת שרת 502 בפתיחת השיחה", "Live פתוח רק לצד אחד"), bannerLines())
+        assertTrue(snap().getBoolean("liveProblem"))
+        assertTrue(core.transcription!!.wantLive)                         // no switch to Realtime, for either side
+        assertFalse(rtcs.first { it.side == PcmFrames.SIDE_ME }.closed)   // the working side stays in Live
+        assertEquals(0, http.hangups)
+        val v = viz()
+        assertEquals("OK", v.getString("live_me_step")); assertEquals(201, v.getInt("live_me_http")); assertEquals(JSONObject.NULL, v.get("live_me_end"))
+        assertEquals("POST", v.getString("live_far_step")); assertEquals(502, v.getInt("live_far_http")); assertEquals("HTTP_502", v.getString("live_far_end"))
+        assertEquals("FAR_POST", v.getString("live_first_fail"))
+        // The working side still transcribes into the chat; the failed side shows nothing.
+        sideband.conns[0].inbox += """{"type":"conversation.item.input_audio_transcription.completed","item_id":"m","transcript":"שלום מה נשמע"}"""
+        waitFor("me bubble") { CallScreenState.turnCount() == 1 }
+        assertEquals("me", snap().getJSONArray("chat").getJSONObject(0).getString("speaker"))
+        core.callEnded()
+    }
+
+    @Test fun spokenOutputIsAWarningNotAHangUp() {
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR); bothUp()
         sideband.conns[1].inbox += """{"type":"response.output_audio.delta","delta":"AAAA"}"""
+        waitFor("warn") { bannerLines().contains("הצד השני: Live מדבר") }
+        rtcs.first { it.side == PcmFrames.SIDE_ME }.listener.onRemoteSpeech()
+        waitFor("warn me") { bannerLines().contains("אני: Live מדבר") }
+        Thread.sleep(80)
+        assertEquals(0, http.hangups); assertTrue(rtcs.none { it.closed }); assertTrue(core.transcription!!.wantLive)
+        assertTrue(snap().getBoolean("liveProblem")); assertTrue(snap().getBoolean("liveCanDisconnect"))
+        assertEquals("SPOKE", viz().getString("live_far_warn"))
+        // One tap "נתק Live": both hang up, the banner says so, nothing switches to Realtime by itself.
+        core.disconnectLive()
+        waitFor("both hung up") { http.hangups == 2 && rtcs.all { it.closed } && sideband.conns.all { it.shut } }
+        assertEquals(listOf(LiveBanner.BY_YOU), bannerLines())
+        assertFalse(snap().getBoolean("liveCanDisconnect"))
+        assertNull(TranscriberWiring.sink)
+        assertEquals(2, http.posts.count { it.url.endsWith("/v1/live/calls") })   // never a retry
     }
 
-    @Test fun guardResponseCarryingAudioHangsUpBoth() = tripAndCheck("GUARD_SPOKE", EngineStatus.LIVE_SPOKE) {
-        rtcs[0].listener.onChannelText("""{"type":"response.created","response":{"output_modalities":["audio"]}}""")
-    }
-
-    @Test fun guardRemoteTrackEnergyHangsUpBoth() = tripAndCheck("GUARD_SPOKE", EngineStatus.LIVE_SPOKE) {
-        rtcs[1].listener.onRemoteSpeech()
-    }
-
-    @Test fun guardNoSessionUpdatedIn5sHangsUpBoth() = tripAndCheck("GUARD_NO_UPDATE", EngineStatus.LIVE_UNAVAILABLE) {
+    @Test fun noSessionUpdatedIn5sIsAWarningAndAudioStartsAnyway() {
+        val c = call(); c.start(); ws()
+        c.append(ShortArray(160)); assertEquals(0, rtcs[0].pushed.get())        // nothing before updated / 5 s
         timers.fire(LiveCall.UPDATE_MS)
+        assertTrue(states.contains(LiveCall.WARN + "NO_UPDATE"))
+        assertTrue(states.none { it.startsWith("socket_error") })
+        c.append(ShortArray(160)); assertEquals(160, rtcs[0].pushed.get())      // the timeout starts the audio
+        assertEquals(0, http.hangups)
+        assertEquals("Live לא אישר מצב טקסט בלבד", LiveBanner.warn("NO_UPDATE"))
+        c.cancel()
     }
 
-    @Test fun guardRefusedUpdateHangsUpBoth() = tripAndCheck("GUARD_NO_UPDATE", EngineStatus.LIVE_UNAVAILABLE) {
-        sideband.conns[0].inbox += """{"type":"error","error":{"message":"SENTINEL server text"}}"""
+    @Test fun refusedUpdateIsAWarningNotAHangUp() {
+        val c = call(); c.start(); val w = ws()
+        w.inbox += """{"type":"error","error":{"message":"SENTINEL server text"}}"""
+        waitFor("warn") { states.contains(LiveCall.WARN + "NO_UPDATE") }
+        assertTrue(states.none { it.startsWith("socket_error") }); assertEquals(0, http.hangups)
+        c.cancel()
     }
 
-    @Test fun guardFiveMinuteCapHangsUpBoth() = tripAndCheck("GUARD_CAP", EngineStatus.LIVE_CAP) {
+    @Test fun audioAfterSessionUpdated() {
+        val c = call(); c.start(); ws()
+        sideband.conns[0].inbox += """{"type":"session.updated"}"""
+        waitFor("updated") { states.contains(LiveCall.UPDATED) }
+        c.append(ShortArray(160)); assertEquals(160, rtcs[0].pushed.get())
+        c.cancel()
+    }
+
+    @Test fun fiveMinuteCapIsTheOnlyAutoHangUp() {
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR); bothUp()
         assertEquals(LiveCall.CAP_MS, 300_000L)
         timers.fire(LiveCall.CAP_MS)
+        waitFor("both capped") { http.hangups == 2 && rtcs.all { it.closed } }
+        waitFor("banner") { bannerLines().take(2) == listOf("אני: Live נותק אחרי 5 דקות", "הצד השני: Live נותק אחרי 5 דקות") }
+        assertTrue(core.transcription!!.wantLive)                                // stays Live (disconnected), no Realtime
+        assertEquals("GUARD_CAP", viz().getString("live_me_end"))
+        timers.all.forEach { if (!it.cancelled) it.task() }; Thread.sleep(80)
+        assertEquals(2, http.posts.count { it.url.endsWith("/v1/live/calls") })  // never a retry
     }
 
-    @Test fun iceFailureHangsUpBoth() = tripAndCheck("ICE_FAILED", EngineStatus.LIVE_UNAVAILABLE) {
-        rtcs[0].listener.onFailed()
-    }
-
-    @Test fun httpRefusalFallsBackWithoutRetry() {
-        http.status = 429
+    @Test fun failureStaysVisibleAndNeverSwitchesToRealtime() {
+        http.status = 502
         val core = liveCore()
         core.callStarted(CallScreenState.Kind.CELLULAR)
-        waitFor("fallback") { !core.transcription!!.wantLive }
-        waitFor("peers closed") { rtcs.isNotEmpty() && rtcs.all { it.closed } }
-        Thread.sleep(100)
-        // Each side tried at most once (the other may be stopped before it posts), never again.
-        assertTrue(http.posts.count { it.url.endsWith("/v1/live/calls") } in 1..2)
-        assertEquals(0, http.hangups)                                           // no call handle: nothing to hang up
-        assertTrue(sideband.dials.isEmpty())
-        val viz = LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer")
-        assertEquals("HTTP_429", viz.getString("live_end_reason")); assertEquals(429, viz.getInt("live_http_status"))
-        assertFalse(viz.getBoolean("live_updated"))
-        assertEquals(EngineStatus.LIVE_UNAVAILABLE, JSONObject(CallScreenState.snapshot(gateOn = true)).getString("engineLine"))
+        waitFor("both failed") { bannerLines().size == 3 }
+        assertEquals(listOf("אני: Live לא עלה – שגיאת שרת 502 בפתיחת השיחה", "הצד השני: Live לא עלה – שגיאת שרת 502 בפתיחת השיחה",
+            LiveBanner.NONE_OPEN), bannerLines())
+        assertTrue(core.transcription!!.wantLive); assertEquals("Live 1.1", snap().getString("engine"))
+        assertEquals(0, http.hangups); assertTrue(sideband.dials.isEmpty())
+        assertEquals("ME_POST", viz().getString("live_first_fail"))
+        // Persistent: stays until dismissed; ✕ hides it; a new problem text shows again.
+        CallScreenState.dismissBanner(); assertTrue(bannerLines().isEmpty())
+        // The person decides: the toggle to Realtime reopens with Realtime (here, a null factory).
+        livePick = false; core.engineChanged(); assertFalse(core.transcription!!.wantLive)
         core.callEnded()
+        assertTrue(bannerLines().isEmpty())
     }
 
-    @Test fun sidebandRefusedOrLateHangsUp() {
+    @Test fun bannerReasonsArePlainHebrew() {
+        assertEquals("שגיאת שרת 502 בחיבור ערוץ הבקרה", LiveBanner.reason("HTTP_502", "SIDEBAND"))
+        assertEquals("שגיאת שרת 502 בפתיחת השיחה", LiveBanner.reason("HTTP_502", "POST"))
+        assertEquals("חיבור השמע (WebRTC) נכשל", LiveBanner.reason("ICE_FAILED", "ICE"))
+        assertEquals("ערוץ הבקרה לא נפתח", LiveBanner.reason("SIDEBAND_TIMEOUT", "SIDEBAND"))
+        assertEquals("Live מדבר", LiveBanner.warn("SPOKE"))
+    }
+
+    @Test fun sidebandRefusedOrLateHangsUpThatSide() {
         sideband.refuse = 409
         val c = call(); c.start()
         waitFor("refused") { states.contains("socket_error:HTTP_409") }
         waitFor("hangup") { http.hangups == 1 && rtcs[0].closed }
-        // And a sideband that never attaches within 30 s.
         val stuck = object : RealtimeTranscriber.Dialer {
             override fun dial(url: String, key: String): RealtimeTranscriber.Dial { Thread.sleep(300); return RealtimeTranscriber.Dial.Failed }
         }
@@ -353,16 +411,6 @@ class LiveCallTest {
         timers.fire(LiveCall.SIDEBAND_MS)
         assertTrue(states.contains("socket_error:SIDEBAND_TIMEOUT"))
         waitFor("hangup 2") { http.hangups == 1 }
-    }
-
-    @Test fun nextCallStartsRealtimeAfterALiveCall() {
-        val core = liveCore()
-        core.callStarted(CallScreenState.Kind.CELLULAR)
-        assertTrue(core.transcription!!.wantLive)
-        core.callEnded()
-        core.callStarted(CallScreenState.Kind.CELLULAR)
-        assertFalse(core.transcription!!.wantLive)
-        core.callEnded()
     }
 
     // ---------------- 7. the route ----------------
@@ -418,12 +466,15 @@ class LiveCallTest {
         waitFor("both sidebands") { sideband.conns.size == 2 && sideband.conns.all { it.sent.isNotEmpty() } }
         sideband.conns[0].inbox += """{"type":"conversation.item.input_audio_transcription.completed","item_id":"x","transcript":"SENTINEL TRANSCRIPT words"}"""
         sideband.conns[0].inbox += """{"type":"error","error":{"message":"SENTINEL server message"}}"""
-        waitFor("fallback") { !core.transcription!!.wantLive }
+        rtcs.first { it.side == PcmFrames.SIDE_FAR }.listener.onFailed()
+        waitFor("far ended") { viz().opt("live_far_end") == "ICE_FAILED" }
+        listOf(snap().toString().substringAfter("liveBanner")).forEach { b -> assertFalse(b.contains("SENTINEL")); assertFalse(b.contains("clc_")) }
         val reply = LinkStatus.recent(DiagStore.snapshot()).toString()
         listOf(key, "SENTINEL", clc, "clc_", sdpOffer, "v=0", host, "TRANSCRIPT").forEach { assertFalse("leaks $it", reply.contains(it)) }
         assertTrue(states.none { it.contains("SENTINEL") || it.contains("clc_") })
         val viz = JSONObject(reply).getJSONObject("visualizer")
-        assertTrue(viz.has("live_end_reason")); assertTrue(viz.has("live_http_status")); assertTrue(viz.has("live_updated"))
+        listOf("live_end_reason", "live_http_status", "live_updated", "live_me_step", "live_me_http", "live_me_end", "live_far_step",
+            "live_far_http", "live_far_end", "live_first_fail").forEach { assertTrue(it, viz.has(it)) }
         core.callEnded()
         // Nothing in the Live sources logs, prints or persists.
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
@@ -492,8 +543,6 @@ class LiveCallTest {
         assertTrue(peer.contains("createDataChannel(\"oai-events\""))
         val svc = File(main, "call/CallWatchService.kt").readText()
         assertTrue(svc.contains("ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS)"))
-        // Live is never persisted (MIND b4a82c36): the choice lives in memory only.
-        assertFalse(File(main, "call/ModelChoice.kt").readText().contains("putString"))
         // No new manifest permission.
         val manifest = File(project, "src/main/AndroidManifest.xml").readText()
         listOf("CAMERA", "BLUETOOTH", "CHANGE_NETWORK_STATE", "ACCESS_WIFI_STATE", "WAKE_LOCK").forEach { assertFalse(it, manifest.contains(it)) }

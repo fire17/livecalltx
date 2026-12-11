@@ -9,6 +9,8 @@
   const atBottom = () => root.scrollHeight - root.scrollTop - root.clientHeight < 80;
   const follow = () => { root.scrollTop = root.scrollHeight; jump.hidden = true; };
   jump.addEventListener('click', follow);
+  document.getElementById('liveCut').addEventListener('click', () => { location.href = 'lctx://live/disconnect'; });
+  document.getElementById('liveClose').addEventListener('click', () => { location.href = 'lctx://live/dismiss'; });
   root.addEventListener('scroll', () => { if (atBottom()) jump.hidden = true; });
   const pad = (n) => String(n).padStart(2, '0');
   const tick = () => {
@@ -43,6 +45,14 @@
     document.getElementById('notice').textContent = state.notice;
     document.getElementById('engine').textContent = state.active ? state.engine : '';
     document.getElementById('engineLine').textContent = state.active ? state.engineLine : '';
+    // v0.3.6: the persistent Live banner: one line per side (+ one-side / failure lines), "נתק Live", and ✕.
+    const banner = document.getElementById('liveBanner'), lines = document.getElementById('liveLines');
+    const bl = (state.active && state.liveBanner) ? state.liveBanner : [];
+    banner.hidden = bl.length === 0;
+    banner.classList.toggle('problem', !!state.liveProblem);
+    lines.textContent = '';
+    bl.forEach(t => { const d = document.createElement('div'); d.textContent = t; lines.append(d); });
+    document.getElementById('liveCut').hidden = !state.liveCanDisconnect;
     startedAt = state.startedAt || 0;
     if (state.active && !timer) { timer = setInterval(tick, 1000); }
     if (!state.active && timer) { clearInterval(timer); timer = null; }

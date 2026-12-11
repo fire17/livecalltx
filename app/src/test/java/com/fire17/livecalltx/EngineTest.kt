@@ -67,12 +67,15 @@ class EngineTest {
     @Test fun fallbackAndSwitchAreWired() {
         val main = File(System.getProperty("lctx.project"), "src/main/java/com/fire17/livecalltx")
         val svc = File(main, "call/CallWatchService.kt").readText()
-        // v0.3.5: Live = LiveCall over WebRTC; every Live state goes to the session, which falls back to Realtime once.
-        assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this))"))
+        // v0.3.6 (owner's order ACD24339/AC812DF3): every Live state goes to the session (banner + per-side diag); the
+        // sides are staggered; a failure is SHOWN and never switches to Realtime by itself; "נתק Live" is wired.
+        assertTrue(svc.contains("LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),"))
+        assertTrue(svc.contains("waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)"))
         assertTrue(svc.contains("ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }"))
+        assertTrue(svc.contains("DISCONNECT_LIVE -> { if (inCall) core.disconnectLive(); return START_STICKY }"))
         val core = File(main, "call/CallSessionCore.kt").readText()
-        assertTrue(core.contains("CallScreenState.engine(EngineStatus.Engine.REALTIME.label, fallbackLine)"))
-        assertTrue(core.contains("val live = wantLive() && !liveFailedThisCall"))
+        assertTrue(core.contains("val live = wantLive() && !liveCutByUser"))
+        assertFalse(core.contains("fallBack")); assertFalse(core.contains("fellBack"))
         // No new host, path or model string in the network code.
         listOf("stt/ApiPlanRoute.kt", "stt/LiveSocket.kt").forEach { assertFalse(it, File(main, it).readText().contains("live-1.1")) }
     }

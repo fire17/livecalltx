@@ -24,8 +24,11 @@ class LiveTranscription(
     /** One side's session. When ANY side ends by itself, every side is closed (Close.ERROR). */
     interface SideSession { fun start(); fun append(samples16k: ShortArray); fun finish(); fun cancel() }
 
-    /** v0.3.5: true = the factory opens Live 1.1 over WebRTC ([LiveCall]); false = Realtime. Set before [open]. */
+    /** v0.3.5: true = the factory opens Live 1.1 over WebRTC ([LiveCall]); false = Realtime. Set before [open].
+     * v0.3.6: in Live, one side ending does NOT close the other (half-success stays visible, owner's order). */
     @Volatile var wantLive: Boolean = false
+    /** v0.3.6: the Live stagger between the two sides of THIS call. */
+    val liveTurn = LiveTurn()
     enum class Close { CALL_ENDED, ERROR, CAPTURE_CRASHED, STOPPED, PROCESS_DEATH }
 
     private val sides = ConcurrentHashMap<Int, SideSession>()
@@ -37,7 +40,7 @@ class LiveTranscription(
     fun open(callActive: Boolean, onEvent: (side: Int, TranscriptEvent) -> Unit): Boolean {
         if (!gate() || !callActive || closed.get()) return false
         for (side in listOf(PcmFrames.SIDE_ME, PcmFrames.SIDE_FAR)) {
-            val tx = factory(side, { e -> onEvent(side, e) }, { if (!closed.get()) close(Close.ERROR) }) ?: run { close(Close.ERROR); return false }
+            val tx = factory(side, { e -> onEvent(side, e) }, { if (!closed.get() && !wantLive) close(Close.ERROR) }) ?: run { close(Close.ERROR); return false }
             sides[side] = tx
         }
         runCatching { Runtime.getRuntime().addShutdownHook(hook) }

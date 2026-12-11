@@ -57,7 +57,11 @@ object DiagStore {
         val owner: String? = null, val viewer: String? = null, val endReason: String? = null, val engineActive: String? = null,
         /** v0.3.5 Live 1.1: fixed end label, the signaling HTTP status (a number), whether session.updated came. */
         val liveEndReason: String? = null, val liveHttpStatus: Int? = null, val liveUpdated: Boolean? = null,
+        /** v0.3.6: each side's Live status (ME = uplink, FAR = downlink) + the first failure. Labels/numbers only. */
+        val liveMe: LiveSide? = null, val liveFar: LiveSide? = null, val liveFirstFail: String? = null,
     )
+    /** step: POST, SIDEBAND, UPDATE, ICE, OK. http: the signaling status. end: fixed reason. warn: SPOKE / NO_UPDATE. */
+    data class LiveSide(val step: String?, val http: Int?, val end: String?, val warn: String?)
 
     /** Numbers-only level history: bucket means, stride doubles so at most [cap] values are kept. */
     private class Track(private val cap: Int) {
@@ -93,6 +97,8 @@ object DiagStore {
     private var vizLiveEndLabel: String? = null
     private var vizLiveHttp: Int? = null
     private var vizLiveUpdated: Boolean? = null
+    private val vizLiveSides = HashMap<String, LiveSide>()
+    private var vizLiveFirstFail: String? = null
     private var vizViewerLabel: String? = null
     private var vizPlanShapeLabel: String? = null
 
@@ -120,7 +126,7 @@ object DiagStore {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null; vizEngineLabel = null
-        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null
+        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null; vizLiveSides.clear(); vizLiveFirstFail = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -146,7 +152,17 @@ object DiagStore {
     /** v0.3.4: the transcription engine ACTUALLY running (REALTIME / LIVE, confirmed by the server). */
     @Synchronized fun vizEngine(engine: String) { vizEngineLabel = fixedLabel(engine) }
     /** v0.3.5: a Live 1.1 attempt starts (fresh live_* fields; live_updated = false until session.updated). */
-    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false }
+    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false; vizLiveSides.clear(); vizLiveFirstFail = null }
+    /** v0.3.6: one side's Live status (side = ME / FAR). Only the given fields change. The first non-HUNG_UP end is
+     * recorded as live_first_fail = "<SIDE>_<STEP>" (which step failed first). */
+    @Synchronized fun vizLiveSide(side: String, step: String? = null, http: Int? = null, end: String? = null, warn: String? = null) {
+        if (side != "ME" && side != "FAR") return
+        val o = vizLiveSides[side] ?: LiveSide(null, null, null, null)
+        val e = end?.let { fixedLabel(it) }
+        vizLiveSides[side] = LiveSide(step?.let { fixedLabel(it) } ?: o.step, http?.coerceIn(0, 999) ?: o.http,
+            if (o.end == null) e else o.end, warn?.let { fixedLabel(it) } ?: o.warn)
+        if (e != null && e != "HUNG_UP" && vizLiveFirstFail == null) vizLiveFirstFail = fixedLabel("${side}_${vizLiveSides[side]?.step ?: "START"}")
+    }
     /** The signaling POST's HTTP status: a number only (0 = no connection). */
     @Synchronized fun vizLiveHttp(status: Int) { vizLiveHttp = status.coerceIn(0, 999) }
     @Synchronized fun vizLiveUpdated(updated: Boolean) { vizLiveUpdated = updated }
@@ -215,7 +231,7 @@ object DiagStore {
                 stride, (levels + partial).takeLast(MAX_LEVELS),
                 vizPathLabel, vizShizukuState, vizShizukuEnd, sourceTracks.map { (src, t) -> t.view(sourceLabel(src)) },
                 vizCallKindLabel, vizPlanShapeLabel, vizOwnerLabel, vizViewerLabel, vizEndReasonLabel, vizEngineLabel,
-                vizLiveEndLabel, vizLiveHttp, vizLiveUpdated)
+                vizLiveEndLabel, vizLiveHttp, vizLiveUpdated, vizLiveSides["ME"], vizLiveSides["FAR"], vizLiveFirstFail)
         }
         return Snapshot(viz, lastCalibration)
     }

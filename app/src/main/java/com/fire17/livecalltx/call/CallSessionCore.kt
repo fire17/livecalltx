@@ -1,6 +1,7 @@
 package com.fire17.livecalltx.call
 
 import com.fire17.livecalltx.diag.DiagStore
+import com.fire17.livecalltx.shizu.tap.PcmFrames
 import com.fire17.livecalltx.shizu.tap.TranscriberWiring
 import com.fire17.livecalltx.stt.EngineStatus
 import com.fire17.livecalltx.stt.LiveCall
@@ -11,28 +12,28 @@ import com.fire17.livecalltx.stt.TranscriptEvent
  * v0.3.0: one auto-started call, without Android types (unit-tested). Ties the call to the screen state and to
  * the per-side transcription, and closes the transcription on EVERY way a call session can end:
  *   [callEnded] -> CALL_ENDED, [captureEnded] with a failure -> CAPTURE_CRASHED, [stopped] -> STOPPED
- *   (Stop tap, service stop, onDestroy). A side's socket error closes both sides (LiveTranscription ERROR) and the
+ *   (Stop tap, service stop, onDestroy). A Realtime side's socket error closes both sides (LiveTranscription ERROR); a
+ *   Live side's error ends only that side (v0.3.6). The
  *   JVM shutdown hook closes them on process death. Every end also wipes the screen's transcript from memory.
  */
 class CallSessionCore(
-    /** The person's choice, read at every (re)open. v0.3.5: memory only (ModelChoice), never persisted; every call
-     * starts Realtime and its end resets to Realtime. First, so `CallSessionCore { ... }` still means the factory. */
+    /** The person's choice, read at every (re)open. v0.3.6 (owner's order): the REMEMBERED pick (ModelChoice); a Live
+     * pick starts every call in Live. First, so `CallSessionCore { ... }` still means the transcription factory. */
     private val wantLive: () -> Boolean = { false },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
-    /** v0.3.4: Live failed in THIS call (error / no ready): stay on Realtime until the call ends. */
-    @Volatile private var liveFailedThisCall = false
+    /** v0.3.6: the person tapped "נתק Live" in THIS call: Live stays off until the toggle changes or the call ends. */
+    @Volatile private var liveCutByUser = false
     @Volatile private var kind: CallScreenState.Kind? = null
-    /** v0.3.5: the plain line after Live ended by itself; kept for the rest of the call (Realtime's ready keeps it). */
-    @Volatile private var fallbackLine: String? = null
-    /** v0.3.5: the Live sides that confirmed session.updated / are fully ready (connected + updated). */
-    private val liveUpdated = HashSet<Int>()
-    private val liveReady = HashSet<Int>()
+    /** v0.3.6: each side's Live status, shown in the banner and on the Genie Link (fixed labels/numbers only). */
+    private val liveMe = LiveBanner.Side()
+    private val liveFar = LiveBanner.Side()
+    private fun sideOf(side: Int) = if (side == PcmFrames.SIDE_ME) liveMe else liveFar
+    private fun sideName(side: Int) = if (side == PcmFrames.SIDE_ME) "ME" else "FAR"
 
     fun callStarted(kind: CallScreenState.Kind?) {
-        this.kind = kind; liveFailedThisCall = false; fallbackLine = null
-        ModelChoice.callStarted() // Live OFF by default, every call (unless tapped right before it)
+        this.kind = kind; liveCutByUser = false
         // Every auto-started call has its own diag run from the first moment, so engine_active / call_kind / per_source
         // are always on the Genie Link (before v0.3.4 fix: a call before any visualizer run had no run at all).
         DiagStore.vizBegin()
@@ -41,24 +42,24 @@ class CallSessionCore(
     }
 
     private fun openTranscription() {
-        val live = wantLive() && !liveFailedThisCall
+        val live = wantLive() && !liveCutByUser
         val lt = newTranscription()
         lt.wantLive = live
         transcription = lt
-        synchronized(liveReady) { liveUpdated.clear(); liveReady.clear() }
+        liveMe.reset(); liveFar.reset()
         if (live) {
-            // v0.3.5 Live 1.1 over WebRTC: the chip says Live only once BOTH sides are connected and session.updated.
+            // v0.3.6: Live 1.1 over WebRTC. The chip says "Live 1.1" while it is the pick; the banner says how each side is.
             DiagStore.vizLiveBegin()
-            DiagStore.vizEngine(EngineStatus.Engine.REALTIME.name) // not LIVE until both sides are confirmed
-            CallScreenState.engine(EngineStatus.Engine.REALTIME.label, EngineStatus.LIVE_CONNECTING)
+            DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
+            CallScreenState.engine(EngineStatus.LIVE_CHIP, null)
+            showBanner()
         } else {
+            CallScreenState.banner(null)
             // Until the server's ready says otherwise, Realtime is what is running.
             showEngine(EngineStatus.Engine.REALTIME, null)
         }
         val opened = lt.open(callActive = true) { side, e -> synchronized(this) { lastSide = side; onEvent(lt, live, e) {} } }
         TranscriberWiring.sink = if (opened) ({ side: Int, samples: ShortArray -> lt.append(side, samples) }) else null
-        // No key/host: Realtime could not open either, so there is nothing to fall back to; say so plainly.
-        if (!opened && live) CallScreenState.engine(EngineStatus.Engine.REALTIME.label, null)
         if (!opened && lt.gateOn) CallScreenState.status("התמלול לא פעיל: אין מפתח APIPlan במכשיר")
     }
 
@@ -77,38 +78,35 @@ class CallSessionCore(
     @Volatile private var lastSide = 0
 
     private fun showEngine(engine: EngineStatus.Engine, line: String?) {
-        CallScreenState.engine(engine.label, line ?: fallbackLine)
+        CallScreenState.engine(engine.label, line)
         DiagStore.vizEngine(engine.name)
     }
 
     /**
-     * v0.3.5: one Live 1.1 session's fixed state (LiveCall.onState, on the main thread in the service).
-     * Both sides ready => the chip says Live. Any side ending by itself (a guard trip or a failure) ends BOTH (the
-     * transcription closes every side) and this call falls back to Realtime, once, never retrying Live.
+     * v0.3.6: one Live 1.1 session's fixed state (LiveCall.onState). Recorded per side (banner + Genie Link). A side
+     * that ends ends ONLY itself: the other side stays in Live (half-success, shown plainly). Nothing ever switches to
+     * Realtime by itself; the person decides with the toggle (owner ACD24339 / AC812DF3).
      */
     @Synchronized fun liveState(lt: LiveTranscription, side: Int, state: String) {
-        if (transcription !== lt || !lt.wantLive || liveFailedThisCall) return
+        if (transcription !== lt || !lt.wantLive) return
+        val s = sideOf(side); val n = sideName(side)
         when {
-            state.startsWith("live:http:") -> state.removePrefix("live:http:").toIntOrNull()?.let { DiagStore.vizLiveHttp(it) }
-            state == LiveCall.UPDATED -> if (synchronized(liveReady) { liveUpdated.add(side); liveUpdated.size == 2 }) DiagStore.vizLiveUpdated(true)
-            state == LiveCall.READY -> if (synchronized(liveReady) { liveReady.add(side); liveReady.size == 2 }) {
-                CallScreenState.engine(EngineStatus.LIVE_CHIP, null)
-                DiagStore.vizEngine(EngineStatus.Engine.LIVE.name)
+            state.startsWith(LiveCall.STEP) -> { val step = state.removePrefix(LiveCall.STEP); s.step = step; if (step == "OK") s.ok = true; DiagStore.vizLiveSide(n, step = step) }
+            state.startsWith("live:http:") -> state.removePrefix("live:http:").toIntOrNull()?.let { s.http = it; DiagStore.vizLiveHttp(it); DiagStore.vizLiveSide(n, http = it) }
+            state == LiveCall.UPDATED -> { s.updated = true; if (liveMe.updated && liveFar.updated) DiagStore.vizLiveUpdated(true) }
+            state.startsWith(LiveCall.WARN) -> { val w = state.removePrefix(LiveCall.WARN); synchronized(s.warns) { s.warns += w }; DiagStore.vizLiveSide(n, warn = w) }
+            state.startsWith("socket_error:") -> {
+                val reason = state.removePrefix("socket_error:")
+                if (s.end == null) { s.end = reason; DiagStore.vizLiveSide(n, end = reason); DiagStore.vizLiveEnd(reason) }
             }
-            state.startsWith("socket_error:") -> liveEnded(state.removePrefix("socket_error:"))
+            else -> return
         }
+        showBanner()
     }
 
-    /** Live ended by itself: hang up both sides, Realtime for the rest of THIS call, one plain line. Never a retry. */
-    private fun liveEnded(reason: String) {
-        if (liveFailedThisCall) return
-        liveFailedThisCall = true
-        DiagStore.vizLiveEnd(reason)
-        ModelChoice.fellBack()
-        fallbackLine = EngineStatus.liveEndLine(reason)
-        transcription?.close(LiveTranscription.Close.ERROR)
-        openTranscription()
-        CallScreenState.engine(EngineStatus.Engine.REALTIME.label, fallbackLine)
+    private fun showBanner() {
+        val v = LiveBanner.view(liveMe, liveFar, liveCutByUser)
+        CallScreenState.banner(CallScreenState.Banner(v.lines, v.canDisconnect, v.problem))
     }
 
     /** Tests: feed one event of [side] through the same path the sockets use. */
@@ -117,16 +115,27 @@ class CallSessionCore(
         synchronized(this) { lastSide = side; onEvent(lt, lt.wantLive, e) {} }
     }
 
-    /** Live asked for, but it could not run: fall back to Realtime for THIS call, once. */
-    fun liveFailed() { if (transcription?.wantLive == true) liveEnded("UNAVAILABLE") }
+    /** v0.3.6: the banner's "נתק Live": hang up both Live sides for THIS call, show it, and do nothing else (no
+     * Realtime by itself; the person picks it with the toggle). */
+    @Synchronized fun disconnectLive() {
+        val lt = transcription ?: return
+        if (!lt.wantLive || liveCutByUser) return
+        liveCutByUser = true
+        DiagStore.vizLiveEnd("HUNG_UP")
+        listOf("ME" to liveMe, "FAR" to liveFar).forEach { (n, s) -> if (s.end == null) { s.end = "HUNG_UP"; DiagStore.vizLiveSide(n, end = "HUNG_UP") } }
+        TranscriberWiring.sink = null
+        lt.close(LiveTranscription.Close.STOPPED)
+        showBanner()
+    }
 
     /** The person switched Realtime/Live mid-call: reconnect both sides cleanly (the screen keeps its words).
-     * v0.3.5: after Live ended by itself in this call, a Live tap does not retry it: the toggle goes back to Realtime. */
-    fun engineChanged() {
+     * v0.3.6: a fresh Live pick also clears an earlier "נתק Live" (the toggle is the person's decision). */
+    @Synchronized fun engineChanged() {
         val lt = transcription ?: return
-        if (liveFailedThisCall && wantLive()) { ModelChoice.fellBack(); CallScreenState.engine(EngineStatus.Engine.REALTIME.label, fallbackLine); return }
-        if (lt.wantLive == (wantLive() && !liveFailedThisCall)) return
-        if (lt.wantLive) DiagStore.vizLiveEnd("HUNG_UP")
+        val want = wantLive()
+        if (want && liveCutByUser) liveCutByUser = false
+        else if (lt.wantLive == want) return
+        if (lt.wantLive && !liveCutByUser) DiagStore.vizLiveEnd("HUNG_UP")
         lt.close(LiveTranscription.Close.STOPPED)
         openTranscription()
     }
@@ -142,11 +151,14 @@ class CallSessionCore(
     fun stopped() = end(LiveTranscription.Close.STOPPED)
 
     private fun end(reason: LiveTranscription.Close) {
-        ModelChoice.callEnded() // a Live pick never outlives its call
-        if (transcription?.wantLive == true && !liveFailedThisCall) DiagStore.vizLiveEnd("HUNG_UP")
+        val lt = transcription
+        if (lt?.wantLive == true) {
+            DiagStore.vizLiveEnd("HUNG_UP")
+            listOf("ME" to liveMe, "FAR" to liveFar).forEach { (n, s) -> if (s.end == null) DiagStore.vizLiveSide(n, end = "HUNG_UP") }
+        }
         DiagStore.vizEnd()
         TranscriberWiring.sink = null
-        transcription?.close(reason)
+        lt?.close(reason)
         transcription = null
         CallScreenState.clear()
     }

@@ -54,14 +54,13 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.current() == ModelChoice.LIVE }) { newTranscription() }
+    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
-        ModelChoice.migrate(this) // v0.3.5: delete the v0.3.4 persisted choice (it may say LIVE)
         goForeground(inCall = false)
         machine.autoRecord = true
         listen()
@@ -76,6 +75,7 @@ class CallWatchService : Service() {
             // whole service here (stopService + start), and its onDestroy STOPPED a capture already running in a call.
             PHONE_GRANTED -> { registerTelephony(); return START_STICKY }
             ENGINE_CHANGED -> { if (inCall) core.engineChanged(); return START_STICKY }
+            DISCONNECT_LIVE -> { if (inCall) core.disconnectLive(); return START_STICKY }
             STOP_WATCH -> { AutoStart.setEnabled(this, false); stopSelf(); return START_NOT_STICKY }
         }
         if (!AutoStart.enabled(this)) { stopSelf(); return START_NOT_STICKY }
@@ -196,7 +196,11 @@ class CallWatchService : Service() {
                 val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
                 if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS)) null
                 else key.useValue { k ->
-                    LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this))
+                    // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
+                    // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
+                    val me = side == com.fire17.livecalltx.shizu.tap.PcmFrames.SIDE_ME
+                    LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
+                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
                 }
             } else {
                 val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe")) }.getOrNull()
@@ -258,6 +262,7 @@ class CallWatchService : Service() {
         const val NOT_THIS_CALL = "com.fire17.livecalltx.call.NOT_THIS_CALL"
         const val PHONE_GRANTED = "com.fire17.livecalltx.call.PHONE_GRANTED"
         const val ENGINE_CHANGED = "com.fire17.livecalltx.call.ENGINE_CHANGED"
+        const val DISCONNECT_LIVE = "com.fire17.livecalltx.call.DISCONNECT_LIVE"
 
         /** Starts the watcher if auto-start is on (app open, boot, update). Never throws. */
         fun start(ctx: Context) {

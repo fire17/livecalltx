@@ -45,6 +45,13 @@ body.live #engineLine:not(:empty) { display:block; }
 .caret { display:inline-block; inline-size:2px; block-size:1em; margin-inline-start:3px; vertical-align:middle; background:currentColor; opacity:.6; animation:blink 1s steps(1) infinite; }
 .final .caret { display:none; } @keyframes blink { 50% { opacity:0; } }
 @media(prefers-reduced-motion:reduce) { .caret, #notice::before, .bubble { animation:none; } #log { scroll-behavior:auto; } }
+#liveBanner { margin:0 12px 8px; padding:10px 12px; border-radius:14px; background:var(--card); box-shadow:var(--shadow); font-size:14px; display:flex; gap:10px; align-items:flex-start; }
+#liveBanner[hidden] { display:none; }
+#liveBanner.problem { border-inline-start:4px solid #c0392b; }
+#liveLines { flex:1; } #liveLines div + div { margin-top:2px; }
+#liveCut { flex:none; padding:6px 14px; min-height:36px; border:0; border-radius:999px; background:#c0392b; color:#fff; font:inherit; font-weight:600; }
+#liveCut[hidden] { display:none; }
+#liveClose { flex:none; border:0; background:none; color:var(--sub); font-size:18px; line-height:1; padding:4px 6px; min-height:32px; }
 #jump { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); padding:8px 16px; border:0; border-radius:999px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); font:inherit; font-size:14px; min-height:40px; }
 </style>
 <script src="client.js" defer></script>
@@ -52,6 +59,7 @@ body.live #engineLine:not(:empty) { display:block; }
 <body><main>
 <header><span id="kind"></span><span id="timer"></span><span id="engine"></span><span id="notice"></span></header>
 <p id="engineLine"></p>
+<div id="liveBanner" role="status" aria-live="polite" hidden><div id="liveLines"></div><button id="liveCut" hidden>נתק Live</button><button id="liveClose" aria-label="סגור">✕</button></div>
 <section id="log" role="log" aria-label="השיחה" aria-live="polite"></section>
 <button id="jump" hidden>הודעות חדשות ↓</button>
 </main></body></html>

@@ -84,6 +84,12 @@ object LinkStatus {
         // v0.3.5 Live 1.1: a fixed label, a number and a boolean. Never the key, the SDP, the call handle or any text.
         .put("live_end_reason", str(v.liveEndReason)).put("live_http_status", v.liveHttpStatus ?: JSONObject.NULL)
         .put("live_updated", v.liveUpdated ?: JSONObject.NULL)
+        // v0.3.6: per side (me = uplink, far = downlink) + the first failure ("FAR_POST", "ME_SIDEBAND", …).
+        .put("live_me_step", str(v.liveMe?.step)).put("live_me_http", v.liveMe?.http ?: JSONObject.NULL)
+        .put("live_me_end", str(v.liveMe?.end)).put("live_me_warn", str(v.liveMe?.warn))
+        .put("live_far_step", str(v.liveFar?.step)).put("live_far_http", v.liveFar?.http ?: JSONObject.NULL)
+        .put("live_far_end", str(v.liveFar?.end)).put("live_far_warn", str(v.liveFar?.warn))
+        .put("live_first_fail", str(v.liveFirstFail))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)

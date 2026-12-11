@@ -45,6 +45,12 @@ object CallScreenState {
     /** v0.3.4: ONE plain problem line + its ONE fix (null = all good). Set by the main screen; never technical text. */
     @Volatile var health: Pair<String, String>? = null
         private set
+    /** v0.3.6: the persistent Live banner (plain-Hebrew lines per side + whether "נתק Live" is offered). Stays until
+     * the person dismisses it or the call ends. Fixed text built by LiveBanner, never server text. */
+    class Banner(val lines: List<String>, val canDisconnect: Boolean, val problem: Boolean)
+    @Volatile var banner: Banner? = null; private set
+    /** The banner text the person dismissed (a NEW text shows again). */
+    @Volatile private var dismissedText: String? = null
 
     fun listen(f: () -> Unit) { listeners.add(f) }
     fun unlisten(f: () -> Unit) { listeners.remove(f) }
@@ -66,9 +72,13 @@ object CallScreenState {
     }
 
     /** Session over: forget every word and level. */
-    @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; startedAt = 0L; engineLabel = "Realtime"; engineLine = null; changed() }
+    @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; startedAt = 0L; engineLabel = "Realtime"; engineLine = null
+        banner = null; dismissedText = null; changed() }
     @Synchronized fun health(h: Pair<String, String>?) { health = h; changed() }
     @Synchronized fun engine(label: String, line: String?) { engineLabel = label; engineLine = line; changed() }
+    @Synchronized fun banner(b: Banner?) { banner = b; changed() }
+    /** The banner's ✕: hidden until its text changes (or the call ends). */
+    @Synchronized fun dismissBanner() { dismissedText = banner?.lines?.joinToString("\n"); changed() }
     private fun clearLocked() { chat.clear(); levelDb.clear() }
 
     /** For the call screen's WebView only. With no transcript yet (gate off), each side shows the fixed placeholder. */
@@ -85,9 +95,14 @@ object CallScreenState {
             .put("placeholder", if (gateOn) "" else PLACEHOLDER)
             .put("startedAt", startedAt).put("idle", IDLE)
             .put("engine", engineLabel).put("engineLine", engineLine ?: "")
+            .put("liveBanner", JSONArray(visibleBanner()?.lines ?: emptyList<String>()))
+            .put("liveCanDisconnect", visibleBanner()?.canDisconnect == true)
+            .put("liveProblem", visibleBanner()?.problem == true)
             .put("problem", health?.first ?: "").put("fix", health?.second ?: "").put("fixLabel", health?.let { FIX_LABELS[it.second] } ?: "")
             .toString()
     }
+
+    private fun visibleBanner(): Banner? = banner?.takeIf { active && it.lines.joinToString("\n") != dismissedText }
 
     private fun bubble(b: ChatFolder.Bubble) = JSONObject().put("itemId", b.id).put("text", b.text).put("final", b.final)
         .put("speaker", if (b.side == PcmFrames.SIDE_ME) "me" else "them").put("label", if (b.side == PcmFrames.SIDE_ME) ME else FAR)
