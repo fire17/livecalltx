@@ -51,6 +51,8 @@ class LiveCall(
     /** v0.3.6 stagger: wait for this turn before the POST (the far side), or release it once attached (the first side). */
     private val waitTurn: LiveTurn? = null,
     private val releaseTurn: LiveTurn? = null,
+    /** v0.3.11: the person's instructions (LiveInstructions), sent as `instructions` in the session header. */
+    private val instructions: String = INSTRUCTIONS,
 ) : LiveTranscription.SideSession {
 
     /** The peer connection (WebRtcPeer on the phone, a fake in tests). Never plays the remote audio. */
@@ -154,7 +156,7 @@ class LiveCall(
             val calls = callsUrl(host)
             if (!allow(calls, ApiPlanRoute.LivePath.CALLS)) return fail("ROUTE_REFUSED")
             onState(STEP + "POST")
-            val resp = http.post(calls, key, "application/sdp", mapOf(SESSION_HEADER to sessionHeader(newSessionId())),
+            val resp = http.post(calls, key, "application/sdp", mapOf(SESSION_HEADER to sessionHeader(newSessionId(), instructions)),
                 offer.toByteArray(Charsets.UTF_8))
             onState("live:http:${resp.status}")
             if (resp.status == 0) return fail("CONNECT_FAILED")
@@ -251,13 +253,29 @@ class LiveCall(
             "started" -> { startedSeen = true; onState(STEP + "STARTED"); watchForTranscripts() }
             // §8: role user (or empty / absent) is THIS session's input = this side's speech; role assistant is Live
             // talking (a visible, non-fatal warning, never shown as the caller's words).
-            "transcript" -> if (role == "assistant") { synchronized(folds) { assistantItems += j.optString("itemId") }; warn("SPOKE") }
+            "transcript" -> if (role == "assistant") { synchronized(folds) { assistantItems += j.optString("itemId") }; reply(j.optString("itemId"), text, j.optBoolean("final"), delta = !j.optBoolean("final")) }
                 else input(j.optString("itemId"), text, j.optBoolean("final"))
             INPUT_DELTA -> input(j.optString("item_id"), text, false)
             INPUT_DONE -> input(j.optString("item_id"), text, true)
-            OUTPUT_DELTA, OUTPUT_DONE -> warn("SPOKE")
+            OUTPUT_DELTA -> reply(j.optString("item_id").ifBlank { j.optString("response_id") }, text, false, delta = true)
+            OUTPUT_DONE -> reply(j.optString("item_id").ifBlank { j.optString("response_id") }, text, true, delta = false)
             "ended" -> fail(endLabel(j.optString("reason")))
         }
+    }
+
+    /** v0.3.11: Live's own reply: always the visible "Live מדבר" warning (not a fault), and a [TranscriptEvent.Reply]
+     * the session shows as the separate "Live" speaker only when the person turned that on. */
+    private val replyFolds = HashMap<String, String>()
+    private fun reply(itemId: String, text: String, final: Boolean, delta: Boolean) {
+        warn("SPOKE")
+        val e = synchronized(replyFolds) {
+            val item = "live-$side-" + itemId.take(80).ifBlank { "r$genSeq" }
+            val t = if (final) text.ifEmpty { replyFolds[item].orEmpty() } else if (delta) (replyFolds[item].orEmpty() + text).take(16_000) else text
+            if (final) replyFolds.remove(item) else replyFolds[item] = t
+            while (replyFolds.size > 200) replyFolds.remove(replyFolds.keys.first())
+            TranscriptEvent.Reply(item, t.take(16_000), final)
+        }
+        onEvent(e)
     }
 
     /** One input-transcript piece of this side. Deltas fold per item, the final replaces; a missing id gets one. */
@@ -395,6 +413,8 @@ class LiveCall(
         const val ICE_MS = 20_000L
         const val MAX_SDP = 64 * 1024
         const val SESSION_HEADER = "x-apiplan-live-session"
+        /** Protocol §1: `instructions` is at most 24,000 characters. */
+        const val MAX_INSTRUCTIONS = 24_000
         const val MODEL = "gpt-live-1.1"
         const val VOICE = "alloy"
         /** Hebrew, transcribe-only: never speak, never answer. */
@@ -413,10 +433,10 @@ class LiveCall(
         fun newSessionId(): String = "lctx_" + ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
         /** The one-line session header (§1): exactly the five fields, all non-ASCII escaped so the header is ASCII. */
-        fun sessionHeader(voiceSessionId: String): String {
+        fun sessionHeader(voiceSessionId: String, instructions: String = INSTRUCTIONS): String {
             val json = JSONObject()
                 .put("model", MODEL)
-                .put("instructions", INSTRUCTIONS)
+                .put("instructions", instructions.trim().take(MAX_INSTRUCTIONS).ifEmpty { INSTRUCTIONS })
                 .put("audio", JSONObject().put("output", JSONObject().put("voice", VOICE)))
                 .put("delegation", JSONObject().put("type", "client"))
                 .put("voice_session_id", voiceSessionId)

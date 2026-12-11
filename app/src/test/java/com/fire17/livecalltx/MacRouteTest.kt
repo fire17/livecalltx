@@ -189,6 +189,19 @@ class MacRouteTest {
     }
 }
 
+class MacInstructionsTest {
+    @Test fun instructionsTravelWithTheOfferToTheMac() {
+        MacRelay.resetForTests(); MacRelay.poll(0)
+        val got = CopyOnWriteArrayList<JSONObject>()
+        val t = Thread { got += MacRelay.poll(2_000) }.apply { start() }
+        val l = object : MacRelay.SideListener { override fun onEvent(json: JSONObject) {} }
+        Thread { MacRelay.offer("i1", PcmFrames.SIDE_ME, "v=0\r\n", 500, l, "  סכם בסוף  ") }.apply { isDaemon = true; start() }
+        t.join(3_000)
+        assertEquals("סכם בסוף", got.single().getString("instructions"))
+        MacRelay.resetForTests()
+    }
+}
+
 class MacTranscriptTest {
     @Test fun macTranscriptsFoldAndAssistantSpeechIsAWarning() {
         MacRelay.resetForTests(); MacRelay.poll(0)
@@ -196,7 +209,7 @@ class MacTranscriptTest {
         var captured: MacRelay.SideListener? = null
         val relay = object : MacLiveCall.Relay {
             override val hostAlive = true
-            override fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener): MacRelay.Answer {
+            override fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener, instructions: String?): MacRelay.Answer {
                 captured = listener; return MacRelay.Answer.Ok("v=0\r\n", "text")
             }
             override fun hangup(id: String) {}

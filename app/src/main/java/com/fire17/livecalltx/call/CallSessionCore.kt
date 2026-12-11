@@ -22,6 +22,10 @@ class CallSessionCore(
     private val wantLive: () -> Boolean = { false },
     /** v0.3.7/v0.3.9: the Live route label of ONE side (side -> "Mac (Codex)" / "APIPlan (ישיר)"); chip + banner + diag. */
     private val liveRoute: (Int) -> String = { "" },
+    /** v0.3.11: "הצג תשובות של Live" (default OFF); read on every reply, so the call-screen switch acts at once. */
+    private val showReplies: () -> Boolean = { false },
+    /** v0.3.11: the active instructions (only their chip, length and preset label leave this class; never on the link). */
+    private val instructions: () -> String = { "" },
     private val newTranscription: () -> LiveTranscription,
 ) {
     @Volatile var transcription: LiveTranscription? = null; private set
@@ -60,6 +64,11 @@ class CallSessionCore(
                 else -> "${EngineStatus.LIVE_CHIP} · אני: ${rMe.substringBefore(" (")} · הצד השני: ${rFar.substringBefore(" (")}"
             }
             CallScreenState.engine(chip, null)
+            val ins = instructions()
+            if (ins.isNotBlank()) {
+                CallScreenState.instructionsChip(LiveInstructions.chip(ins))
+                DiagStore.vizLiveInstructions(ins.length, LiveInstructions.preset(ins))
+            }
             routeLabel(rMe)?.let { DiagStore.vizLiveSide("ME", route = it) }
             routeLabel(rFar)?.let { DiagStore.vizLiveSide("FAR", route = it) }
             showBanner()
@@ -78,6 +87,8 @@ class CallSessionCore(
         // (a closed transcription with nothing opened still belongs to this call; only a newer one replaces it)
         when (e) {
             is TranscriptEvent.Turn -> CallScreenState.turn(lastSide, e)
+            // v0.3.11: Live's replies: never on אני / הצד השני; the separate "Live" speaker only when turned on.
+            is TranscriptEvent.Reply -> if (showReplies()) CallScreenState.turn(PcmFrames.SIDE_LIVE, TranscriptEvent.Turn(e.itemId, e.text, e.final, 0L))
             is TranscriptEvent.ReadyEngine -> { echo(); val (eng, line) = EngineStatus.resolve(live, e.engine); showEngine(eng, line) }
             // A ready WITHOUT an engine echo: Realtime is what runs (and, if Live was asked for, say so plainly).
             TranscriptEvent.Ready -> { val (eng, line) = EngineStatus.resolve(live, null); showEngine(eng, line) }

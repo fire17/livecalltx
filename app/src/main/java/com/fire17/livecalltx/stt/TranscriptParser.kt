@@ -10,6 +10,9 @@ sealed interface TranscriptEvent {
     data class ReadyEngine(val engine: String) : TranscriptEvent
     data class Turn(val itemId: String, val text: String, val final: Boolean, val startMs: Long, val endMs: Long? = null) : TranscriptEvent
     data class Failed(val itemId: String) : TranscriptEvent
+    /** v0.3.11: Live's OWN reply (role assistant / output transcript), never a caller's words. Shown only as the separate
+     * "Live" speaker when the person turned on "הצג תשובות של Live". */
+    data class Reply(val itemId: String, val text: String, val final: Boolean) : TranscriptEvent
     data object Done : TranscriptEvent
     data object Error : TranscriptEvent
     data object HandoffBlocked : TranscriptEvent

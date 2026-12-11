@@ -45,6 +45,7 @@
     document.getElementById('notice').textContent = state.notice;
     document.getElementById('engine').textContent = state.active ? state.engine : '';
     document.getElementById('engineLine').textContent = state.active ? state.engineLine : '';
+    document.getElementById('instr').textContent = state.active ? (state.instructions || '') : '';
     // v0.3.6: the persistent Live banner: one line per side (+ one-side / failure lines), "נתק Live", and ✕.
     const banner = document.getElementById('liveBanner'), lines = document.getElementById('liveLines');
     const bl = (state.active && state.liveBanner) ? state.liveBanner : [];
@@ -72,7 +73,7 @@
         who.className = 'who'; words.className = 'words'; caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
         row.append(who, words, caret); root.append(row); e = { row, who, words }; rows.set(t.itemId, e);
       }
-      const side = t.speaker === 'me' ? 'me' : 'them';
+      const side = t.speaker === 'me' ? 'me' : (t.speaker === 'live' ? 'live' : 'them');
       const first = i === 0 || chat[i - 1].speaker !== t.speaker;   // speaker label only on the first bubble of a run
       const last = i === chat.length - 1 || chat[i + 1].speaker !== t.speaker;
       e.row.className = 'bubble ' + side + (first ? ' first' : '') + (last ? ' last' : '') + (t.final ? ' final' : '');

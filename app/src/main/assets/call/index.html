@@ -37,6 +37,10 @@ body.live #engineLine:not(:empty) { display:block; }
 @keyframes in { from { opacity:0; transform:translateY(6px); } }
 .bubble.me { align-self:flex-end; background:var(--me); }
 .bubble.them { align-self:flex-start; background:var(--them); }
+.bubble.live { align-self:center; background:var(--chip); color:var(--chipink); font-size:15px; border:1px dashed var(--chipink); }
+.live .who { color:var(--chipink); }
+#instr { margin:0 16px 4px; color:var(--sub); font-size:12px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#instr:empty { display:none; }
 .bubble.first { margin-top:10px; }
 .bubble.me.last { border-bottom-right-radius:6px; } .bubble.them.last { border-bottom-left-radius:6px; }
 .who { display:block; font-size:12px; font-weight:600; margin-bottom:2px; color:var(--sub); }
@@ -59,6 +63,7 @@ body.live #engineLine:not(:empty) { display:block; }
 <body><main>
 <header><span id="kind"></span><span id="timer"></span><span id="engine"></span><span id="notice"></span></header>
 <p id="engineLine"></p>
+<p id="instr"></p>
 <div id="liveBanner" role="status" aria-live="polite" hidden><div id="liveLines"></div><button id="liveCut" hidden>נתק Live</button><button id="liveClose" aria-label="סגור">✕</button></div>
 <section id="log" role="log" aria-label="השיחה" aria-live="polite"></section>
 <button id="jump" hidden>הודעות חדשות ↓</button>

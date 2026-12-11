@@ -28,18 +28,20 @@ class MacLiveCall(
     private val gate: () -> Boolean = { ReleaseGate.REAL_AUDIO_NETWORK_ENABLED },
     private val waitTurn: LiveTurn? = null,
     private val releaseTurn: LiveTurn? = null,
+    /** v0.3.11: the person's instructions, given to the Mac for thread/realtime/start. */
+    private val instructions: String? = null,
 ) : LiveTranscription.SideSession {
 
     /** The Mac link (MacRelay in production, a fake in tests). */
     interface Relay {
         val hostAlive: Boolean
-        fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener): MacRelay.Answer
+        fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener, instructions: String? = null): MacRelay.Answer
         fun hangup(id: String)
         companion object {
             val DEFAULT = object : Relay {
                 override val hostAlive get() = MacRelay.hostAlive
-                override fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener) =
-                    MacRelay.offer(id, side, sdp, timeoutMs, listener)
+                override fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: MacRelay.SideListener, instructions: String?) =
+                    MacRelay.offer(id, side, sdp, timeoutMs, listener, instructions)
                 override fun hangup(id: String) = MacRelay.hangup(id)
             }
         }
@@ -91,7 +93,7 @@ class MacLiveCall(
             if (ended.get()) return cleanup()
             if (!relay.hostAlive) return fail("MAC_OFFLINE")
             onState(LiveCall.STEP + "MAC")
-            when (val a = relay.offer(id, side, offer, ANSWER_MS, macEvents)) {
+            when (val a = relay.offer(id, side, offer, ANSWER_MS, macEvents, instructions)) {
                 is MacRelay.Answer.Failed -> { if (a.status > 0) onState("live:http:${a.status}"); return fail(a.reason) }
                 is MacRelay.Answer.Ok -> {
                     releaseTurn?.release()
@@ -128,7 +130,15 @@ class MacLiveCall(
         val e: TranscriptEvent.Turn = synchronized(folds) {
             // The model's own speech is never shown as the caller's words; it is a visible warning instead.
             if (j.optString("role") == "assistant") assistantItems += item
-            if (item in assistantItems) { warnSpoke(); return }
+            if (item in assistantItems) {
+                warnSpoke()
+                // v0.3.11: Live's own reply, shown as the separate "Live" speaker only when the person turned it on.
+                val rf = folds.getOrPut("r:$item") { Fold(method, "", false) }
+                rf.text = if (final) text.ifEmpty { rf.text } else (rf.text + text).take(16_000)
+                val r = TranscriptEvent.Reply("live-$side-$item", rf.text, final)
+                if (final) folds.remove("r:$item")
+                onEvent(r); return
+            }
             val f = folds[item]
             if (f?.final == true) return
             val fold = f ?: Fold(method, "", false).also { folds[item] = it; while (folds.size > 400) folds.remove(folds.keys.first()) }

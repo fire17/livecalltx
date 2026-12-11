@@ -108,7 +108,8 @@ class LiveCallTest {
     private val rtcFactory = LiveCall.Rtc.Factory { side, l -> FakeRtc(side, l).also { it.offerSdp = sdpOffer; rtcs += it } }
 
     private fun call(side: Int = PcmFrames.SIDE_ME, onState: (String) -> Unit = { states += it }, onEnd: () -> Unit = {}) =
-        LiveCall(side, host, key, { e -> events += side to e }, onState, onEnd, rtcFactory, http, sideband,
+        // Callers' words only (Turn); Live's own replies (v0.3.11 Reply events) are tested separately via the chat.
+        LiveCall(side, host, key, { e -> if (e !is com.fire17.livecalltx.stt.TranscriptEvent.Reply) events += side to e }, onState, onEnd, rtcFactory, http, sideband,
             { u, p -> ApiPlanRoute.allowsLiveFor(u, hostHash, p) }, timers, gate = { true }).also { made += it }
 
     private fun waitFor(what: String, ms: Long = 3_000, cond: () -> Boolean) {
@@ -213,12 +214,14 @@ class LiveCallTest {
     // ---------------- 5. v0.3.6: remembered pick, visible banner, warnings (no auto hang-up), stagger, half-success ----
 
     private var livePick = true
+    @Volatile private var showReplies = false
+    private var instructionsText = ""
 
     /** A call session wired like CallWatchService (staggered sides), with optional HTTP / sideband overrides. */
     private fun liveCore(h: LiveCall.Http? = null, d: RealtimeTranscriber.Dialer? = null): CallSessionCore {
         livePick = true
         lateinit var core: CallSessionCore
-        core = CallSessionCore({ livePick }) {
+        core = CallSessionCore({ livePick }, { "" }, { showReplies }, { instructionsText }) {
             lateinit var lt: LiveTranscription
             lt = LiveTranscription(gate = { true }) { side, onEvent, onEnd ->
                 val me = side == PcmFrames.SIDE_ME
@@ -588,6 +591,79 @@ class LiveCallTest {
         assertTrue(core.transcription!!.wantLive); assertEquals(0, http.hangups)                         // a warning, never a hang-up
         assertEquals(2, viz().getJSONObject("live_far_roles").getInt("assistant"))
         core.callEnded()
+    }
+
+    // ---------------- v0.3.11: "הצג תשובות של Live" and instructions before the call ----------------
+
+    private fun farStreamWithBothRoles(): CallSessionCore {
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        waitFor("both sidebands attached") { sideband.conns.size == 2 }
+        val far = sideband.conns[1]
+        far.inbox += """{"type":"transcript","role":"user","itemId":"u1","text":"מה קורה איתך היום","final":true}"""
+        far.inbox += """{"type":"transcript","role":"assistant","itemId":"a1","text":"השיחה ","final":false}"""
+        far.inbox += """{"type":"transcript","role":"assistant","itemId":"a1","text":"השיחה עוסקת בתכנון","final":true}"""
+        return core
+    }
+
+    @Test fun repliesOff_assistantNeverInTheChat_onlyTheWarning() {
+        showReplies = false
+        val core = farStreamWithBothRoles()
+        waitFor("far words") { snap().getJSONArray("chat").toString().contains("מה קורה איתך היום") }
+        waitFor("spoke") { bannerLines().any { it.endsWith(LiveBanner.SPOKE) } }
+        Thread.sleep(100)
+        val chat = snap().getJSONArray("chat")
+        assertFalse(chat.toString().contains("השיחה עוסקת"))
+        assertTrue((0 until chat.length()).none { chat.getJSONObject(it).getString("speaker") == "live" })
+        core.callEnded()
+    }
+
+    @Test fun repliesOn_liveIsASeparateThirdSpeaker_neverMeOrFar() {
+        showReplies = true
+        val core = farStreamWithBothRoles()
+        waitFor("live bubble") { snap().getJSONArray("chat").toString().contains("השיחה עוסקת בתכנון") }
+        val chat = snap().getJSONArray("chat")
+        val all = (0 until chat.length()).map { chat.getJSONObject(it) }
+        val live = all.filter { it.getString("text").contains("השיחה") }
+        assertEquals(1, live.size)                                                   // folded by itemId, final replaced
+        assertEquals("live", live[0].getString("speaker")); assertEquals("Live", live[0].getString("label"))
+        assertTrue(all.filter { it.getString("speaker") != "live" }.none { it.getString("text").contains("השיחה") })
+        assertEquals("them", all.first { it.getString("text").contains("מה קורה") }.getString("speaker"))
+        // Switching it off mid-call stops new replies from showing.
+        showReplies = false
+        sideband.conns[1].inbox += """{"type":"transcript","role":"assistant","itemId":"a2","text":"תשובה חדשה","final":true}"""
+        Thread.sleep(150)
+        assertFalse(snap().getJSONArray("chat").toString().contains("תשובה חדשה"))
+        core.callEnded()
+    }
+
+    @Test fun instructionsGoInTheApiPlanHeader_trimmedAndBounded() {
+        val c = LiveCall(PcmFrames.SIDE_ME, host, key, {}, { states += it }, {}, rtcFactory, http, sideband,
+            { u, p -> ApiPlanRoute.allowsLiveFor(u, hostHash, p) }, timers, gate = { true },
+            instructions = "  תאר מה קורה בשיחה  ").also { made += it }
+        c.start(); ws()
+        val h = JSONObject(http.posts.first().headers.getValue(LiveCall.SESSION_HEADER))
+        assertEquals("תאר מה קורה בשיחה", h.getString("instructions"))
+        assertEquals(LiveCall.MAX_INSTRUCTIONS, JSONObject(LiveCall.sessionHeader("x", "א".repeat(30_000))).getString("instructions").length)
+        assertEquals(LiveCall.INSTRUCTIONS, JSONObject(LiveCall.sessionHeader("x", "   ")).getString("instructions"))
+        c.cancel()
+    }
+
+    @Test fun instructionsChipLengthAndPresetOnly_neverTheTextOnTheLink() {
+        instructionsText = "SENTINEL_INSTR " + com.fire17.livecalltx.call.LiveInstructions.Preset.DESCRIBE.text
+        http.engine = "appserver"
+        val core = liveCore(); core.callStarted(CallScreenState.Kind.CELLULAR)
+        assertTrue(snap().getString("instructions").startsWith("הוראות: SENTINEL_INSTR"))
+        assertTrue(snap().getString("instructions").endsWith("…"))
+        val v = viz()
+        assertEquals(instructionsText.length, LinkStatus.recent(DiagStore.snapshot()).getJSONObject("visualizer").getInt("live_instructions_len"))
+        assertEquals("CUSTOM", v.getString("live_instructions_preset"))
+        assertFalse(LinkStatus.recent(DiagStore.snapshot()).toString().contains("SENTINEL_INSTR"))
+        assertFalse(LinkStatus.recent(DiagStore.snapshot()).toString().contains("תאר"))
+        core.callEnded()
+        assertEquals("DESCRIBE", com.fire17.livecalltx.call.LiveInstructions.preset(com.fire17.livecalltx.call.LiveInstructions.Preset.DESCRIBE.text))
+        assertNull(com.fire17.livecalltx.call.LiveInstructions.clean("  \u0007 "))
+        assertEquals(24_000, com.fire17.livecalltx.call.LiveInstructions.clean("x".repeat(30_000))!!.length)
     }
 
     // ---------------- 7. the route ----------------

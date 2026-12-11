@@ -105,6 +105,13 @@ object DiagStore {
         val types = java.util.TreeMap<String, Int>(); val roles = java.util.TreeMap<String, Int>()
     }
     private val vizLiveFrames = HashMap<String, LiveFrames>()
+    /** v0.3.11: the person's instructions: their LENGTH and a fixed preset label only (never the text). */
+    @Volatile var liveInstructionsLen: Int? = null; private set
+    @Volatile var liveInstructionsPreset: String? = null; private set
+    @Synchronized fun vizLiveInstructions(len: Int, preset: String) {
+        liveInstructionsLen = len.coerceIn(0, 24_000)
+        liveInstructionsPreset = if (preset in setOf("TRANSCRIBE", "DESCRIBE", "SUMMARIZE", "CUSTOM")) preset else "CUSTOM"
+    }
     private var vizLiveFirstFail: String? = null
     private var vizViewerLabel: String? = null
     private var vizPlanShapeLabel: String? = null
@@ -133,7 +140,7 @@ object DiagStore {
         hasViz = true; vizStarted = now; vizEnded = null; vizTried.clear(); vizChosenSource = null; vizFar = false
         sourceTracks.clear(); vizOpenedSources.clear(); vizPathLabel = null; vizShizukuState = null; vizShizukuEnd = null
         vizCallKindLabel = null; vizPlanShapeLabel = null; vizOwnerLabel = null; vizViewerLabel = null; vizEndReasonLabel = null; vizEngineLabel = null
-        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear()
+        vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = null; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear(); liveInstructionsLen = null; liveInstructionsPreset = null
         vizBlocks = 0; vizSilenced = 0; vizMax = Double.NEGATIVE_INFINITY; vizDbSum = 0.0
         levels.clear(); stride = 1; bucketSum = 0.0; bucketN = 0
     }
@@ -159,7 +166,7 @@ object DiagStore {
     /** v0.3.4: the transcription engine ACTUALLY running (REALTIME / LIVE, confirmed by the server). */
     @Synchronized fun vizEngine(engine: String) { vizEngineLabel = fixedLabel(engine) }
     /** v0.3.5: a Live 1.1 attempt starts (fresh live_* fields; live_updated = false until session.updated). */
-    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear() }
+    @Synchronized fun vizLiveBegin() { vizLiveEndLabel = null; vizLiveHttp = null; vizLiveUpdated = false; vizLiveSides.clear(); vizLiveFirstFail = null; vizLiveFrames.clear(); liveInstructionsLen = null; liveInstructionsPreset = null }
     /** v0.3.6: one side's Live status (side = ME / FAR). Only the given fields change. The first non-HUNG_UP end is
      * recorded as live_first_fail = "<SIDE>_<STEP>" (which step failed first). */
     @Synchronized fun vizLiveSide(side: String, step: String? = null, http: Int? = null, end: String? = null, warn: String? = null,

@@ -29,7 +29,12 @@ object CallScreenState {
     enum class Kind(val hebrew: String) { CELLULAR("שיחה רגילה"), VOIP("שיחת אפליקציה (וואטסאפ וכו')") }
 
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
-    private val sides = setOf(PcmFrames.SIDE_ME, PcmFrames.SIDE_FAR)
+    private val sides = setOf(PcmFrames.SIDE_ME, PcmFrames.SIDE_FAR, PcmFrames.SIDE_LIVE)
+    const val LIVE = "Live"
+    /** v0.3.11: "הוראות: …" while Live runs with the person's instructions. */
+    @Volatile var instructionsChip: String = ""; private set
+    /** v0.3.11: the call-screen switch "הצג תשובות של Live" mirrors this (set by the screen from LiveInstructions). */
+    @Volatile var showReplies = false
     /** Tests may swap the clock. */
     @Volatile var clock: () -> Long = System::currentTimeMillis
     private val chat = ChatFolder { clock() }
@@ -73,10 +78,11 @@ object CallScreenState {
 
     /** Session over: forget every word and level. */
     @Synchronized fun clear() { clearLocked(); active = false; kind = null; status = ""; startedAt = 0L; engineLabel = "Realtime"; engineLine = null
-        banner = null; dismissedText = null; changed() }
+        banner = null; dismissedText = null; instructionsChip = ""; changed() }
     @Synchronized fun health(h: Pair<String, String>?) { health = h; changed() }
     @Synchronized fun engine(label: String, line: String?) { engineLabel = label; engineLine = line; changed() }
     @Synchronized fun banner(b: Banner?) { banner = b; changed() }
+    @Synchronized fun instructionsChip(text: String) { instructionsChip = text; changed() }
     /** The banner's ✕: hidden until its text changes (or the call ends). */
     @Synchronized fun dismissBanner() { dismissedText = banner?.lines?.joinToString("\n"); changed() }
     private fun clearLocked() { chat.clear(); levelDb.clear() }
@@ -96,6 +102,7 @@ object CallScreenState {
             .put("startedAt", startedAt).put("idle", IDLE)
             .put("engine", engineLabel).put("engineLine", engineLine ?: "")
             .put("liveBanner", JSONArray(visibleBanner()?.lines ?: emptyList<String>()))
+            .put("instructions", if (active) instructionsChip else "").put("showReplies", showReplies)
             .put("liveCanDisconnect", visibleBanner()?.canDisconnect == true)
             .put("liveProblem", visibleBanner()?.problem == true)
             .put("problem", health?.first ?: "").put("fix", health?.second ?: "").put("fixLabel", health?.let { FIX_LABELS[it.second] } ?: "")
@@ -105,7 +112,8 @@ object CallScreenState {
     private fun visibleBanner(): Banner? = banner?.takeIf { active && it.lines.joinToString("\n") != dismissedText }
 
     private fun bubble(b: ChatFolder.Bubble) = JSONObject().put("itemId", b.id).put("text", b.text).put("final", b.final)
-        .put("speaker", if (b.side == PcmFrames.SIDE_ME) "me" else "them").put("label", if (b.side == PcmFrames.SIDE_ME) ME else FAR)
+        .put("speaker", when (b.side) { PcmFrames.SIDE_ME -> "me"; PcmFrames.SIDE_LIVE -> "live"; else -> "them" })
+        .put("label", when (b.side) { PcmFrames.SIDE_ME -> ME; PcmFrames.SIDE_LIVE -> LIVE; else -> FAR })
 
     /** Tests only: number of bubbles in the conversation. */
     @Synchronized fun turnCount(): Int = chat.all.size

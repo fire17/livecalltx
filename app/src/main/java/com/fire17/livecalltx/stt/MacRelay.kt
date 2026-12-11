@@ -23,7 +23,7 @@ object MacRelay {
     const val MAX_SDP = 64 * 1024
 
     /** One outgoing request from a call side. */
-    class Request(val id: String, val op: String, val side: Int, val sdp: String?)
+    class Request(val id: String, val op: String, val side: Int, val sdp: String?, val instructions: String? = null)
 
     /** What a side waits for: the answer SDP, or a refusal (fixed reason label + HTTP-like status). */
     sealed interface Answer {
@@ -46,11 +46,11 @@ object MacRelay {
     // ---------------- phone side (MacLiveCall) ----------------
 
     /** Queues an offer and waits up to [timeoutMs] for the Mac's answer. Never throws. */
-    fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: SideListener): Answer {
+    fun offer(id: String, side: Int, sdp: String, timeoutMs: Long, listener: SideListener, instructions: String? = null): Answer {
         if (!sdp.startsWith("v=0") || sdp.length > MAX_SDP) return Answer.Failed("BAD_OFFER", 0)
         val box = LinkedBlockingQueue<Answer>(1)
         waiting[id] = box; listeners[id] = listener
-        outbox.put(Request(id, "offer", side, sdp))
+        outbox.put(Request(id, "offer", side, sdp, instructions?.trim()?.take(LiveCall.MAX_INSTRUCTIONS)?.ifEmpty { null }))
         val a = try { box.poll(timeoutMs, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { null }
         waiting.remove(id)
         if (a == null) { outbox.removeIf { it.id == id }; listeners.remove(id); return Answer.Failed("MAC_TIMEOUT", 0) }
@@ -77,6 +77,7 @@ object MacRelay {
         o.put("op", r.op).put("id", r.id)
         if (r.side >= 0) o.put("side", if (r.side == 0) "me" else "far")
         if (r.sdp != null) o.put("sdp", r.sdp)
+        if (r.instructions != null) o.put("instructions", r.instructions) // the person's own text, for the Mac's session start
         return o
     }
 

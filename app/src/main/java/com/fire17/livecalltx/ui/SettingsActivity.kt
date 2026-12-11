@@ -123,6 +123,28 @@ class SettingsActivity : Activity() {
         }
         refreshPickers()
         label("Mac (Codex): ה-Mac מריץ live-host ומחובר דרך הג'יני. APIPlan (ישיר): ישירות לשרת APIPlan. המסלול שנבחר מוצג למעלה במסך השיחה.")
+        // v0.3.11 (owner AC7F4C41): the person's own instructions for Live, given before the call (stored on the device).
+        label("הוראות ל-Live לפני השיחה")
+        val instr = EditText(this).apply {
+            setText(com.fire17.livecalltx.call.LiveInstructions.get(this@SettingsActivity)); minLines = 3; maxLines = 8
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            filters = arrayOf(android.text.InputFilter.LengthFilter(com.fire17.livecalltx.call.LiveInstructions.MAX))
+            root.addView(this)
+        }
+        label("דוגמאות")
+        com.fire17.livecalltx.call.LiveInstructions.Preset.values().forEach { p ->
+            root.addView(Button(this).apply { text = p.label; isAllCaps = false; setOnClickListener { instr.setText(p.text) } })
+        }
+        root.addView(Button(this).apply {
+            text = "שמור הוראות"; setOnClickListener {
+                com.fire17.livecalltx.call.LiveInstructions.set(this@SettingsActivity, instr.text.toString())
+                instr.setText(com.fire17.livecalltx.call.LiveInstructions.get(this@SettingsActivity))
+            }
+        })
+        root.addView(android.widget.Switch(this).apply {
+            text = "הצג תשובות של Live"; isChecked = com.fire17.livecalltx.call.LiveInstructions.showReplies(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> com.fire17.livecalltx.call.LiveInstructions.setShowReplies(this@SettingsActivity, on) }
+        })
         label("מפתח ידני ובדיקת חיבור ללא שמע. בדרך כלל אין צורך: המפתח מגיע לבד.")
         val host = field("שרת APIPlan (host בלבד, ללא מפתח)", cfg.optString("host"))
         keyInput = field("מפתח APIPlan — הקלד או הדבק ביוזמתך", "").apply {

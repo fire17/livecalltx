@@ -29,6 +29,8 @@ object PcmFrames {
     const val SIDE_ME = 0
     const val SIDE_FAR = 1
     const val SIDE_MIXED = 2
+    /** v0.3.11: not a capture side: Live's own replies in the chat (a third, separate speaker). */
+    const val SIDE_LIVE = 3
     const val FLAG_CLIENT_SILENCED = 0x01
     /** Upstream blocks are 640 bytes (20 ms at 16 kHz). Anything above this is a corrupt stream. */
     const val MAX_PAYLOAD_BYTES = 64 * 1024

@@ -55,7 +55,8 @@ class CallWatchService : Service() {
     private val signals = CallSignals(machine)
     private var telephonyCallback: TelephonyCallback? = null
     private var modeListener: AudioManager.OnModeChangedListener? = null
-    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label }) { newTranscription() }
+    private val core = CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label },
+        { LiveInstructions.showReplies(this) || CallScreenState.showReplies }, { LiveInstructions.get(this) }) { newTranscription() }
     private var inCall = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -199,7 +200,8 @@ class CallWatchService : Service() {
             if (lt.wantLive && LiveRoute.get(this, side) == LiveRoute.MAC) {
                 // v0.3.7 default Live route: the SDP offer goes to OUR Mac host over the Genie Link (MacRelay).
                 MacLiveCall(side, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
-                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+                    waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                    instructions = LiveInstructions.get(this))
             } else if (lt.wantLive) {
                 val host = runCatching { Endpoint.normalizeHost(cfg.optString("host")) }.getOrNull()
                 if (host.isNullOrBlank() || key == null || !ApiPlanRoute.allowsLive(LiveCall.callsUrl(host), ApiPlanRoute.LivePath.CALLS))
@@ -208,7 +210,8 @@ class CallWatchService : Service() {
                     // v0.3.6: sides are staggered: "me" opens first; the far side POSTs after me's sideband is attached
                     // (or me ended), at most 3 s later. Never two POSTs at once on the same account.
                     LiveCall(side, host, k, onEvent, { st -> main.post { core.liveState(lt, side, st) } }, onEnd, WebRtcPeer.factory(this),
-                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null)
+                        waitTurn = if (me) null else lt.liveTurn, releaseTurn = if (me) lt.liveTurn else null,
+                        instructions = LiveInstructions.get(this))
                 }
             } else {
                 val url = runCatching { Endpoint.live(cfg.optString("host"), cfg.optString("model", "gpt-4o-transcribe")) }.getOrNull()

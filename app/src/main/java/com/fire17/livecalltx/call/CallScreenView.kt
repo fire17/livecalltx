@@ -129,6 +129,14 @@ object CallScreenView {
             }
             override fun onPageFinished(view: WebView?, url: String?) { loaded = true; main.post { web.evaluateJavascript("window.CallScreen.render(${snapshot()});", null) } }
         }
+        // v0.3.11 (owner AC7F4C41): "הצג תשובות של Live" (remembered; default OFF). Live's replies then appear as a
+        // separate "Live" speaker in the same chat, never as אני / הצד השני.
+        CallScreenState.showReplies = LiveInstructions.showReplies(a)
+        root.addView(android.widget.Switch(a).apply {
+            text = "הצג תשובות של Live"; textSize = 13f; setTextColor(sub); isChecked = CallScreenState.showReplies
+            setPadding(dp(a, 16), 0, dp(a, 16), 0)
+            setOnCheckedChangeListener { _, on -> LiveInstructions.setShowReplies(a, on); CallScreenState.showReplies = on }
+        })
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
 
         // Bottom bar (only during a call): two proper buttons.

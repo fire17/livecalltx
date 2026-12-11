@@ -97,7 +97,7 @@ class ModelChoiceTest {
         assertTrue(view.contains("ModelChoice.DISCLOSURE"))
         val svc = File(main, "call/CallWatchService.kt").readText()
         // v0.3.7/v0.3.9: the service also passes each side's Live route label; the pick itself is still ModelChoice.get(this).
-        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label })"))
+        assertTrue(svc.contains("CallSessionCore({ ModelChoice.get(this) == ModelChoice.LIVE }, { side -> LiveRoute.get(this, side).label },"))
         assertFalse(svc.contains("ModelChoice.migrate"))
     }
 }

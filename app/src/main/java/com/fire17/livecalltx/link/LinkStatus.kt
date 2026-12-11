@@ -101,6 +101,9 @@ object LinkStatus {
         .put("live_me_home", str(v.liveMe?.home)).put("live_far_home", str(v.liveFar?.home))
         // v0.3.10: sideband frame counters per side (numbers + fixed labels only; never text).
         .also { o -> listOf("me" to "ME", "far" to "FAR").forEach { (k, side) -> frames(o, k, DiagStore.liveFrames(side)) } }
+        // v0.3.11: the person's instructions: a number and a fixed label only (never the text).
+        .put("live_instructions_len", DiagStore.liveInstructionsLen ?: JSONObject.NULL)
+        .put("live_instructions_preset", str(DiagStore.liveInstructionsPreset))
         .put("per_source", JSONArray(v.perSource.map {
             JSONObject().put("source", it.source).put("blocks", it.blocks).put("client_silenced_blocks", it.silencedBlocks)
                 .put("max_db", num(it.maxDb)).put("avg_db", num(it.avgDb)).put("level_stride_blocks", it.levelStride)
