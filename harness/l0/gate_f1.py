@@ -149,7 +149,8 @@ def floor_only(calls, traces, T=50, warn=25):
 NARROWS = {"none": frozenset(), "card": frozenset({"card"}), "pay": frozenset({"pay"}),
            "remote": frozenset({"remote"}), "b6": frozenset({"card", "pay", "remote"}),
            "cardw": frozenset({"cardw"}), "payt": frozenset({"payt"}),
-           "b6r": frozenset({"cardw", "payt", "remote"})}
+           "b6r": frozenset({"cardw", "payt", "remote"}),
+           "b6a": frozenset({"cardw", "remote"})}  # b6 as APPROVED (team-lead 2026-12-11): card w/o @warning + remote >=55; pay dropped
 
 
 def check_run(rules, snap: str, judge_dir: Path, narrow: frozenset = frozenset()):
