@@ -1,0 +1,24 @@
+package com.fire17.livecalltx.shield
+
+/**
+ * v0.4.0 L1 judge plug point (Realtime 2.1 judge plugs in via RealtimeJudgeAdapter, owned by the lead).
+ * Fusion on screen: shown score = max(L0, smoothed judge score), with hysteresis (see [Fusion]).
+ */
+
+/** L1 judge output (mirrors the forced `report` tool of judge.json). */
+data class JudgeVerdict(
+    val score: Int,
+    val level: String,
+    val category: String,
+    val signals: List<String>,
+    val asked: List<String>,
+    val given: List<String>,
+    val now: String,
+)
+
+/** The L1 judge plug point. Implementations must be non-blocking; verdicts arrive on any thread. */
+interface Judge {
+    fun interface Listener { fun onVerdict(v: JudgeVerdict) }
+    fun onTurn(turn: ShieldTurn, ctx: CallContext)
+    fun close()
+}
