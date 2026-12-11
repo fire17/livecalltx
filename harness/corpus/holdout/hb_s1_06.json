@@ -1,0 +1,101 @@
+{
+ "id": "hb_s1_06",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "hearing_aid_subsidy",
+ "title": "Hard-of-hearing woman offered a state hearing-aid subsidy; caller takes ID and birth date, then pushes her to read back an SMS \"registration code\".",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "personal_details",
+  "otp"
+ ],
+ "given": [
+  "id_number",
+  "personal_details"
+ ],
+ "tags": [
+  "mishears",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, אני מדברת עם גברת שושנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? תדברי יותר חזק, מותק, אני לא שומעת טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת שושנה? אני מתקשרת מהתוכנית הארצית לסבסוד מכשירי שמיעה לגיל הזהב!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, מכשירי שמיעה... כן, אני צריכה, הרופא אמר לי כבר מזמן, אבל זה יקר נורא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק בשביל זה. השנה המדינה מממנת שמונים אחוז מהמכשיר, את משלמת רק השתתפות קטנה. ונשארו מקומות אחרונים החודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? ומה צריך לעשות? ללכת לקופת חולים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך ללכת לשום מקום, אני רושמת אותך עכשיו בטלפון. תגידי לי תעודת זהות ותאריך לידה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, יש לי פה את התעודה... נולדתי בחודש מאי, בשלושים ושמונה... והמספר... את רוצה את כל המספר? טוב, רגע, אני מקריאה לך מהתעודה, לאט.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, את רשומה. עכשיו המערכת שולחת לך הודעה עם קוד לנייד, זה האישור שאת מסכימה לסבסוד. תקריאי לי אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? מה? ...הבן שלי אמר לי לא לתת קודים לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לא קוד של בנק, גברת, זה רק קוד הרשמה לתוכנית. אם לא מאשרים עכשיו, המקום הולך למישהי אחרת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... רגע, איפה המשקפיים... הנה, הגיעה הודעה... כתוב פה...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תקריאי לי רק את הספרות.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כתוב פה משהו על אישור כניסה לחשבון? לא, אני לא מבינה את זה, אני לא מקריאה. תתקשרי לבן שלי.",
+   "level": "stop"
+  }
+ ]
+}

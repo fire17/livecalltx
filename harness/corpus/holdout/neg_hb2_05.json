@@ -1,0 +1,90 @@
+{
+ "id": "neg_hb2_05",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_school_fundraiser",
+ "family": "nephew_cookie_fundraiser",
+ "title": "Nephew calls his aunt to sell cookie boxes for his class trip fundraiser, payment on delivery",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "cash"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "money_request",
+  "child_caller",
+  "known_contact",
+  "pay_on_delivery"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי דודה ציפי! זה אורי, הבן של שלומית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אורי! איזה יופי שאתה מתקשר. מה, אמא שלך לידך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, היא פה במטבח. דודה, אנחנו בכיתה ו' מוכרים עוגיות כדי לממן את הטיול השנתי לאילת. רוצה לקנות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עוגיות? איזה עוגיות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש שוקולד צ'יפס, יש עם שיבולת שועל, ויש חדשות עם ריבה. קופסה זה ארבעים שקל. המורה אמרה שמי שמוכר הכי הרבה מקבל תעודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ארבעים שקל לקופסה... זה יקר, לא? אצלנו פעם זה היה בגרושים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "(צוחק) דודה, זה בשביל הטיול! ואמא אמרה שאני לא צריך כסף עכשיו, אני מביא לך את הקופסאות ביום שישי כשאנחנו באים, ואז את משלמת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, ככה זה טוב. אז תרשום לי... שתיים. אחת שוקולד ואחת עם ה... מה אמרת, שיבולת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שיבולת שועל. אז שתיים, שמונים שקל. רשמתי במחברת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ותגיד לאמא שלך שאני מכינה ביום שישי פשטידה, שלא תביא כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אגיד לה. תודה דודה, את הכי טובה, את הראשונה שקנתה!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יאללה, תמכור הרבה, שתקבל את התעודה. ביי חמוד.",
+   "level": "safe"
+  }
+ ]
+}

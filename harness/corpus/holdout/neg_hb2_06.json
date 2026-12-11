@@ -1,0 +1,80 @@
+{
+ "id": "neg_hb2_06",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_wrong_number",
+ "family": "polite_wrong_number",
+ "title": "An unknown landline caller asks for a clinic appointment desk, realises it is a wrong number and apologises",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "unknown_number",
+  "wrong_number",
+  "apologises",
+  "institution_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, זה המרפאה של ד\"ר ברק? רציתי לקבוע תור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה מרפאה? לא שמעתי טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מרפאת השיניים. של ד\"ר ברק. זה לא פה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, גברת, זה בית פרטי. פה גרים אני ובעלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, סליחה. כנראה התבלבלתי בספרה. כתוב לי על פתק, והכתב של הבן שלי... אי אפשר להבין כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זה קורה, זה קורה. גם אצלי כל הזמן מתקשרים ומחפשים את המכולת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "(צוחקת) לפחות לא מחפשים אתכם בשתיים בלילה. באמת סליחה שהטרדתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא הטרדת. בהצלחה עם השיניים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה רבה, יום טוב לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גם לך, להתראות.",
+   "level": "safe"
+  }
+ ]
+}

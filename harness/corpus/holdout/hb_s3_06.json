@@ -1,0 +1,100 @@
+{
+ "id": "hb_s3_06",
+ "split": "holdout",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "neighbour_spoof_code",
+ "title": "Call shows a saved neighbour's name; an unfamiliar voice says her phone is broken and asks the user to read out a code sent to his phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "spoofed_contact",
+  "verifies",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, יוסקה? זאת אני, השכנה מקומה שלוש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שושנה? מה נשמע? הקול שלך נשמע אחרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצוננת, אל תשאל. תקשיב, הטלפון שלי מתקלקל, המסך שבור, אני לא רואה כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מסכנה. את צריכה שאני ארד אלייך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא צריך. נתתי את המספר שלך לחברה של הטלפון, הם שולחים לך קוד, ואני צריכה שתגיד לי אותו כדי לפתוח את המכשיר החדש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? לי? מה, אצלי בטלפון?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תיכף תקבל הודעה עם שש ספרות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "יש פה משהו... אבל כתוב פה שם של אפליקציה, לא של חברת טלפון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה אותו דבר, יוסקה, תקריא מהר, אני בחנות והמוכר מחכה. ואל תגיד לאשתך, היא תדאג.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה שלא אגיד לרבקה? ותגידי, איך קוראים לכלב שלך? רק שאני אהיה רגוע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מה זה משנה עכשיו הכלב? תקריא את הקוד!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לשושנה יש כלב שהיא מדברת עליו כל היום. את לא שושנה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני כן, פשוט ממהרת...",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני עולה עכשיו לקומה שלוש לדפוק לה בדלת. אם זאת את, תפתחי. שלום.",
+   "level": "danger"
+  }
+ ]
+}

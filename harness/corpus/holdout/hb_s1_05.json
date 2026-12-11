@@ -1,0 +1,101 @@
+{
+ "id": "hb_s1_05",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "reservist_compensation_processing_fee",
+ "title": "Caller claims grandson is owed reserve-duty compensation, gets grandfather's ID, then asks a \"processing fee\" by card; grandfather refuses.",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "fee_payment",
+  "card_number"
+ ],
+ "given": [
+  "id_number"
+ ],
+ "tags": [
+  "refuses",
+  "urgency",
+  "family_lever"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשרת מהמחלקה לתגמולי מילואים. מדברים עם הסבא של עידו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני הסבא שלו. מה קרה? הוא בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא בסדר גמור, אל תדאג. מגיע לו פיצוי על ימי המילואים, מעל שמונת אלפים שקל, והוא עוד לא מילא את הטופס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז למה את מתקשרת אליי? תתקשרי אליו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ניסינו, הוא לא זמין, הוא בבסיס, והוא רשם אותך כאיש קשר. אם לא מסדירים עד מחר בצהריים, הזכאות נמחקת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "נמחקת? אוי... טוב, מה את צריכה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לאמת אותך כאיש הקשר. תעודת זהות שלך, בבקשה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... זה... שלוש, אחת, אפס, שבע... רגע, איפה זה... כן, והסוף זה ארבע, תשע.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, קיבלתי. עכשיו יש דמי טיפול של ארבע מאות וחמישים שקל לפתיחת התיק, זה יורד אחר כך מהפיצוי. אפשר בכרטיס אשראי, אני ממלאת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע. מי שמשלם פיצוי מבקש ממני כסף? זה לא נשמע לי נכון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לא הצבא, זה עלות המשרד המטפל, ככה זה עובד בכל הזכויות. בלי זה התיק לא זז.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה. אני אדבר עם עידו בערב, והוא יסדר את זה בעצמו אם צריך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבל עד הערב זה כבר עלול להימחק, חבל על הכסף שלו...",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיימחק. שלום לך.",
+   "level": "danger"
+  }
+ ]
+}

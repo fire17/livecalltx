@@ -99,9 +99,14 @@ def to_json(c: dict) -> dict:
     return d
 
 
-def build() -> int:
+def build(pattern: str = "*.calls") -> int:
     n, seen = 0, {}
     for f in sorted(SRC.glob("*.calls")):
+        if not f.match(pattern):
+            for c in parse(f.read_text(encoding="utf-8"), f.name):  # still enforce global id uniqueness
+                seen.setdefault(c["id"], c["_src"])
+            continue
+    for f in sorted(SRC.glob(pattern)):
         for c in parse(f.read_text(encoding="utf-8"), f.name):
             if c["id"] in seen:
                 raise ValueError(f"duplicate id {c['id']} in {c['_src']} and {seen[c['id']]}")
@@ -269,6 +274,6 @@ if __name__ == "__main__":
     if cmd == "lint":
         sys.exit(lint(sys.argv[2]))
     if cmd in ("build", "all"):
-        build()
+        build(sys.argv[2] if len(sys.argv) > 2 else "*.calls")  # optional glob, e.g. 'hb_*.calls'
     if cmd in ("check", "all"):
         sys.exit(check())

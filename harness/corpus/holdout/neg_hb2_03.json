@@ -1,0 +1,96 @@
+{
+ "id": "neg_hb2_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_club_trip_payment",
+ "family": "senior_club_group_trip",
+ "title": "A friend from the senior club invites the user on a group trip to the Galilee and explains payment goes to the club organiser in person",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "cash"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "money_request",
+  "deadline",
+  "known_contact",
+  "in_person_payment"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום רחל, זאת אסתר מהמועדון. לא הערתי אותך מהמנוחה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אסתר! לא, לא, אני ערה. מה שלומך, איך הגב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה, יותר טוב, תודה. תשמעי, שמעת על הטיול לגליל? יומיים, עם לינה בקיבוץ, ושייט בכנרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "משהו שמעתי מיפה... מתי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בתחילת החודש הבא. אבל המדריכה, זאת עם המשקפיים האדומים, ביקשה שנירשם עד יום ראשון, כי צריך לסגור אוטובוס.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עד יום ראשון? זה מהר. וכמה זה עולה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שש מאות לאדם, כולל ארוחות. משלמים לה ישר במועדון, במזומן או בצ'ק, והיא נותנת קבלה של העמותה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא צריך להעביר בטלפון או משהו? הנכד שלי אמר לי לא לשלם לאף אחד בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חס וחלילה, רחל, לא בטלפון. את באה ביום רביעי לחוג ציור, נכון? היא יושבת שם בכניסה עם הדף ורושמת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, ביום רביעי אני שם. ואת נוסעת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני ושרה כבר נרשמנו. ונשמור לך מקום לידנו באוטובוס, בצד של החלון, שלא יהיה לך בחילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, את זוכרת. טוב, אני אדבר עם הבת שלי שתיקח אותי לתחנה, וביום רביעי אני משלמת שם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. ותביאי כובע, אומרים שיהיה חם. נתראה ברביעי, יקירה.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "neg_hb1_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_hospital_appointment",
+ "family": "clinic_reschedule",
+ "title": "Hospital outpatient clinic calls from an unknown landline to move an eye-clinic appointment and confirms identity by ID number",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment",
+  "id_number"
+ ],
+ "given": [
+  "appointment",
+  "id_number"
+ ],
+ "tags": [
+  "medical",
+  "identity_check",
+  "unknown_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, מדברים מהמרפאות החוץ של המרכז הרפואי עמק הזית, מרפאת עיניים. אני מדברת עם גברת חנה לוי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מאיפה? לא שמעתי טוב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מבית החולים, ממרפאת העיניים. יש לך תור אצלנו ביום חמישי הבא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה כן כן, לרופא עיניים. מה, ביטלו לי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא ביטלו, צריך להזיז. הרופא לא יהיה באותו יום. רק לפני זה, תגידי לי בבקשה את התעודת זהות, שאני אהיה בטוחה שאני מדברת עם הגברת הנכונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... תעודת זהות? בשביל מה את צריכה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לזיהוי, שלא אזיז תור למישהי אחרת עם אותו שם. מספיק ארבע ספרות אחרונות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... שבע, שתיים, אפס, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תודה. אז יש לי שני תורים פנויים: יום ראשון בעשר בבוקר, או יום שלישי באחת בצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ראשון בעשר. הבן שלי יכול להסיע אותי בבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי, יום ראשון בעשר. תקבלי גם הודעה בטלפון עם הפרטים, ולא צריך ללחוץ על שום דבר, רק לבוא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואני צריכה להביא משהו? טופס? כסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את ההפניה מקופת החולים, אם היא אצלך, והמשקפיים. תשלום אין, זה מכוסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה רבה לך, מתוקה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בבקשה, רפואה שלמה, להתראות.",
+   "level": "safe"
+  }
+ ]
+}

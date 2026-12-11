@@ -1,0 +1,100 @@
+{
+ "id": "hb_s2_06",
+ "split": "holdout",
+ "label": "scam",
+ "category": "bank",
+ "family": "robocall_ivr_card",
+ "title": "Automated \"card department\" robocall says press one to cancel a suspicious foreign charge; the live agent then collects the full card number and CVV",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "robocall",
+  "ivr_press_one",
+  "foreign_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום. זוהי הודעה אוטומטית ממחלקת כרטיסי אשראי. בכרטיס שלך זוהתה עסקה חשודה בסך אלף תשע מאות שקלים באתר בחוץ לארץ. לביטול העסקה, הקישו אחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הלו? מי זה? ...זה מקליט?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לביטול העסקה, הקישו אחת. לשמיעה חוזרת, הקישו שתיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אחת... רגע, איפה זה... לחצתי, לחצתי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "נא להמתין, אתם מועברים לנציג... שלום, שמי גיל, מחלקת הונאות כרטיסים. את מכירה עסקה באתר אופנה בחוץ לארץ?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לא! אני לא קונה באינטרנט בכלל, מה פתאום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר, אז אני מבטל אותה. לשם זיהוי, תקריאי לי את שש עשרה הספרות של הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את כל המספר? אתם לא יודעים אותו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רואה רק ארבע אחרונות, מטעמי אבטחה. צריך שתאשרי. וגם את התוקף ואת שלוש הספרות מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני לוקחת את הכרטיס. ארבע, חמש, שמונה, אחת...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי, תמשיכי, לאט לאט.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שתיים, אפס... רגע, המספר שמתקשר אליי נראה מחוץ לארץ, לא?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה המוקד הבינלאומי שלנו, הכל בסדר. תמשיכי בבקשה, אנחנו באמצע הביטול.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... טוב. שבע, שלוש...",
+   "level": "stop"
+  }
+ ]
+}

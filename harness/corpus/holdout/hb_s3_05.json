@@ -1,0 +1,102 @@
+{
+ "id": "hb_s3_05",
+ "split": "holdout",
+ "label": "scam",
+ "category": "remote_access",
+ "family": "isp_technician_screen_share",
+ "title": "Fake internet-provider technician blames slow internet on a \"virus\" and talks the user into installing a screen-sharing app",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 4,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app",
+  "bank_login"
+ ],
+ "given": [
+  "app_install",
+  "remote_app"
+ ],
+ "tags": [
+  "slow_burn",
+  "screen_share",
+  "about_to_comply"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדבר טכנאי מחברת האינטרנט שלך. קיבלנו התראה שהגלישה אצלך איטית מאוד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון! אתה צודק, הסרטונים כל הזמן נתקעים. סוף סוף מישהו מתקשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רואה אצלנו במערכת שיש תוכנה זדונית על המחשב שמעמיסה על הקו. אני אנקה לך את זה מרחוק.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מרחוק? איך מרחוק?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תפתח את המחשב ותיכנס לאתר שאני אאיית לך, שם תוריד תוכנה קטנה של שיתוף מסך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע, אני פותח... זה לוקח זמן, הוא איטי, אמרתי לך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין לחץ. כתבת? עכשיו תלחץ הורדה ותתקין.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא הוריד משהו. עכשיו יש מספר כזה ארוך על המסך, וסיסמה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, תקריא לי את המספר והסיסמה, ככה אני מתחבר ומנקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... שבע, שתיים, אפס... זה בסדר שאתה רואה את המחשב שלי?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, אני רק מתקן. ואחרי זה תיכנס לבנק באינטרנט, אני צריך לבדוק שהווירוס לא נגע בחשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לבנק? מה הקשר בין האינטרנט האיטי לבנק?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הווירוס גונב סיסמאות, אדון, אני מגן עליך. תמשיך להקריא את המספר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... ארבע, תשע, והסיסמה זה... רגע, אני מתקרב למסך.",
+   "level": "stop"
+  }
+ ]
+}

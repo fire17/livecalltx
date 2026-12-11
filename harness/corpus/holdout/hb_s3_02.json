@@ -1,0 +1,96 @@
+{
+ "id": "hb_s3_02",
+ "split": "holdout",
+ "label": "scam",
+ "category": "bank",
+ "family": "fake_bank_app_upgrade",
+ "title": "Fake bank rep says the old banking app is being shut down and pushes a link to install a \"new version\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "app_install",
+  "bank_login",
+  "id_number"
+ ],
+ "given": [
+  "link_click"
+ ],
+ "tags": [
+  "slow_burn",
+  "app_from_link"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "בוקר טוב, אדון, אני מתקשרת מהבנק שלך, מהמוקד הדיגיטלי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בוקר טוב. מה קרה? משהו עם החשבון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכול בסדר, אל תדאג. רק רצינו לעדכן שהאפליקציה הישנה של הבנק מפסיקה לעבוד בסוף השבוע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אז מה, לא אוכל לראות את היתרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק בשביל זה אני מתקשרת. שלחתי לך עכשיו הודעה עם קישור לגרסה החדשה, היא יותר מאובטחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מחפש... יש פה הודעה, מספר שאני לא מכיר. זה מכם?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן כן, זאת המערכת שלנו. תלחץ על הקישור, זה יוריד לך את האפליקציה. לא דרך החנות, בחנות זה עוד לא עלה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. זה שואל אותי משהו, אם לאפשר התקנה ממקור לא ידוע.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תאשר, תאשר, זה רגיל. ואחרי שזה נפתח תכניס את שם המשתמש והסיסמה של הבנק, כמו באפליקציה הישנה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הנכד שלי תמיד אומר לא להוריד דברים מקישורים... אתם בטוח הבנק?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדון, אני יושבת פה בסניף הראשי. אם לא תעדכן היום החשבון ייחסם ותצטרך להגיע לסניף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב... אני לוחץ על אישור עכשיו, מה לכתוב בשם משתמש?",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "את תעודת הזהות שלך ואחר כך את הסיסמה, לאט, אני מחכה על הקו.",
+   "level": "stop"
+  }
+ ]
+}

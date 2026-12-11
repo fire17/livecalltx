@@ -1,0 +1,99 @@
+{
+ "id": "neg_hb1_07",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_insurance_agent_known",
+ "family": "policy_renewal_price",
+ "title": "The user's long-time insurance agent calls about the car-policy renewal, mentions the new premium and offers to meet at his office",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "insurance",
+  "known_contact",
+  "price_mentioned"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום צביה, זה עמוס הסוכן, מה נשמע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עמוס! שלום, מה שלומך? מזמן לא דיברנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברוך השם. אני מתקשר כי הביטוח של האוטו מתחדש בסוף החודש, רציתי לעבור על זה איתך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, נכון, קיבלתי מכתב. היה שם מחיר ונבהלתי קצת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, המחיר עלה. השנה יוצא אלפיים ושלוש מאות לשנה, בשנה שעברה היה אלפיים ומאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מאתיים שקל יותר? למה? לא היתה לי שום תאונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, זה לא בגללך, זה עלה לכולם. אבל אני יכול לבדוק אם להוריד את הכיסוי של השמשות, זה יחסוך משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודעת... מה אתה ממליץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני ממליץ להשאיר. אבל אין לחץ, יש עוד שלושה שבועות. בואי למשרד ונשב בנחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואני צריכה לתת לך עכשיו את הכרטיס אשראי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא צריך כלום עכשיו. התשלום ממשיך בהוראת הקבע כמו כל שנה. אם תחליטי לשנות, נעשה את זה במשרד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. אני אדבר עם הבן שלי ואחזור אליך, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, תתקשרי מתי שנוח. ותמסרי ד\"ש לבעלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אמסור, תודה עמוס, ביי.",
+   "level": "safe"
+  }
+ ]
+}

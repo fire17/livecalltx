@@ -1,0 +1,104 @@
+{
+ "id": "hb_s2_05",
+ "split": "holdout",
+ "label": "scam",
+ "category": "utility",
+ "family": "utility_debt_disconnect",
+ "title": "Fake electricity-billing caller threatens disconnection tomorrow; user agrees to everything and gives ID, then balks at card and CVV and hangs up",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "id_number",
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "personal_details",
+  "id_number"
+ ],
+ "tags": [
+  "compliant_then_refuses",
+  "late_refusal",
+  "threat_disconnect"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן מחלקת הגבייה, אני מתקשרת לגבי חשבון החשמל של הדירה. מדברים עם מר דוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לך חוב פתוח של שלוש מאות ארבעים שקל משני חשבונות אחרונים. אתה מודע לזה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... אולי. כן. אני לא בטוח, אבל כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם לא מסדרים את זה היום, מחר בבוקר מגיע טכנאי לנתק את החשמל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בטח, אני לא רוצה שינתקו לי. מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק לאמת: שם מלא ומספר תעודת זהות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "דוד אברהמי. תעודת זהות... שלוש, אחת, אפס, ועוד... רגע, הנה הכרטיס, אני מקריא לך הכל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תודה. עכשיו התשלום: מספר כרטיס האשראי, תוקף, ושלוש הספרות מאחורה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... שנייה, אני מביא את הארנק. רגע. רגע אחד. אצלי החשמל יורד מהבנק בהוראת קבע, הבן שלי סידר את זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוראת הקבע נכשלה, אדוני, בגלל זה יש חוב. תקריא את הכרטיס ונגמור עם זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אם נכשלה, למה לא שלחתם מכתב? אף פעם לא התקשרו אליי ככה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחנו שני מכתבים. אם אתה לא משלם עכשיו, אני לא יכולה לעצור את הטכנאי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא. אני לא נותן כרטיס בטלפון. אני אתקשר בעצמי למספר שעל החשבון. להתראות.",
+   "level": "danger"
+  }
+ ]
+}

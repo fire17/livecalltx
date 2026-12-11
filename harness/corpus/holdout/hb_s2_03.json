@@ -1,0 +1,99 @@
+{
+ "id": "hb_s2_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "bank",
+ "family": "branch_manager_first_name",
+ "title": "Caller poses as the user's own branch manager by first name, claims a loan was taken in her name and talks her into reading the SMS code despite its warning",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "first_name_rapport",
+  "fake_loan",
+  "reads_code"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "חנה? שלום, זה אבי, מנהל הסניף שלך במרכז המסחרי. זוכרת אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אבי? אה... אולי. יש שם כל כך הרבה פקידים. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל טוב, תודה. תשמעי, אני מתקשר אלייך באופן אישי כי ראיתי משהו לא טוב. מישהו ניסה לקחת הלוואה על שמך הבוקר, שמונים אלף שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה?! אני לא לקחתי שום הלוואה!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע, אני יודע, בגלל זה עצרתי את זה. אבל כדי לבטל סופית אני צריך אישור ממך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה אישור? אני צריכה לבוא לסניף?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, חבל לך לטרוח. עכשיו תקבלי הודעה בטלפון עם קוד, את רק מקריאה לי אותו ואני מבטל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... באמת הגיעה הודעה. כתוב פה משהו, אני לא רואה טוב בלי משקפיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא משנה מה כתוב, חנה, רק את המספרים. מהר, יש לי עוד שתי דקות עד שהמערכת נסגרת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב... \"אל תמסור את הקוד לאף אחד, גם לא לנציג הבנק\". אז למה אתה צריך אותו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זו הודעה אוטומטית, היא לא מתייחסת אליי, אני המנהל. את סומכת עליי, לא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני סומכת עליך... טוב. חמש, אחת, שמונה...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, עוד שלוש ספרות.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... רגע, אני מאבדת את המקום.",
+   "level": "stop"
+  }
+ ]
+}

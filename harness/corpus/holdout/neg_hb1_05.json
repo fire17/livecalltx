@@ -1,0 +1,99 @@
+{
+ "id": "neg_hb1_05",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_survey_statistics",
+ "family": "census_interviewer",
+ "title": "Statistics-bureau survey interviewer asks about household composition; no money involved, user is told he may decline and does",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "survey",
+  "may_decline",
+  "unknown_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, קוראים לי דנה, אני סוקרת מטעם הלשכה לסטטיסטיקה. אנחנו עורכים סקר על משקי בית. יש לך כמה דקות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "סקר? מה, אתם מוכרים משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא מוכרים כלום, ואין שום תשלום. זה סקר רשמי על איך אנשים גרים, כמה נפשות בבית, דברים כאלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ומאיפה יש לכם את המספר שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המספרים נבחרים באקראי מתוך רשימה של כתובות. ההשתתפות היא בהתנדבות, מותר לך לסרב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודע... הילדים אמרו לי לא לענות לאף אחד בטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בסדר גמור, ואני מבינה את זה. אם אתה רוצה, אפשר לבדוק אותי באתר של הלשכה, יש שם רשימה של הסוקרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודע להיכנס לאתרים. מה בדיוק אתם שואלים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כמה אנשים גרים איתך, בני כמה בערך, אם אתה בפנסיה. לא שואלת על כסף בבנק, לא על כרטיסים, כלום כזה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה, אני לא רוצה עכשיו. אולי כשהבת שלי תהיה פה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור. אני יכולה לסמן שתחזרו אלינו מתי שנוח, או פשוט לסמן שאתה לא מעוניין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תסמני שלא. סליחה, אני לא מרגיש בנוח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה בכלל, זכותך המלאה. תודה על הזמן ויום נעים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, להתראות.",
+   "level": "safe"
+  }
+ ]
+}

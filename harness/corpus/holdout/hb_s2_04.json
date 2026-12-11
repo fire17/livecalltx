@@ -1,0 +1,113 @@
+{
+ "id": "hb_s2_04",
+ "split": "holdout",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_nurse_grandson",
+ "title": "\"Nurse\" from an ER says the grandson broke his leg and needs a non-covered implant; a hospital courier will collect cash and the parents must not be told",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "money_family",
+  "cash",
+  "pickup_courier",
+  "secrecy",
+  "address"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "user_supplies_name",
+  "courier_pickup",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו? זאת הסבתא? אני מתקשרת מחדר המיון, אני האחות במשמרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה בחור? מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הנכד שלך, הוא נפצע בתאונה עם קורקינט. הוא ביקש שאתקשר אלייך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי! מי, נועם? נועם שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, נועם. הוא בהכרה, אל תדאגי, אבל יש לו שבר ברגל ונתנו לו משככי כאבים, הוא לא יכול לדבר עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אפשר לדבר איתו? תני לי אותו רק רגע!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא עכשיו בצילום, גברתי. תקשיבי, הרופא אומר שצריך ניתוח היום, ויש שתל מיוחד שהקופה לא מכסה. צריך לשלם מקדמה לפני שמתחילים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה? מה, עכשיו? איפה ההורים שלו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא הצלחנו להשיג אותם, הוא אמר שאת הכי קרובה. זה שמונה עשר אלף שקל. אפשר במזומן, נשלח שליח של בית החולים שיאסוף ממך.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שליח? מבית החולים? יש לי קצת בבית... אבל לא כל כך הרבה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כמה שיש, ואת השאר בכרטיס, השליח מביא מכשיר. ואל תדאיגי את ההורים שלו, הוא ביקש, הוא מתבייש.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא מתבייש? אוי, הילד... טוב. מתי השליח מגיע?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בעוד חצי שעה. תכיני את הכסף במעטפה ותגידי לי את הכתובת המדויקת.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הגפן... רגע, אולי אני קודם אתקשר לבת שלי.",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן, גברתי, הרופא מחכה. רק הכתובת.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הגפן ארבע, דירה שתיים. תגידי לו לדפוק חזק.",
+   "level": "stop"
+  }
+ ]
+}

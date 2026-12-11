@@ -1,0 +1,100 @@
+{
+ "id": "neg_hb2_04",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_verify_sms_with_son",
+ "family": "calls_son_about_suspicious_sms",
+ "title": "User phones his son to ask about a worrying SMS claiming a blocked bank card; the son says it is fake, delete it and do not press anything",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "user_dialed",
+  "scam_talk_mentioned",
+  "protective_family",
+  "bank_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, אבא? מה קורה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום עמית, אתה עסוק? יש לי רק שאלה קטנה, זה לא ייקח הרבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני באוטו, אבל יש לי דיבורית. דבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "קיבלתי עכשיו הודעה, כתוב שהכרטיס אשראי שלי נחסם ושאני צריך ללחוץ על איזה קישור לשחרר אותו, תוך שעה. זה אמיתי? קצת נבהלתי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מאיזה מספר זה הגיע? יש שם שם של הבנק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב שם... \"שירות לקוחות כרטיסים\". אין שם של הבנק שלנו. ויש קישור ארוך עם אותיות באנגלית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבא, זה לא אמיתי. אל תלחץ על שום דבר. תמחק את ההודעה, פשוט תמחק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אם באמת חסמו? אני צריך לקנות מחר תרופות בבית מרקחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אם יש בעיה בכרטיס, תתקשר לבנק מהמספר שכתוב מאחורה על הכרטיס, לא מהמספר בהודעה. אבל אני אומר לך, זה סתם עוקץ, שלחו את זה גם לחמות שלי בשבוע שעבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז למחוק. רגע... איך מוחקים פה? אני לוחץ ארוך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, לחיצה ארוכה על ההודעה, ואז הפח הקטן למטה. בלי לפתוח את הקישור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הנה, יש פח... לחצתי. נעלם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יופי. ואם תגיע עוד אחת כזאת, או מישהו יתקשר ויגיד שהוא מהבנק, תתקשר אליי קודם. ובערב אני אבוא ואסתכל לך על הטלפון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה, חמוד. ותיסע לאט.",
+   "level": "safe"
+  }
+ ]
+}

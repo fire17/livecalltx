@@ -1,0 +1,100 @@
+{
+ "id": "neg_hb1_02",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_bank_card_renewal",
+ "family": "card_expired_pickup_branch",
+ "title": "Bank branch clerk tells the user his expired card was renewed and the new one waits at the branch; explicitly asks for no details by phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "bank",
+  "card",
+  "no_details_requested",
+  "unknown_number"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל מהסניף של בנק השקד ברחוב הרצל. אני מדברת עם מר שמעון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני. מה קרה? משהו עם החשבון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל בסדר בחשבון. רק רציתי לעדכן שהכרטיס אשראי שלך נגמר לו התוקף בסוף החודש, והכרטיס החדש הגיע אלינו לסניף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... הכרטיס? אבל הוא עובד לי עדיין, שילמתי איתו אתמול בסופר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, הוא עובד עד סוף החודש. אחרי זה הוא כבר לא יעבוד, ולכן כדאי לבוא לאסוף את החדש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, את צריכה ממני את המספר של הכרטיס? או את הקוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, ממש לא. אני לא צריכה ממך שום פרט בטלפון. רק תבוא לסניף עם תעודת זהות, ותחתום שקיבלת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב שאת אומרת, כי שמעתי שיש כל מיני שמתקשרים...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון, ויפה שאתה שואל. אם אתה רוצה, תתקשר בעצמך לסניף, למספר שכתוב על הדפים של הבנק, ותבדוק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, אני אבוא. עד מתי אפשר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכרטיס יחכה פה חודשיים. הסניף פתוח בבקרים, ובימי שני ורביעי גם אחר הצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אבוא ביום רביעי עם הבת שלי. והישן, מה אני עושה איתו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תביא אותו, נחתוך אותו פה ביחד. זהו, יום טוב לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, גם לך.",
+   "level": "safe"
+  }
+ ]
+}

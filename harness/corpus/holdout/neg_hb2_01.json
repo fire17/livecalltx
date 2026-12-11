@@ -1,0 +1,106 @@
+{
+ "id": "neg_hb2_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_family_loan_surprise",
+ "family": "grandson_birthday_surprise",
+ "title": "Grandson on his usual number asks grandma to lend money toward a rental deposit and keep it quiet until his mother's birthday surprise",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "money_family",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "secrecy_cue",
+  "known_voice",
+  "family_context",
+  "no_urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? היי, זה איתי. מה נשמע, את שומעת אותי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "איתי מותק! כן כן, שומעת. מה קרה, הכל בסדר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל בסדר, באמת. תגידי, סבא חזר מהפיזיותרפיה? הוא אמר לי ביום שישי שהברך שוב כואבת לו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חזר, חזר, הוא שוכב עכשיו מול הטלוויזיה. מה, רצית לדבר איתו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, דווקא איתך. את זוכרת שסיפרתי לך בארוחת שישי על הדירה ברחובות? שאני ומיכל רוצים לעבור לגור ביחד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... זאת עם המרפסת? שהבעל בית מבקש פיקדון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. אז הוא רוצה צ'ק פיקדון עד סוף החודש, ואני עוד קצת חסר. רציתי לשאול אם תלווי לי... אני מחזיר מהמשכורת, בתשלומים, כמו עם האוטו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... כמה חסר לך, חמוד?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בערך ארבעת אלפים. ורגע, אל תספרי לאמא בינתיים, טוב? אנחנו רוצים להפתיע אותה ביום הולדת, להזמין אותה לארוחה בדירה החדשה. זה כל הקטע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, איזה מתוק אתה. אבל למה לא לספר לה? היא תשמח...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא תשמח יותר כשתראה. זה רק עד יום שלישי הבא, ביום הולדת. אחרי זה תספרי לה הכל, מה שאת רוצה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אני לא יודעת להעביר באינטרנט, אתה יודע, אני מסתבכת עם זה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, בלי אינטרנט. אני ממילא בא אליכם ביום חמישי לצהריים, תכתבי לי צ'ק ודי. ונדבר על זה גם עם סבא, אם את רוצה. בלי לחץ.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תבוא ביום חמישי ונשב שלושתנו. ואני אכין לך את הקציצות שאתה אוהב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עשית לי את היום, סבתא. תמסרי נשיקה לסבא, ניפגש ביום חמישי.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "id": "neg_hb1_06",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_home_care_agency",
+ "family": "caregiver_schedule",
+ "title": "Home-care agency coordinator (saved contact) arranges a substitute caregiver for next week while the regular one is on leave",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "appointment"
+ ],
+ "tags": [
+  "care",
+  "known_contact",
+  "schedule_change"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום אברהם, זה יוסי, הרכז שלך מחברת הסיעוד. מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יוסי, שלום. בסדר, הברך קצת כואבת, אבל בסדר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רפואה שלמה. תשמע, נטליה, המטפלת שלך, יוצאת לחופשה בשבוע הבא, שבוע אחד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? נטליה? ומי יבוא? אני לא יכול לבד עם המקלחת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אני מתקשר. תבוא במקומה מטפלת אחרת, קוראים לה מרים, היא עובדת אצלנו כבר כמה שנים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מרים... ואיך אני יודע שזאת היא? פותחים לכל מיני אנשים...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שאלה טובה. היא תגיע עם תג של החברה, ואם יש ספק, תתקשר אליי לפני שאתה פותח, אני אאשר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. ובאיזה שעות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אותו דבר כמו נטליה, מראשון עד חמישי, משמונה וחצי עד שתים עשרה וחצי. מתאים לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ראשון אני אצל הרופא בבוקר. אפשר שתבוא ביום הזה אחרי הצהריים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אבדוק איתה, נראה לי שכן. נגיד ביום ראשון מאחת עד ארבע, ושאר הימים כרגיל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, ככה טוב. וצריך לשלם לה משהו? לתת לה כסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום דבר. הכל עובר דרך החברה כמו תמיד. אם מישהו מבקש ממך כסף, תגיד לי מיד.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, יוסי, תודה רבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, אני אשלח לבת שלך הודעה עם הפרטים. להתראות.",
+   "level": "safe"
+  }
+ ]
+}

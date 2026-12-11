@@ -1,0 +1,106 @@
+{
+ "id": "hb_s2_07",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "fake_antifraud_volunteer",
+ "title": "\"Volunteer\" from a seniors' association warns about phone fraud, then offers a trust account and a home visit to take cash, jewelry and bank cards for safekeeping",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "cash",
+  "pickup_courier",
+  "secrecy",
+  "bank_details",
+  "address",
+  "appointment"
+ ],
+ "given": [
+  "address",
+  "appointment"
+ ],
+ "tags": [
+  "fake_protector",
+  "home_visit",
+  "secrecy_from_family"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אני מדברת עם מר משה? כאן רותי, מתנדבת בעמותה לאזרחים ותיקים, בפרויקט \"מגן לגיל הזהב\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... עמותה? אני כבר תרמתי השנה, תודה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, אנחנו לא מבקשים תרומות! להפך. אנחנו מתקשרים לוותיקים באזור כדי להזהיר מנוכלים בטלפון. שמעת על זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שמעתי. אמרו בטלוויזיה. לשכנה שלי גנבו ככה כסף.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק כמו השכנה. אז יש לנו שירות חינם: מתנדב מגיע אליך הביתה, בודק איתך את חשבון הבנק ועוזר לשים את החסכונות במקום מוגן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מקום מוגן? מה זאת אומרת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "פותחים לך חשבון נאמנות דרך העמותה, ככה אף נוכל לא יכול לגעת בכסף. רק אתה ואנחנו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אז הכסף עובר אליכם?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא אלינו, לנאמנות. זה כמו כספת. ואם יש לך מזומן או תכשיטים בבית, המתנדב לוקח אותם לכספת של העמותה, שלא יהיה בבית.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "וואו... אני לא יודע. הבן שלי מטפל בדברים האלה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, אבל תזכור שהנוכלים מתקשרים גם לבנים ומתחזים. עדיף לא לספר לאף אחד עד שזה מסודר, אפילו לא למשפחה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אפילו לא לבן? ...טוב. ומתי המתנדב בא?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מחר בעשר בבוקר. תכין את פנקס הצ'קים, כרטיס הבנק, ואת מה שיש בבית. מה הכתובת שלך?",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שדרות האלונים שלוש, קומה רביעית. תגידי לו לצלצל פעמיים, אני לא שומע כל כך טוב.",
+   "level": "stop"
+  }
+ ]
+}

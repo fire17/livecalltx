@@ -1,0 +1,110 @@
+{
+ "id": "hb_s1_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "fake_disaster_charity",
+ "title": "Caller from a hidden number collects \"donations\" for fire victims by card, dodges the charity's name, then asks to read back an SMS code.",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "emotional",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום וברכה גברת, אני מתקשר מעמותה לסיוע לנפגעי השריפות בצפון, אנחנו עושים התרמה דחופה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה שריפות? שמעתי משהו בחדשות... אוי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "משפחות שלמות נשארו בלי בית, בלי כלום. אנחנו אוספים לשמיכות, אוכל, תרופות. כל שקל עוזר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, נורא, נורא. כמה... כמה אנשים בדרך כלל נותנים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רוב האנשים תורמים מאה, מאתיים שקל. אפשר יותר, מה שהלב אומר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תשלחו לי טופס בדואר? או שאני אשלח צ'ק...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן לדואר, גברת, האנשים צריכים את זה היום. אני לוקח את התרומה עכשיו בטלפון, בכרטיס אשראי, דקה אחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איך קוראים לעמותה? יש לכם קבלה, בשביל המס?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בטח, בטח, נשלח קבלה... העמותה זה, אה, סיוע לשכנים, אנחנו רשומים. אין לנו מספר לחזור, אנחנו מתנדבים מהבית. אז מספר הכרטיס, התוקף ושלוש ספרות מאחורה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "סיוע לשכנים? לא שמעתי עליכם... אולי תגיד לי איפה המשרד שלכם?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת, תחשבי על הילדים שישנים עכשיו בחוץ, בקור. זה לא הזמן לבירוקרטיה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... טוב... מאה שקל. הכרטיס... רגע, אני מוציאה אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. ואחרי זה יגיע לך קוד בהודעה, זה רק אישור מהבנק שזו את, תקריאי לי אותו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? בשביל תרומה? ...טוב, רגע, אני רואה פה הודעה... כתוב...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תקריאי לי את הספרות, לאט.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כתוב פה \"אל תמסור לאף אחד\"... לא, אני לא מקריאה. אני אתרום דרך הבנק שלי. שלום.",
+   "level": "stop"
+  }
+ ]
+}

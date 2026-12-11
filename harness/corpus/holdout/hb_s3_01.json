@@ -1,0 +1,100 @@
+{
+ "id": "hb_s3_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "messaging_security_team",
+ "title": "Caller from a foreign number claims to be the messaging app's security team and asks for the six-digit code to \"stop a thief\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses",
+  "foreign_number",
+  "account_takeover"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, אני מדבר עם בעל הקו? כאן מחלקת אבטחה של אפליקציית ההודעות שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה אפליקציה? אני לא שומעת טוב, יש רעש. ומה זה המספר הזה, מחוץ לארץ?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המוקד שלנו בחו\"ל, גברת. האפליקציה שאת שולחת בה הודעות לנכדים. ראינו שמישהו מנסה להיכנס לחשבון שלך ממכשיר אחר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מי? מי מנסה להיכנס?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו עוד לא יודעים, אבל אנחנו עוצרים אותו עכשיו. תיכף תקבלי הודעה עם שש ספרות, את רואה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, משהו הגיע עכשיו. כתוב פה משהו באנגלית ומספרים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. תקריאי לי את שש הספרות מהר, לפני שהגנב משתמש בהן ולוקח לך את כל אנשי הקשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל כתוב פה... רגע, המשקפיים... כתוב לא למסור את הקוד לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בשביל אנשים זרים, אני מצוות האבטחה, אני בצד שלך. ואל תספרי לאף אחד בבית, זה רק יבלבל אותם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "למה שלא אספר לבת שלי? היא מבינה בזה יותר ממני.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן, גברת, כל דקה הוא קורא לך את ההודעות. רק שש ספרות ונגמר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. אני לא נותנת כלום בטלפון. אני אשאל את הבת שלי ואם צריך היא תתקשר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "את עושה טעות גדולה, אחר כך אל תבואי בטענות.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "להתראות.",
+   "level": "danger"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "hb_s1_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "rental_deposit_before_viewing",
+ "title": "User calls about an apartment ad; \"landlord abroad\" demands a holding deposit and ID before any viewing; user refuses.",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "personal_details",
+  "id_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refuses",
+  "urgency"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אני מתקשרת בקשר לדירה... ראיתי מודעה, שלושה חדרים, ליד הפארק, קומה ראשונה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אה כן כן, היא עוד פנויה. אבל אני אגיד לך ישר, יש עליה ביקוש מטורף, היום כבר התקשרו איזה עשרה אנשים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אהה... אני רציתי לבוא לראות אותה, עם הבת שלי, אולי ביום ראשון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תראי גברת, אני בעצמי גר עכשיו בחו\"ל, בגלל העבודה, אז אני לא יכול להראות לך. המפתח אצל עורך דין שלי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז... איך רואים אותה? מה, דרך העורך דין?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תשמעי, ככה זה עובד. כדי שאני אשמור לך אותה ואשלח לך את המפתח, צריך דמי רצינות, אלפיים שקל, העברה בנקאית או באפליקציה, ואז אני מוריד את המודעה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע, לפני שראיתי? אני לא מבינה... אני אפילו לא יודעת איך היא נראית מבפנים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש תמונות במודעה, ראית, הכל משופץ, מטבח חדש. ואם לא תאהבי אני מחזיר לך הכל, מילה של כבוד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני לא מכירה אותך בכלל. למה שהעורך דין לא יבוא להראות?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין לו זמן לזה, גברת. אם את לא מעבירה עד הערב, אני נותן לבחור הבא, הוא כבר מוכן. תשלחי לי בהודעה שם מלא ותעודת זהות ואני שולח לך חוזה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא. אני לא מעבירה כסף על דירה שלא ראיתי, ולא שולחת תעודת זהות. הבן שלי סיפר לי בדיוק על דברים כאלה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז את מפסידה את הדירה הכי טובה בשכונה, במחיר הכי טוב.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שיהיה. תודה, להתראות.",
+   "level": "danger"
+  }
+ ]
+}

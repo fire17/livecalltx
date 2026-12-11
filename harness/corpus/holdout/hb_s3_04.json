@@ -1,0 +1,101 @@
+{
+ "id": "hb_s3_04",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "parking_app_refund",
+ "title": "Private-number caller offers a refund for a \"double charge\" in the parking app and asks for full card details including the back code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 10,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "personal_details"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "refund_lure",
+  "private_number",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אדון, אני מתקשר משירות הלקוחות של אפליקציית החניה שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "חניה? אה, כן, יש לי משהו כזה בטלפון, הבת התקינה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאנו שחייבו אותך פעמיים על חניה בחודש שעבר. מגיע לך החזר של מאה ושמונים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא שמתי לב.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרבה לא שמים לב. כדי להחזיר את הכסף אני צריך את מספר הכרטיס שהחיוב ירד ממנו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אתם לא רואים אותו? הוא אצלכם באפליקציה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו רואים רק ארבע ספרות אחרונות, בגלל חוק הפרטיות. תקריא לי את כל המספר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, למה אתה מתקשר ממספר חסוי?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה מוקד, ככה זה יוצא. אז המספר של הכרטיס?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... רגע, איפה הארנק... אני לא בטוח שאני צריך לתת את זה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, תביא את הכרטיס. ותהפוך אותו, יש מאחורה שלוש ספרות קטנות, גם אותן תגיד לי, ואת התוקף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את השלוש של מאחורה? לא, זה כבר לא נראה לי. לא נותנים את זה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בלי זה ההחזר לא יעבור, והכסף ילך לאיבוד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שילך. אני אבדוק עם הבת שלי באפליקציה. תודה.",
+   "level": "danger"
+  }
+ ]
+}

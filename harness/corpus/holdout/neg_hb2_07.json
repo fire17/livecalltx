@@ -1,0 +1,90 @@
+{
+ "id": "neg_hb2_07",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_spouse_card_check",
+ "family": "husband_supermarket_last_digits",
+ "title": "Husband at the supermarket checkout asks his wife for the last four digits of their main credit card to know which of the two cards he took",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "card_number"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "card_digits",
+  "known_contact",
+  "everyday_context",
+  "partial_digits_only"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מירי? זה אני. תגידי, יש לך שנייה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שמוליק, מה קרה? שכחת את הרשימה שוב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הרשימה איתי. אני בקופה בסופר, יש פה תור מאחוריי. לקחתי מהמגירה כרטיס, ואני לא בטוח אם זה הכרטיס הרגיל או זה של הוראות הקבע, שאסור לגעת בו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, שמוליק... רגע. מה רשום עליו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כחול, עם הפס הכסוף. אבל שניהם כחולים. תגידי לי את הארבע אחרונות של הרגיל, ואני אבדוק אם זה מתאים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציאה את הפנקס מהארנק... הנה. הרגיל נגמר ב... שמונה, אחת, אחת, חמש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שמונה אחת אחת חמש... כן! זה הוא. מצוין, אז אני משלם איתו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ותבדוק שלקחת גם את הקופון של החלב, הוא על המקרר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, את הקופון שכחתי. לא נורא, בפעם הבאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אתה בלתי אפשרי. ותקנה גם לחם אחיד, נגמר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לחם אחיד, רשמתי. הקופאית מסתכלת עליי, אני סוגר. אוהב אותך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גם אני. ואל תשכח את הכרטיס בקופה כמו בפעם הקודמת!",
+   "level": "safe"
+  }
+ ]
+}

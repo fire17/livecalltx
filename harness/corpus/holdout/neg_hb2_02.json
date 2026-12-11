@@ -1,0 +1,106 @@
+{
+ "id": "neg_hb2_02",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_family_shared_account_code",
+ "family": "daughter_abroad_recovery_code",
+ "title": "Daughter living abroad calls dad from her saved foreign number to get the reset code for the family photo account she manages, which uses his phone for recovery",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "foreign"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "code_to_family"
+ ],
+ "given": [
+  "code_to_family"
+ ],
+ "tags": [
+  "code_request",
+  "foreign_number",
+  "known_contact",
+  "user_initiated_context",
+  "family_context"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "אבא? היי, זאת נועה. שומע אותי טוב? הקו קצת מקרטע פה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נועה'לה! שומע, שומע. מה השעה אצלך שם, לא מאוחר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אחת עשרה בלילה, אבל הילדים סוף סוף ישנים. תקשיב, זוכר את האלבום המשפחתי, זה שאני מעלה אליו את כל התמונות של הנכדים בשבילכם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, אמא שלך מסתכלת שם כל ערב. מה, נמחק משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל שם. פשוט החלפתי טלפון ושכחתי את הסיסמה, וכשפתחנו את החשבון לפני שנתיים שמנו את המספר שלך בתור טלפון לגיבוי. זוכר? ישבנו ביחד במטבח ביום כיפור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן... אמא אמרה לי בבוקר שתתקשרי בגלל הסיסמה הזאת. את הקלדת שם הכל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכון. אז אני לוחצת אצלי \"שכחתי סיסמה\"... הנה, לחצתי. תגיע לך הודעה מהאלבום עם קוד. תקריא לי, ואני שמה את המספר שלי בגיבוי במקום שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, רגע... אני צריך את המשקפיים. כן, הגיע משהו. כתוב פה \"קוד לאיפוס אלבום המשפחה\", ואז מספרים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בדיוק זה. כתוב שם גם שם המשתמש? צריך להיות \"משפחת לוי תמונות\".",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כתוב משפחת לוי תמונות. אז להקריא?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אבא, זה החשבון שלנו, אני זאת שפתחה אותו. אם אתה לא בטוח תתקשר אליי בחזרה למספר שלי, אין בעיה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, זה את, אני שומע את הקול שלך. שבע, שלוש, אפס, תשע, ארבע, שתיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נכנסתי. תודה, אבא. ועכשיו אני מוחקת את המספר שלך מהגיבוי כדי שלא יציקו לך עם הודעות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. ותשלחי עוד תמונות של הקטנה עם השיניים החדשות, אמא שלך מתה עליה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מחר בבוקר הכל אצלכם. לילה טוב, אבא, תנשק את אמא.",
+   "level": "safe"
+  }
+ ]
+}

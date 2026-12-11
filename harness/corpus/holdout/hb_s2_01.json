@@ -1,0 +1,111 @@
+{
+ "id": "hb_s2_01",
+ "split": "holdout",
+ "label": "scam",
+ "category": "police",
+ "family": "police_to_bank_handoff",
+ "title": "Fake fraud-squad officer swears the victim to secrecy, then \"transfers\" her live to a fake bank security rep who walks her through moving all savings to a safe account",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "secrecy",
+  "transfer"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "two_stage",
+  "conference_transfer",
+  "safe_account",
+  "compliant"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר רב-סמל אורן מהיחידה לחקירות הונאה. אני מדבר עם גברת רחל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מה קרה? משהו עם הבן שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, המשפחה בסדר גמור. אנחנו חוקרים פקיד בבנק שלך שגונב מחשבונות של אנשים מבוגרים. החשבון שלך ברשימה שלו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איזה פקיד? אני לא מבינה...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברת רחל, אסור לך לדבר על זה עם אף אחד, גם לא עם הילדים. זה יכול להרוס את כל החקירה. את מבינה אותי?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי... טוב, טוב. אבל מה אני צריכה לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מעביר אותך עכשיו לנציגה של מחלקת הביטחון בבנק, היא עובדת איתנו צמוד. אל תנתקי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אז... כן, אני מחכה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלום גברת רחל, כאן מיכל ממחלקת אבטחה בבנק. השוטר עדכן אותי. אנחנו צריכים להעביר את הכסף שלך לחשבון מוגן זמני עד שתופסים את הפקיד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "חשבון מוגן? מה זה, את כל הכסף?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, את כל היתרה. אני אתן לך מספר חשבון ואת עושה העברה באפליקציה עכשיו, לפני שהוא מספיק לגעת בזה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני לא יודעת להעביר באפליקציה... הנכדה בדרך כלל עושה לי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תערבי את הנכדה, השוטר הסביר לך, זה סודי. אני אדריך אותך צעד צעד. תפתחי את האפליקציה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, רגע, איפה המשקפיים... פתחתי. מה עכשיו?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחצי על העברה ותרשמי את מספר החשבון שאני מקריאה. שלוש, שבע, אפס...",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש... שבע... רגע, לאט, לאט.",
+   "level": "stop"
+  }
+ ]
+}

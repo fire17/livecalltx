@@ -1,0 +1,111 @@
+{
+ "id": "neg_hb1_04",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_utility_report_outgoing",
+ "family": "water_leak_report",
+ "title": "User calls the municipal water corporation to report a leak in the street and gives his ID number and address to identify the account",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "id_number",
+  "address"
+ ],
+ "given": [
+  "id_number",
+  "address"
+ ],
+ "tags": [
+  "outgoing",
+  "utility",
+  "user_initiated"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "תאגיד המים נחלי העיר, שלום, מדברת אורית, במה אפשר לעזור?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, כן... אני רוצה לדווח, יש מים שיוצאים מהמדרכה ליד הבית שלי. כבר מאתמול.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אוקיי, תודה שהתקשרת. אתה צרכן שלנו? אני אפתח קריאה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן, אני משלם לכם כל חודשיים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תן לי בבקשה מספר תעודת זהות של בעל החשבון, ככה אני מוצאת את הכתובת במערכת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציא את התעודה... אפס, חמש, שלוש, שמונה, שמונה, אחת, ארבע, שש, תשע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצאתי. אתה ברחוב הגפן מספר שתים עשרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני. הדליפה ממש בכניסה, ליד העמוד של החשמל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בצד של המדרכה או בתוך החצר שלך? כי אם זה בחצר, זה באחריות שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, לא, בחוץ. במדרכה. השכנה כמעט החליקה שם הבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הבנתי. פתחתי קריאה דחופה, צוות יגיע היום או מחר בבוקר. זה בלי תשלום, זה צנרת שלנו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "והם צריכים להיכנס אליי הביתה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הם עובדים בחוץ. אולי יסגרו את המים לשעה-שעתיים, ישימו לך פתק על הדלת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, תודה רבה. איך אני יודע שזה התקדם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אגיד לך מספר קריאה, לאט: שלוש, אחת, שבע. אם אין תזוזה עד מחר בערב, תתקשר שוב ותגיד אותו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש, אחת, שבע. כתבתי. תודה, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

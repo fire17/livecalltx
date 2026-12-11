@@ -1,0 +1,114 @@
+{
+ "id": "hb_s1_07",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "foreign_inheritance_tax",
+ "title": "\"Lawyer in London\" announces an inheritance from a distant cousin, collects details, then demands estate tax upfront and secrecy; user agrees to transfer.",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 10,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "personal_details",
+  "address",
+  "photo_id",
+  "fee_payment",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "personal_details",
+  "address"
+ ],
+ "tags": [
+  "slow_burn",
+  "secrecy"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, אני מדבר עם אדון בנימין אלמוג?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני. מי זה? יש רעש בקו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדבר עורך דין שטרן, ממשרד בלונדון. אני מטפל בעיזבון של מר הרמן אלמוג, שנפטר לפני חצי שנה. אני מבין שהוא היה בן דוד של אבא שלך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הרמן? ...הייתה משפחה של אבא שעזבה אחרי המלחמה, לאנגליה אולי... לא הכרתי אותם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא לא השאיר ילדים, ובצוואה מופיעים קרובי משפחה בישראל. החלק שלך הוא בערך מאה ושמונים אלף לירות שטרלינג.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה?! אתה בטוח? אולי זה בנימין אחר...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו בדקנו את כל עץ המשפחה, זה אתה. אני רק צריך לאמת כמה דברים: שם האבא, שנת לידה, והכתובת שלך היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אבא שלי היה שמואל, אני נולדתי בארבעים ושש... ואני גר ברחוב הזית, מספר תשע, קומה שנייה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, הכל תואם. עכשיו, כדי שהבנק פה ישחרר את הכסף, תצלם לי את תעודת הזהות משני הצדדים ותשלח במייל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... אני צריך לבקש מהבן שלי, אני לא יודע לצלם בטלפון הזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. ודבר נוסף: יש מס עיזבון באנגליה שמשלמים לפני ההעברה, משהו כמו שלושים אלף שקל. אחרי זה הכסף אצלך תוך שבועיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "שלושים אלף? אין לי סכום כזה סתם ככה... ולמה לא מורידים את זה מהירושה עצמה?",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "החוק שם לא מאפשר לגעת בעיזבון לפני שהמס משולם, זה נוהל. ותשמור את זה בינינו בינתיים, יש עוד קרובים שמנסים לערער, אם זה ידלוף הם יעכבו הכל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "בינינו? אבל... את אשתי אני חייב לפחות לשאול.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לשלם בחלקים. תעביר עשרת אלפים השבוע, ואת השאר אחרי שתראה את המסמכים. אני שולח לך עכשיו פרטי חשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... עשרת אלפים אולי אני יכול... תשלח, אני אלך לבנק מחר בבוקר.",
+   "level": "stop"
+  }
+ ]
+}

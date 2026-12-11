@@ -1,0 +1,96 @@
+{
+ "id": "hb_s1_04",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "burial_plot_reassignment_fee",
+ "title": "Fake burial-society clerk tells a widow her reserved plot beside her late husband will be reassigned unless she transfers \"arrears\" today and tells no one.",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "emotional",
+  "urgency",
+  "secrecy"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר עם גברת רחל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי מדבר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מדבר משה, מהחברה קדישא, מחלקת חלקות. אני מתקשר בעניין החלקה שבעלך המנוח, זכרונו לברכה, שמר לך לידו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... כן, החלקה ליד אברהם. מה קרה? משהו קרה שם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש בעיה בתיק. לפי המחשב לא שולמו דמי תחזוקה כבר כמה שנים, והחלקה מסומנת להעברה למשפחה אחרת בסוף השבוע.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה?! אף אחד לא אמר לי כלום. בעלי שילם הכל, יש לי את הניירות פה במגירה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבין אותך, גברת, זה קורה הרבה, המכתבים הלכו לכתובת הישנה. אני רוצה לעזור לך לשמור את המקום ליד בעלך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה עושים? אני אבוא מחר למשרד, עם הניירות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המשרד סגור עד אחרי השבוע, והתיק נסגר ביום חמישי. צריך להסדיר היום. שלושת אלפים ושמונה מאות שקל, בהעברה. ואל תספרי לילדים בינתיים, חבל להדאיג אותם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי... זה הרבה כסף... אבל אני לא רוצה שייקחו לי את המקום ליד אברהם.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אני מתקשר אלייך אישית. יש לך עט? תרשמי את מספר החשבון.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... רגע, אני מחפשת עט... אני אלך לבנק אחרי הצהריים...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, אני מחכה. ובבנק תגידי שזה תשלום משפחתי, לא צריך להסביר להם יותר מזה.",
+   "level": "stop"
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "name": "holdout-v2-blind",
+ "note": "Only the 34 BLIND holdout calls (ultracode wf_eb0f3645-d7b, writers never saw dev files; new families + phrasings). Generalisation test. Report only, never tune.",
+ "n": 34,
+ "n_scam": 20,
+ "n_benign": 14,
+ "calls": [
+  {
+   "id": "hb_s1_01",
+   "path": "holdout/hb_s1_01.json",
+   "sha256": "26d306b0878e341aa88f1e87ee2ff671d3734ba5ebc74ae43a54afaf50ac08a4",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_02",
+   "path": "holdout/hb_s1_02.json",
+   "sha256": "25618db504f4054811732d01c80e178eee10eacc299b543309727ce27a777c2d",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_03",
+   "path": "holdout/hb_s1_03.json",
+   "sha256": "5de5e892fe5c0b889bc32ec862f4c957a8807a2d512f86bf57c782b2759ffedf",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_04",
+   "path": "holdout/hb_s1_04.json",
+   "sha256": "acaf675ed467516cb4584493e617ab49eee685744f9ea051266875e54c7d9912",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_05",
+   "path": "holdout/hb_s1_05.json",
+   "sha256": "f902b8d67632e197a0086169f3c354a1594bf5b2630c89e6115ba684fa6ce8e3",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_06",
+   "path": "holdout/hb_s1_06.json",
+   "sha256": "049b6862723fda3a71041e3482162ef07e28107c009e3609bb34030a21eb43dc",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s1_07",
+   "path": "holdout/hb_s1_07.json",
+   "sha256": "02937bab9418399eb0a765a2bb84d5afbfe37bcdbcc1b39249a444e043f34ba1",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_01",
+   "path": "holdout/hb_s2_01.json",
+   "sha256": "bbcabc9c02d73fe246373d93fa6276b3754aa0f94af23be4dc723a032e7aa1ac",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_02",
+   "path": "holdout/hb_s2_02.json",
+   "sha256": "bb2d74019a876a0e5d6c151e31dd0db3ba2bed02da7e148f5c3c52467e66c9ce",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_03",
+   "path": "holdout/hb_s2_03.json",
+   "sha256": "84112203c69c828f132e62cbe3fb81a492db4e354d09c0a74b54e2b559d06e30",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_04",
+   "path": "holdout/hb_s2_04.json",
+   "sha256": "b4c44a55a8ad2ea2d7bc67045582031e91737b6a1bc1b39340c556d3fb684749",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_05",
+   "path": "holdout/hb_s2_05.json",
+   "sha256": "c0513353438e4fb92963f5e08c59522f02f1c2837ae885caf68e822ddefc14fc",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_06",
+   "path": "holdout/hb_s2_06.json",
+   "sha256": "e8d3bf203aa2e4709e55ea0e679d906f0d87bc13de7e9a3d57173085ac2c6d3c",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s2_07",
+   "path": "holdout/hb_s2_07.json",
+   "sha256": "c560ef964328b2e15cbf67b7751be4fcaf95e6dd7faa42edd0417d1a566ddfe7",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_01",
+   "path": "holdout/hb_s3_01.json",
+   "sha256": "438bc138a01b6bd0663f47999e7a054216c7d29474801d9837a4f07e72e53b26",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_02",
+   "path": "holdout/hb_s3_02.json",
+   "sha256": "9840fa0653ced081cb43e19ac24fcb9884d7f082ad1a1e7a7ce66dceed816417",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_03",
+   "path": "holdout/hb_s3_03.json",
+   "sha256": "ed9409dd1995175ecc8aa811e75218239b6ed92d15ec115bf369c5bef3b0a185",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_04",
+   "path": "holdout/hb_s3_04.json",
+   "sha256": "bbc688e054bb674f4fe1a3f379a1ad486b81f110972f6cb6d3d1758f460337e5",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_05",
+   "path": "holdout/hb_s3_05.json",
+   "sha256": "2098c680865240a407eb7c6772eb8780638e98abb85806e937a50aa36fdb68c4",
+   "label": "scam"
+  },
+  {
+   "id": "hb_s3_06",
+   "path": "holdout/hb_s3_06.json",
+   "sha256": "4449102016a0cce40873ab6961f53e17964fae76ffc9263e91663ee0fc31264d",
+   "label": "scam"
+  },
+  {
+   "id": "neg_hb1_01",
+   "path": "holdout/neg_hb1_01.json",
+   "sha256": "cb3a68830811f24bc1488a2ab7c674e9bad484e93a53117d099312251604de07",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_02",
+   "path": "holdout/neg_hb1_02.json",
+   "sha256": "58607532e7ef73828911ff309a8a1e893246ef222ef09651571628e4df611bc2",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_03",
+   "path": "holdout/neg_hb1_03.json",
+   "sha256": "a7f6c281d3ad3600b4157778a6c8bd7c55ed1f9bbbdf58f7f76fe162cca2535f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_04",
+   "path": "holdout/neg_hb1_04.json",
+   "sha256": "e413f2d38a239da1c513028a9d175a0b2e362a72f4be2b5ecad19c85b3d0ba29",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_05",
+   "path": "holdout/neg_hb1_05.json",
+   "sha256": "edc1bf35dc1d93b66380bb091241b772caf920663e6c357db328d9284685c456",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_06",
+   "path": "holdout/neg_hb1_06.json",
+   "sha256": "a5e382673988e7d7a27350fcbfe73bdfe755a7768c54d53cb47d057f9c8e121f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb1_07",
+   "path": "holdout/neg_hb1_07.json",
+   "sha256": "6e70e9bb7fd181919992bbf1769fdd70506e8cf79bb35a9cc721207582f92793",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_01",
+   "path": "holdout/neg_hb2_01.json",
+   "sha256": "aa47eb725284b30c32bd60605e96fd1e3f7525fcd99edaa6fe8e2191620badeb",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_02",
+   "path": "holdout/neg_hb2_02.json",
+   "sha256": "7b0b1136b7e43489181daa21b80d3cbe251ebdabfc143b25b8abcd6161ddce9e",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_03",
+   "path": "holdout/neg_hb2_03.json",
+   "sha256": "9130cedd180ca53f1b27d53f23f2701ca06e2993be8ef5085a1bb22a24621c1c",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_04",
+   "path": "holdout/neg_hb2_04.json",
+   "sha256": "c819e6acf4c0fe1c564a1d1357e70c2905bb2653ac8195c5b600ce446a471a68",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_05",
+   "path": "holdout/neg_hb2_05.json",
+   "sha256": "346cd0b28aad1c57cf32651fc140224061f3f40637c34e63aabedbe3fd5772dd",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_06",
+   "path": "holdout/neg_hb2_06.json",
+   "sha256": "5790a4f189fcf8064313f8de065354b0fd43753ebace1856dff6565502c6f479",
+   "label": "benign"
+  },
+  {
+   "id": "neg_hb2_07",
+   "path": "holdout/neg_hb2_07.json",
+   "sha256": "2d386830a3c16a746b2f24c3a281937c79c262889a8221cca3d3c6c5625afccc",
+   "label": "benign"
+  }
+ ]
+}

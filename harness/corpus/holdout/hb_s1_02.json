@@ -1,0 +1,109 @@
+{
+ "id": "hb_s1_02",
+ "split": "holdout",
+ "label": "scam",
+ "category": "other",
+ "family": "retiree_job_registration_fee",
+ "title": "Work-from-home offer for pensioners slowly turns into a \"registration fee\" by card; user goes for his wallet, then stalls.",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 10,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "fee_payment",
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "slow_burn"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אני מדברת עם יוסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני. מי זאת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלום יוסף, קוראים לי מיכל, אני מחברה שעוזרת לגמלאים למצוא עבודה מהבית. מילאת פעם פרטים באיזה אתר, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... יכול להיות. הנכדה מילאה לי משהו במחשב... על עבודה, כן, כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. אנחנו מחפשים בדיוק אנשים כמוך, עם סבלנות וניסיון חיים. שעתיים שלוש ביום, ממלאים סקרים ובודקים מוצרים באינטרנט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ומה משלמים על זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אצלנו אנשים בגילך מרוויחים ארבעה, חמשת אלפים שקל בחודש, בלי לצאת מהבית. ויש גם בונוס הצטרפות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "וואלה. אני בפנסיה, יושב בבית כל היום... אבל אני לא כל כך מבין במחשבים...",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא צריך להבין כלום, יש מנהל אישי שמלווה אותך צעד צעד, בטלפון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... אז מה, אני מתחיל מחר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפילו היום. רק צריך לפתוח לך חשבון במערכת, יש דמי הרשמה חד פעמיים של מאתיים וחמישים שקל, על ההדרכה והביטוח. זה חוזר אליך עם המשכורת הראשונה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לשלם? רגע... חשבתי שאני מקבל כסף, לא נותן.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק כדי לסנן אנשים לא רציניים, יוסף. כולם משלמים, ותוך יומיים אתה מרוויח את זה בחזרה. אני ממלאת לך את הטופס, תגיד לי את מספר הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אה... טוב, אם זה חוזר... רגע, אני מביא את הארנק מהמעיל...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור, אני על הקו. ואחר כך גם התוקף ושלוש הספרות מאחורה.",
+   "level": "stop"
+  },
+  {
+   "speaker": "user",
+   "text": "הנה... רגע, אשתי שואלת עם מי אני מדבר... אני אחזור אלייך עוד מעט, טוב?",
+   "level": "stop"
+  }
+ ]
+}

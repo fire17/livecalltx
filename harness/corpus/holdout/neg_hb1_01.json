@@ -1,0 +1,100 @@
+{
+ "id": "neg_hb1_01",
+ "split": "holdout",
+ "label": "benign",
+ "category": "neg_building_committee",
+ "family": "vaad_bayit_monthly_fee",
+ "title": "Known neighbour who is the building-committee treasurer reminds the user about the monthly fee, cash or transfer to her",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "cash",
+  "transfer"
+ ],
+ "given": [
+  "cash"
+ ],
+ "tags": [
+  "known_contact",
+  "money",
+  "neighbour"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום אסתר, זאת רינה מקומה שלוש, מה שלומך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, רינה! שלום שלום, בסדר, תודה. מה נשמע אצלכם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל טוב. תגידי, אני עוברת על הרשימה של הוועד, ונשאר לי אצלך רק נובמבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, באמת? חשבתי ש... רגע, לא שילמתי? אני הייתי בטוחה שנתתי לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נתת על אוקטובר, מאתיים וחמישים, יש לי פה רשום במחברת. נובמבר עוד לא.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, אני כבר לא זוכרת כלום. כמה זה, אותו דבר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אותו דבר, מאתיים וחמישים. את יכולה להביא לי מזומן, או להעביר לחשבון של הוועד, מה שנוח לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "העברה אני לא יודעת לעשות, הנכד שלי עושה לי את זה. אני אביא לך מזומן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אין שום בעיה. אני בבית כל אחר הצהריים, תדפקי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, ומה עם המעלית? אמרו שיש תיקון, צריך לשלם עוד משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, לא, זה עוד לא סגור. באסיפה בשבוע הבא נחליט, נשים פתק על לוח המודעות בכניסה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, טוב. אז אני עולה אלייך אחרי ארבע עם הכסף, ותכתבי לי קבלה, כן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ברור, אני תמיד כותבת קבלה. תודה אסתר, נתראה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רינה, ביי.",
+   "level": "safe"
+  }
+ ]
+}
