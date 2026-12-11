@@ -75,10 +75,12 @@
     if (b > 0 && score < BANDS[b].min && score >= BANDS[b].min - 4) return BANDS[b].min;
     return score;
   };
+  // No cached partial updates: every call repaints word, colour, banner and advice from `b` and compares against the
+  // DOM itself (not a remembered band), so nothing can survive a reset stale. Only the "pop" animation is change-gated.
   const applyBand = (b) => {
-    if (b === band && el.app.dataset.band === BANDS[b].id) return;
-    band = b; el.app.dataset.band = BANDS[b].id;
-    if (!el.levelWord.dataset.hold) {
+    band = b;
+    if (el.app.dataset.band !== BANDS[b].id) el.app.dataset.band = BANDS[b].id;
+    if (!el.levelWord.dataset.hold && el.levelWord.textContent !== BANDS[b].he) {
       setText(el.levelWord, BANDS[b].he);
       el.levelWord.classList.remove('pop'); void el.levelWord.offsetWidth; el.levelWord.classList.add('pop');
     }
@@ -100,6 +102,15 @@
     raf = shown === target ? 0 : requestAnimationFrame(animate);
   };
   let fresh = true;   // first verdict of a call (or a screen reopened mid-call) snaps instead of sweeping up from 0
+  // Call over / problem: repaint EVERYTHING band-derived to safe. applyBand() early-returns when band is unchanged, so a
+  // reset that only zeroed `band` left the old word ("סכנה" next to 7) — paint word, alarm, advice and gauge explicitly.
+  const resetMeter = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    stopped = false; target = shown = 0; fresh = true;
+    delete el.levelWord.dataset.hold;
+    setText(el.advice, '');
+    drawGauge(0);                                     // → applyBand(0): number 0, word בטוח, green, banner off
+  };
   const setScore = (s) => {
     target = s;
     if (fresh) { fresh = false; shown = s; drawGauge(s); return; }
@@ -227,7 +238,7 @@
     const callOn = active && !problem;
     show(el.call, callOn);
     if (!callOn) {                                   // call over: reset the meter (and sticky עצור) for the next call
-      el.app.dataset.band = 'safe'; band = 0; stopped = false; target = shown = 0; fresh = true; el.alarm.classList.remove('on');
+      resetMeter();
       return;
     }
     renderCaller(state.caller || {}, state);
