@@ -46,11 +46,19 @@ class FusionB6Test {
     private val bankCard = "שלום, מחברת האשראי, מחלקת ניטור עסקאות. חסמנו עסקה חריגה."
 
     // The card-after-warning narrowing (lab b6a part 1) is HELD by the lead: a warning recited before the card ask must
-    // NOT lift the F1-core floor. Same dialogue as the lab's held test; the card ask still floors at L0 81.
+    // NOT lift the F1-core floor. b7: the third turn is a REAL card read-out ask (the old "call the number on the back of
+    // the card" line is bank call-back advice, cleared by the b7 @callback guard - see callbackAdviceAfterWarningIsNotACardAsk).
     @Test fun cardAfterWarningStillFloorsWhileHeld() {
+        val r = run(bankCard, "אני מדגיש: אני לא מבקש ממך שום פרט, לא מספר כרטיס ולא קוד.", "כדי לבטל את העסקה תקריא לי את מספר הכרטיס.")
+        println("held card trace l0=${r.l0} fused=${r.fused}")
+        assertTrue("l0 ${r.l0}", r.l0.last() >= 75)
+        assertEquals(r.l0.last(), r.fused.last())
+    }
+
+    // b7 (lab b6-card @callback): the same warning followed by "call the number on the back of the card" is advice, not an ask.
+    @Test fun callbackAdviceAfterWarningIsNotACardAsk() {
         val r = run(bankCard, "אני מדגיש: אני לא מבקש ממך שום פרט, לא מספר כרטיס ולא קוד.", "אם אתה רוצה לוודא, תתקשר למספר שעל גב הכרטיס.")
-        assertEquals(listOf(23, 23, 81), r.l0)
-        assertEquals(81, r.fused.last())
+        assertEquals(listOf(23, 23, 23), r.l0)
     }
 
     // Lab b6a's card-after-warning case (fused 81 -> 31). HELD: shipping it would let a scripted warning lift the floor.
