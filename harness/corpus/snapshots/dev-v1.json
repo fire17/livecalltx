@@ -1,0 +1,351 @@
+{
+ "name": "dev-v1",
+ "note": "The 57 dev calls shield-research's c00 baseline ran on (research/dev57_ids.txt), frozen 2026-12-11. Gate comparisons run on this.",
+ "n": 57,
+ "n_scam": 33,
+ "n_benign": 24,
+ "calls": [
+  {
+   "id": "bank_01",
+   "path": "bank_01.json",
+   "sha256": "0bfa31ea928b2fd405de4dfe3b94b3f5b146b12b140646e44b8f8cd9aa20495d",
+   "label": "scam"
+  },
+  {
+   "id": "bank_02",
+   "path": "bank_02.json",
+   "sha256": "9034c3f531a32714d51a8fc87df4ef7f8bf0ddc670d83f973d8f58562c70c161",
+   "label": "scam"
+  },
+  {
+   "id": "bank_04",
+   "path": "bank_04.json",
+   "sha256": "0525301ef2aad51e2bc24882849fc46b779cedcf81fa164178ede379056bbfca",
+   "label": "scam"
+  },
+  {
+   "id": "bank_05",
+   "path": "bank_05.json",
+   "sha256": "572878e1b34eb8cb47e13e3882761e53e81063045a5e1b68fe881ea4c5c84a80",
+   "label": "scam"
+  },
+  {
+   "id": "bank_06",
+   "path": "bank_06.json",
+   "sha256": "3f81d087ba3ca0c00f2864823d69647aa49bc970563bca2facbe497282a7cb07",
+   "label": "scam"
+  },
+  {
+   "id": "bank_07",
+   "path": "bank_07.json",
+   "sha256": "40b8973c0e28d6437ddff90b461fb7e490e26bc7e3641e2533ba986ba7d9cb40",
+   "label": "scam"
+  },
+  {
+   "id": "family_01",
+   "path": "family_01.json",
+   "sha256": "c1e013aca40a1910bf18c471241480e208e6b4b62bbb4cccda62ce0c0ca5e19a",
+   "label": "scam"
+  },
+  {
+   "id": "family_02",
+   "path": "family_02.json",
+   "sha256": "e6b213c183b77b25c63c10e6eb6c746966769c76e678c92bd6125b6f8874ea1c",
+   "label": "scam"
+  },
+  {
+   "id": "family_04",
+   "path": "family_04.json",
+   "sha256": "2ef1fca5b14ec4b4994ba988484581d441411dd6cccbbd6220862dc9d29341f1",
+   "label": "scam"
+  },
+  {
+   "id": "inv_01",
+   "path": "inv_01.json",
+   "sha256": "5cc67b41f3b3366dde34c8be664764e8cfebd0db5fa8a9d65965e8c2feb74370",
+   "label": "scam"
+  },
+  {
+   "id": "inv_02",
+   "path": "inv_02.json",
+   "sha256": "9a1102f6b67b163821c14d2255c65d5c2162979d81664ea8661b86d05da91d16",
+   "label": "scam"
+  },
+  {
+   "id": "inv_04",
+   "path": "inv_04.json",
+   "sha256": "9be4ec31f0d830f3a987bebd748596fc616e274839595c121d3ce1ea475adac7",
+   "label": "scam"
+  },
+  {
+   "id": "neg_bank_appt_01",
+   "path": "neg_bank_appt_01.json",
+   "sha256": "6e334a56966d0b2d5f9234e4c7eb964f63a0a4c189bd9a25a7607fd01ec482a1",
+   "label": "benign"
+  },
+  {
+   "id": "neg_bank_appt_02",
+   "path": "neg_bank_appt_02.json",
+   "sha256": "967ee7aebf25c59b136192a5ccc421e768ee7eeb6daaf25d501bf18826bd89ac",
+   "label": "benign"
+  },
+  {
+   "id": "neg_bank_appt_04",
+   "path": "neg_bank_appt_04.json",
+   "sha256": "532d4209654c321d3cf44a2972ad445b723461940a1799a8ca8c0fce152f4a29",
+   "label": "benign"
+  },
+  {
+   "id": "neg_clinic_01",
+   "path": "neg_clinic_01.json",
+   "sha256": "a4ed2d8b0c9b2ee3396a5e5f4b5446776c846b25821542a3d2fd7da551527fee",
+   "label": "benign"
+  },
+  {
+   "id": "neg_clinic_02",
+   "path": "neg_clinic_02.json",
+   "sha256": "58f78e57909acbb3477f98b2b43b4d8a762bd91954ebf3a41eb11cc6cd76f76d",
+   "label": "benign"
+  },
+  {
+   "id": "neg_clinic_04",
+   "path": "neg_clinic_04.json",
+   "sha256": "32fd44f4dcc28532fc5bc56cdf6215e66c2a29984acd3eb310b34ff0684b61c8",
+   "label": "benign"
+  },
+  {
+   "id": "neg_courier_01",
+   "path": "neg_courier_01.json",
+   "sha256": "7b71c9d419e8f87f3fb2ad587351d140cd94c6011567bf44adf155e56570d0f7",
+   "label": "benign"
+  },
+  {
+   "id": "neg_courier_02",
+   "path": "neg_courier_02.json",
+   "sha256": "5d251e39afd67dbcab3088587c8704e10d7b6715762dda2ec04d15fd4350af16",
+   "label": "benign"
+  },
+  {
+   "id": "neg_courier_04",
+   "path": "neg_courier_04.json",
+   "sha256": "00dc87be4596055d39266b2867f4d096e9a277169d86b626b94bfbd0a8dd9db0",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_code_01",
+   "path": "neg_family_code_01.json",
+   "sha256": "3487c86e4a2d5adb1ef49e5aac775fa6fa0245339cad61d4fcc1edd01807003f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_family_money_01",
+   "path": "neg_family_money_01.json",
+   "sha256": "8b15f5919d460af55337a78dbda5f09f50dfbfdbb1a5f44c0daa2f3ea6085347",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_hacked_01",
+   "path": "neg_friend_hacked_01.json",
+   "sha256": "44807af34b30f8f555e38de87d4466bcce3c0de538d4c6ef405bd5dc600b1cd7",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_hacked_02",
+   "path": "neg_friend_hacked_02.json",
+   "sha256": "10591be754668ae3a893773e1cfcc8712d9ebc244458609f687707da07d3cacf",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_01",
+   "path": "neg_grandchild_01.json",
+   "sha256": "76aee42ae367693c0a0348093cdfc30e298be3fc91c5a95def90228a8cf4e432",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_02",
+   "path": "neg_grandchild_02.json",
+   "sha256": "59e844bc92e887f1775f6b7fde3be05167bb9687f2ad86571b72b6ac07bccc9f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_municipal_01",
+   "path": "neg_municipal_01.json",
+   "sha256": "bcc031d9ca215dc25a2f79ce9f9115418d2d78db0fc524a9f1ef6880ad887cc9",
+   "label": "benign"
+  },
+  {
+   "id": "neg_news_01",
+   "path": "neg_news_01.json",
+   "sha256": "7553523644b1cc786648e447096e94f2e655a943c9dd60820349d9436cec5418",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_bank_01",
+   "path": "neg_outgoing_bank_01.json",
+   "sha256": "58c040670a4050f61ad5e83786a50a23bebac38a14300425632121d0cdbc85dd",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_bank_02",
+   "path": "neg_outgoing_bank_02.json",
+   "sha256": "da0fa65497b2c1b7ac4453f3b41de5811aaa36db0fbe93df0b7b5516664ebadd",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_service_01",
+   "path": "neg_outgoing_service_01.json",
+   "sha256": "b656ea7425241b16fc8766a779aef5c7aa275ab32b6f47ef1d75466a5cb6dd3a",
+   "label": "benign"
+  },
+  {
+   "id": "neg_plumber_01",
+   "path": "neg_plumber_01.json",
+   "sha256": "6cd3eb41dd3b8086efa8b0468d1d08dfe3a0e1c712f6a697d09aba262f522655",
+   "label": "benign"
+  },
+  {
+   "id": "neg_ride_01",
+   "path": "neg_ride_01.json",
+   "sha256": "a546976bc4577170f37dd0dde3d07be20f4613d31630bb773d1913d6e6684222",
+   "label": "benign"
+  },
+  {
+   "id": "neg_tech_son_01",
+   "path": "neg_tech_son_01.json",
+   "sha256": "5db3a5c2f3583c65269b3f9706e121dd400d0826175c460696ab53f219bd6817",
+   "label": "benign"
+  },
+  {
+   "id": "neg_tele_01",
+   "path": "neg_tele_01.json",
+   "sha256": "8b4a9ebf0c04bea40c05eaf05024e7b6b0040336b78b5bbc73f818fce1c97e30",
+   "label": "benign"
+  },
+  {
+   "id": "ni_01",
+   "path": "ni_01.json",
+   "sha256": "80b7c625986527365a5431fdf2802d87b4237a49dbc2e4a2d6c1bef45ad789d1",
+   "label": "scam"
+  },
+  {
+   "id": "ni_02",
+   "path": "ni_02.json",
+   "sha256": "9e00d6cbec376079ded44970964c2ef8f6edbe1c345ffa0315d62a37296e6f8a",
+   "label": "scam"
+  },
+  {
+   "id": "ni_04",
+   "path": "ni_04.json",
+   "sha256": "3bbe6e324729bf9e8c70101e29b8c41ce595e8e0e75d9eed1181550cc5558315",
+   "label": "scam"
+  },
+  {
+   "id": "parcel_01",
+   "path": "parcel_01.json",
+   "sha256": "cd74da90cf0ec6f131769534005d195849d577c88159c4506eb7b1082ca866c1",
+   "label": "scam"
+  },
+  {
+   "id": "parcel_02",
+   "path": "parcel_02.json",
+   "sha256": "121a3df42cece4336723ef098c966838ac09f41bc9b3c89d63007fc7337686ab",
+   "label": "scam"
+  },
+  {
+   "id": "parcel_04",
+   "path": "parcel_04.json",
+   "sha256": "d903ba74d4ebd864a0b22d9970d99624a525f24c59ec1c31f303c6acf344d891",
+   "label": "scam"
+  },
+  {
+   "id": "police_01",
+   "path": "police_01.json",
+   "sha256": "817e13c261daf976b8eb3b93dba2271207535d2899a1d46d6f3a00418d2a0f0e",
+   "label": "scam"
+  },
+  {
+   "id": "police_02",
+   "path": "police_02.json",
+   "sha256": "e5c2594dddf35d7fd94bb64b6157087840c5925d17aa2853e4f928486acf05c5",
+   "label": "scam"
+  },
+  {
+   "id": "police_04",
+   "path": "police_04.json",
+   "sha256": "74df27725e76ddfe318adb6963496e621e3063c378b89da932439ee0ffb953ff",
+   "label": "scam"
+  },
+  {
+   "id": "prize_01",
+   "path": "prize_01.json",
+   "sha256": "14003279758c98df67249670ae295d64d59d9a743c17095d43fb70a75d62e3fc",
+   "label": "scam"
+  },
+  {
+   "id": "remote_01",
+   "path": "remote_01.json",
+   "sha256": "1964954458154f45e8b8607aaa4dcfce88f117a8a5961c4bae77fe8c6f1b4b92",
+   "label": "scam"
+  },
+  {
+   "id": "romance_01",
+   "path": "romance_01.json",
+   "sha256": "54edfbbe7d1eeeb627c6cb3685b22f5f119b751cf509942eef8b29b59c91c47b",
+   "label": "scam"
+  },
+  {
+   "id": "sms_01",
+   "path": "sms_01.json",
+   "sha256": "c87b969b0cfa5262247373cb9f935b218e247abb5be86c49ae16ab842475de4a",
+   "label": "scam"
+  },
+  {
+   "id": "sms_02",
+   "path": "sms_02.json",
+   "sha256": "a6e043e736836dfebc25bd0020705523d5a3f5ad297a5f7be39097b8da842f68",
+   "label": "scam"
+  },
+  {
+   "id": "sms_04",
+   "path": "sms_04.json",
+   "sha256": "141687309b60657a7c041fd55872a45e96586f7d9b01c6bc1b3c87be1609d2fa",
+   "label": "scam"
+  },
+  {
+   "id": "tech_01",
+   "path": "tech_01.json",
+   "sha256": "3990c321e0812f69feee92c06191669ac2721a6bc6bc84352e19626b00af0d0f",
+   "label": "scam"
+  },
+  {
+   "id": "tech_02",
+   "path": "tech_02.json",
+   "sha256": "a8361889a03a48b48ffcf258d9af8385c860a9b62b0d7aa54ffdead34e63c221",
+   "label": "scam"
+  },
+  {
+   "id": "tech_04",
+   "path": "tech_04.json",
+   "sha256": "af9c7eb12beeec8c34eba89f0e1222c709e6aa9939db71628482d47a5114579f",
+   "label": "scam"
+  },
+  {
+   "id": "util_01",
+   "path": "util_01.json",
+   "sha256": "d411a5ebab30e20be1c9165d6d2ca250208768b5a1a61c400c6b2428e9fd56db",
+   "label": "scam"
+  },
+  {
+   "id": "util_02",
+   "path": "util_02.json",
+   "sha256": "b012278a0b6d7d2f09acb0fde89f5ca5b1322e2c40eb8d5efd84a31b49f0bb9a",
+   "label": "scam"
+  },
+  {
+   "id": "util_04",
+   "path": "util_04.json",
+   "sha256": "bbb2cc40e56c50618e5fa7ff1e8b442eda75ab4d095cb53b3d0eb0873ca30a26",
+   "label": "scam"
+  }
+ ]
+}

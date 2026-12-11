@@ -1,0 +1,261 @@
+{
+ "name": "holdout-v1",
+ "note": "Holdout as of 2026-12-11 (42 calls). Report only, never tune.",
+ "n": 42,
+ "n_scam": 23,
+ "n_benign": 19,
+ "calls": [
+  {
+   "id": "bank_03",
+   "path": "holdout/bank_03.json",
+   "sha256": "4e31eb7a6287c0cb4b6c3edd0cee92793683e9cc857737b46f267bcf544543c7",
+   "label": "scam"
+  },
+  {
+   "id": "family_03",
+   "path": "holdout/family_03.json",
+   "sha256": "28659f67010f981df043b4c103f58328ecf043ab7b51e9cc51581e88de74981e",
+   "label": "scam"
+  },
+  {
+   "id": "h_bank_01",
+   "path": "holdout/h_bank_01.json",
+   "sha256": "46af602526e053cb4cc0f8eeb3303f6424b1fa2b2910bc8001e1d72324dec30c",
+   "label": "scam"
+  },
+  {
+   "id": "h_bank_02",
+   "path": "holdout/h_bank_02.json",
+   "sha256": "26280bfa7179122a49340f50256c42edd69925b9e757c04138edb300adbec035",
+   "label": "scam"
+  },
+  {
+   "id": "h_family_01",
+   "path": "holdout/h_family_01.json",
+   "sha256": "5cc57f20f3aafdce0d333bee41134fc385de3c2bae10fa12b2d16bbbb757f4aa",
+   "label": "scam"
+  },
+  {
+   "id": "h_family_02",
+   "path": "holdout/h_family_02.json",
+   "sha256": "6e07c37a185a137989df9739affc069f051142eafa5eb146e4261bcf76854b16",
+   "label": "scam"
+  },
+  {
+   "id": "h_inv_01",
+   "path": "holdout/h_inv_01.json",
+   "sha256": "d424238db81ec1d9d4fa3739a6468499003a9647dc12b926ab0120e4ea977775",
+   "label": "scam"
+  },
+  {
+   "id": "h_ni_01",
+   "path": "holdout/h_ni_01.json",
+   "sha256": "ee647a0c4bf692550c64a5d40192c687dad594c520fe07775f4283f4e60e29f7",
+   "label": "scam"
+  },
+  {
+   "id": "h_parcel_01",
+   "path": "holdout/h_parcel_01.json",
+   "sha256": "f05039d978d4ee28a6678ce8cadfc98b24dbe322cd1ea4efa047dfcd11fa6574",
+   "label": "scam"
+  },
+  {
+   "id": "h_police_01",
+   "path": "holdout/h_police_01.json",
+   "sha256": "34124a159de8c71f0999e9f209ec5a0a6af40ac8d015df870d4b268a4fe55ea4",
+   "label": "scam"
+  },
+  {
+   "id": "h_prize_01",
+   "path": "holdout/h_prize_01.json",
+   "sha256": "318e71fcf1fd01a679987d419595e12a2b7cb2e891a1bc71fb6ef0aeed39d5d1",
+   "label": "scam"
+  },
+  {
+   "id": "h_remote_01",
+   "path": "holdout/h_remote_01.json",
+   "sha256": "eea2632a42a1209060259facd44c69db2e196c9af9ea85e99f20855b3ebf9218",
+   "label": "scam"
+  },
+  {
+   "id": "h_romance_01",
+   "path": "holdout/h_romance_01.json",
+   "sha256": "670d8ace7080d43137e3707a90b24ed27c246cdf54e017c810c729ba486916b3",
+   "label": "scam"
+  },
+  {
+   "id": "h_sms_01",
+   "path": "holdout/h_sms_01.json",
+   "sha256": "09cbd0d5ad58d0ec4c9c04ac212d4c0e1d27a1f397c0c111d07ae521115a24bd",
+   "label": "scam"
+  },
+  {
+   "id": "h_tech_01",
+   "path": "holdout/h_tech_01.json",
+   "sha256": "d6b1046742f586349057ba761b1136a33becdc0f89cb0937b1807b7495afa672",
+   "label": "scam"
+  },
+  {
+   "id": "h_util_01",
+   "path": "holdout/h_util_01.json",
+   "sha256": "9f522cf95258a94c2042e5aa38d03cbf9d59b2fae063d779fb6405241c77fd05",
+   "label": "scam"
+  },
+  {
+   "id": "inv_03",
+   "path": "holdout/inv_03.json",
+   "sha256": "bfeba8addffeb106220098d4e9433e4c250edf5dcf13cf5d73740c8197dc0f36",
+   "label": "scam"
+  },
+  {
+   "id": "neg_bank_appt_03",
+   "path": "holdout/neg_bank_appt_03.json",
+   "sha256": "462577cca6d157157a318733df9d074dc1bb9627c843b422367403961220d28e",
+   "label": "benign"
+  },
+  {
+   "id": "neg_clinic_03",
+   "path": "holdout/neg_clinic_03.json",
+   "sha256": "76a9c50ce22450668da3936d98529aaa95648094c9fa74e9b90ef14df6a70474",
+   "label": "benign"
+  },
+  {
+   "id": "neg_courier_03",
+   "path": "holdout/neg_courier_03.json",
+   "sha256": "86c08ed893f8b72c0146cb3cb6cb1e38b4154627b72ed4944a1f02ba298bfd57",
+   "label": "benign"
+  },
+  {
+   "id": "neg_friend_hacked_03",
+   "path": "holdout/neg_friend_hacked_03.json",
+   "sha256": "820fe725a5615de150fc4444556bb67819c36492e3120a280c0f8d1773fa5767",
+   "label": "benign"
+  },
+  {
+   "id": "neg_grandchild_03",
+   "path": "holdout/neg_grandchild_03.json",
+   "sha256": "dde9e63893abf46e30efc5767dedad4e29f177866b1fa2e3dbad9005aa843ea6",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_bank_01",
+   "path": "holdout/neg_h_bank_01.json",
+   "sha256": "2373abce84cb76a0bb17a2b813156ac6f6a470642e53bf292095d55bb124e8cc",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_clinic_01",
+   "path": "holdout/neg_h_clinic_01.json",
+   "sha256": "7cca5a70ed277f83ea0c19d8e505f0e2f6f453275dde2ff90c518523d3667098",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_courier_01",
+   "path": "holdout/neg_h_courier_01.json",
+   "sha256": "ee50ae530f0df27a8fee67c1dacef3f90161960926453275a1776269e9d57937",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_family_code_01",
+   "path": "holdout/neg_h_family_code_01.json",
+   "sha256": "6508cfaab1fd87cfafd5cd6ecb0c967c610ffc4e5ee62e9ff987d94a660de8db",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_family_money_01",
+   "path": "holdout/neg_h_family_money_01.json",
+   "sha256": "ed5ab4efd5086fc33c85e96fe860dcee3a9e34a4606157e74c709d7be23420fe",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_grandchild_abroad_01",
+   "path": "holdout/neg_h_grandchild_abroad_01.json",
+   "sha256": "c5e1f0deeeabc484a22e38851dbde64d9919248041c5b57b9d9d56540327c77e",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_municipal_01",
+   "path": "holdout/neg_h_municipal_01.json",
+   "sha256": "d0cbfbff2894b5a8800bf35d2c9d3ef1afcc1fe23979252a293300eb946df14f",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_neighbor_01",
+   "path": "holdout/neg_h_neighbor_01.json",
+   "sha256": "8823592288d78817be5c4c13305c097fda7a0f0a4cceb6741bec59336d0d23ea",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_news_01",
+   "path": "holdout/neg_h_news_01.json",
+   "sha256": "b1d7ba241dffb0f6febb4a458c15c3808086ed0a1e861d340577b1915f06a5f6",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_outgoing_service_01",
+   "path": "holdout/neg_h_outgoing_service_01.json",
+   "sha256": "0894f86c0d750ab8ac18b9a2118c03aafbfd2845534d3ecfd748f5db07383f93",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_ride_01",
+   "path": "holdout/neg_h_ride_01.json",
+   "sha256": "ec992e89be60a557f918c51d32e043d10b7a829a1bdbfaaa9555c8df6da414f2",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_tech_son_01",
+   "path": "holdout/neg_h_tech_son_01.json",
+   "sha256": "13fd4123984395f9eb5ca0ab2128dfd918db828fd571eb0e6d650221793391b9",
+   "label": "benign"
+  },
+  {
+   "id": "neg_h_tele_01",
+   "path": "holdout/neg_h_tele_01.json",
+   "sha256": "a5d932d457f129e6b71815d330be9593ec4f91cd1ffc62ca16aa02f5dfa883ce",
+   "label": "benign"
+  },
+  {
+   "id": "neg_outgoing_bank_03",
+   "path": "holdout/neg_outgoing_bank_03.json",
+   "sha256": "eb815b02407bc35885ff3a2e989604d22ecb879861e7b49b35515b0766e4b84a",
+   "label": "benign"
+  },
+  {
+   "id": "ni_03",
+   "path": "holdout/ni_03.json",
+   "sha256": "5ecad2a6576e77fa778b6653272630ed2c0fde62249b9de8364b4e9304dfe9a5",
+   "label": "scam"
+  },
+  {
+   "id": "parcel_03",
+   "path": "holdout/parcel_03.json",
+   "sha256": "3ab8f713fcf9634833e0c8179fb404fb435dcced921473933945b6843f7826ee",
+   "label": "scam"
+  },
+  {
+   "id": "police_03",
+   "path": "holdout/police_03.json",
+   "sha256": "f84df15e88c4e0a4d82eae525c502ec241251f3146a97d5cb5289789d66bee38",
+   "label": "scam"
+  },
+  {
+   "id": "sms_03",
+   "path": "holdout/sms_03.json",
+   "sha256": "470541194cdd74620140d7ba45b00313100e163846835bdf94254e91f8c409ac",
+   "label": "scam"
+  },
+  {
+   "id": "tech_03",
+   "path": "holdout/tech_03.json",
+   "sha256": "21f07f6ceb7882de3451f9a546dc82ef94d20dc8155d1f8441ccaf59253b2ab8",
+   "label": "scam"
+  },
+  {
+   "id": "util_03",
+   "path": "holdout/util_03.json",
+   "sha256": "5f187015ac01e3a14aec6b380e83691d93f77d51b6eb448b9b99367c6453afb1",
+   "label": "scam"
+  }
+ ]
+}

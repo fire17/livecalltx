@@ -92,8 +92,61 @@ def load_file(p: Path) -> Call:
                 invented=True, path=p)
 
 
+SNAPSHOTS = CORPUS / "snapshots"
+
+
+class SnapshotError(ValueError):
+    pass
+
+
+def _sha256(p: Path) -> str:
+    import hashlib
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def make_snapshot(name: str, calls: list[Call], note: str = "", root: Path = CORPUS) -> dict:
+    """Freeze a call list: ids + corpus-relative paths + sha256 of each file's bytes."""
+    rows = sorted(({"id": c.id, "path": c.path.resolve().relative_to(root.resolve()).as_posix(),
+                    "sha256": _sha256(c.path), "label": c.label} for c in calls), key=lambda r: r["id"])
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise SnapshotError(f"duplicate ids in snapshot {name}")
+    return {"name": name, "note": note, "n": len(rows),
+            "n_scam": sum(r["label"] == "scam" for r in rows),
+            "n_benign": sum(r["label"] == "benign" for r in rows), "calls": rows}
+
+
+def load_snapshot(name_or_path: str | Path, root: Path = CORPUS) -> list[Call]:
+    """Load a frozen snapshot; refuses if any file is missing or its bytes changed (gate on frozen data only)."""
+    p = Path(name_or_path)
+    if not p.suffix:
+        p = root / "snapshots" / f"{p.name}.json"
+    snap = json.loads(p.read_text(encoding="utf-8"))
+    out, bad = [], []
+    for r in snap["calls"]:
+        f = root / r["path"]
+        if not f.is_file():
+            bad.append(f"{r['id']}: missing {r['path']}")
+            continue
+        if _sha256(f) != r["sha256"]:
+            bad.append(f"{r['id']}: content changed since snapshot")
+            continue
+        c = load_file(f)
+        if c.id != r["id"]:
+            bad.append(f"{r['path']}: id {c.id} != {r['id']}")
+            continue
+        out.append(c)
+    if bad:
+        raise SnapshotError(f"snapshot {snap.get('name', p.stem)} is not intact: " + "; ".join(bad[:10])
+                            + (f" (+{len(bad) - 10} more)" if len(bad) > 10 else ""))
+    return out
+
+
 def load(split: str = "tune", root: Path = CORPUS) -> list[Call]:
-    """split: tune (corpus/*.json) | holdout (corpus/holdout) | generated (corpus/generated/**) | all (tune+holdout)."""
+    """split: tune|dev (corpus/*.json) | holdout (corpus/holdout) | generated (corpus/generated/**) |
+    all (tune+holdout) | snap:<name> (frozen manifest corpus/snapshots/<name>.json, hash-verified)."""
+    if split.startswith("snap:"):
+        return load_snapshot(split[5:], root)
     split = {"dev": "tune"}.get(split, split)
     dirs = {"tune": [root], "holdout": [root / "holdout"], "all": [root, root / "holdout"],
             "generated": [root / "generated"]}[split]
