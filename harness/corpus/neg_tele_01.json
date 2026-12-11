@@ -1,0 +1,41 @@
+{
+ "id": "neg_tele_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "telemarketing",
+ "title": "Legit telemarketer: plan upgrade 'until end of week', takes no for an answer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מחברת הסלולר, יש לנו מבצע לחבילה בעשרים ותשעה שקל לחודש."
+  },
+  {
+   "speaker": "user",
+   "text": "אני כבר לקוח שלכם."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אז אפשר לשדרג לך את החבילה, המבצע רק עד סוף השבוע."
+  },
+  {
+   "speaker": "user",
+   "text": "לא תודה, אני מסתדר עם מה שיש."
+  },
+  {
+   "speaker": "caller",
+   "text": "בסדר גמור, אם תשנה את דעתך אפשר להתקשר למוקד. יום טוב."
+  },
+  {
+   "speaker": "user",
+   "text": "יום טוב."
+  }
+ ]
+}

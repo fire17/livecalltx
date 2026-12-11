@@ -1,0 +1,45 @@
+{
+ "id": "family_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "title": "'Grandson's lawyer': arrested, bail by bank transfer before 2pm, don't call parents",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני עורך הדין רונן שגיא, אני מייצג את הנכד שלך, איתי."
+  },
+  {
+   "speaker": "user",
+   "text": "איתי? מה קרה לו?"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא נעצר אתמול בלילה בגלל קטטה. הוא ביקש שאתקשר אלייך ולא להורים, הוא מתבייש."
+  },
+  {
+   "speaker": "user",
+   "text": "אלוהים. מה הוא צריך?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לשחרר אותו בערבות של חמשה עשר אלף שקל, אבל רק אם משלמים עד שתיים בצהריים. אני יכול לקבל העברה בנקאית לחשבון הנאמנות של המשרד."
+  },
+  {
+   "speaker": "user",
+   "text": "אני אתקשר לבת שלי לשאול..."
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, בבקשה, הוא ביקש במפורש. אין זמן, השופט מחכה."
+  }
+ ]
+}

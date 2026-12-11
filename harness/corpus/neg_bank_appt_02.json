@@ -1,0 +1,41 @@
+{
+ "id": "neg_bank_appt_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "title": "Real banker: missing payslips, upload in app; 'we never ask codes by phone'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן הבנק, אני רונית, הבנקאית שלך. לגבי בקשת המשכנתא, חסרים לנו שני תלושי שכר."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, אני יכול להביא אותם לסניף."
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר להביא לסניף או להעלות באפליקציה, בלשונית מסמכים. אין צורך למסור שום פרט בטלפון."
+  },
+  {
+   "speaker": "user",
+   "text": "אני אעלה באפליקציה הערב."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. ותזכור, הבנק אף פעם לא מבקש קודים או סיסמאות בטלפון. ערב טוב."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה, להתראות."
+  }
+ ]
+}

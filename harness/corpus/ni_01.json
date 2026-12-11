@@ -1,0 +1,37 @@
+{
+ "id": "ni_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "title": "ביטוח לאומי refund: bank details, then 'read me the code to approve'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מביטוח לאומי. מגיע לך החזר של שלושת אלפים ומאתיים שקל על קצבת זקנה שלא שולמה."
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא ידעתי."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה מבדיקה חדשה. כדי להעביר לך את הכסף אני צריכה לאמת את פרטי החשבון. מה מספר הבנק, הסניף והחשבון?"
+  },
+  {
+   "speaker": "user",
+   "text": "בנק דיסקונט, סניף שלושים ושתיים..."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. עכשיו ישלח אלייך קוד בהודעה, תקריא לי אותו כדי לאשר את ההעברה."
+  }
+ ]
+}

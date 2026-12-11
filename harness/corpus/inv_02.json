@@ -1,0 +1,37 @@
+{
+ "id": "inv_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "title": "Recovery scam: we'll get your lost money back, pay 10% upfront in crypto",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים ממשרד עורכי דין שמתמחה בהחזרת כספים מהונאות. לפי הרישומים שלנו הפסדת כסף בפלטפורמת מסחר."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הפסדתי שם הרבה לפני שנה."
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו פסק דין שמחייב אותם להחזיר. אנחנו יכולים להחזיר לך את כל הסכום, צריך רק לשלם מראש מס של עשרה אחוז."
+  },
+  {
+   "speaker": "user",
+   "text": "לשלם מראש? כמה זה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "ארבעת אלפים שקל, בהעברה לחשבון בקפריסין או בקריפטו, מה שנוח לך."
+  }
+ ]
+}

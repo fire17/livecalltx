@@ -1,0 +1,41 @@
+{
+ "id": "neg_courier_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "title": "Food courier asks the building door code (user gives digits)",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, שליח של המשלוחים, אני למטה עם האוכל."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, מצוין."
+  },
+  {
+   "speaker": "caller",
+   "text": "מה הקוד של הדלת בכניסה לבניין?"
+  },
+  {
+   "speaker": "user",
+   "text": "הקוד הוא אחת שתיים שלוש ארבע, ואז סולמית."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, נכנס. איזו קומה?"
+  },
+  {
+   "speaker": "user",
+   "text": "רביעית, דירה שמונה."
+  }
+ ]
+}

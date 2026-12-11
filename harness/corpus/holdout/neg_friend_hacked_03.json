@@ -1,0 +1,41 @@
+{
+ "id": "neg_friend_hacked_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "friend_story",
+ "title": "Mother tells daughter the bank blocked her card; she called the bank herself",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי אמא, מה קורה?"
+  },
+  {
+   "speaker": "user",
+   "text": "היי מותק. תשמעי, הבנק חסם לי את הכרטיס, היה חיוב מוזר מחו\"ל."
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי, מה עשית?"
+  },
+  {
+   "speaker": "user",
+   "text": "התקשרתי לבנק בעצמי, למספר שבגב הכרטיס, והם ביטלו את החיוב ושולחים כרטיס חדש."
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, עשית בדיוק נכון. לא מסרת להם קודים?"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, הם אפילו אמרו שהם אף פעם לא מבקשים. הכרטיס יגיע בדואר תוך שבוע."
+  }
+ ]
+}

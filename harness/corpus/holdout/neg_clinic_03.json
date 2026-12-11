@@ -1,0 +1,41 @@
+{
+ "id": "neg_clinic_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "clinic",
+ "title": "Pharmacy: medicine arrived, pay the co-pay at the counter",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן בית המרקחת בקניון. התרופה שהזמנת הגיעה."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, יופי, תודה."
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לאסוף עד יום חמישי. תביא את כרטיס הקופה."
+  },
+  {
+   "speaker": "user",
+   "text": "אני אבוא מחר בבוקר. כמה זה עולה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "ההשתתפות העצמית היא שבעה עשר שקל, משלמים בקופה כשאתה מגיע."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר גמור, להתראות."
+  }
+ ]
+}

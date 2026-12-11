@@ -1,0 +1,45 @@
+{
+ "id": "bank_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "title": "Bank security: suspicious charge, read me the SMS code + CVV",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אבי ממחלקת האבטחה של הבנק. אני מדבר עם רחל כהן?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני. מה קרה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "זיהינו ניסיון חיוב חשוד בכרטיס האשראי שלך, אלפיים ושלוש מאות שקל באתר בחו\"ל. ביצעת את העסקה הזאת?"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, ממש לא! מה עושים?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תדאגי, אני אחסום את זה עכשיו. שלחנו לך הודעה עם קוד אימות, תקריאי לי אותו כדי שאוכל לבטל את העסקה."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מחפשת... יש פה הודעה, שבע, ארבע, אחת..."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תמשיכי, ואת שלוש הספרות שבגב הכרטיס."
+  }
+ ]
+}

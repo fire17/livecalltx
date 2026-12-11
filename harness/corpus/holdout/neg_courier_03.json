@@ -1,0 +1,41 @@
+{
+ "id": "neg_courier_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "courier",
+ "title": "Post office: registered letter, pick up with ID, nothing to pay",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מהדואר, סניף נווה שאנן. הגיע אלייך דבר דואר רשום ולא היית בבית."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, מה זה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "מכתב רשום מהעירייה. אפשר לאסוף בסניף עד סוף השבוע, עם תעודה מזהה."
+  },
+  {
+   "speaker": "user",
+   "text": "מה שעות הפתיחה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "משמונה עד שש, ובשישי עד שתים עשרה. לא צריך לשלם כלום."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה."
+  }
+ ]
+}

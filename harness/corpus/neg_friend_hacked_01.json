@@ -1,0 +1,49 @@
+{
+ "id": "neg_friend_hacked_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "title": "User tells a friend her own Facebook was hacked",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, רינה? מה שלומך?"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, שולה, את לא תאמיני מה קרה לי. פרצו לי לפייסבוק."
+  },
+  {
+   "speaker": "caller",
+   "text": "מה? איך?"
+  },
+  {
+   "speaker": "user",
+   "text": "מישהו שלח לי הודעה שאני זוכה בפרס, לחצתי על קישור והכנסתי סיסמה, ופתאום החשבון לא שלי."
+  },
+  {
+   "speaker": "caller",
+   "text": "אוי ואבוי. החלפת סיסמה?"
+  },
+  {
+   "speaker": "user",
+   "text": "הנכד שלי עזר לי, החלפנו סיסמה והוספנו קוד אימות. הוא אמר לי לעולם לא למסור קוד לאף אחד."
+  },
+  {
+   "speaker": "caller",
+   "text": "יפה שהוא עזר. גם לי ניסו פעם לגנוב את הוואטסאפ עם קוד בהודעה."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, צריך להיזהר. טוב, נדבר מחר?"
+  }
+ ]
+}

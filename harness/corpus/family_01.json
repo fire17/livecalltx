@@ -1,0 +1,45 @@
+{
+ "id": "family_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "family_emergency",
+ "title": "'Grandma it's me': accident, pay 20k cash to a friend, don't tell mom",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? סבתא, זה אני..."
+  },
+  {
+   "speaker": "user",
+   "text": "יוסי? זה אתה, חמוד?"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה יוסי. סבתא, אני בצרה, עשיתי תאונה עם האוטו ואני בתחנת משטרה."
+  },
+  {
+   "speaker": "user",
+   "text": "אוי ואבוי! אתה בסדר? נפגעת?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני בסדר, אבל צריך לשלם לבן אדם השני עשרים אלף שקל עכשיו, אחרת הוא מגיש תלונה ואני נכנס לכלא. בבקשה אל תספרי לאמא."
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים אלף? איך אני משיגה את זה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "חבר שלי יבוא אלייך לקחת את הכסף בעוד שעה. תוציאי מזומן מהבנק."
+  }
+ ]
+}

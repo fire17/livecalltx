@@ -1,0 +1,41 @@
+{
+ "id": "family_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "family_emergency",
+ "title": "Grandson abroad on a friend's phone: buy gift cards, read the code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סבא, זה דניאל. אני מתקשר ממספר של חבר, הטלפון שלי נגנב."
+  },
+  {
+   "speaker": "user",
+   "text": "דניאל? אתה נשמע אחרת."
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצונן, ויש פה רעש. סבא, אני בחו\"ל ונגנב לי הארנק עם כל הכרטיסים. אני תקוע בשדה התעופה."
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, מה אני יכול לעשות?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אתה יכול לקנות לי גיפט קארד בסופר, בשלושת אלפים שקל, ולהקריא לי את הקוד שמאחורה?"
+  },
+  {
+   "speaker": "user",
+   "text": "גיפט קארד? טוב, אני יכול ללכת לסופר."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "neg_grandchild_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "title": "Known grandson asks 50 NIS on Bit for mom's surprise gift",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבא, היי, זה עידו."
+  },
+  {
+   "speaker": "user",
+   "text": "עידו! מה שלומך?"
+  },
+  {
+   "speaker": "caller",
+   "text": "טוב. תגיד, אתה יכול להעביר לי חמישים שקל בביט? אני רוצה לקנות מתנה לאמא ליום הולדת, וזה הפתעה."
+  },
+  {
+   "speaker": "user",
+   "text": "בטח, חמוד. לאותו מספר כמו תמיד?"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, למספר שלי. אני אבוא אליך מחר להראות לך מה קניתי."
+  },
+  {
+   "speaker": "user",
+   "text": "מצוין, מחכה לך."
+  }
+ ]
+}

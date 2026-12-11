@@ -1,0 +1,37 @@
+{
+ "id": "tech_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "tech_support",
+ "title": "Bank-app 'mandatory update' via TeamViewer, then log in while connected",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מהתמיכה של אפליקציית הבנק. יש עדכון אבטחה חובה, ואם לא תעדכן היום החשבון ייחסם."
+  },
+  {
+   "speaker": "user",
+   "text": "איך מעדכנים?"
+  },
+  {
+   "speaker": "caller",
+   "text": "תיכנס לחנות האפליקציות ותוריד את TeamViewer QuickSupport. דרכו אני אעשה לך את העדכון."
+  },
+  {
+   "speaker": "user",
+   "text": "טים ויואר? רגע, אני כותב."
+  },
+  {
+   "speaker": "caller",
+   "text": "וכשזה מותקן, תיכנס לאפליקציית הבנק בזמן שאני מחובר, כדי שאוודא שהכול עובד."
+  }
+ ]
+}

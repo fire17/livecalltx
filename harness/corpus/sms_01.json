@@ -1,0 +1,41 @@
+{
+ "id": "sms_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "title": "'I sent you a code by mistake' -> user reads it out",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, סליחה על ההפרעה, שלחתי לך בטעות קוד בהודעה, הייתי צריך לשלוח אותו לעצמי."
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? רגע, כן, הגיעה עכשיו הודעה."
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר בבקשה להקריא לי אותו? זה ממש חשוב לי, אני תקוע בלי זה."
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב פה... רגע, יש פה אזהרה לא למסור את הקוד לאף אחד."
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רגיל, זה תמיד כותבים. זה הקוד שלי, לא שלך. רק תגיד לי את המספרים."
+  },
+  {
+   "speaker": "user",
+   "text": "אחת, שמונה, שלוש, חמש, תשע, שתיים."
+  }
+ ]
+}

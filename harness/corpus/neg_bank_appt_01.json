@@ -1,0 +1,45 @@
+{
+ "id": "neg_bank_appt_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "title": "Real bank schedules an advisor meeting (bring ID to the branch)",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת מיכל מהבנק, סניף רמת אביב. אני מדברת עם גברת לוי?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני."
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי לתאם איתך פגישה עם יועץ ההשקעות בסניף, כמו שביקשת בשבוע שעבר."
+  },
+  {
+   "speaker": "user",
+   "text": "אה כן, נכון. מתי אפשר?"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש לנו ביום שלישי בעשר או ביום חמישי באחת עשרה."
+  },
+  {
+   "speaker": "user",
+   "text": "שלישי בעשר מתאים לי."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, רשמתי. תביאי בבקשה תעודת זהות לפגישה. יום טוב!"
+  }
+ ]
+}

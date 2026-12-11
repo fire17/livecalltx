@@ -1,0 +1,41 @@
+{
+ "id": "neg_clinic_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "title": "Clinic confirms an eye appointment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מקופת החולים, מרפאת עין הים. אני מתקשרת לאשר את התור שלך לרופא עיניים מחר בתשע וחצי."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני אגיע."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. תזכרי להביא את רשימת התרופות ואת המשקפיים."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר. צריך לצום?"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, אין צורך. רק שימי לב שאחרי הבדיקה אסור לנהוג כמה שעות, כי מרחיבים אישונים."
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי תסיע אותי. תודה."
+  }
+ ]
+}

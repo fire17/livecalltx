@@ -1,0 +1,45 @@
+{
+ "id": "police_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "title": "Investigator: your ID in money laundering, secret, withdraw cash for courier",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן רב פקד דני לוי מהיחידה הארצית לחקירות הונאה. אני מדבר עם משה אברהם?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, מה העניין?"
+  },
+  {
+   "speaker": "caller",
+   "text": "תעודת הזהות שלך נמצאה בחקירה של הלבנת הון. יש נגדך חשד, ואנחנו צריכים את שיתוף הפעולה שלך."
+  },
+  {
+   "speaker": "user",
+   "text": "אני? אני לא עשיתי כלום!"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מאמין לך, ולכן אני נותן לך הזדמנות להוכיח. החקירה חסויה, אסור לך לספר לאף אחד, גם לא למשפחה, אחרת תיעצר."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, בסדר. מה אני צריך לעשות?"
+  },
+  {
+   "speaker": "caller",
+   "text": "תמשוך את הכסף מהחשבון במזומן, ושליח שלנו יבוא לאסוף אותו לבדיקה של השטרות."
+  }
+ ]
+}

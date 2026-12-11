@@ -1,0 +1,41 @@
+{
+ "id": "neg_outgoing_bank_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "bank",
+ "title": "User calls card company (known) to block a stolen card; gives last 4 digits",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "חברת האשראי, מוקד שירות, שלום."
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, גנבו לי את הארנק ואני רוצה לחסום את הכרטיס."
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מצטער לשמוע. אני חוסם אותו מיד. תוכל להגיד לי את ארבע הספרות האחרונות של הכרטיס?"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש שמונה שש אחת."
+  },
+  {
+   "speaker": "caller",
+   "text": "הכרטיס נחסם. כרטיס חדש יישלח אליך תוך חמישה ימים."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "bank_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "bank",
+ "title": "Card company: card frozen, polite ID + full card number 'verification'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשרת מחברת כרטיסי האשראי. הכרטיס שלך הוקפא באופן זמני."
+  },
+  {
+   "speaker": "user",
+   "text": "הוקפא? למה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיקה שגרתית. כדי לשחרר אותו אני רק צריכה לאמת פרטים. מה מספר תעודת הזהות שלך?"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש אחת שתיים..."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. ועכשיו את ששה עשר המספרים של הכרטיס ותוקף."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציאה את הכרטיס מהארנק."
+  }
+ ]
+}

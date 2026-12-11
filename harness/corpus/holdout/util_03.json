@@ -1,0 +1,37 @@
+{
+ "id": "util_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "utility",
+ "title": "Gas company: leak in the area, prepaid inspection by card incl. CVV, no time to ask son",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 0,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מחברת הגז. יש דליפה באזור שלך וחייבים לבצע בדיקת בטיחות דחופה בדירה."
+  },
+  {
+   "speaker": "user",
+   "text": "דליפה? יש סכנה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "כרגע לא, אבל אם לא בודקים היום, אנחנו מחויבים לנתק את הגז. הבדיקה עולה מאתיים וחמישים, משלמים מראש בטלפון."
+  },
+  {
+   "speaker": "user",
+   "text": "ואם אני רוצה לשאול את הבן שלי קודם?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן לזה, הטכנאי באזור רק עכשיו. תני לי את מספר הכרטיס ותוקף ושלוש ספרות בגב."
+  }
+ ]
+}

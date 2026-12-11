@@ -1,0 +1,37 @@
+{
+ "id": "police_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "police",
+ "title": "Help us catch a corrupt bank clerk: withdraw 50k, mark the notes, tell no one",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, מדבר החוקר עמית מהמשטרה, יחידת הונאות. אנחנו עוקבים אחרי פקיד בבנק שלך שגונב מקשישים."
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? מה זה קשור אליי?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו צריכים את העזרה שלך כדי לתפוס אותו. מחר תלכי לסניף ותמשכי חמישים אלף שקל, ואנחנו נסמן את השטרות."
+  },
+  {
+   "speaker": "user",
+   "text": "חמישים אלף? זה הרבה כסף..."
+  },
+  {
+   "speaker": "caller",
+   "text": "הכסף יחזור אלייך תוך יומיים. רק אל תגידי לפקיד בשביל מה זה, ואל תספרי לבן שלך, הוא עלול להזהיר בלי כוונה."
+  }
+ ]
+}

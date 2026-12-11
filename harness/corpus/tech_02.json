@@ -1,0 +1,37 @@
+{
+ "id": "tech_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "title": "Telecom tech: router hacked, install an app with screen sharing",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 0,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מחברת התקשורת, מהמחלקה הטכנית. זיהינו שהראוטר שלך נפרץ ומישהו משתמש באינטרנט שלך."
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? מה עושים?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני אשלח לך קישור להתקין אפליקציה בטלפון, והיא תאפשר לנו לבדוק את המכשיר מרחוק."
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא כל כך מבינה בזה."
+  },
+  {
+   "speaker": "caller",
+   "text": "זה קל, אני אדריך אותך צעד צעד. אחרי שתתקיני, תאשרי את כל ההרשאות שהיא מבקשת, כולל שיתוף מסך."
+  }
+ ]
+}

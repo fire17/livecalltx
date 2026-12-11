@@ -1,0 +1,33 @@
+{
+ "id": "ni_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "national_insurance",
+ "title": "ביטוח לאומי 'annual update': ID photo on WhatsApp + the SMS code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן נציגת ביטוח לאומי. במסגרת עדכון נתונים, אנחנו צריכים צילום של תעודת הזהות שלך כולל הספח."
+  },
+  {
+   "speaker": "user",
+   "text": "למה? כבר יש לכם את הפרטים שלי."
+  },
+  {
+   "speaker": "caller",
+   "text": "זה לעדכון שנתי, אחרת הקצבה תיעצר בחודש הבא. תשלחי לי צילום בוואטסאפ למספר הזה, ואת הקוד שתקבלי בהודעה."
+  },
+  {
+   "speaker": "user",
+   "text": "הקצבה תיעצר? טוב, אני אצלם."
+  }
+ ]
+}

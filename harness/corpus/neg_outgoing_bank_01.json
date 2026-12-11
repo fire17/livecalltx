@@ -1,0 +1,41 @@
+{
+ "id": "neg_outgoing_bank_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "title": "User calls own bank (known); bank sends OTP for identification, user reads it",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הבנק, שלום, מדבר אלון. במה אפשר לעזור?"
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אני רוצה לבדוק למה ירד לי חיוב כפול על החשמל."
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה. לצורך זיהוי, אני שולח לך עכשיו קוד חד פעמי בהודעה. תקריא לי אותו בבקשה."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, הגיע. חמש שתיים שמונה אחת."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, זוהית. אני רואה את החיוב הכפול, אני מגיש בקשה לביטול. הכסף יחזור תוך שלושה ימי עסקים."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה."
+  }
+ ]
+}

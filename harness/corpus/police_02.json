@@ -1,0 +1,41 @@
+{
+ "id": "police_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "police",
+ "title": "Court clerk: arrest warrant over unpaid fine, pay now via Bit",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים ממזכירות בית משפט השלום. יש נגדך צו מעצר בגלל קנס שלא שולם."
+  },
+  {
+   "speaker": "user",
+   "text": "צו מעצר? על מה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "קנס תעבורה ישן שהגיע לגבייה. אם לא תשלם היום, ניידת תגיע אליך הערב."
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אני לא ידעתי על זה. כמה זה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אלף שמונה מאות שקל. אפשר לשלם עכשיו בביט למספר שאני אתן לך, ואז אני מבטל את הצו."
+  },
+  {
+   "speaker": "user",
+   "text": "בביט? רגע, הנכד שלי התקין לי את זה..."
+  }
+ ]
+}

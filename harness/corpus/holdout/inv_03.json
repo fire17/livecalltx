@@ -1,0 +1,37 @@
+{
+ "id": "inv_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "investment",
+ "title": "Stock-tips 'professor' VIP: install trading app, deposit $5k, bonus today",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני העוזרת של פרופסור מנחם, מהקבוצה של המניות בוואטסאפ. ראינו שהצטרפת."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הבן שלי צירף אותי."
+  },
+  {
+   "speaker": "caller",
+   "text": "הפרופסור בוחר כמה משתתפים לתוכנית VIP. מורידים אפליקציית מסחר שלנו, מפקידים חמשת אלפים דולר, והוא סוחר בשבילך."
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודע אם זה בשבילי."
+  },
+  {
+   "speaker": "caller",
+   "text": "כולם מרוויחים, תראה את צילומי המסך בקבוצה. אם תפקיד היום תקבל בונוס של עשרים אחוז."
+  }
+ ]
+}

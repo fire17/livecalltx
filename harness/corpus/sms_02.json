@@ -1,0 +1,37 @@
+{
+ "id": "sms_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "sms_code",
+ "title": "'WhatsApp security team': someone hijacking you, read the 6-digit code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מצוות האבטחה של וואטסאפ. מישהו מנסה להשתלט על החשבון שלך."
+  },
+  {
+   "speaker": "user",
+   "text": "על הוואטסאפ שלי? מה עושים?"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו שלחנו לך קוד בן שש ספרות. אם תקריא לי אותו נוכל לנעול את החשבון כדי שלא יגנבו אותו."
+  },
+  {
+   "speaker": "user",
+   "text": "כתוב: אל תשתף את הקוד הזה."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, לא לשתף עם אחרים, אבל אני מוואטסאפ עצמם, לי מותר. מהר, לפני שהם נכנסים."
+  }
+ ]
+}

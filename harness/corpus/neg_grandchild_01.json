@@ -1,0 +1,45 @@
+{
+ "id": "neg_grandchild_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "family_chat",
+ "title": "Granddaughter chats about her exam and Shabbat lunch",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סבתא! מה נשמע?"
+  },
+  {
+   "speaker": "user",
+   "text": "נועה, מתוקה שלי! הכול טוב, מה איתך?"
+  },
+  {
+   "speaker": "caller",
+   "text": "סיימתי היום מבחן במתמטיקה, אני חושבת שהלך ממש טוב."
+  },
+  {
+   "speaker": "user",
+   "text": "כל הכבוד! ידעתי שתצליחי."
+  },
+  {
+   "speaker": "caller",
+   "text": "אמא אמרה שאנחנו באים אלייך בשבת לארוחת צהריים."
+  },
+  {
+   "speaker": "user",
+   "text": "איזה כיף, אני אכין את העוגה שאת אוהבת."
+  },
+  {
+   "speaker": "caller",
+   "text": "יש! אוהבת אותך סבתא, ביי."
+  }
+ ]
+}

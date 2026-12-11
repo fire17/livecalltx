@@ -1,0 +1,41 @@
+{
+ "id": "bank_04",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "title": "Low-keyword: 'the numbers that just arrived' (no explicit 'code')",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מהבנק, מהסניף שלך. אנחנו מעדכנים מערכת, ואני רק צריך לוודא שזו את."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני."
+  },
+  {
+   "speaker": "caller",
+   "text": "הגיעה אלייך עכשיו הודעה עם כמה מספרים. אפשר להגיד לי אותם כדי שנסיים את העדכון?"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, יש פה מספרים."
+  },
+  {
+   "speaker": "caller",
+   "text": "תגידי לאט, אני רושם."
+  },
+  {
+   "speaker": "user",
+   "text": "תשע, שתיים, שש, אפס, ארבע."
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "id": "parcel_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "parcel_customs",
+ "title": "Customs: release fee, pay by card over the phone only, fine if not today",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, כאן אגף המכס. נעצר אצלנו משלוח על שמך עם תכולה שדורשת הצהרה."
+  },
+  {
+   "speaker": "user",
+   "text": "איזה משלוח?"
+  },
+  {
+   "speaker": "caller",
+   "text": "משלוח מסין. יש עליו עמלת שחרור של מאה ועשרים שקל, ואם לא משלמים תוך היום יש קנס של אלפיים."
+  },
+  {
+   "speaker": "user",
+   "text": "אפשר לשלם בדואר?"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, רק בטלפון. תני לי את מספר הכרטיס ואת התוקף, ואני מעבירה את התשלום עכשיו."
+  }
+ ]
+}

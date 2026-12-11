@@ -1,0 +1,41 @@
+{
+ "id": "neg_outgoing_bank_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "bank",
+ "title": "User calls own bank (known) to raise card limit; gives ID",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, הגעת לבנק, מדברת דנה."
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אני רוצה להגדיל את המסגרת בכרטיס האשראי."
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה. מה מספר תעודת הזהות שלך?"
+  },
+  {
+   "speaker": "user",
+   "text": "שתיים שבע שלוש, אחת אחת ארבע, חמש שש שמונה."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה. הגדלתי את המסגרת לעשרים אלף. משהו נוסף?"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה רבה."
+  }
+ ]
+}

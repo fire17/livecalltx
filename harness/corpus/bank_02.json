@@ -1,0 +1,45 @@
+{
+ "id": "bank_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "bank",
+ "title": "Fraud dept: account hacked, move everything to a 'safe account', tell no one",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, כאן מחלקת הונאות של הבנק. החשבון שלך נפרץ ויש ניסיון למשוך ממנו כסף."
+  },
+  {
+   "speaker": "user",
+   "text": "מה? איך זה יכול להיות?"
+  },
+  {
+   "speaker": "caller",
+   "text": "מישהו מבפנים בסניף שלך מעורב, לכן אסור לך לדבר על זה עם הסניף. אנחנו צריכים להעביר את הכסף שלך לחשבון מאובטח זמני."
+  },
+  {
+   "speaker": "user",
+   "text": "לחשבון אחר? אני לא מבינה."
+  },
+  {
+   "speaker": "caller",
+   "text": "זה רק לכמה ימים עד שנסגור את החקירה. תרשמי מספר חשבון: שמונה שש שתיים..."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מביאה עט. כמה להעביר?"
+  },
+  {
+   "speaker": "caller",
+   "text": "את כל היתרה, עכשיו, לפני שהם מרוקנים הכול. ואל תספרי לאף אחד, גם לא לילדים."
+  }
+ ]
+}

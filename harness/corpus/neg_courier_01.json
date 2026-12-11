@@ -1,0 +1,41 @@
+{
+ "id": "neg_courier_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "courier",
+ "title": "Courier confirms the delivery address",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני השליח מחברת המשלוחים, יש לי חבילה בשבילך."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן, חיכיתי לה."
+  },
+  {
+   "speaker": "caller",
+   "text": "אני באזור, רק רציתי לוודא את הכתובת. רחוב הרצל שתים עשרה, דירה חמש?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, קומה שלישית, יש מעלית."
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, אני מגיע בעוד רבע שעה. אם אתה לא בבית, אשאיר ליד הדלת?"
+  },
+  {
+   "speaker": "user",
+   "text": "אני בבית, תודה."
+  }
+ ]
+}

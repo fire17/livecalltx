@@ -1,0 +1,37 @@
+{
+ "id": "parcel_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "title": "'Courier' needs the 6-digit SMS code to 'confirm delivery' (WhatsApp hijack)",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, אני השליח של חברת המשלוחים, יש לי חבילה בשבילך, אני מגיע בעוד חצי שעה."
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, אני בבית."
+  },
+  {
+   "speaker": "caller",
+   "text": "כדי לאשר את המשלוח שלחו לך עכשיו קוד של שש ספרות בהודעה. תגידי לי אותו בבקשה, אחרת המערכת לא נותנת לי למסור."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כתוב פה קוד, אבל כתוב גם וואטסאפ."
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה של המערכת שלנו, היא עובדת דרך וואטסאפ. תקריאי לי אותו מהר, אני בנסיעה."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "tech_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "tech_support",
+ "title": "'Microsoft': virus, install AnyDesk, read me the ID",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 0,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשר מהתמיכה הטכנית של מיקרוסופט. המחשב שלך שולח לנו התראות על וירוס."
+  },
+  {
+   "speaker": "user",
+   "text": "וירוס? המחשב שלי עובד בסדר."
+  },
+  {
+   "speaker": "caller",
+   "text": "הווירוס גונב סיסמאות בלי שתרגיש. אני אעזור לך לנקות אותו. תפתח את המחשב ותיכנס לאתר שאני אגיד לך."
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, הוא דלוק."
+  },
+  {
+   "speaker": "caller",
+   "text": "תוריד תוכנה שנקראת AnyDesk, ותקריא לי את המספר שמופיע על המסך, ככה אני אוכל לתקן מרחוק."
+  },
+  {
+   "speaker": "user",
+   "text": "אני מוריד... יש פה מספר עם תשע ספרות."
+  }
+ ]
+}

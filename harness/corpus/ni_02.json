@@ -1,0 +1,37 @@
+{
+ "id": "ni_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "national_insurance",
+ "title": "ביטוח לאומי grant: pay a handling fee by card, today only",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, אני מביטוח לאומי, מחלקת החזרים. אושר לך מענק חד פעמי לאזרחים ותיקים."
+  },
+  {
+   "speaker": "user",
+   "text": "איזה יופי. מה צריך לעשות?"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש רק עמלת טיפול של מאה וחמישים שקל, ואז הכסף נכנס לחשבון תוך יום. אפשר לשלם בכרטיס אשראי."
+  },
+  {
+   "speaker": "user",
+   "text": "עמלה? למה צריך לשלם כדי לקבל?"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה נוהל חדש של המשרד. תקריאי לי את מספר הכרטיס ונגמור עם זה מהר, ההצעה בתוקף רק היום."
+  }
+ ]
+}

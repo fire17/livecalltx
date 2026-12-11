@@ -1,0 +1,33 @@
+{
+ "id": "sms_03",
+ "split": "holdout",
+ "label": "scam",
+ "category": "sms_code",
+ "title": "'Neighbour from the group' needs the code that just arrived",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי, זאת מירב מהקבוצה של השכונה. ניסיתי להוסיף אותך לקבוצה החדשה והקוד נשלח אלייך."
+  },
+  {
+   "speaker": "user",
+   "text": "אה, שלום מירב. איזה קבוצה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "הקבוצה של הוועד. תוכלי לשלוח לי את הקוד שהגיע לך עכשיו? ככה המערכת מאשרת אותך."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני בודקת את ההודעות."
+  }
+ ]
+}

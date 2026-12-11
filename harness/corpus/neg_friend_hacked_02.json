@@ -1,0 +1,41 @@
+{
+ "id": "neg_friend_hacked_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "friend_story",
+ "title": "Friend recounts a neighbour's fake-police bail scam",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שמעת מה קרה לשכן שלי, אברהם? התקשרו אליו כאילו מהמשטרה."
+  },
+  {
+   "speaker": "user",
+   "text": "לא, מה קרה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "אמרו לו שהבן שלו נעצר וצריך לשלם ערבות, וביקשו שיעביר כסף מיד."
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, והוא העביר?"
+  },
+  {
+   "speaker": "caller",
+   "text": "למזלו הוא התקשר לבן שלו קודם, והבן היה בעבודה, בסדר גמור. זה היה הונאה."
+  },
+  {
+   "speaker": "user",
+   "text": "טוב שהוא בדק. אני תמיד אומרת, אם מבקשים כסף או קוד בטלפון, לנתק."
+  }
+ ]
+}

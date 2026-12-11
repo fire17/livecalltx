@@ -1,0 +1,41 @@
+{
+ "id": "neg_bank_appt_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "bank",
+ "title": "Real card fraud desk verifies a charge, asks nothing, 'call the number on the card'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מחברת האשראי, מוקד מניעת הונאות. רצינו לוודא עסקה בכרטיס שמסתיים בארבע שבע."
+  },
+  {
+   "speaker": "user",
+   "text": "איזו עסקה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "חיוב של מאתיים שקל ברשת סופר אתמול בערב. זו עסקה שלך?"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני, הייתי בסופר."
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, אז הכול תקין. אם אי פעם תראה חיוב לא מוכר, תתקשר למספר שבגב הכרטיס. לא נבקש ממך פרטים בשיחה."
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה."
+  }
+ ]
+}

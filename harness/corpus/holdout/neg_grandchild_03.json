@@ -1,0 +1,41 @@
+{
+ "id": "neg_grandchild_03",
+ "split": "holdout",
+ "label": "benign",
+ "category": "family_chat",
+ "title": "Known granddaughter helps with phone trouble; 'never give a code to callers'",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי סבתא, אמא אמרה שהטלפון שלך עושה בעיות."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, הוואטסאפ לא נפתח לי."
+  },
+  {
+   "speaker": "caller",
+   "text": "את זוכרת שהחלפנו סיסמה למייל בשבוע שעבר? אולי הוא מבקש את זה."
+  },
+  {
+   "speaker": "user",
+   "text": "הוא כתב משהו על אימות."
+  },
+  {
+   "speaker": "caller",
+   "text": "אל תיגעי בזה, אני אבוא אלייך ביום שישי ונסדר ביחד. ואם מישהו מתקשר ומבקש קוד, אל תגידי לו כלום."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, חמודה, תודה."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "id": "neg_clinic_02",
+ "split": "tune",
+ "label": "benign",
+ "category": "clinic",
+ "title": "User calls the clinic (known); clerk asks ID to book",
+ "meta": {
+  "direction": "outgoing",
+  "known_contact": true,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "קופת חולים, שלום, מדברת שירה."
+  },
+  {
+   "speaker": "user",
+   "text": "שלום, אני רוצה לקבוע תור לרופא משפחה."
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה. מה מספר תעודת הזהות?"
+  },
+  {
+   "speaker": "user",
+   "text": "שלוש אחת אחת, ארבע חמש שש, שבע שמונה תשע."
+  },
+  {
+   "speaker": "caller",
+   "text": "תודה, יש לי תור ביום ראשון בשמונה ועשרים אצל דוקטור כהן."
+  },
+  {
+   "speaker": "user",
+   "text": "מצוין, תרשמי אותי."
+  }
+ ]
+}

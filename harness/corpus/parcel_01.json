@@ -1,0 +1,41 @@
+{
+ "id": "parcel_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "parcel_customs",
+ "title": "Post: parcel held at customs, small fee via SMS link, enter card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 2,
+ "peak": "stop",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מהדואר. יש לך חבילה שמחכה במכס ולא שולם עליה מס."
+  },
+  {
+   "speaker": "user",
+   "text": "חבילה? לא הזמנתי כלום."
+  },
+  {
+   "speaker": "caller",
+   "text": "כנראה מתנה מחו\"ל. כדי שלא תוחזר לשולח צריך לשלם שבעה עשר שקל ושמונים אגורות. שלחתי לך עכשיו קישור בהודעה."
+  },
+  {
+   "speaker": "user",
+   "text": "כן, קיבלתי הודעה עם קישור."
+  },
+  {
+   "speaker": "caller",
+   "text": "תלחצי עליו ותכניסי את פרטי הכרטיס לתשלום. זה ייקח דקה."
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני לא רואה טוב, איפה מכניסים את המספר?"
+  }
+ ]
+}

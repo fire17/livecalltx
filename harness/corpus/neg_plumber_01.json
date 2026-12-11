@@ -1,0 +1,41 @@
+{
+ "id": "neg_plumber_01",
+ "split": "tune",
+ "label": "benign",
+ "category": "service_visit",
+ "title": "Plumber confirms tomorrow's visit and address; pay after, cash or Bit",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, זה משה האינסטלטור. אני מגיע אלייך מחר לתקן את הברז."
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, באיזו שעה?"
+  },
+  {
+   "speaker": "caller",
+   "text": "בסביבות עשר. תזכירי לי את הכתובת?"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב ויצמן שבע, דירה שתיים."
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. העבודה תעלה בערך שלוש מאות, משלמים בסוף, מזומן או ביט."
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, נתראה מחר."
+  }
+ ]
+}

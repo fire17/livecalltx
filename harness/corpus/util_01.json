@@ -1,0 +1,37 @@
+{
+ "id": "util_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "title": "Electric company: debt, cutoff at 4pm, pay by card now",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 0,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים מחברת החשמל. יש לך חוב של שמונה מאות וארבעים שקל, והחשמל ינותק היום בשעה ארבע."
+  },
+  {
+   "speaker": "user",
+   "text": "חוב? אני משלמת כל חודש בהוראת קבע."
+  },
+  {
+   "speaker": "caller",
+   "text": "הוראת הקבע נכשלה בחודשיים האחרונים. כדי למנוע ניתוק צריך לשלם עכשיו בטלפון."
+  },
+  {
+   "speaker": "user",
+   "text": "אבל אני לא קיבלתי שום מכתב."
+  },
+  {
+   "speaker": "caller",
+   "text": "נשלחו שלוש התראות. אם תרצי, אני מעבירה את התשלום עכשיו, רק תני לי את פרטי הכרטיס. אחרי הניתוק החיבור מחדש עולה עוד חמש מאות שקל."
+  }
+ ]
+}

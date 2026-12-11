@@ -1,0 +1,37 @@
+{
+ "id": "util_02",
+ "split": "tune",
+ "label": "scam",
+ "category": "utility",
+ "title": "Water corp: technician cuts water tomorrow, pay via Bit to a private number",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 0,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, כאן תאגיד המים העירוני. יש לך חשבון פתוח, ומחר בבוקר מגיע טכנאי לנתק את המים."
+  },
+  {
+   "speaker": "user",
+   "text": "לנתק את המים? אני בת שמונים!"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מבינה, ולכן אני מנסה לעזור לך. אפשר לסגור את זה עכשיו בביט, תעבירי שש מאות שקל למספר שאני אתן, לחשבון של מחלקת הגבייה."
+  },
+  {
+   "speaker": "user",
+   "text": "בביט? למספר פרטי?"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה של המחלקה, תרשמי: אפס חמש שתיים..."
+  }
+ ]
+}

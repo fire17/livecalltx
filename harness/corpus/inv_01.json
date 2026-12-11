@@ -1,0 +1,45 @@
+{
+ "id": "inv_01",
+ "split": "tune",
+ "label": "scam",
+ "category": "investment",
+ "title": "Crypto 'guaranteed 30%/month', deposit by card today only",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 2,
+ "peak": "danger",
+ "invented": true,
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר עם יעקב? אני רועי מחברת ההשקעות גלובל טרייד. רצינו להציע לך הזדמנות מיוחדת."
+  },
+  {
+   "speaker": "user",
+   "text": "איזו הזדמנות?"
+  },
+  {
+   "speaker": "caller",
+   "text": "השקעה בביטקוין עם תשואה מובטחת של שלושים אחוז בחודש. לקוחות שלנו כבר הרוויחו מאות אלפים."
+  },
+  {
+   "speaker": "user",
+   "text": "שלושים אחוז? זה נשמע הרבה."
+  },
+  {
+   "speaker": "caller",
+   "text": "זה מבוקר על ידי מומחים, אין שום סיכון. מספיק להתחיל עם עשרת אלפים שקל. אני אשלח לך קישור לפתוח חשבון ותעביר בכרטיס אשראי."
+  },
+  {
+   "speaker": "user",
+   "text": "ואם אני רוצה למשוך?"
+  },
+  {
+   "speaker": "caller",
+   "text": "מתי שתרצה. אבל ההצעה הזאת רק להיום, המקומות מוגבלים."
+  }
+ ]
+}
