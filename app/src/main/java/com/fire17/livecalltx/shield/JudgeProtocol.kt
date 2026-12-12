@@ -165,7 +165,11 @@ object JudgeProtocol {
     fun label(type: String): String = when (type) {
         "session.created", "session.updated", "error", "response.created", "response.done",
         "response.function_call_arguments.done", "conversation.item.added", "conversation.item.created",
-        "conversation.item.deleted" -> type.replace('.', '_')
+        "conversation.item.deleted",
+        // b11 stall diag: where in a response the server went quiet
+        "response.output_item.added", "response.output_item.done", "response.content_part.added",
+        "response.content_part.done", "response.function_call_arguments.delta", "response.output_text.delta",
+        "response.output_text.done", "rate_limits.updated", "conversation.item.done" -> type.replace('.', '_')
         else -> "other"
     }
 }

@@ -128,7 +128,8 @@ object LinkStatus {
     }
 
     private val JUDGE_KEYS = listOf("shield_judge_errors", "shield_judge_last_error", "shield_judge_ws_reconnects",
-        "shield_judge_watchdog_resets", "shield_judge_inflight_ms_max")
+        "shield_judge_watchdog_resets", "shield_judge_inflight_ms_max",
+        "shield_judge_stall_last_event", "shield_judge_stall_silence_ms", "shield_judge_stall_mutations")
 
     fun shield(): JSONObject {
         val sh = com.fire17.livecalltx.shield.Shield
@@ -146,6 +147,9 @@ object LinkStatus {
             .put("shield_judge_errors", sh.judgeErrors).put("shield_judge_last_error", sh.judgeLastError.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }.take(48).ifEmpty { "none" })
             .put("shield_judge_ws_reconnects", sh.judgeWsReconnects).put("shield_judge_watchdog_resets", sh.judgeWatchdogResets)
             .put("shield_judge_inflight_ms_max", sh.judgeInflightMsMax)
+            // b11: at the last watchdog trip (a fixed event-type label, ms, a count; "none"/-1 = no stall)
+            .put("shield_judge_stall_last_event", sh.judgeStallLastEvent.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }.take(48).ifEmpty { "none" })
+            .put("shield_judge_stall_silence_ms", sh.judgeStallSilenceMs).put("shield_judge_stall_mutations", sh.judgeStallMutations)
     }
 
     private fun frames(o: JSONObject, k: String, f: DiagStore.LiveFrames?) {

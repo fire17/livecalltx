@@ -21,6 +21,12 @@ import java.util.concurrent.atomic.AtomicBoolean
  *    watchdog reconnects when a request is outstanding > [WATCHDOG_INFLIGHT_MS] or 2 committed turns (sent after it,
  *    and >= [WATCHDOG_MIN_AGE_MS] in) got no answer. The old socket is closed BEFORE the next dial (never two sessions
  *    on the key); at most [WATCHDOG_MAX_RESETS] watchdog reconnects per call, then the judge gives up (L0 meter only).
+ *  - b11 (owner's b10 calls: 3 silent stalls in 2 calls, no error event, each after live-item replacements during an
+ *    in-flight response): while a response is outstanding NO conversation item is created or deleted on the wire. Every
+ *    item mutation (turn, live-item replace, window trim, summary swap, context swap) is queued in order and flushed
+ *    BEFORE the next response.create (on response.done, on the error that releases ours, or when a retry fires). A queued
+ *    create cancelled by a later delete of the same item is dropped with it. A session that ends discards the queue (the
+ *    next session replays clean state). More than [MAX_QUEUED_OPS] queued ops: last_error=queue_overflow + reconnect.
  *
  * Diag states are fixed labels only ([STATE] + JUDGE_*); call text never leaves this class except to the
  * pinned proxy and the listener.
@@ -102,6 +108,24 @@ class RealtimeJudge(
     private var inFlightEventId: String? = null
     private var respSeq = 0
 
+    // ---- b11: deferred conversation mutations + stall diag (numbers and fixed ASCII labels only) ----
+    /** conversation.item.create / .delete events held while a response is outstanding, in order. */
+    private val ops = ArrayDeque<JSONObject>()
+    private var overflow = false
+    /** item.create/.delete actually SENT while the current response was outstanding (0 by design since b11). */
+    private var mutationsSinceSend = 0
+    @Volatile private var lastEventLabel = "none"
+    @Volatile private var lastEventAt = 0L
+    /** Queued ops sent later / dropped because a later delete cancelled their create (counts, tests + diag). */
+    @Volatile var deferredOps = 0; private set
+    @Volatile var coalescedOps = 0; private set
+    /** At the last watchdog trip: the last server event's label, ms since any server event, mutations sent meanwhile. */
+    @Volatile var stallLastEvent = "none"; private set
+    @Volatile var stallSilenceMs = -1L; private set
+    @Volatile var stallMutations = -1; private set
+    /** The label of the last server event of this session (tests). */
+    val lastServerEvent: String get() = lastEventLabel
+
     fun start() { listener.onState("JUDGE_CONNECTING"); spawn() }
 
     /** Call metadata (never the number itself): sent first, kept at the root across window slides and reconnects. */
@@ -117,9 +141,9 @@ class RealtimeJudge(
 
     private fun placeContext() {
         val (d, k, n) = context ?: return
-        contextItemId?.let { send(JudgeProtocol.deleteItem(it)) }
+        contextItemId?.let { mutate(JudgeProtocol.deleteItem(it)) }
         val id = "sh_c${++seq}"
-        send(JudgeProtocol.contextItem(config, id, d, k, n).also { it.put("previous_item_id", "root") })
+        mutate(JudgeProtocol.contextItem(config, id, d, k, n).also { it.put("previous_item_id", "root") })
         contextItemId = id
     }
 
@@ -147,7 +171,7 @@ class RealtimeJudge(
             committedTurns++
             watchdog()
             liveQueued.remove(speaker)
-            live.remove(speaker)?.let { send(JudgeProtocol.deleteItem(it.id)) }
+            live.remove(speaker)?.let { mutate(JudgeProtocol.deleteItem(it.id)) }
             val turn = Turn("sh_t${++seq}", speaker, t)
             if (firstTurnAt == 0L) { firstTurnAt = clock(); scheduleSummary(config.summaryFirstMs) }
             turnsSinceSummary++
@@ -160,7 +184,7 @@ class RealtimeJudge(
 
     fun close() {
         if (!closed.compareAndSet(false, true)) return
-        synchronized(lock) { cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); ready = false }
+        synchronized(lock) { cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); ready = false; ops.clear() }
         conn?.let { runCatching { it.shutdown() } }
         conn = null
         listener.onState("JUDGE_ENDED")
@@ -199,6 +223,7 @@ class RealtimeJudge(
                 val byWatchdog = synchronized(lock) {
                     noteInflight()
                     ready = false; inFlight = null; retryPending = false; activeRejects = 0
+                    ops.clear(); overflow = false      // b11: never flush stale item ids into the next session
                     cancelTick?.invoke(); cancelTick = null
                     requeueWindow()
                     watchdogKill.also { watchdogKill = false }
@@ -232,6 +257,7 @@ class RealtimeJudge(
 
     private fun onMessage(raw: String) {
         val j = JSONObject(raw)
+        lastEventLabel = JudgeProtocol.label(j.optString("type")); lastEventAt = clock()
         when (j.optString("type")) {
             "session.updated" -> synchronized(lock) {
                 if (ready) return
@@ -260,13 +286,14 @@ class RealtimeJudge(
                 }
             }
             "response.done" -> synchronized(lock) {
+                noteInflight()
+                inFlight = null; activeRejects = 0
+                flushOps()                          // b11: what happened meanwhile lands BEFORE the next request
                 // the forced function_call items are spent: delete them so they never pile up in the context
                 val out = j.optJSONObject("response")?.optJSONArray("output")
                 if (out != null) for (i in 0 until out.length()) {
-                    out.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { send(JudgeProtocol.deleteItem(it)) }
+                    out.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { mutate(JudgeProtocol.deleteItem(it)) }
                 }
-                noteInflight()
-                inFlight = null; activeRejects = 0
                 if (flushLive()) reportDirty = true
                 pump()
             }
@@ -276,7 +303,7 @@ class RealtimeJudge(
                 val eventId = err?.optString("event_id").orEmpty()
                 val param = err?.optString("param").orEmpty()
                 synchronized(lock) {
-                    errors++; lastError = label(code)
+                    lastError = label(code); errors++     // label first: a reader that sees the count sees its code
                     // b10: is this error about OUR outstanding response.create? Matched by our client event_id; without
                     // one, only a response-scoped error counts. Anything else (a failed item delete) is counted only.
                     val ours = inFlight != null && (
@@ -293,11 +320,11 @@ class RealtimeJudge(
                         if (tool == config.reportName) reportDirty = true else summaryDirty = true
                         val s = session
                         timer.after(ACTIVE_RETRY_MS[activeRejects - 1]) {
-                            synchronized(lock) { if (s == session && retryPending) { retryPending = false; if (flushLive()) reportDirty = true; pump() } }
+                            synchronized(lock) { if (s == session && retryPending) { retryPending = false; flushOps(); if (flushLive()) reportDirty = true; pump() } }
                         }
                         return
                     }
-                    if (ours) { noteInflight(); inFlight = null; if (flushLive()) reportDirty = true; pump() }
+                    if (ours) { noteInflight(); inFlight = null; flushOps(); if (flushLive()) reportDirty = true; pump() }
                 }
                 listener.onState("JUDGE_ERROR")
             }
@@ -307,10 +334,10 @@ class RealtimeJudge(
     // ---- conversation management (call with lock held) ----
 
     private fun pushTurn(t: Turn) {
-        send(JudgeProtocol.turnItem(config, t.id, t.speaker, t.text))
+        mutate(JudgeProtocol.turnItem(config, t.id, t.speaker, t.text))
         window.addLast(t)
         while (window.size > config.windowTurns) {
-            send(JudgeProtocol.deleteItem(window.removeFirst().id))
+            mutate(JudgeProtocol.deleteItem(window.removeFirst().id))
             if (summaryItemId == null) summary?.let { placeSummary(it) }
         }
     }
@@ -319,9 +346,9 @@ class RealtimeJudge(
     private fun placeLive(speaker: JudgeProtocol.Speaker, text: String): Boolean {
         val old = live[speaker]
         if (old?.text == text) return false
-        old?.let { send(JudgeProtocol.deleteItem(it.id)); replacements++ }
+        old?.let { mutate(JudgeProtocol.deleteItem(it.id)); replacements++ }
         val t = Turn("sh_p${++seq}", speaker, text)
-        send(JudgeProtocol.turnItem(config, t.id, speaker, text))
+        mutate(JudgeProtocol.turnItem(config, t.id, speaker, text))
         live[speaker] = t
         partialsSent++
         return true
@@ -335,9 +362,9 @@ class RealtimeJudge(
     }
 
     private fun placeSummary(s: String) {
-        summaryItemId?.let { send(JudgeProtocol.deleteItem(it)) }
+        summaryItemId?.let { mutate(JudgeProtocol.deleteItem(it)) }
         val id = "sh_s${++seq}"
-        send(JudgeProtocol.summaryItem(id, s).also { it.put("previous_item_id", "root") })
+        mutate(JudgeProtocol.summaryItem(id, s).also { it.put("previous_item_id", "root") })
         summaryItemId = id
     }
 
@@ -353,6 +380,7 @@ class RealtimeJudge(
         inFlightSince = clock(); turnsAtSend = committedTurns
         val ev = "resp_${++respSeq}"
         inFlightEventId = ev
+        mutationsSinceSend = 0
         send(JudgeProtocol.responseCreate(config, tool).put("event_id", ev))
     }
 
@@ -366,11 +394,17 @@ class RealtimeJudge(
      * a silent half-open socket). Close the socket; the reader then replays the window on a fresh session.
      */
     private fun watchdog() {
-        if (!ready || inFlight == null || closed.get() || gaveUp) return
+        if (!ready || closed.get() || gaveUp) return
+        if (inFlight == null && !overflow) return
         val age = clock() - inFlightSince
-        val stuck = age > WATCHDOG_INFLIGHT_MS || (committedTurns - turnsAtSend >= WATCHDOG_TURNS && age >= WATCHDOG_MIN_AGE_MS)
+        val stuck = overflow || (inFlight != null &&
+            (age > WATCHDOG_INFLIGHT_MS || (committedTurns - turnsAtSend >= WATCHDOG_TURNS && age >= WATCHDOG_MIN_AGE_MS)))
         if (!stuck) return
         noteInflight()
+        // b11 diag: a stuck response (events stopped mid-response) vs a silent socket (nothing at all for long)
+        stallLastEvent = lastEventLabel
+        stallSilenceMs = if (lastEventAt > 0) (clock() - lastEventAt).coerceAtLeast(0) else -1
+        stallMutations = mutationsSinceSend
         if (watchdogResets >= WATCHDOG_MAX_RESETS) {
             gaveUp = true; lastError = GAVE_UP
             listener.onState("JUDGE_GAVE_UP")
@@ -392,6 +426,33 @@ class RealtimeJudge(
             synchronized(lock) { if (s == session && ready && !closed.get()) { watchdog(); if (s == session && ready) tick(s) } }
         }
     }
+
+    // ---- b11: conversation mutations (call with lock held) ----
+
+    /** Sends an item create/delete now, or queues it while a response is outstanding (or a retry is pending). */
+    private fun mutate(o: JSONObject) {
+        if (inFlight == null && !retryPending) { send(o); return }
+        if (o.optString("type") == "conversation.item.delete") {
+            // a queued create of the same item never reached the server: drop both
+            val id = o.optString("item_id")
+            val it = ops.iterator()
+            while (it.hasNext()) {
+                val q = it.next()
+                if (q.optString("type") == "conversation.item.create" && q.optJSONObject("item")?.optString("id") == id) {
+                    it.remove(); coalescedOps++; return
+                }
+            }
+        }
+        if (ops.size >= MAX_QUEUED_OPS) {
+            // state (window/live/summary/context) is already updated; a clean reconnect replays it
+            if (!overflow) { overflow = true; lastError = QUEUE_OVERFLOW }
+            watchdog()
+            return
+        }
+        ops.addLast(o); deferredOps++
+    }
+
+    private fun flushOps() { while (ops.isNotEmpty()) send(ops.removeFirst()) }
 
     private fun label(code: String): String =
         code.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }.take(48).ifEmpty { "unknown" }
@@ -421,6 +482,7 @@ class RealtimeJudge(
 
     private fun send(o: JSONObject) {
         val c = conn ?: return
+        if (inFlight != null && o.optString("type").startsWith("conversation.item.")) mutationsSinceSend++
         lastSentAt = clock()
         runCatching { c.sendText(o.toString()) }
     }
@@ -433,14 +495,18 @@ class RealtimeJudge(
         val BACKOFF_MS = longArrayOf(1_000, 2_000, 4_000, 8_000, 15_000)
         /** b10: backoff of the active-response retries; their count is the cap. */
         val ACTIVE_RETRY_MS = longArrayOf(500, 1_000, 2_000)
-        const val WATCHDOG_INFLIGHT_MS = 10_000L
+        /** b11: 8 s (lab rt21: p99.9 6.3 s; calls with any response > 8 s: 0.17%). */
+        const val WATCHDOG_INFLIGHT_MS = 8_000L
         const val WATCHDOG_TURNS = 2
         /** b10: the 2-turn rule only applies to a request at least this old (a normal answer takes 1-2 s). */
         const val WATCHDOG_MIN_AGE_MS = 3_000L
-        const val WATCHDOG_TICK_MS = 2_500L
+        const val WATCHDOG_TICK_MS = 1_000L
         const val WATCHDOG_RECONNECT_MS = 2_000L
         const val WATCHDOG_MAX_RESETS = 3
         const val GAVE_UP = "gave_up"
+        /** b11: queued item ops while one response is outstanding (a normal turn queues 2-3). */
+        const val MAX_QUEUED_OPS = 64
+        const val QUEUE_OVERFLOW = "queue_overflow"
         const val KEEPALIVE_MS = 240_000L
     }
 }

@@ -31,5 +31,9 @@ interface Judge {
     val wsReconnects: Int get() = 0
     val watchdogResets: Int get() = 0
     val inflightMsMax: Long get() = 0L
+    /** b11 stall diag at the last watchdog trip ("none" / -1 = no stall). */
+    val stallLastEvent: String get() = "none"
+    val stallSilenceMs: Long get() = -1L
+    val stallMutations: Int get() = -1
     fun close()
 }

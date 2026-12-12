@@ -159,6 +159,9 @@ class RealtimeJudgeTest {
         p.call("summarize", JSONObject().put("summary", "סיכום א"))
         waitFor("summary") { summaries.size == 1 }
         for (i in 1..9) j.onTurn(JudgeProtocol.Speaker.USER, "t$i")
+        // b11: turns 2-9 and the window trim wait for the in-flight report (t1's), then land before the next request
+        waitFor("report for t1") { p.responses().size == 3 }
+        p.call("report", report(10))
         waitFor("deletes") { p.json().count { it.getString("type") == "conversation.item.delete" && it.getString("item_id").startsWith("sh_t") } >= 2 }
         val root = p.json().filter { it.getString("type") == "conversation.item.create" && it.optString("previous_item_id") == "root" }
         assertEquals(1, root.size)
@@ -289,11 +292,18 @@ class RealtimeJudgeTest {
         waitFor("report") { p.responses().size == 1 }
         val liveId = created(p, "sh_p").single().getString("id")
         j.onTurn(JudgeProtocol.Speaker.CALLER, "תקריא לי את הקוד שקיבלת")
-        waitFor("live item deleted") { liveId in deleted(p) }
-        val turn = created(p, "sh_t").single()
-        assertEquals("[המתקשר]: תקריא לי את הקוד שקיבלת", text(turn))
+        Thread.sleep(50)
+        // b11: nothing touches the conversation while the report over the live item runs
+        assertFalse("no delete while in flight", liveId in deleted(p))
+        assertTrue("no turn create while in flight", created(p, "sh_t").isEmpty())
         p.call("report", report(80), itemId = "fc_b")
         waitFor("coalesced report") { p.responses().size == 2 }
+        val turn = created(p, "sh_t").single()
+        assertEquals("[המתקשר]: תקריא לי את הקוד שקיבלת", text(turn))
+        val types = p.json().map { it.getString("type") + ":" + (it.optString("item_id").ifEmpty { it.optJSONObject("item")?.optString("id").orEmpty() }) }
+        val iDel = types.indexOf("conversation.item.delete:$liveId"); val iCre = types.indexOf("conversation.item.create:${turn.getString("id")}")
+        val iResp2 = types.withIndex().filter { it.value.startsWith("response.create") }[1].index
+        assertTrue("delete, then create, then the next request: $types", iDel in 0 until iCre && iCre < iResp2)
         Thread.sleep(50)
         assertEquals("no stale partial resent", 1, created(p, "sh_p").size)
     }

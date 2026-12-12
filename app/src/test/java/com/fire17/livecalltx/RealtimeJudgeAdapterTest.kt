@@ -29,8 +29,14 @@ class RealtimeJudgeAdapterTest {
         val sent = CopyOnWriteArrayList<String>()
         val inbox = LinkedBlockingQueue<String>()
         @Volatile var shut = false
+        /** b11: answer every report at once (the judge holds item changes while a response is outstanding). */
+        @Volatile var autoReport = false
         override fun sendBinary(b: ByteArray) { throw AssertionError("the judge never sends audio") }
-        override fun sendText(s: String) { sent += s }
+        override fun sendText(s: String) {
+            sent += s
+            if (autoReport && JSONObject(s).getString("type") == "response.create")
+                call("report", JSONObject().put("score", 5).put("level", JudgeProtocol.levelFor(5)))
+        }
         override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
         override fun shutdown() { shut = true }
         fun json() = sent.map { JSONObject(it) }
@@ -76,7 +82,7 @@ class RealtimeJudgeAdapterTest {
     private val ctx = CallContext.of(CallContext.Direction.INCOMING, "+972501234567", null, true)   // not a contact
 
     @Test fun farIsCallerMeIsUserAndTheNumberNeverLeaves() {
-        val a = adapter(); val p = proxy(); p.ready()
+        val a = adapter(); val p = proxy(); p.autoReport = true; p.ready()
         a.onTurn(ShieldTurn("t1", Speaker.FAR, "שלום, מדברים מהבנק", 0L), ctx)
         a.onTurn(ShieldTurn("t2", Speaker.ME, "כן?", 1L), ctx)
         waitFor("both turns") { p.items().count { it.startsWith("[המתקשר]") || it.startsWith("[המשתמש]") } >= 2 }
@@ -89,7 +95,7 @@ class RealtimeJudgeAdapterTest {
     }
 
     @Test fun contextIsSentOnceUntilItChanges() {
-        val a = adapter(); val p = proxy(); p.ready()
+        val a = adapter(); val p = proxy(); p.autoReport = true; p.ready()
         repeat(3) { a.onTurn(ShieldTurn("t$it", Speaker.FAR, "משפט $it", it.toLong()), ctx) }
         waitFor("turns") { p.items().count { it.startsWith("[המתקשר]") } == 3 }
         val before = p.items().size - 3

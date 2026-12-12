@@ -216,7 +216,9 @@ class JudgeStallRecoveryTest {
         turn(j, "א"); waitFor("request 1") { p.responses() == 1 }
         for ((n, ms) in RealtimeJudge.ACTIVE_RETRY_MS.withIndex()) {
             p.error("conversation_already_has_active_response")
-            waitFor("retry ${n + 1} scheduled at $ms") { timers.any { it.first == ms } }
+            // the 1 s retry shares its delay with the 1 s watchdog tick: wait for BOTH timers at that delay
+            val want = if (ms == RealtimeJudge.WATCHDOG_TICK_MS) 2 else 1
+            waitFor("retry ${n + 1} scheduled at $ms") { j.errors == n + 1 && timers.count { it.first == ms } >= want }
             fire(ms)
             waitFor("retry ${n + 1} sent") { p.responses() == n + 2 }
         }
@@ -351,7 +353,8 @@ class JudgeStallRecoveryTest {
         val before = Shield.json()
         assertEquals("stop", before.getString("level"))
         p.shut = true                                           // transport drop: the judge reconnects on its own
-        waitFor("reconnect scheduled") { timers.any { it.first == RealtimeJudge.BACKOFF_MS[0] } }
+        // the 1 s backoff shares its delay with the 1 s tick; the tick is cancelled before JUDGE_RECONNECTING
+        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == RealtimeJudge.BACKOFF_MS[0] } }
         fire(RealtimeJudge.BACKOFF_MS[0])
         val p2 = proxy(1); p2.ready()
         waitFor("replayed + requested") { p2.responses() == 1 }

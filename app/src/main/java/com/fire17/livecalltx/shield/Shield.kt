@@ -125,8 +125,12 @@ object Shield {
     val judgeWsReconnects: Int get() = judge?.wsReconnects ?: judgeDone.wsReconnects
     val judgeWatchdogResets: Int get() = judge?.watchdogResets ?: judgeDone.watchdogResets
     val judgeInflightMsMax: Long get() = judge?.inflightMsMax ?: judgeDone.inflightMsMax
+    val judgeStallLastEvent: String get() = judge?.stallLastEvent ?: judgeDone.stallLastEvent
+    val judgeStallSilenceMs: Long get() = judge?.stallSilenceMs ?: judgeDone.stallSilenceMs
+    val judgeStallMutations: Int get() = judge?.stallMutations ?: judgeDone.stallMutations
     private data class JudgeDiag(val errors: Int = 0, val lastError: String = "none", val wsReconnects: Int = 0,
-                                 val watchdogResets: Int = 0, val inflightMsMax: Long = 0L)
+                                 val watchdogResets: Int = 0, val inflightMsMax: Long = 0L,
+                                 val stallLastEvent: String = "none", val stallSilenceMs: Long = -1L, val stallMutations: Int = -1)
     private var judgeDone = JudgeDiag()
 
     /** b2: the judge opens LAZILY (first committed or still-spoken text), so its socket never races the STT dials. */
@@ -204,7 +208,8 @@ object Shield {
     private fun resetLocked() {
         generation++
         judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements
-            judgeDone = JudgeDiag(j.errors, j.lastError, j.wsReconnects, j.watchdogResets, j.inflightMsMax) }
+            judgeDone = JudgeDiag(j.errors, j.lastError, j.wsReconnects, j.watchdogResets, j.inflightMsMax,
+                j.stallLastEvent, j.stallSilenceMs, j.stallMutations) }
         runCatching { judge?.close() }; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0

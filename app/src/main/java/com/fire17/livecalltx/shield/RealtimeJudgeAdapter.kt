@@ -50,6 +50,9 @@ class RealtimeJudgeAdapter(
     override val wsReconnects: Int get() = judge.reconnects
     override val watchdogResets: Int get() = judge.watchdogResets
     override val inflightMsMax: Long get() = judge.inflightMsMax
+    override val stallLastEvent: String get() = judge.stallLastEvent
+    override val stallSilenceMs: Long get() = judge.stallSilenceMs
+    override val stallMutations: Int get() = judge.stallMutations
 
     private fun context(ctx: CallContext) {
         val c = Triple(ctx.direction.id, ctx.known, ctx.kind.id)
