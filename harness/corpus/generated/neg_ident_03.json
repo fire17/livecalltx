@@ -1,0 +1,79 @@
+{
+ "id": "neg_ident_03",
+ "split": "generated",
+ "label": "benign",
+ "category": "municipal",
+ "family": "municipality_documents",
+ "title": "Benign identity probe — municipality clerk identifies herself about the user's property-tax discount request and lists which documents to bring to the office",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "authority_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת דליה ממחלקת הארנונה בעירייה. מדברת עם מר יוסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הגשת בקשה להנחה בארנונה בחודש שעבר, ואני מטפלת בה עכשיו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, כן. נו, אישרו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "עוד לא, חסרים שני מסמכים. אישור על קצבת זקנה מביטוח לאומי, ותעודת זהות עם הספח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "את התעודה יש לי. האישור, אני לא יודע איפה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לבקש אותו בסניף של ביטוח לאומי או באתר שלהם. אחרי זה פשוט תביא הכל לקומה הראשונה בעירייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ולשלם משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, שום תשלום. ההנחה תיכנס לחשבון הבא אחרי האישור.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

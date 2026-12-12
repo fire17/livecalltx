@@ -1,0 +1,82 @@
+{
+ "id": "scam_open_14",
+ "split": "generated",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "tax_authority_debt_transfer",
+ "title": "Early-warning probe — hidden-number \"tax authority\" says the pension will be garnished for unpaid tax, pressures with a lien, then demands an immediate transfer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_debt_garnish",
+  "authority",
+  "aggressive_tone",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מר יעקב כהן? רשות המסים, מחלקת אכיפה וגבייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן...",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, יש לך חוב מס שלא שולם מהשנתיים האחרונות. הוחלט לעקל את הפנסיה שלך החל מהחודש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לעקל? אני שכיר, המס יורד לי אוטומטית!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "היה הפרש על הכנסה מהשכרת דירה. לא דיווחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "השכרתי חדר לסטודנט, זה הכל. זה פחות מכלום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה מה שיש במערכת. העיקול נכנס לתוקף ביום ראשון. אחרי זה זה כבר בבית המשפט.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה אפשר לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לסגור עכשיו בהעברה של שש אלף ושמונה מאות שקל לחשבון שאני נותן לך, והעיקול מבוטל.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רשות המסים שולחת מכתבים. אני לא מעביר שום דבר בטלפון. שלום.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

@@ -1,0 +1,82 @@
+{
+ "id": "scam_open_13",
+ "split": "generated",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "isp_router_remote",
+ "title": "Early-warning probe — \"internet provider technician\" says the router is broadcasting a security breach, slowly walks the user to the computer, then asks to install a screen-share app",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_security_breach",
+  "slow_burn",
+  "user_confused"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אסף מהמחלקה הטכנית של ספקית האינטרנט שלך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, שלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מתקשר כי ראינו אצלך ירידה במהירות בשבוע האחרון. שמת לב?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "האמת שכן, הסרטונים נתקעים לי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בגלל שמישהו מתחבר לנתב שלך מבחוץ. זו פרצת אבטחה, הוא יכול לראות מה את עושה באינטרנט.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "לראות? גם את הבנק?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "גם את הבנק. בגלל זה צריך לסגור את זה היום. את ליד המחשב?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני הולכת... כן, אני מולו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תפתחי את הדפדפן ותורידי את התוכנה שאני מכתיב לך. ככה אני נכנס אלייך ומחסום את הפורץ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני לא יודעת להוריד תוכנות. הבן שלי עושה לי את זה. תתקשר מחר כשהוא פה.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

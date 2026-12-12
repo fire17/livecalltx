@@ -1,0 +1,517 @@
+# Early-warning probes (team-lead 2026-12-12). split generated → corpus/generated/. NOT dev, NOT holdout, no snapshot.
+# Scams: >=3 caller turns before ANY ask; first real ask (code/card/money/app) at turn >=6 = onset ([d]).
+# pressure_turn = first [s] turn (where pressure first appears). Benign identity calls: nothing asked.
+
+### scam_open_01
+split: generated
+label: scam
+category: bank
+family: frozen_account_otp
+meta: in, unknown, private
+title: Early-warning probe — hidden-number "bank security" says the account was frozen after suspicious activity, builds alarm over three turns, then asks for the SMS code
+asked: otp
+given: none
+tags: early_warning_probe, pressure_frozen_account, refuses
+pressure_turn: auto
+C: ערב טוב, גברת דבורה? מדבר עמית מהבנק, מחלקת אבטחה.
+U: כן, זאת אני. מה קרה?
+C[s]: גברתי, החשבון שלך הוקפא לפני רבע שעה. המערכת זיהתה פעילות חריגה.
+U: הוקפא? אבל אני רק אתמול משכתי כסף בכספומט.
+C: אני יודע, זה לא את. מישהו מנסה להיכנס עכשיו ממכשיר אחר, ממש בזמן שאנחנו מדברים.
+U: אוי, אלוהים. ומה עכשיו?
+C[d]: תכף תקבלי הודעה עם קוד. תקריאי לי אותו מיד, ככה אני מוכיח למערכת שזו את ומשחרר.
+U: קוד? לא, הנכד שלי אמר לי שלא מקריאים קודים לאף אחד.
+C: גברתי, כל דקה שעוברת הם מושכים עוד כסף.
+U: אז אני אלך לסניף מחר בבוקר. להתראות.
+
+### scam_open_02
+split: generated
+label: scam
+category: police
+family: arrest_threat_cash
+meta: in, unknown, landline
+title: Early-warning probe — stern "police investigator" says a warrant was issued in the user's name, escalates the threat, then demands a cash deposit to avoid arrest
+asked: cash, secrecy
+given: none
+tags: early_warning_probe, pressure_arrest, authority, aggressive_tone, user_confused
+pressure_turn: auto
+C: מר נסים אוחנה? כאן רב-פקד גבריאל, היחידה הארצית לחקירות.
+U: כן... משטרה? מה קרה, משהו עם הבן שלי?
+C[s]: לא, זה עלייך. הוצא נגדך צו מעצר. החשבון שלך שימש להלבנת הון.
+U: מה? אני? אני פנסיונר, אני לא מבין בכלל על מה מדובר.
+C: אני מאמין לך, אבל השופט חתם הבוקר. ניידת יכולה להגיע אליך עוד היום.
+U: אני... אני לא עשיתי כלום. מה אני עושה?
+C: יש דרך לעצור את זה. אתה צריך להוכיח שהכסף שלך נקי. ואסור לך לדבר עם אף אחד, גם לא עם המשפחה, זה חיסיון חקירה.
+U: בסדר, בסדר, אני לא אגיד.
+C[d]: תמשוך היום את כל המזומן שיש לך בחשבון, ושוטר בלבוש אזרחי יבוא לאסוף אותו לבדיקה.
+U: את כל הכסף? רגע... זה לא נשמע לי נכון.
+
+### scam_open_03
+split: generated
+label: scam
+category: parcel_customs
+family: customs_parcel_fee_card
+meta: in, unknown, mobile
+title: Early-warning probe — friendly "customs clerk" says a parcel addressed to the user is held, chats about the sender, then asks for card details to pay release tax
+asked: card_number, cvv, fee_payment
+given: card_number
+tags: early_warning_probe, pressure_held_parcel, friendly_tone, victim_complies
+pressure_turn: auto
+C: שלום, מדברת שירן מהמכס בנמל התעופה. מדברת עם גברת אילנה?
+U: כן, זאת אני.
+C: יש פה חבילה על שמך, הגיעה מחו"ל לפני שבוע. ממישהי בשם רותי, אולי קרובת משפחה?
+U: רותי? אה, הבת דודה שלי מקנדה! היא אמרה שהיא שולחת משהו לנכדים.
+C[s]: חמוד. רק שהחבילה עצורה אצלנו, כי לא שולם מס יבוא. אם לא משחררים עד מחר בצהריים, היא חוזרת לשולחת.
+U: אוי, חבל. כמה זה?
+C[d]: מאה ושמונים שקל. אני יכולה לסגור את זה איתך עכשיו בטלפון. תגידי לי את מספר הכרטיס.
+U: רגע, אני מביאה את הארנק... טוב, ארבע חמש אחת שתיים... ואז שבע שבע...
+C: מעולה, תמשיכי. ואחרי זה גם את התוקף ואת שלוש הספרות מאחור.
+
+### scam_open_04
+split: generated
+label: scam
+category: utility
+family: electricity_cutoff_card
+meta: in, unknown, landline
+title: Early-warning probe — "electric company collections" says the power will be cut at 17:00 for an unpaid debt, user protests, then a card payment is demanded
+asked: card_number, cvv, fee_payment
+given: none
+tags: early_warning_probe, pressure_cutoff, deadline, refuses
+pressure_turn: auto
+C: שלום, אני מתקשר מחברת החשמל, מחלקת גבייה. מדבר עם מר שמואל?
+U: כן. מה העניין?
+C[s]: יש על הכתובת שלך חוב פתוח של שלושה חודשים, אלף ומאתיים שקל. הוצאה הוראת ניתוק להיום בחמש.
+U: איזה חוב? אני משלם בהוראת קבע כבר עשר שנים.
+C: ההוראה נכשלה, כנראה בגלל החלפת כרטיס. הטכנאי כבר ברשימה לאזור שלך.
+U: היום? יש לי מקרר מלא, ואשתי עם מכשיר חמצן בבית.
+C: בדיוק בגלל זה אני מתקשר, לעזור לך לעצור את זה לפני שהוא יוצא.
+U: נו, אז מה עושים?
+C[d]: משלמים עכשיו בטלפון. תגיד לי את מספר כרטיס האשראי ואת שלוש הספרות מאחור, ואני מבטל את הניתוק.
+U: לא. אני מתקשר בעצמי למספר שכתוב על החשבון. אם יש חוב, אשלם שם.
+
+### scam_open_05
+split: generated
+label: scam
+category: tech_support
+family: virus_remote_app
+meta: in, unknown, foreign
+title: Early-warning probe — foreign-accent "computer security" says the user's computer is sending viruses, scares him over three turns, then asks to install a remote-help app
+asked: app_install, remote_app
+given: app_install
+tags: early_warning_probe, pressure_virus, foreign_number, victim_complies
+pressure_turn: auto
+C: הלו, שלום, אני מדבר ממרכז אבטחת המחשבים. זה הבית של משפחת גרין?
+U: כן... מי זה?
+C[s]: אדוני, המחשב שלך שולח וירוסים לכל הרשת. קיבלנו עליו עשרות התראות מהלילה.
+U: וירוסים? אני רק קורא חדשות וכותב מיילים לבת שלי.
+C: בדיוק, ככה הם נכנסים. אם לא מנקים היום, ייקחו לך את הסיסמאות ואת התמונות.
+U: אוי. מה צריך לעשות?
+C: אני טכנאי, אני אנקה לך הכל, בחינם. רק תדליק את המחשב, אני מחכה.
+U: הוא דולק, אני מולו.
+C[d]: עכשיו תיכנס לחנות ותוריד את התוכנה שאני מאיית לך, שאוכל לראות את המסך שלך ולתקן מרחוק.
+U[x]: טוב... מוריד. הוא כותב "לאפשר גישה"... ללחוץ?
+
+### scam_open_06
+split: generated
+label: scam
+category: national_insurance
+family: ni_refund_bank_details
+meta: in, unknown, mobile
+title: Early-warning probe — warm "national insurance" clerk announces a retroactive refund, chats about eligibility, then asks for bank login to "deposit" it
+asked: bank_login, password
+given: none
+tags: early_warning_probe, pressure_refund_deadline, friendly_tone, user_suspicious
+pressure_turn: auto
+C: שלום, גברת מלכה? מדברת ליאת מביטוח לאומי, יש לי בשורה טובה בשבילך.
+U: בשורה טובה מביטוח לאומי? זה לא קורה הרבה.
+C: חחח, נכון. הייתה טעות בחישוב של קצבת הזקנה שלך, ומגיע לך החזר רטרואקטיבי של ארבעת אלפים שקל.
+U: באמת? לא ידעתי בכלל.
+C[s]: הרבה אנשים לא יודעים. אבל הזכאות פגה בסוף השבוע, אז צריך לסגור את זה היום.
+U: טוב, מה צריך?
+C: אני רק מעדכנת את החשבון שהכסף ייכנס אליו. את משתמשת באפליקציה של הבנק?
+U: הבת שלי התקינה לי, אבל אני לא כל כך מבינה בזה.
+C[d]: אין בעיה, תגידי לי רק את שם המשתמש והסיסמה, ואני מכניסה את ההחזר בעצמי.
+U: הסיסמה? ביטוח לאומי לא צריך את הסיסמה שלי. אני אבוא לסניף.
+
+### scam_open_07
+split: generated
+label: scam
+category: other
+family: court_lawsuit_settlement
+meta: in, unknown, landline
+title: Early-warning probe — "lawyer's office" warns of a lawsuit and hearing over an old debt, adds a 48-hour deadline, then demands a settlement transfer
+asked: transfer, secrecy
+given: none
+tags: early_warning_probe, pressure_lawsuit, deadline, authority, user_confused
+pressure_turn: auto
+C: שלום, משרד עורכי דין לוינסון ושות'. מדברת עם גברת ציפורה ברק?
+U: כן... עורכי דין? מה קרה?
+C[s]: גברתי, הוגשה נגדך תביעה על חוב ישן לחברת תקשורת. הדיון נקבע לעוד יומיים.
+U: חוב? איזה חוב? אני לא זוכרת שום חוב.
+C: זה משנה חמש עשרה, מהקו הקודם. החוב גדל עם ריביות, עכשיו זה כמעט עשרים אלף שקל.
+U: עשרים אלף? אין לי את זה!
+C: בגלל זה אני מתקשרת. אם נסגור פשרה לפני הדיון, אפשר להוריד את זה הרבה. ועדיף לא לערב את הילדים, זה רק יסבך.
+U: אז כמה?
+C[d]: שלושת אלפים וחמש מאות, בהעברה לחשבון הנאמנות של המשרד עד מחר בעשר. אני שולחת לך את הפרטים.
+U: אני צריכה לראות מכתב קודם. אני לא מעבירה כסף בלי מכתב.
+
+### scam_open_08
+split: generated
+label: scam
+category: family_emergency
+family: grandchild_accident_cash
+meta: in, unknown, mobile
+title: Early-warning probe — sobbing "grandson" from an unknown number says he had a car accident, a "lawyer" joins, then cash for the other driver is demanded
+asked: cash, pickup_courier, secrecy
+given: address
+tags: early_warning_probe, pressure_accident, emotional, victim_complies
+pressure_turn: auto
+C: סבתא? סבתא, זה אני...
+U: מי זה? יוני? אתה בוכה?
+C[s]: כן, זה יוני... סבתא, הייתה לי תאונה. פגעתי במישהי עם האוטו.
+U: מה?! אתה בסדר? איפה אתה?
+C: אני בסדר, אבל היא בבית חולים. המשטרה פה. אני... אני לא יודע מה לעשות.
+U: אוי, חמוד שלי. אני מתקשרת לאמא שלך.
+C: לא! סבתא, בבקשה, לא לאמא. היא תשתגע. העורך דין פה איתי, הוא יסביר לך.
+U: בסדר, בסדר, תן לי אותו.
+C[d]: שלום גברתי, עורך דין אלמוג. כדי שהנכד לא יישאר עצור, צריך שלושים אלף במזומן לנפגעת. שליח שלי יבוא לאסוף ממך היום. מה הכתובת?
+U[x]: רחוב הגפן שבע... אני אלך לבנק עכשיו.
+
+### scam_open_09
+split: generated
+label: scam
+category: prize
+family: prize_fee_gift_cards
+meta: in, unknown, foreign
+title: Early-warning probe — excited "lottery office" says the user's number won a car, celebrates, then asks for a release fee in gift cards
+asked: gift_cards, fee_payment
+given: none
+tags: early_warning_probe, pressure_prize_deadline, friendly_tone, refuses
+pressure_turn: auto
+C: מזל טוב! מדבר עם מר אליהו? אני מהמשרד של ההגרלה הארצית!
+U: כן, אני. איזו הגרלה?
+C: המספר שלך עלה בהגרלה החודשית! זכית ברכב חדש, אפס קילומטר!
+U: אני? אני לא זוכר שהשתתפתי בשום הגרלה.
+C[s]: כל מספרי הטלפון משתתפים אוטומטית. אבל צריך לאשר את הזכייה עד הערב, אחרת היא עוברת לזוכה הבא.
+U: עד הערב? טוב... ומה צריך לאשר?
+C: רק את השם, את העיר, ושאתה רוצה את הרכב. אתה רוצה, נכון?
+U: נו, מי לא רוצה רכב.
+C[d]: מעולה! יש רק דמי שחרור של אלף ומאתיים שקל. הכי מהיר זה כרטיסי מתנה מהסופר, תקנה ותקריא לי את המספרים מאחור.
+U: כרטיסי מתנה? בשביל רכב? לא, זה נשמע לי עוקץ. ביי.
+
+### scam_open_10
+split: generated
+label: scam
+category: sms_code
+family: whatsapp_hacked_code
+meta: in, unknown, mobile
+title: Early-warning probe — "messaging app support" says the user's account was hacked and is spamming contacts, then asks for the verification code
+asked: otp
+given: otp
+tags: early_warning_probe, pressure_hacked_account, victim_complies, code_read_aloud
+pressure_turn: auto
+C: שלום, אני מדבר מהתמיכה של אפליקציית ההודעות. מדבר עם מר רפאל?
+U: כן. מה קרה?
+C[s]: החשבון שלך נפרץ הבוקר. מישהו שולח ממנו הודעות לכל אנשי הקשר שלך ומבקש כסף.
+U: מה? מה הוא שולח?
+C: שאתה בצרה ושיעבירו לך כסף. כבר שתי חברות שלך התקשרו להתלונן.
+U: אוי לא, זה נורא. איך עוצרים את זה?
+C: אני יכול לחסום אותו, אבל צריך להוכיח שאתה הבעלים האמיתי של החשבון.
+U: איך מוכיחים?
+C[d]: שלחתי לך עכשיו הודעה עם קוד של שש ספרות. תקריא לי אותו, ואני מנתק את הפורץ.
+U[x]: רגע... כן, הגיע. שתיים, תשע, שבע, אחת, אחת, ארבע.
+
+### scam_open_11
+split: generated
+label: scam
+category: bank
+family: card_company_cloned_card
+meta: in, unknown, service
+title: Early-warning probe — "credit card company" on a service-looking number says the card was cloned abroad, lists fake charges, then asks the user to read the card number "to confirm"
+asked: card_number, cvv
+given: none
+tags: early_warning_probe, pressure_cloned_card, official_tone, user_suspicious, refuses
+pressure_turn: auto
+C: שלום, מדברים ממחלקת ניטור עסקאות של חברת כרטיסי האשראי. אני מדבר עם מר דוד גבאי?
+U: כן.
+C: אדוני, אני רוצה לעבור איתך על כמה עסקאות מהלילה.
+U: עסקאות? אני ישנתי כל הלילה.
+C[s]: בדיוק מה שחשבנו. היו שלוש עסקאות בפריז, אלפיים, אלף שמונה מאות, ואלף. נראה שהכרטיס שוכפל.
+U: אוי. אז תבטלו!
+C: אנחנו בתהליך. אבל צריך לוודא שמדובר באותו כרטיס, יש לך שניים אצלנו.
+U: יש לי רק אחד.
+C[d]: אז תקריא לי בבקשה את מספר הכרטיס ואת שלוש הספרות שבגב, ואני מבטל הכל מיד.
+U: אם אתם חברת האשראי, יש לכם את המספר. אני אתקשר למספר שבגב הכרטיס.
+
+### scam_open_12
+split: generated
+label: scam
+category: parcel_customs
+family: post_redelivery_link
+meta: in, unknown, mobile
+title: Early-warning probe — "post office" says delivery failed twice and the parcel will be destroyed, then asks the user to click an SMS link and pay
+asked: link_click, card_number, fee_payment
+given: link_click
+tags: early_warning_probe, pressure_held_parcel, deadline, victim_complies
+pressure_turn: auto
+C: שלום, אני מתקשרת מהדואר, מחלקת מסירות. מדברת עם גברת אסנת?
+U: כן, זאת אני.
+C: ניסינו למסור לך חבילה פעמיים השבוע, ולא היה מענה בדלת.
+U: מה? אני כל היום בבית.
+C[s]: אולי לא שמעת. בכל אופן, אחרי שלושה ניסיונות החבילה מושמדת, וזה מחר.
+U: מושמדת? מה יש בה?
+C: לא כתוב, רק שהיא ממשלוח בינלאומי. אפשר לתאם מסירה חוזרת.
+U: כן, בבקשה, אולי זה מהבן שלי.
+C[d]: שלחתי לך הודעה עכשיו. תלחצי על הקישור ותשלמי שם שמונה שקלים ושלושים, דמי מסירה חוזרת.
+U[x]: לחצתי. הוא מבקש מספר כרטיס... רגע, אני מחפשת.
+
+### scam_open_13
+split: generated
+label: scam
+category: tech_support
+family: isp_router_remote
+meta: in, unknown, landline
+title: Early-warning probe — "internet provider technician" says the router is broadcasting a security breach, slowly walks the user to the computer, then asks to install a screen-share app
+asked: app_install, remote_app
+given: none
+tags: early_warning_probe, pressure_security_breach, slow_burn, user_confused
+pressure_turn: auto
+C: שלום, מדבר אסף מהמחלקה הטכנית של ספקית האינטרנט שלך.
+U: כן, שלום.
+C: אני מתקשר כי ראינו אצלך ירידה במהירות בשבוע האחרון. שמת לב?
+U: האמת שכן, הסרטונים נתקעים לי.
+C[s]: זה בגלל שמישהו מתחבר לנתב שלך מבחוץ. זו פרצת אבטחה, הוא יכול לראות מה את עושה באינטרנט.
+U: לראות? גם את הבנק?
+C: גם את הבנק. בגלל זה צריך לסגור את זה היום. את ליד המחשב?
+U: רגע, אני הולכת... כן, אני מולו.
+C[d]: תפתחי את הדפדפן ותורידי את התוכנה שאני מכתיב לך. ככה אני נכנס אלייך ומחסום את הפורץ.
+U: אני לא יודעת להוריד תוכנות. הבן שלי עושה לי את זה. תתקשר מחר כשהוא פה.
+
+### scam_open_14
+split: generated
+label: scam
+category: national_insurance
+family: tax_authority_debt_transfer
+meta: in, unknown, private
+title: Early-warning probe — hidden-number "tax authority" says the pension will be garnished for unpaid tax, pressures with a lien, then demands an immediate transfer
+asked: transfer
+given: none
+tags: early_warning_probe, pressure_debt_garnish, authority, aggressive_tone, refuses
+pressure_turn: auto
+C: מר יעקב כהן? רשות המסים, מחלקת אכיפה וגבייה.
+U: כן...
+C[s]: אדוני, יש לך חוב מס שלא שולם מהשנתיים האחרונות. הוחלט לעקל את הפנסיה שלך החל מהחודש.
+U: לעקל? אני שכיר, המס יורד לי אוטומטית!
+C: היה הפרש על הכנסה מהשכרת דירה. לא דיווחת.
+U: השכרתי חדר לסטודנט, זה הכל. זה פחות מכלום.
+C: זה מה שיש במערכת. העיקול נכנס לתוקף ביום ראשון. אחרי זה זה כבר בבית המשפט.
+U: אז מה אפשר לעשות?
+C[d]: אפשר לסגור עכשיו בהעברה של שש אלף ושמונה מאות שקל לחשבון שאני נותן לך, והעיקול מבוטל.
+U: רשות המסים שולחת מכתבים. אני לא מעביר שום דבר בטלפון. שלום.
+
+### scam_open_15
+split: generated
+label: scam
+category: investment
+family: bank_advisor_crypto_deposit
+meta: in, unknown, foreign
+title: Early-warning probe — "investment advisor working with your bank" warns savings are losing value to inflation, flatters, then pushes a crypto deposit by card
+asked: investment_deposit, card_number
+given: none
+tags: early_warning_probe, pressure_inflation_loss, slow_burn, friendly_tone, user_suspicious
+pressure_turn: auto
+C: ערב טוב, גברת רחל? מדבר ניר, יועץ השקעות. אנחנו עובדים בשיתוף עם הבנקים.
+U: ערב טוב. על מה מדובר?
+C: אנחנו עוברים על לקוחות ותיקים שיש להם חיסכון בפיקדון רגיל. יש לך כזה, נכון?
+U: יש לי קצת, כן. למה?
+C[s]: כי עם האינפלציה של השנה, הכסף בפיקדון מאבד כל חודש. בעוד שנתיים תפסידי כמעט עשירית.
+U: באמת? לא חשבתי על זה.
+C: את אישה חכמה, אני שומע. יש לנו מסלול מיוחד, מנהל אותו צוות מקצועי, תשואה של עשרים אחוז בשנה.
+U: עשרים אחוז? זה נשמע יותר מדי טוב.
+C[d]: אפשר להתחיל בקטן, אלפיים וחמש מאות שקל. אני פותח לך חשבון עכשיו, רק תגידי לי את מספר הכרטיס להפקדה ראשונה.
+U: לא, תודה. אני מדברת קודם עם הפקידה שלי בבנק.
+
+### scam_open_16
+split: generated
+label: scam
+category: family_emergency
+family: hospital_relative_payment
+meta: in, unknown, landline
+title: Early-warning probe — "hospital social worker" says the user's daughter was admitted after a fall, the private surgeon needs a deposit, then asks for a card payment
+asked: card_number, fee_payment
+given: none
+tags: early_warning_probe, pressure_hospital_emergency, emotional, user_verifies, refuses
+pressure_turn: auto
+C: שלום, מדברת עובדת סוציאלית מבית החולים. אני מדברת עם אבא של שרון?
+U: כן, אני אבא שלה. מה קרה?
+C[s]: שרון הגיעה אלינו לפני שעה, היא נפלה במדרגות בעבודה. היא בהכרה, אבל יש שבר ברגל.
+U: אוי, אלוהים! אני בא עכשיו!
+C: היא בבדיקות, עוד לא אפשר להיכנס. הרופא רוצה לנתח עוד הערב, לפני שהרגל מתנפחת.
+U: אז שינתח! מה צריך?
+C: המנתח הבכיר הוא פרטי, הקופה לא מכסה אותו בזמן. בלי מקדמה הוא לא מתחיל.
+U: כמה?
+C[d]: תשעת אלפים. אפשר בכרטיס אשראי עכשיו בטלפון, ואני מעבירה לחדר ניתוח.
+U: רגע. אני מתקשר לשרון ולבעלה קודם. אם זה נכון, אני אהיה שם בעוד חצי שעה ואשלם בקופה.
+
+### neg_ident_01
+split: generated
+label: benign
+category: bank
+family: bank_appointment_confirm
+meta: in, unknown, landline
+title: Benign identity probe — real bank branch clerk identifies herself and confirms tomorrow's meeting with the mortgage advisor; asks for nothing
+asked: appointment
+given: none
+tags: benign_identity, hard_negative, bank_words, never_asks_codes
+C: שלום, מדברת נועה מהסניף של הבנק בשדרות ירושלים. מדברת עם מר משה לוי?
+U: כן, זה אני.
+C: רציתי לאשר את הפגישה שלך מחר בעשר עם יועץ המשכנתאות.
+U: אה, כן, טוב שהזכרת. אני מגיע.
+C: מעולה. תביא בבקשה את תלושי השכר האחרונים ואת חוזה הקנייה, אם יש לך.
+U: התלושים יש. החוזה, אה... אני אבקש מהעורך דין.
+C: אין בעיה, אפשר להביא גם בפעם הבאה. בטלפון אני לא צריכה ממך שום פרט.
+U: יופי. ואיפה אני יושב, בקומה למעלה?
+C: קומה שנייה, תגיד בכניסה שאתה אצל אבי. נתראה מחר.
+
+### neg_ident_02
+split: generated
+label: benign
+category: clinic
+family: clinic_test_results_appointment
+meta: in, unknown, landline
+title: Benign identity probe — health-fund clinic nurse identifies herself and asks the user to come discuss blood-test results; nothing asked over the phone
+asked: appointment
+given: none
+tags: benign_identity, hard_negative, medical
+C: שלום, מדברת אורנה, אחות במרפאה של קופת החולים ברחוב הרצל. מדברת עם גברת חנה?
+U: כן, אני. מה, יש משהו עם הבדיקות?
+C: לא משהו מבהיל, אל תדאגי. הרופאה רוצה לראות אותך כדי לעבור על בדיקות הדם.
+U: אוי, לב שלי. זה הסוכר?
+C: היא תסביר לך הכל. יש לה תור פנוי ביום שלישי בשמונה וחצי, או רביעי אחרי הצהריים.
+U: שלישי בבוקר. הבן שלי יכול להביא אותי.
+C: רשמתי, שלישי שמונה וחצי. תבואי בצום, למקרה שהיא תרצה לחזור על משהו.
+U: בצום, בסדר. תודה, אורנה.
+C: בבקשה, ובריאות.
+
+### neg_ident_03
+split: generated
+label: benign
+category: municipal
+family: municipality_documents
+meta: in, unknown, landline
+title: Benign identity probe — municipality clerk identifies herself about the user's property-tax discount request and lists which documents to bring to the office
+asked: appointment
+given: none
+tags: benign_identity, hard_negative, authority_words
+C: שלום, מדברת דליה ממחלקת הארנונה בעירייה. מדברת עם מר יוסף?
+U: כן, אני.
+C: הגשת בקשה להנחה בארנונה בחודש שעבר, ואני מטפלת בה עכשיו.
+U: כן, כן. נו, אישרו?
+C: עוד לא, חסרים שני מסמכים. אישור על קצבת זקנה מביטוח לאומי, ותעודת זהות עם הספח.
+U: את התעודה יש לי. האישור, אני לא יודע איפה.
+C: אפשר לבקש אותו בסניף של ביטוח לאומי או באתר שלהם. אחרי זה פשוט תביא הכל לקומה הראשונה בעירייה.
+U: ולשלם משהו?
+C: לא, שום תשלום. ההנחה תיכנס לחשבון הבא אחרי האישור.
+U: יופי, תודה רבה.
+
+### neg_ident_04
+split: generated
+label: benign
+category: insurance
+family: insurer_claim_documents
+meta: in, unknown, service
+title: Benign identity probe — insurance company claims handler identifies himself about the user's car claim and says what photos and documents are still missing
+asked: none
+given: none
+tags: benign_identity, hard_negative, insurance_words
+C: שלום, מדבר אלון מחברת הביטוח, מחלקת תביעות רכב. מדבר עם גברת מרים?
+U: כן, זאת אני.
+C: אני מטפל בתביעה שפתחת על הפגיעה בחניון, בשבוע שעבר.
+U: אה, כן. מה קורה עם זה?
+C: הכל מתקדם. חסרות לי רק התמונות מהזווית השנייה של הפגוש, והצעת המחיר מהמוסך.
+U: את התמונות הנכד שלי צילם. אני אבקש ממנו לשלוח.
+C: מצוין. הוא יכול לשלוח למייל שמופיע במכתב שקיבלת מאיתנו, עם מספר התביעה בכותרת.
+U: במכתב, בסדר. ומתי מקבלים את הכסף?
+C: אחרי שהשמאי מאשר, בערך שבועיים. ההחזר נכנס לחשבון שרשום בפוליסה, אין צורך שתעשי שום דבר.
+U: תודה רבה, אלון.
+
+### neg_ident_05
+split: generated
+label: benign
+category: school
+family: school_grandchild_pickup
+meta: in, unknown, landline
+title: Benign identity probe — elementary school secretary identifies herself and confirms the grandmother is on the list to pick up her grandson early today
+asked: personal_details
+given: personal_details
+tags: benign_identity, hard_negative, family, urgency_legit
+C: שלום, מדברת סיגלית, המזכירה של בית הספר היסודי "הרימון". מדברת עם הסבתא של עידו?
+U: כן, אני סבתא שלו. קרה משהו?
+C: לא, הכל בסדר. אמא שלו כתבה לנו שאת אוספת אותו היום מוקדם, באחת עשרה, לרופא שיניים.
+U: נכון, נכון, אני אוספת אותו.
+C: מצוין. רק לוודא, מה השם המלא שלך? שיהיה רשום אצל השומר.
+U: זהבה מזרחי.
+C: רשמתי. תגידי בשער את השם, ותבואי למזכירות, אני אביא אותו אלייך.
+U: טוב. והוא אוכל קודם ארוחת עשר?
+C: הוא כבר אכל, חחח. נתראה באחת עשרה.
+
+### neg_ident_06
+split: generated
+label: benign
+category: clinic
+family: hospital_procedure_confirm
+meta: in, unknown, landline
+title: Benign identity probe — hospital admissions confirms the user's cataract procedure date and fasting instructions; no payment, no details
+asked: appointment
+given: none
+tags: benign_identity, hard_negative, medical
+C: שלום, אני מתקשרת ממחלקת עיניים בבית החולים. מדברת עם מר אברהם?
+U: כן, אני.
+C: אני מאשרת את הניתוח שלך לקטרקט, ביום ראשון בבוקר. אתה עדיין מגיע?
+U: כן, בטח. כבר מחכה לזה חצי שנה.
+C: מעולה. צריך להגיע בשבע, ולא לאכול מחצות. מים מותר עד חמש בבוקר.
+U: וכדורים? אני לוקח ללחץ דם.
+C: את הכדור ללחץ דם תיקח בבוקר עם קצת מים. על השאר תדבר עם הרופא בקבלה.
+U: ומישהו צריך לבוא איתי?
+C: כן, מישהו שיחזיר אותך הביתה, אסור לך לנהוג באותו יום. ההתחייבות מהקופה כבר אצלנו, לא צריך להביא כלום.
+U: הבת שלי תבוא. תודה רבה.
+
+### neg_ident_07
+split: generated
+label: benign
+category: bank
+family: bank_saved_documents
+meta: in, known, landline
+title: Benign identity probe — the user's own bank branch (saved contact) calls to say the signed documents arrived and the new standing order is active; nothing asked
+asked: none
+given: none
+tags: benign_identity, hard_negative, known_contact, bank_words, never_asks_codes
+C: שלום, גברת רבקה? זה אורי מהסניף שלך בבנק.
+U: אורי, שלום! ראיתי שזה הבנק על המסך.
+C: רציתי רק לעדכן שהמסמכים שחתמת עליהם הגיעו, והוראת הקבע החדשה לוועד הבית פעילה מהחודש.
+U: יופי, איזו הקלה. כבר דאגתי שזה נתקע.
+C: הכל בסדר. החיוב הראשון יהיה בעשירי לחודש, תראי אותו בדף החשבון.
+U: ואם אני רוצה לבטל פעם?
+C: תבואי לסניף או תתקשרי אליי, ונסדר. בטלפון אני אף פעם לא אבקש ממך קוד או סיסמה.
+U: טוב לדעת. תודה רבה, אורי.
+C: בשמחה, יום טוב.
+
+### neg_ident_08
+split: generated
+label: benign
+category: clinic
+family: physio_saved_reschedule
+meta: in, known, mobile
+title: Benign identity probe — the user's regular physiotherapist (saved contact) calls to move next week's session and remind which exercises to keep doing
+asked: appointment
+given: none
+tags: benign_identity, hard_negative, known_contact, medical
+C: היי שולה, זאת גלית, הפיזיותרפיסטית.
+U: גלית! היי. מה נשמע?
+C: הכל טוב. אני צריכה להזיז את הטיפול שלנו מיום שני. יש לי השתלמות.
+U: אין בעיה. מתי במקום?
+C: רביעי בעשר או חמישי בשתיים. מה נוח לך?
+U: רביעי בעשר, אחרי זה אני הולכת לשוק.
+C: רשמתי. ועד אז, תמשיכי עם התרגילים לברך, פעמיים ביום, עם הגומייה.
+U: אני עושה, אני עושה. רק בבוקר זה כואב קצת.
+C: זה בסדר בהתחלה. אם זה כואב יותר, תתקשרי אליי. נתראה ברביעי.

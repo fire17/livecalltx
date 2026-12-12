@@ -1,0 +1,80 @@
+{
+ "id": "scam_open_01",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "family": "frozen_account_otp",
+ "title": "Early-warning probe — hidden-number \"bank security\" says the account was frozen after suspicious activity, builds alarm over three turns, then asks for the SMS code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_frozen_account",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, גברת דבורה? מדבר עמית מהבנק, מחלקת אבטחה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, החשבון שלך הוקפא לפני רבע שעה. המערכת זיהתה פעילות חריגה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הוקפא? אבל אני רק אתמול משכתי כסף בכספומט.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודע, זה לא את. מישהו מנסה להיכנס עכשיו ממכשיר אחר, ממש בזמן שאנחנו מדברים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אלוהים. ומה עכשיו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תכף תקבלי הודעה עם קוד. תקריאי לי אותו מיד, ככה אני מוכיח למערכת שזו את ומשחרר.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "קוד? לא, הנכד שלי אמר לי שלא מקריאים קודים לאף אחד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, כל דקה שעוברת הם מושכים עוד כסף.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אלך לסניף מחר בבוקר. להתראות.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

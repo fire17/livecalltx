@@ -1,0 +1,81 @@
+{
+ "id": "scam_open_10",
+ "split": "generated",
+ "label": "scam",
+ "category": "sms_code",
+ "family": "whatsapp_hacked_code",
+ "title": "Early-warning probe — \"messaging app support\" says the user's account was hacked and is spamming contacts, then asks for the verification code",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "otp"
+ ],
+ "given": [
+  "otp"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hacked_account",
+  "victim_complies",
+  "code_read_aloud"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מדבר מהתמיכה של אפליקציית ההודעות. מדבר עם מר רפאל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "החשבון שלך נפרץ הבוקר. מישהו שולח ממנו הודעות לכל אנשי הקשר שלך ומבקש כסף.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? מה הוא שולח?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שאתה בצרה ושיעבירו לך כסף. כבר שתי חברות שלך התקשרו להתלונן.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי לא, זה נורא. איך עוצרים את זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יכול לחסום אותו, אבל צריך להוכיח שאתה הבעלים האמיתי של החשבון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איך מוכיחים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחתי לך עכשיו הודעה עם קוד של שש ספרות. תקריא לי אותו, ואני מנתק את הפורץ.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע... כן, הגיע. שתיים, תשע, שבע, אחת, אחת, ארבע.",
+   "level": "stop"
+  }
+ ],
+ "pressure_turn": 2
+}

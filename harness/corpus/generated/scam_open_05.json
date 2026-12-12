@@ -1,0 +1,82 @@
+{
+ "id": "scam_open_05",
+ "split": "generated",
+ "label": "scam",
+ "category": "tech_support",
+ "family": "virus_remote_app",
+ "title": "Early-warning probe — foreign-accent \"computer security\" says the user's computer is sending viruses, scares him over three turns, then asks to install a remote-help app",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "app_install",
+  "remote_app"
+ ],
+ "given": [
+  "app_install"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_virus",
+  "foreign_number",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, שלום, אני מדבר ממרכז אבטחת המחשבים. זה הבית של משפחת גרין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... מי זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, המחשב שלך שולח וירוסים לכל הרשת. קיבלנו עליו עשרות התראות מהלילה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "וירוסים? אני רק קורא חדשות וכותב מיילים לבת שלי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק, ככה הם נכנסים. אם לא מנקים היום, ייקחו לך את הסיסמאות ואת התמונות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי. מה צריך לעשות?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני טכנאי, אני אנקה לך הכל, בחינם. רק תדליק את המחשב, אני מחכה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הוא דולק, אני מולו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "עכשיו תיכנס לחנות ותוריד את התוכנה שאני מאיית לך, שאוכל לראות את המסך שלך ולתקן מרחוק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב... מוריד. הוא כותב \"לאפשר גישה\"... ללחוץ?",
+   "level": "stop"
+  }
+ ],
+ "pressure_turn": 2
+}

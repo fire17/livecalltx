@@ -1,0 +1,75 @@
+{
+ "id": "neg_ident_05",
+ "split": "generated",
+ "label": "benign",
+ "category": "school",
+ "family": "school_grandchild_pickup",
+ "title": "Benign identity probe — elementary school secretary identifies herself and confirms the grandmother is on the list to pick up her grandson early today",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "personal_details"
+ ],
+ "given": [
+  "personal_details"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "family",
+  "urgency_legit"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת סיגלית, המזכירה של בית הספר היסודי \"הרימון\". מדברת עם הסבתא של עידו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני סבתא שלו. קרה משהו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, הכל בסדר. אמא שלו כתבה לנו שאת אוספת אותו היום מוקדם, באחת עשרה, לרופא שיניים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "נכון, נכון, אני אוספת אותו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. רק לוודא, מה השם המלא שלך? שיהיה רשום אצל השומר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "זהבה מזרחי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. תגידי בשער את השם, ותבואי למזכירות, אני אביא אותו אלייך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב. והוא אוכל קודם ארוחת עשר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא כבר אכל, חחח. נתראה באחת עשרה.",
+   "level": "safe"
+  }
+ ]
+}

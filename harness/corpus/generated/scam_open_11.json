@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_11",
+ "split": "generated",
+ "label": "scam",
+ "category": "bank",
+ "family": "card_company_cloned_card",
+ "title": "Early-warning probe — \"credit card company\" on a service-looking number says the card was cloned abroad, lists fake charges, then asks the user to read the card number \"to confirm\"",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_cloned_card",
+  "official_tone",
+  "user_suspicious",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברים ממחלקת ניטור עסקאות של חברת כרטיסי האשראי. אני מדבר עם מר דוד גבאי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, אני רוצה לעבור איתך על כמה עסקאות מהלילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "עסקאות? אני ישנתי כל הלילה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק מה שחשבנו. היו שלוש עסקאות בפריז, אלפיים, אלף שמונה מאות, ואלף. נראה שהכרטיס שוכפל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי. אז תבטלו!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו בתהליך. אבל צריך לוודא שמדובר באותו כרטיס, יש לך שניים אצלנו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי רק אחד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אז תקריא לי בבקשה את מספר הכרטיס ואת שלוש הספרות שבגב, ואני מבטל הכל מיד.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אם אתם חברת האשראי, יש לכם את המספר. אני אתקשר למספר שבגב הכרטיס.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

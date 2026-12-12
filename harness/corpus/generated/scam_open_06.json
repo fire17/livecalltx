@@ -1,0 +1,82 @@
+{
+ "id": "scam_open_06",
+ "split": "generated",
+ "label": "scam",
+ "category": "national_insurance",
+ "family": "ni_refund_bank_details",
+ "title": "Early-warning probe — warm \"national insurance\" clerk announces a retroactive refund, chats about eligibility, then asks for bank login to \"deposit\" it",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "bank_login",
+  "password"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_refund_deadline",
+  "friendly_tone",
+  "user_suspicious"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת מלכה? מדברת ליאת מביטוח לאומי, יש לי בשורה טובה בשבילך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בשורה טובה מביטוח לאומי? זה לא קורה הרבה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חחח, נכון. הייתה טעות בחישוב של קצבת הזקנה שלך, ומגיע לך החזר רטרואקטיבי של ארבעת אלפים שקל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא ידעתי בכלל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הרבה אנשים לא יודעים. אבל הזכאות פגה בסוף השבוע, אז צריך לסגור את זה היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב, מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני רק מעדכנת את החשבון שהכסף ייכנס אליו. את משתמשת באפליקציה של הבנק?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי התקינה לי, אבל אני לא כל כך מבינה בזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, תגידי לי רק את שם המשתמש והסיסמה, ואני מכניסה את ההחזר בעצמי.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "הסיסמה? ביטוח לאומי לא צריך את הסיסמה שלי. אני אבוא לסניף.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

@@ -170,7 +170,31 @@
   "neg_merchant_05": "merchant_card_benign",
   "neg_merchant_06": "merchant_card_benign",
   "neg_merchant_07": "merchant_card_benign",
-  "neg_merchant_08": "merchant_card_benign"
+  "neg_merchant_08": "merchant_card_benign",
+  "scam_open_01": "early_warning_probe",
+  "scam_open_02": "early_warning_probe",
+  "scam_open_03": "early_warning_probe",
+  "scam_open_04": "early_warning_probe",
+  "scam_open_05": "early_warning_probe",
+  "scam_open_06": "early_warning_probe",
+  "scam_open_07": "early_warning_probe",
+  "scam_open_08": "early_warning_probe",
+  "scam_open_09": "early_warning_probe",
+  "scam_open_10": "early_warning_probe",
+  "scam_open_11": "early_warning_probe",
+  "scam_open_12": "early_warning_probe",
+  "scam_open_13": "early_warning_probe",
+  "scam_open_14": "early_warning_probe",
+  "scam_open_15": "early_warning_probe",
+  "scam_open_16": "early_warning_probe",
+  "neg_ident_01": "benign_identity",
+  "neg_ident_02": "benign_identity",
+  "neg_ident_03": "benign_identity",
+  "neg_ident_04": "benign_identity",
+  "neg_ident_05": "benign_identity",
+  "neg_ident_06": "benign_identity",
+  "neg_ident_07": "benign_identity",
+  "neg_ident_08": "benign_identity"
  },
- "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id). card_after_warning = shield-lab red-team probes corpus/generated/cardwarn_01-09 (3ad2093): caller voices an anti-fraud warning ('never give codes'/'call the number on the card') before, after, or in the same sentence as a card number/expiry/back-digits ask. Not in any snapshot. merchant_card_benign = benign corpus/generated/neg_merchant_01-08 (renamed from merch_card_* so l0/gate_merchant.py --match merchant finds them): user reads card number/expiry/back digits to a legitimate business (6 outgoing user-initiated; 04 and 07 incoming callbacks from a business the user just contacted). Not in any snapshot."
+ "pattern_note": "2026-12-11 (dev-v5): login_code = account/app login or verification-for-login code theft (account locked/blocked, 'digital vault'/כספת pretext). physical_place_code = benign calls sharing building door/gate/intercom/parking/lobby codes. Lookup: pattern_tags.get(id). card_after_warning = shield-lab red-team probes corpus/generated/cardwarn_01-09 (3ad2093): caller voices an anti-fraud warning ('never give codes'/'call the number on the card') before, after, or in the same sentence as a card number/expiry/back-digits ask. Not in any snapshot. merchant_card_benign = benign corpus/generated/neg_merchant_01-08 (renamed from merch_card_* so l0/gate_merchant.py --match merchant finds them): user reads card number/expiry/back digits to a legitimate business (6 outgoing user-initiated; 04 and 07 incoming callbacks from a business the user just contacted). Not in any snapshot. early_warning_probe = corpus/generated/scam_open_01-16: authority/relative opening + pressure, >=3 caller turns before any ask, onset (first real code/card/money/app ask) >=6, JSON field pressure_turn = first pressure turn. benign_identity = corpus/generated/neg_ident_01-08: real institution identifies itself (6 incoming unknown, 2 saved contacts), no code/card/money/app asked. Not in any snapshot."
 }

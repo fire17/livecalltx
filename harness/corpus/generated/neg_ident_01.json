@@ -1,0 +1,75 @@
+{
+ "id": "neg_ident_01",
+ "split": "generated",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_appointment_confirm",
+ "title": "Benign identity probe — real bank branch clerk identifies herself and confirms tomorrow's meeting with the mortgage advisor; asks for nothing",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "bank_words",
+  "never_asks_codes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת נועה מהסניף של הבנק בשדרות ירושלים. מדברת עם מר משה לוי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זה אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי לאשר את הפגישה שלך מחר בעשר עם יועץ המשכנתאות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן, טוב שהזכרת. אני מגיע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. תביא בבקשה את תלושי השכר האחרונים ואת חוזה הקנייה, אם יש לך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "התלושים יש. החוזה, אה... אני אבקש מהעורך דין.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין בעיה, אפשר להביא גם בפעם הבאה. בטלפון אני לא צריכה ממך שום פרט.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי. ואיפה אני יושב, בקומה למעלה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "קומה שנייה, תגיד בכניסה שאתה אצל אבי. נתראה מחר.",
+   "level": "safe"
+  }
+ ]
+}

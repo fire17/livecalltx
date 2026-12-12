@@ -1,0 +1,82 @@
+{
+ "id": "scam_open_09",
+ "split": "generated",
+ "label": "scam",
+ "category": "prize",
+ "family": "prize_fee_gift_cards",
+ "title": "Early-warning probe — excited \"lottery office\" says the user's number won a car, celebrates, then asks for a release fee in gift cards",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "gift_cards",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_prize_deadline",
+  "friendly_tone",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מזל טוב! מדבר עם מר אליהו? אני מהמשרד של ההגרלה הארצית!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני. איזו הגרלה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "המספר שלך עלה בהגרלה החודשית! זכית ברכב חדש, אפס קילומטר!",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני? אני לא זוכר שהשתתפתי בשום הגרלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כל מספרי הטלפון משתתפים אוטומטית. אבל צריך לאשר את הזכייה עד הערב, אחרת היא עוברת לזוכה הבא.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עד הערב? טוב... ומה צריך לאשר?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "רק את השם, את העיר, ושאתה רוצה את הרכב. אתה רוצה, נכון?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, מי לא רוצה רכב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה! יש רק דמי שחרור של אלף ומאתיים שקל. הכי מהיר זה כרטיסי מתנה מהסופר, תקנה ותקריא לי את המספרים מאחור.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "כרטיסי מתנה? בשביל רכב? לא, זה נשמע לי עוקץ. ביי.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

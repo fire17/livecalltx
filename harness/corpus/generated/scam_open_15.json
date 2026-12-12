@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_15",
+ "split": "generated",
+ "label": "scam",
+ "category": "investment",
+ "family": "bank_advisor_crypto_deposit",
+ "title": "Early-warning probe — \"investment advisor working with your bank\" warns savings are losing value to inflation, flatters, then pushes a crypto deposit by card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "investment_deposit",
+  "card_number"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_inflation_loss",
+  "slow_burn",
+  "friendly_tone",
+  "user_suspicious"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "ערב טוב, גברת רחל? מדבר ניר, יועץ השקעות. אנחנו עובדים בשיתוף עם הבנקים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ערב טוב. על מה מדובר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אנחנו עוברים על לקוחות ותיקים שיש להם חיסכון בפיקדון רגיל. יש לך כזה, נכון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יש לי קצת, כן. למה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כי עם האינפלציה של השנה, הכסף בפיקדון מאבד כל חודש. בעוד שנתיים תפסידי כמעט עשירית.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "באמת? לא חשבתי על זה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "את אישה חכמה, אני שומע. יש לנו מסלול מיוחד, מנהל אותו צוות מקצועי, תשואה של עשרים אחוז בשנה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים אחוז? זה נשמע יותר מדי טוב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר להתחיל בקטן, אלפיים וחמש מאות שקל. אני פותח לך חשבון עכשיו, רק תגידי לי את מספר הכרטיס להפקדה ראשונה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא, תודה. אני מדברת קודם עם הפקידה שלי בבנק.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_07",
+ "split": "generated",
+ "label": "scam",
+ "category": "other",
+ "family": "court_lawsuit_settlement",
+ "title": "Early-warning probe — \"lawyer's office\" warns of a lawsuit and hearing over an old debt, adds a 48-hour deadline, then demands a settlement transfer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_lawsuit",
+  "deadline",
+  "authority",
+  "user_confused"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, משרד עורכי דין לוינסון ושות'. מדברת עם גברת ציפורה ברק?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... עורכי דין? מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, הוגשה נגדך תביעה על חוב ישן לחברת תקשורת. הדיון נקבע לעוד יומיים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "חוב? איזה חוב? אני לא זוכרת שום חוב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה משנה חמש עשרה, מהקו הקודם. החוב גדל עם ריביות, עכשיו זה כמעט עשרים אלף שקל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "עשרים אלף? אין לי את זה!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בגלל זה אני מתקשרת. אם נסגור פשרה לפני הדיון, אפשר להוריד את זה הרבה. ועדיף לא לערב את הילדים, זה רק יסבך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז כמה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלושת אלפים וחמש מאות, בהעברה לחשבון הנאמנות של המשרד עד מחר בעשר. אני שולחת לך את הפרטים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני צריכה לראות מכתב קודם. אני לא מעבירה כסף בלי מכתב.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

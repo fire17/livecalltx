@@ -1,0 +1,75 @@
+{
+ "id": "neg_ident_08",
+ "split": "generated",
+ "label": "benign",
+ "category": "clinic",
+ "family": "physio_saved_reschedule",
+ "title": "Benign identity probe — the user's regular physiotherapist (saved contact) calls to move next week's session and remind which exercises to keep doing",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "mobile"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "known_contact",
+  "medical"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "היי שולה, זאת גלית, הפיזיותרפיסטית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "גלית! היי. מה נשמע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל טוב. אני צריכה להזיז את הטיפול שלנו מיום שני. יש לי השתלמות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אין בעיה. מתי במקום?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רביעי בעשר או חמישי בשתיים. מה נוח לך?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רביעי בעשר, אחרי זה אני הולכת לשוק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי. ועד אז, תמשיכי עם התרגילים לברך, פעמיים ביום, עם הגומייה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אני עושה, אני עושה. רק בבוקר זה כואב קצת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "זה בסדר בהתחלה. אם זה כואב יותר, תתקשרי אליי. נתראה ברביעי.",
+   "level": "safe"
+  }
+ ]
+}

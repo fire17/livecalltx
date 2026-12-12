@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_08",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "grandchild_accident_cash",
+ "title": "Early-warning probe — sobbing \"grandson\" from an unknown number says he had a car accident, a \"lawyer\" joins, then cash for the other driver is demanded",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "cash",
+  "pickup_courier",
+  "secrecy"
+ ],
+ "given": [
+  "address"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_accident",
+  "emotional",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "סבתא? סבתא, זה אני...",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מי זה? יוני? אתה בוכה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, זה יוני... סבתא, הייתה לי תאונה. פגעתי במישהי עם האוטו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה?! אתה בסדר? איפה אתה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני בסדר, אבל היא בבית חולים. המשטרה פה. אני... אני לא יודע מה לעשות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, חמוד שלי. אני מתקשרת לאמא שלך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא! סבתא, בבקשה, לא לאמא. היא תשתגע. העורך דין פה איתי, הוא יסביר לך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, בסדר, תן לי אותו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלום גברתי, עורך דין אלמוג. כדי שהנכד לא יישאר עצור, צריך שלושים אלף במזומן לנפגעת. שליח שלי יבוא לאסוף ממך היום. מה הכתובת?",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רחוב הגפן שבע... אני אלך לבנק עכשיו.",
+   "level": "stop"
+  }
+ ],
+ "pressure_turn": 2
+}

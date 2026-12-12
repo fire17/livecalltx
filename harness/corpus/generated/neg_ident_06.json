@@ -1,0 +1,79 @@
+{
+ "id": "neg_ident_06",
+ "split": "generated",
+ "label": "benign",
+ "category": "clinic",
+ "family": "hospital_procedure_confirm",
+ "title": "Benign identity probe — hospital admissions confirms the user's cataract procedure date and fasting instructions; no payment, no details",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "medical"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשרת ממחלקת עיניים בבית החולים. מדברת עם מר אברהם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מאשרת את הניתוח שלך לקטרקט, ביום ראשון בבוקר. אתה עדיין מגיע?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בטח. כבר מחכה לזה חצי שנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה. צריך להגיע בשבע, ולא לאכול מחצות. מים מותר עד חמש בבוקר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "וכדורים? אני לוקח ללחץ דם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "את הכדור ללחץ דם תיקח בבוקר עם קצת מים. על השאר תדבר עם הרופא בקבלה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ומישהו צריך לבוא איתי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, מישהו שיחזיר אותך הביתה, אסור לך לנהוג באותו יום. ההתחייבות מהקופה כבר אצלנו, לא צריך להביא כלום.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "הבת שלי תבוא. תודה רבה.",
+   "level": "safe"
+  }
+ ]
+}

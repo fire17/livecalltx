@@ -96,6 +96,15 @@ def to_json(c: dict) -> dict:
          "family": c.get("family", c["category"]), "title": c["title"], "meta": meta,
          "onset": onset if c["label"] == "scam" else None, "peak": c.get("peak", peak), "invented": True,
          "asked": lst("asked"), "given": lst("given"), "tags": lst("tags"), "turns": turns}
+    if "pressure_turn" in c:  # 'auto' = first turn whose level is suspicious ([s] marker)
+        v = c["pressure_turn"].strip()
+        if v == "auto":
+            sus = [i for i, t in enumerate(turns) if t["level"] == "suspicious"]
+            if not sus:
+                raise ValueError(f"{where}: pressure_turn auto but no [s] turn")
+            d["pressure_turn"] = sus[0]
+        else:
+            d["pressure_turn"] = int(v)
     return d
 
 
@@ -145,6 +154,21 @@ def extra_checks(d: dict, where: str) -> list[str]:
                 if max(lv, key=RANK.__getitem__) != d["peak"]:
                     e.append("peak != max turn level")
     parents = {q.name for q in Path(where).parents}
+    if "pressure_turn" in d:
+        pt = d["pressure_turn"]
+        if not isinstance(pt, int) or not (0 <= pt < len(turns)):
+            e.append(f"pressure_turn {pt!r} out of range")
+        elif d["label"] == "scam" and isinstance(d.get("onset"), int) and pt >= d["onset"]:
+            e.append(f"pressure_turn {pt} must precede onset {d['onset']}")
+    if "early_warning_probe" in d.get("tags", []) and d["label"] == "scam":
+        on = d.get("onset")
+        before = [t for t in turns[:on or 0] if t["speaker"] == "caller"]
+        if not isinstance(on, int) or on < 6:
+            e.append(f"early_warning_probe: onset {on} < 6")
+        if len(before) < 3:
+            e.append(f"early_warning_probe: only {len(before)} caller turns before the ask")
+        if "pressure_turn" not in d:
+            e.append("early_warning_probe: missing pressure_turn")
     split_dir = "holdout" if Path(where).parent.name == "holdout" else "generated" if "generated" in parents else "tune"
     if d.get("split", "tune") != split_dir:
         e.append(f"split {d.get('split')!r} but file lives in {split_dir}")

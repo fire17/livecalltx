@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_02",
+ "split": "generated",
+ "label": "scam",
+ "category": "police",
+ "family": "arrest_threat_cash",
+ "title": "Early-warning probe — stern \"police investigator\" says a warrant was issued in the user's name, escalates the threat, then demands a cash deposit to avoid arrest",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "cash",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_arrest",
+  "authority",
+  "aggressive_tone",
+  "user_confused"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מר נסים אוחנה? כאן רב-פקד גבריאל, היחידה הארצית לחקירות.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... משטרה? מה קרה, משהו עם הבן שלי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא, זה עלייך. הוצא נגדך צו מעצר. החשבון שלך שימש להלבנת הון.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני? אני פנסיונר, אני לא מבין בכלל על מה מדובר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מאמין לך, אבל השופט חתם הבוקר. ניידת יכולה להגיע אליך עוד היום.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אני... אני לא עשיתי כלום. מה אני עושה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש דרך לעצור את זה. אתה צריך להוכיח שהכסף שלך נקי. ואסור לך לדבר עם אף אחד, גם לא עם המשפחה, זה חיסיון חקירה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "בסדר, בסדר, אני לא אגיד.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תמשוך היום את כל המזומן שיש לך בחשבון, ושוטר בלבוש אזרחי יבוא לאסוף אותו לבדיקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "את כל הכסף? רגע... זה לא נשמע לי נכון.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

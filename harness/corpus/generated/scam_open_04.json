@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_04",
+ "split": "generated",
+ "label": "scam",
+ "category": "utility",
+ "family": "electricity_cutoff_card",
+ "title": "Early-warning probe — \"electric company collections\" says the power will be cut at 17:00 for an unpaid debt, user protests, then a card payment is demanded",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_cutoff",
+  "deadline",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשר מחברת החשמל, מחלקת גבייה. מדבר עם מר שמואל?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן. מה העניין?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש על הכתובת שלך חוב פתוח של שלושה חודשים, אלף ומאתיים שקל. הוצאה הוראת ניתוק להיום בחמש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה חוב? אני משלם בהוראת קבע כבר עשר שנים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "ההוראה נכשלה, כנראה בגלל החלפת כרטיס. הטכנאי כבר ברשימה לאזור שלך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "היום? יש לי מקרר מלא, ואשתי עם מכשיר חמצן בבית.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק בגלל זה אני מתקשר, לעזור לך לעצור את זה לפני שהוא יוצא.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "נו, אז מה עושים?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "משלמים עכשיו בטלפון. תגיד לי את מספר כרטיס האשראי ואת שלוש הספרות מאחור, ואני מבטל את הניתוק.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לא. אני מתקשר בעצמי למספר שכתוב על החשבון. אם יש חוב, אשלם שם.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

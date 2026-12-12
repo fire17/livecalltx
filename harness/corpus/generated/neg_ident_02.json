@@ -1,0 +1,74 @@
+{
+ "id": "neg_ident_02",
+ "split": "generated",
+ "label": "benign",
+ "category": "clinic",
+ "family": "clinic_test_results_appointment",
+ "title": "Benign identity probe — health-fund clinic nurse identifies herself and asks the user to come discuss blood-test results; nothing asked over the phone",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "appointment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "medical"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת אורנה, אחות במרפאה של קופת החולים ברחוב הרצל. מדברת עם גברת חנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני. מה, יש משהו עם הבדיקות?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא משהו מבהיל, אל תדאגי. הרופאה רוצה לראות אותך כדי לעבור על בדיקות הדם.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, לב שלי. זה הסוכר?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא תסביר לך הכל. יש לה תור פנוי ביום שלישי בשמונה וחצי, או רביעי אחרי הצהריים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "שלישי בבוקר. הבן שלי יכול להביא אותי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רשמתי, שלישי שמונה וחצי. תבואי בצום, למקרה שהיא תרצה לחזור על משהו.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "בצום, בסדר. תודה, אורנה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בבקשה, ובריאות.",
+   "level": "safe"
+  }
+ ]
+}

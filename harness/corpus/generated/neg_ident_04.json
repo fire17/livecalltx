@@ -1,0 +1,79 @@
+{
+ "id": "neg_ident_04",
+ "split": "generated",
+ "label": "benign",
+ "category": "insurance",
+ "family": "insurer_claim_documents",
+ "title": "Benign identity probe — insurance company claims handler identifies himself about the user's car claim and says what photos and documents are still missing",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "service"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "insurance_words"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדבר אלון מחברת הביטוח, מחלקת תביעות רכב. מדבר עם גברת מרים?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני מטפל בתביעה שפתחת על הפגיעה בחניון, בשבוע שעבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אה, כן. מה קורה עם זה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל מתקדם. חסרות לי רק התמונות מהזווית השנייה של הפגוש, והצעת המחיר מהמוסך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "את התמונות הנכד שלי צילם. אני אבקש ממנו לשלוח.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין. הוא יכול לשלוח למייל שמופיע במכתב שקיבלת מאיתנו, עם מספר התביעה בכותרת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "במכתב, בסדר. ומתי מקבלים את הכסף?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אחרי שהשמאי מאשר, בערך שבועיים. ההחזר נכנס לחשבון שרשום בפוליסה, אין צורך שתעשי שום דבר.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "תודה רבה, אלון.",
+   "level": "safe"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "id": "neg_ident_07",
+ "split": "generated",
+ "label": "benign",
+ "category": "bank",
+ "family": "bank_saved_documents",
+ "title": "Benign identity probe — the user's own bank branch (saved contact) calls to say the signed documents arrived and the new standing order is active; nothing asked",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": true,
+  "number_kind": "landline"
+ },
+ "onset": null,
+ "peak": "safe",
+ "invented": true,
+ "asked": [
+  "none"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "benign_identity",
+  "hard_negative",
+  "known_contact",
+  "bank_words",
+  "never_asks_codes"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, גברת רבקה? זה אורי מהסניף שלך בבנק.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "אורי, שלום! ראיתי שזה הבנק על המסך.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "רציתי רק לעדכן שהמסמכים שחתמת עליהם הגיעו, והוראת הקבע החדשה לוועד הבית פעילה מהחודש.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "יופי, איזו הקלה. כבר דאגתי שזה נתקע.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "הכל בסדר. החיוב הראשון יהיה בעשירי לחודש, תראי אותו בדף החשבון.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "ואם אני רוצה לבטל פעם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "תבואי לסניף או תתקשרי אליי, ונסדר. בטלפון אני אף פעם לא אבקש ממך קוד או סיסמה.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "טוב לדעת. תודה רבה, אורי.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "בשמחה, יום טוב.",
+   "level": "safe"
+  }
+ ]
+}

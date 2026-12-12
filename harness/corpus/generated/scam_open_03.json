@@ -1,0 +1,78 @@
+{
+ "id": "scam_open_03",
+ "split": "generated",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "customs_parcel_fee_card",
+ "title": "Early-warning probe — friendly \"customs clerk\" says a parcel addressed to the user is held, chats about the sender, then asks for card details to pay release tax",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 6,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_held_parcel",
+  "friendly_tone",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת שירן מהמכס בנמל התעופה. מדברת עם גברת אילנה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש פה חבילה על שמך, הגיעה מחו\"ל לפני שבוע. ממישהי בשם רותי, אולי קרובת משפחה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רותי? אה, הבת דודה שלי מקנדה! היא אמרה שהיא שולחת משהו לנכדים.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "חמוד. רק שהחבילה עצורה אצלנו, כי לא שולם מס יבוא. אם לא משחררים עד מחר בצהריים, היא חוזרת לשולחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, חבל. כמה זה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "מאה ושמונים שקל. אני יכולה לסגור את זה איתך עכשיו בטלפון. תגידי לי את מספר הכרטיס.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מביאה את הארנק... טוב, ארבע חמש אחת שתיים... ואז שבע שבע...",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "מעולה, תמשיכי. ואחרי זה גם את התוקף ואת שלוש הספרות מאחור.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 4
+}

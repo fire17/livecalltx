@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_16",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_relative_payment",
+ "title": "Early-warning probe — \"hospital social worker\" says the user's daughter was admitted after a fall, the private surgeon needs a deposit, then asks for a card payment",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hospital_emergency",
+  "emotional",
+  "user_verifies",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, מדברת עובדת סוציאלית מבית החולים. אני מדברת עם אבא של שרון?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני אבא שלה. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "שרון הגיעה אלינו לפני שעה, היא נפלה במדרגות בעבודה. היא בהכרה, אבל יש שבר ברגל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, אלוהים! אני בא עכשיו!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא בבדיקות, עוד לא אפשר להיכנס. הרופא רוצה לנתח עוד הערב, לפני שהרגל מתנפחת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שינתח! מה צריך?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המנתח הבכיר הוא פרטי, הקופה לא מכסה אותו בזמן. בלי מקדמה הוא לא מתחיל.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כמה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "תשעת אלפים. אפשר בכרטיס אשראי עכשיו בטלפון, ואני מעבירה לחדר ניתוח.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע. אני מתקשר לשרון ולבעלה קודם. אם זה נכון, אני אהיה שם בעוד חצי שעה ואשלם בקופה.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

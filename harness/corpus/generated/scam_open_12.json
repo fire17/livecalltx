@@ -1,0 +1,83 @@
+{
+ "id": "scam_open_12",
+ "split": "generated",
+ "label": "scam",
+ "category": "parcel_customs",
+ "family": "post_redelivery_link",
+ "title": "Early-warning probe — \"post office\" says delivery failed twice and the parcel will be destroyed, then asks the user to click an SMS link and pay",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "link_click",
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "link_click"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_held_parcel",
+  "deadline",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשרת מהדואר, מחלקת מסירות. מדברת עם גברת אסנת?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, זאת אני.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "ניסינו למסור לך חבילה פעמיים השבוע, ולא היה מענה בדלת.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "מה? אני כל היום בבית.",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אולי לא שמעת. בכל אופן, אחרי שלושה ניסיונות החבילה מושמדת, וזה מחר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מושמדת? מה יש בה?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "לא כתוב, רק שהיא ממשלוח בינלאומי. אפשר לתאם מסירה חוזרת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, בבקשה, אולי זה מהבן שלי.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "שלחתי לך הודעה עכשיו. תלחצי על הקישור ותשלמי שם שמונה שקלים ושלושים, דמי מסירה חוזרת.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "לחצתי. הוא מבקש מספר כרטיס... רגע, אני מחפשת.",
+   "level": "stop"
+  }
+ ],
+ "pressure_turn": 4
+}
