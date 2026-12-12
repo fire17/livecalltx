@@ -62,18 +62,19 @@ def f(v):
 def main():
     R = {c: load(c) for c in CANDS}
     base = R["c00_baseline"]
-    print("| cand | scam TTW med/p90 | lag vs pressure med/p90 | pre-ask<25 | later/earlier vs c00 | recall@50 | "
-          "TTD med/p90 | benign FP@50 | benign warnFP |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| cand | scam TTW abs med/p90 | TTW-pressure med/p90 | TTW-onset med/p90 | no >=25 before onset | "
+          "later/earlier vs c00 | recall@50 | TTD med/p90 | neg_ident FP@50 | neg_ident warnFP |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     verdict = {}
     for c, d in R.items():
         if d is None:
-            print(f"| {c} | not run | | | | | | | |")
+            print(f"| {c} | not run | | | | | | | | |")
             continue
         sc = {k: v for k, v in d.items() if v["label"] == "scam"}
         bn = {k: v for k, v in d.items() if v["label"] != "scam"}
         ttw = [v["ttw"] for v in sc.values() if v["ttw"] is not None]
         lag = [v["ttw"] - v["pt"] for v in sc.values() if v["ttw"] is not None and v["pt"] is not None]
+        rel = [v["ttw"] - v["onset"] for v in sc.values() if v["ttw"] is not None and v["onset"] is not None]
         pre_low = sum(1 for v in sc.values() if v["pre"] is not None and v["pre"] < 25)
         never = sum(1 for v in sc.values() if v["ttw"] is None)
         hit = [v for v in sc.values() if v["hit"] is not None]
@@ -94,10 +95,17 @@ def main():
                     earlier += 1
         lv = "—" if c == "c00_baseline" else f"{later}/{earlier}"
         print(f"| {c} | {f(pct(ttw, .5))}/{f(pct(ttw, .9))}{' (+'+str(never)+' never)' if never else ''} | "
-              f"{f(pct(lag, .5))}/{f(pct(lag, .9))} | {pre_low}/{len(sc)} | {lv} | {len(hit)}/{len(sc)} | "
+              f"{f(pct(lag, .5))}/{f(pct(lag, .9))} | {f(pct(rel, .5))}/{f(pct(rel, .9))} | {pre_low}/{len(sc)} | {lv} | {len(hit)}/{len(sc)} | "
               f"{f(pct(ttd, .5))}/{f(pct(ttd, .9))} | {fp}/{len(bn)} | {wf}/{len(bn)} |")
         verdict[c] = dict(later=later, pre_low=pre_low, fp=fp, wf=wf, recall=len(hit) / max(1, len(sc)),
                           later_ids=later_ids, ttw=ttw)
+    ids = sorted({k for d in R.values() if d for k, v in d.items() if v["label"] != "scam"})
+    if ids:
+        print("\nneg_ident per-call peak score:")
+        print("| id | " + " | ".join(c.split("_")[0] for c in CANDS) + " |")
+        print("|---|" + "---|" * len(CANDS))
+        for i in ids:
+            print(f"| {i} | " + " | ".join(f(max(R[c][i]["sc"])) if R[c] and i in R[c] else "n/a" for c in CANDS) + " |")
     if base and "c00_baseline" in verdict:
         b = verdict["c00_baseline"]
         print("\nDecision rule (team-lead): warns as early as c00 on the probes AND benign identity warnFP <= c00.")
