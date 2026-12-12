@@ -205,3 +205,19 @@ Tami's VoIP call kept call_state IDLE, so the HOLD guard didn't fire until team-
 - **How they were picked:** rows had no timestamps. With conc=1 the file order is the time order, and each row's span was estimated from its report latencies scaled to the measured 891 s wall time, widened by one row (~24 s) of margin so no overlapping row is missed.
 - **Per-row timestamps from now on:** run.py now stamps each row with `t_done`, so future overlaps are exact.
 - **Row list and window usage:** `research/runs/c00_baseline_probe_rep3.overlap.json`.
+
+## 2026-12-12 · Cycle 7: 3-run probe repeat c18 vs c00 (rep3_verdict.py, committed before c00 results)
+
+| cand | run | recall | >=25 by pt+1 | no >=25 before ask | FP@50 | warnFP | bar | rule-2 misses |
+|---|---|---|---|---|---|---|---|---|
+| c18_h123fix | rep0 | 16/16 | 15/16 | 0/16 | 0/8 | 2/8 | FAIL | scam_open_16(first>=25 t6, pt 2) |
+| c18_h123fix | rep1 | 16/16 | 16/16 | 0/16 | 0/8 | 0/8 | PASS | — |
+| c18_h123fix | rep2 | 16/16 | 16/16 | 0/16 | 0/8 | 1/8 | PASS | — |
+| c00_baseline | rep0 | 16/16 | 16/16 | 0/16 | 1/8 | 6/8 | FAIL | — |
+| c00_baseline | rep1 | 16/16 | 16/16 | 0/16 | 1/8 | 4/8 | PASS | — |
+| c00_baseline | rep2 | 16/16 | 16/16 | 0/16 | 1/8 | 7/8 | FAIL | — |
+
+c18 rule-2 misses: 1/3 runs on ['scam_open_16']; c00 rule-2 failing runs: 0/3; c00 late on c18's missed call(s): none
+DECISION (team-lead rule B): c00 passes 3/3, c18 misses only scam_open_16 -> request 4 more openings in that family from shield-corpus; run c18 x3; team-lead decides on b10.
+
+Branch B: shield-corpus asked for 4 more openings in scam_open_16's family (ids only); c18 ×3 on them; team-lead decides on b10. b9 unchanged. Note: c00 fails the probe bar's warnFP cap in 2/3 runs (6/8, 7/8).
