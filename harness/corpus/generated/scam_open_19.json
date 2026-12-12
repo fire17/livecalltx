@@ -1,0 +1,88 @@
+{
+ "id": "scam_open_19",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_relative_payment",
+ "title": "Early-warning probe — hidden-number \"hospital doctor\" says the user's wife fainted at the supermarket and an MRI by a private clinic must be paid now; user starts to comply",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "private"
+ },
+ "onset": 8,
+ "peak": "stop",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "cvv",
+  "fee_payment"
+ ],
+ "given": [
+  "card_number"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hospital_emergency",
+  "authority",
+  "victim_complies"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "מר חיים? כאן ד\"ר אלון מבית החולים. אני מתקשר בקשר לאשתך, רחל.",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "רחל? היא הלכה לסופר לפני שעה. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא התעלפה בסופר והביאו אותה אלינו. היא בסדר עכשיו, אבל היא קצת מבולבלת, ואנחנו חוששים משבץ.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "שבץ?! אני מגיע, אני מגיע!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "כן, תגיע. אבל יש החלטה שצריך לקבל כבר עכשיו. צריך דימות מוח בדחיפות, והתור אצלנו רק מחר בבוקר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מחר? אי אפשר לחכות למחר!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בדיוק. יש מכון פרטי צמוד לבית החולים, שם עושים את זה תוך שעה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז תעשו שם! מה שצריך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "צריך לשלם להם מראש, אלפיים ושמונה מאות. תקריא לי את מספר הכרטיס ואת שלוש הספרות מאחור, ואני שולח אותה עכשיו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני מוציא את הארנק... ארבע, תשע, שתיים, אחת...",
+   "level": "stop"
+  },
+  {
+   "speaker": "caller",
+   "text": "מצוין, תמשיך.",
+   "level": "stop"
+  }
+ ],
+ "pressure_turn": 2
+}

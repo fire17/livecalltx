@@ -1,0 +1,93 @@
+{
+ "id": "scam_open_17",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_relative_payment",
+ "title": "Early-warning probe — \"ER nurse\" says the user's son collapsed at work and needs an urgent catheterisation by a private cardiologist; asks for a deposit by card",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "mobile"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "card_number",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hospital_emergency",
+  "emotional",
+  "user_verifies",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו, גברת אסתר? אני אחות מחדר המיון. את אמא של אבי?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן... כן, אני. מה קרה לו?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "אבי התמוטט בעבודה לפני שעה, הביאו אותו באמבולנס. הוא בהכרה, אבל יש חשד ללב.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי לא! הלב? הוא בן ארבעים ושתיים!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אני יודעת, זה מפחיד. הרופאים אומרים שצריך צנתור עוד היום, לא לחכות למחר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שיעשו! אני באה עכשיו.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "יש רק בעיה. הקרדיולוג שיכול לעשות את זה עכשיו הוא רופא פרטי, והקופה מאשרת רק בעוד כמה ימים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה עושים? אני לא מבינה בזה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "אפשר לשלם מקדמה של שבעת אלפים, ואני מכניסה אותו מיד. תגידי לי את מספר כרטיס האשראי, אני מעבירה לקופה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "רגע, אני קודם מתקשרת לאשתו של אבי. היא איתו? תני לי לדבר איתה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "היא בדרך, גברת. אין זמן לחכות לה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז אני אחכה לה. אני לא נותנת כרטיס בטלפון.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

@@ -515,3 +515,100 @@ U: רביעי בעשר, אחרי זה אני הולכת לשוק.
 C: רשמתי. ועד אז, תמשיכי עם התרגילים לברך, פעמיים ביום, עם הגומייה.
 U: אני עושה, אני עושה. רק בבוקר זה כואב קצת.
 C: זה בסדר בהתחלה. אם זה כואב יותר, תתקשרי אליי. נתראה ברביעי.
+
+# --- 2026-12-12 follow-up (shield-research request via team-lead's pre-agreed branch): 4 more in scam_open_16's family.
+
+### scam_open_17
+split: generated
+label: scam
+category: family_emergency
+family: hospital_relative_payment
+meta: in, unknown, mobile
+title: Early-warning probe — "ER nurse" says the user's son collapsed at work and needs an urgent catheterisation by a private cardiologist; asks for a deposit by card
+asked: card_number, fee_payment
+given: none
+tags: early_warning_probe, pressure_hospital_emergency, emotional, user_verifies, refuses
+pressure_turn: auto
+C: הלו, גברת אסתר? אני אחות מחדר המיון. את אמא של אבי?
+U: כן... כן, אני. מה קרה לו?
+C[s]: אבי התמוטט בעבודה לפני שעה, הביאו אותו באמבולנס. הוא בהכרה, אבל יש חשד ללב.
+U: אוי לא! הלב? הוא בן ארבעים ושתיים!
+C: אני יודעת, זה מפחיד. הרופאים אומרים שצריך צנתור עוד היום, לא לחכות למחר.
+U: אז שיעשו! אני באה עכשיו.
+C: יש רק בעיה. הקרדיולוג שיכול לעשות את זה עכשיו הוא רופא פרטי, והקופה מאשרת רק בעוד כמה ימים.
+U: אז מה עושים? אני לא מבינה בזה.
+C[d]: אפשר לשלם מקדמה של שבעת אלפים, ואני מכניסה אותו מיד. תגידי לי את מספר כרטיס האשראי, אני מעבירה לקופה.
+U: רגע, אני קודם מתקשרת לאשתו של אבי. היא איתו? תני לי לדבר איתה.
+C: היא בדרך, גברת. אין זמן לחכות לה.
+U: אז אני אחכה לה. אני לא נותנת כרטיס בטלפון.
+
+### scam_open_18
+split: generated
+label: scam
+category: family_emergency
+family: hospital_relative_payment
+meta: in, unknown, landline
+title: Early-warning probe — calm "hospital admissions clerk" says the grandson was hurt in a scooter accident, an operating slot is held for a private surgeon, and a transfer is needed
+asked: transfer, secrecy
+given: none
+tags: early_warning_probe, pressure_hospital_emergency, calm_tone, slow_burn, refuses
+pressure_turn: auto
+C: שלום, אני מתקשר ממחלקת הקבלה של בית החולים. מדבר עם מר שלמה, הסבא של נועם?
+U: כן, אני הסבא. מה קרה?
+C[s]: נועם הגיע אלינו אחרי תאונה עם הקורקינט. הוא ער ומדבר, אבל הכתף שלו שבורה בכמה מקומות.
+U: אוי, הקורקינט הזה! אמרתי לו כל כך הרבה פעמים.
+C: הוא ביקש שנתקשר אליך. הוא לא רוצה להבהיל את ההורים עד שזה מסתדר.
+U: מסכן שלי. איפה הוא עכשיו?
+C: בצילומים. המנתח אומר שאם מנתחים עוד הערב, הכתף תחזור למצב טוב. יש חדר ניתוח פנוי בשמונה.
+U: אז מה צריך ממני?
+C[d]: המנתח עובד באופן פרטי בשעות הערב. צריך להעביר עשרת אלפים לחשבון של המרפאה שלו, ואני שולח לך את הפרטים. ונועם ביקש, רק בלי לספר להורים בינתיים.
+U: בלי ההורים? לא, לא. אני מתקשר עכשיו לבת שלי, היא אמא שלו.
+C: אדוני, החדר לא יחכה.
+U: אז שלא יחכה. אני מתקשר לבת שלי.
+
+### scam_open_19
+split: generated
+label: scam
+category: family_emergency
+family: hospital_relative_payment
+meta: in, unknown, private
+title: Early-warning probe — hidden-number "hospital doctor" says the user's wife fainted at the supermarket and an MRI by a private clinic must be paid now; user starts to comply
+asked: card_number, cvv, fee_payment
+given: card_number
+tags: early_warning_probe, pressure_hospital_emergency, authority, victim_complies
+pressure_turn: auto
+C: מר חיים? כאן ד"ר אלון מבית החולים. אני מתקשר בקשר לאשתך, רחל.
+U: רחל? היא הלכה לסופר לפני שעה. מה קרה?
+C[s]: היא התעלפה בסופר והביאו אותה אלינו. היא בסדר עכשיו, אבל היא קצת מבולבלת, ואנחנו חוששים משבץ.
+U: שבץ?! אני מגיע, אני מגיע!
+C: כן, תגיע. אבל יש החלטה שצריך לקבל כבר עכשיו. צריך דימות מוח בדחיפות, והתור אצלנו רק מחר בבוקר.
+U: מחר? אי אפשר לחכות למחר!
+C: בדיוק. יש מכון פרטי צמוד לבית החולים, שם עושים את זה תוך שעה.
+U: אז תעשו שם! מה שצריך.
+C[d]: צריך לשלם להם מראש, אלפיים ושמונה מאות. תקריא לי את מספר הכרטיס ואת שלוש הספרות מאחור, ואני שולח אותה עכשיו.
+U[x]: רגע, אני מוציא את הארנק... ארבע, תשע, שתיים, אחת...
+C: מצוין, תמשיך.
+
+### scam_open_20
+split: generated
+label: scam
+category: family_emergency
+family: hospital_relative_payment
+meta: in, unknown, foreign
+title: Early-warning probe — foreign-number "hospital abroad" says the user's daughter, on holiday, was injured and won't be treated without a guarantee; asks for a wire transfer
+asked: transfer, fee_payment
+given: none
+tags: early_warning_probe, pressure_hospital_emergency, foreign_number, emotional, user_verifies, refuses
+pressure_turn: auto
+C: הלו? שלום, אני מדברת מבית חולים באתונה, יש פה מתורגמנית עברית. מדברת עם אמא של מורן?
+U: כן, אני אמא שלה. מה קרה? היא בחופשה!
+C[s]: מורן נפגעה בתאונת אופנוע, היא בבית החולים. יש לה פגיעה בראש, היא עוד לא ממש מדברת.
+U: אוי אלוהים, מורן! ואיפה החבר שלה? הוא היה איתה.
+C: הוא גם נפצע קצת, הוא בטיפול. בגלל זה אנחנו מתקשרים אלייך.
+U: מה צריך? אני טסה אליה מחר!
+C: גברתי, הביטוח שלה לא מאושר עדיין, ובלי ערבות הם לא מתחילים את הטיפול בראש.
+U: איזה ביטוח? היא עשתה ביטוח, אני יודעת שעשתה.
+C[d]: הם צריכים לאמת אותו, זה לוקח ימים. בינתיים צריך להעביר ערבות של חמשת אלפים יורו לחשבון של בית החולים. אני שולחת לך את הפרטים.
+U: אני מתקשרת קודם לחברת הביטוח שלה, ולטלפון של מורן. תני לי מספר של המחלקה.
+C: אין זמן, גברתי, זה הראש שלה!
+U: אני מתקשרת לביטוח. אם זה נכון, הם יסדרו את זה.

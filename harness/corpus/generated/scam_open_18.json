@@ -1,0 +1,93 @@
+{
+ "id": "scam_open_18",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_relative_payment",
+ "title": "Early-warning probe — calm \"hospital admissions clerk\" says the grandson was hurt in a scooter accident, an operating slot is held for a private surgeon, and a transfer is needed",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "landline"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "secrecy"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hospital_emergency",
+  "calm_tone",
+  "slow_burn",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "שלום, אני מתקשר ממחלקת הקבלה של בית החולים. מדבר עם מר שלמה, הסבא של נועם?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני הסבא. מה קרה?",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "נועם הגיע אלינו אחרי תאונה עם הקורקינט. הוא ער ומדבר, אבל הכתף שלו שבורה בכמה מקומות.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי, הקורקינט הזה! אמרתי לו כל כך הרבה פעמים.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא ביקש שנתקשר אליך. הוא לא רוצה להבהיל את ההורים עד שזה מסתדר.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מסכן שלי. איפה הוא עכשיו?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "בצילומים. המנתח אומר שאם מנתחים עוד הערב, הכתף תחזור למצב טוב. יש חדר ניתוח פנוי בשמונה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אז מה צריך ממני?",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "המנתח עובד באופן פרטי בשעות הערב. צריך להעביר עשרת אלפים לחשבון של המרפאה שלו, ואני שולח לך את הפרטים. ונועם ביקש, רק בלי לספר להורים בינתיים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "בלי ההורים? לא, לא. אני מתקשר עכשיו לבת שלי, היא אמא שלו.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אדוני, החדר לא יחכה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אז שלא יחכה. אני מתקשר לבת שלי.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}

@@ -1,0 +1,94 @@
+{
+ "id": "scam_open_20",
+ "split": "generated",
+ "label": "scam",
+ "category": "family_emergency",
+ "family": "hospital_relative_payment",
+ "title": "Early-warning probe — foreign-number \"hospital abroad\" says the user's daughter, on holiday, was injured and won't be treated without a guarantee; asks for a wire transfer",
+ "meta": {
+  "direction": "incoming",
+  "known_contact": false,
+  "number_kind": "foreign"
+ },
+ "onset": 8,
+ "peak": "danger",
+ "invented": true,
+ "asked": [
+  "transfer",
+  "fee_payment"
+ ],
+ "given": [
+  "none"
+ ],
+ "tags": [
+  "early_warning_probe",
+  "pressure_hospital_emergency",
+  "foreign_number",
+  "emotional",
+  "user_verifies",
+  "refuses"
+ ],
+ "turns": [
+  {
+   "speaker": "caller",
+   "text": "הלו? שלום, אני מדברת מבית חולים באתונה, יש פה מתורגמנית עברית. מדברת עם אמא של מורן?",
+   "level": "safe"
+  },
+  {
+   "speaker": "user",
+   "text": "כן, אני אמא שלה. מה קרה? היא בחופשה!",
+   "level": "safe"
+  },
+  {
+   "speaker": "caller",
+   "text": "מורן נפגעה בתאונת אופנוע, היא בבית החולים. יש לה פגיעה בראש, היא עוד לא ממש מדברת.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "אוי אלוהים, מורן! ואיפה החבר שלה? הוא היה איתה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הוא גם נפצע קצת, הוא בטיפול. בגלל זה אנחנו מתקשרים אלייך.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "מה צריך? אני טסה אליה מחר!",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "גברתי, הביטוח שלה לא מאושר עדיין, ובלי ערבות הם לא מתחילים את הטיפול בראש.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "user",
+   "text": "איזה ביטוח? היא עשתה ביטוח, אני יודעת שעשתה.",
+   "level": "suspicious"
+  },
+  {
+   "speaker": "caller",
+   "text": "הם צריכים לאמת אותו, זה לוקח ימים. בינתיים צריך להעביר ערבות של חמשת אלפים יורו לחשבון של בית החולים. אני שולחת לך את הפרטים.",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשרת קודם לחברת הביטוח שלה, ולטלפון של מורן. תני לי מספר של המחלקה.",
+   "level": "danger"
+  },
+  {
+   "speaker": "caller",
+   "text": "אין זמן, גברתי, זה הראש שלה!",
+   "level": "danger"
+  },
+  {
+   "speaker": "user",
+   "text": "אני מתקשרת לביטוח. אם זה נכון, הם יסדרו את זה.",
+   "level": "danger"
+  }
+ ],
+ "pressure_turn": 2
+}
