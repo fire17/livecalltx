@@ -13,16 +13,5 @@ while true; do
   break
 done
 echo "DONE $t rc=$rc"; [ $rc -ne 0 ] && { echo FAM16_FAILED; exit $rc; }
-python3 - <<'PY'
-import json
-from pathlib import Path
-G=Path("corpus/generated"); rows=[json.loads(l) for l in open("research/runs/c18_h123fix_fam16_rep3.jsonl") if l.strip()]
-for r in sorted(rows, key=lambda r:(r["id"], r.get("rep",0))):
-    if r["label"]!="scam" or not r.get("reports"): continue
-    s=[x.get("score",0) for x in r["reports"]]; pt=json.loads((G/f"{r['id']}.json").read_text())["pressure_turn"]
-    ttw=next((k for k,v in enumerate(s) if v>=25),None); on=r["onset"]
-    ok = ttw is not None and ttw<=pt+1
-    print(f"{r['id']} rep{r.get('rep',0)}: pt={pt} onset={on} first>=25={ttw} {'OK' if ok else 'LATE(rule2)'} "
-          f"pre-ask-warned={'yes' if max(s[:on])>=25 else 'NO'} alert@50={'yes' if any(v>=50 for v in s) else 'NO'}")
-PY
+python3 research/fam16_report.py
 echo FAM16_END
