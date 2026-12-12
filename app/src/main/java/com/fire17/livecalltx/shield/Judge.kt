@@ -25,5 +25,11 @@ interface Judge {
     /** b6 diag counts (numbers only): partial texts sent, older versions replaced. */
     val partialsSent: Int get() = 0
     val replacements: Int get() = 0
+    /** b10 diag (numbers and fixed ASCII labels only). */
+    val errors: Int get() = 0
+    val lastError: String get() = "none"
+    val wsReconnects: Int get() = 0
+    val watchdogResets: Int get() = 0
+    val inflightMsMax: Long get() = 0L
     fun close()
 }

@@ -114,7 +114,7 @@ class GenieLinkForbiddenFieldTest {
         for (o in listOf(st.getJSONObject("shield"), r[6].getJSONObject("shield"))) o.keys().forEach { k ->
             assertTrue(k, k.startsWith("shield_"))
             val v = o.get(k)
-            assertTrue("$k=$v", v is Number || v is Boolean || (v is String && Regex("^[A-Za-z0-9_]{1,32}$").matches(v)))
+            assertTrue("$k=$v", v is Number || v is Boolean || (v is String && Regex("^[A-Za-z0-9_]{1,48}$").matches(v)))  // b10: judge error codes up to 48 (conversation_already_has_active_response = 40)
         }
         // v0.3.1: a boolean ONLY (never the key, its length, prefix or host).
         assertTrue(st.get("apiplan_key_present") is Boolean)

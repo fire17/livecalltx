@@ -119,6 +119,15 @@ object Shield {
     val judgeReplacements: Int get() = judge?.replacements ?: judgeReplacementsDone
     private var judgePartialsDone = 0
     private var judgeReplacementsDone = 0
+    /** b10 Genie Link diag of the judge transport (numbers + a fixed ASCII label), kept after the call ends. */
+    val judgeErrors: Int get() = judge?.errors ?: judgeDone.errors
+    val judgeLastError: String get() = judge?.lastError ?: judgeDone.lastError
+    val judgeWsReconnects: Int get() = judge?.wsReconnects ?: judgeDone.wsReconnects
+    val judgeWatchdogResets: Int get() = judge?.watchdogResets ?: judgeDone.watchdogResets
+    val judgeInflightMsMax: Long get() = judge?.inflightMsMax ?: judgeDone.inflightMsMax
+    private data class JudgeDiag(val errors: Int = 0, val lastError: String = "none", val wsReconnects: Int = 0,
+                                 val watchdogResets: Int = 0, val inflightMsMax: Long = 0L)
+    private var judgeDone = JudgeDiag()
 
     /** b2: the judge opens LAZILY (first committed or still-spoken text), so its socket never races the STT dials. */
     private fun openJudge() {
@@ -129,7 +138,7 @@ object Shield {
             .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
     }
 
-    private fun zeroCounters() { judgePartialsDone = 0; judgeReplacementsDone = 0; turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
+    private fun zeroCounters() { judgePartialsDone = 0; judgeReplacementsDone = 0; judgeDone = JudgeDiag(); turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
         l0Peak = 0; judgeVerdicts = 0; judgeLastScore = -1 }
 
     /**
@@ -194,7 +203,8 @@ object Shield {
 
     private fun resetLocked() {
         generation++
-        judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements }
+        judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements
+            judgeDone = JudgeDiag(j.errors, j.lastError, j.wsReconnects, j.watchdogResets, j.inflightMsMax) }
         runCatching { judge?.close() }; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0

@@ -45,6 +45,11 @@ class RealtimeJudgeAdapter(
 
     override val partialsSent: Int get() = judge.partialsSent
     override val replacements: Int get() = judge.replacements
+    override val errors: Int get() = judge.errors
+    override val lastError: String get() = judge.lastError
+    override val wsReconnects: Int get() = judge.reconnects
+    override val watchdogResets: Int get() = judge.watchdogResets
+    override val inflightMsMax: Long get() = judge.inflightMsMax
 
     private fun context(ctx: CallContext) {
         val c = Triple(ctx.direction.id, ctx.known, ctx.kind.id)

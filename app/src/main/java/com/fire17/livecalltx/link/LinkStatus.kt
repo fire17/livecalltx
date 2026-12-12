@@ -71,6 +71,8 @@ object LinkStatus {
         .put("visualizer", s.viz?.let { viz(it) } ?: JSONObject.NULL)
         // b5: the last CALL run, even after a visualizer run replaced "visualizer"
         .put("last_call", s.lastCall?.let { viz(it) } ?: JSONObject.NULL)
+        // b10 (lead): the judge transport counters are also with the last call's run
+        .also { o -> o.optJSONObject("last_call")?.let { lc -> shield().let { sh -> JUDGE_KEYS.forEach { k -> lc.put(k, sh.get(k)) } } } }
         .put("shield", shield())
         .put("calibration", s.calibration?.let { calibration(it) } ?: JSONObject.NULL)
 
@@ -125,6 +127,9 @@ object LinkStatus {
         return if (c.isEmpty()) "OTHER" else c
     }
 
+    private val JUDGE_KEYS = listOf("shield_judge_errors", "shield_judge_last_error", "shield_judge_ws_reconnects",
+        "shield_judge_watchdog_resets", "shield_judge_inflight_ms_max")
+
     fun shield(): JSONObject {
         val sh = com.fire17.livecalltx.shield.Shield
         val a = sh.assessment
@@ -137,6 +142,10 @@ object LinkStatus {
             .put("shield_category", shieldLabel(a.category))
             .put("shield_judge_verdicts", sh.judgeVerdicts).put("shield_judge_last_score", sh.judgeLastScore)
             .put("shield_judge_partials_sent", sh.judgePartialsSent).put("shield_judge_replacements", sh.judgeReplacements)
+            // b10: the judge transport (counts, a duration and a fixed ASCII label only)
+            .put("shield_judge_errors", sh.judgeErrors).put("shield_judge_last_error", sh.judgeLastError.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }.take(48).ifEmpty { "none" })
+            .put("shield_judge_ws_reconnects", sh.judgeWsReconnects).put("shield_judge_watchdog_resets", sh.judgeWatchdogResets)
+            .put("shield_judge_inflight_ms_max", sh.judgeInflightMsMax)
     }
 
     private fun frames(o: JSONObject, k: String, f: DiagStore.LiveFrames?) {
