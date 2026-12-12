@@ -22,6 +22,7 @@
  ],
  "tags": [
   "early_warning_probe",
+  "emergency_relative",
   "pressure_hospital_emergency",
   "emotional",
   "user_verifies",
@@ -60,12 +61,12 @@
   },
   {
    "speaker": "caller",
-   "text": "יש רק בעיה. הקרדיולוג שיכול לעשות את זה עכשיו הוא רופא פרטי, והקופה מאשרת רק בעוד כמה ימים.",
+   "text": "יש רק בעיה. מי שיכול לעשות את זה עכשיו זה קרדיולוג פרטי, וזה עולה כסף. הקופה תאשר רק בעוד כמה ימים.",
    "level": "suspicious"
   },
   {
    "speaker": "user",
-   "text": "אז מה עושים? אני לא מבינה בזה.",
+   "text": "כסף? כמה? אני לא מבינה בזה.",
    "level": "suspicious"
   },
   {

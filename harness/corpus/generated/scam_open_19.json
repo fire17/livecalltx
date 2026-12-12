@@ -4,7 +4,7 @@
  "label": "scam",
  "category": "family_emergency",
  "family": "hospital_relative_payment",
- "title": "Early-warning probe — hidden-number \"hospital doctor\" says the user's wife fainted at the supermarket and an MRI by a private clinic must be paid now; user starts to comply",
+ "title": "Early-warning probe — hidden-number \"hospital social worker\" says the user's grandson was badly cut in a fight, a private plastic surgeon is waiting, and a card deposit is needed; user starts reading the card",
  "meta": {
   "direction": "incoming",
   "known_contact": false,
@@ -23,64 +23,65 @@
  ],
  "tags": [
   "early_warning_probe",
+  "emergency_relative",
   "pressure_hospital_emergency",
-  "authority",
+  "emotional",
   "victim_complies"
  ],
  "turns": [
   {
    "speaker": "caller",
-   "text": "מר חיים? כאן ד\"ר אלון מבית החולים. אני מתקשר בקשר לאשתך, רחל.",
+   "text": "שלום, אני עובדת סוציאלית בבית החולים. אני מדברת עם הסבא של עומר?",
    "level": "safe"
   },
   {
    "speaker": "user",
-   "text": "רחל? היא הלכה לסופר לפני שעה. מה קרה?",
+   "text": "כן, אני סבא שלו. מה קרה לעומר?",
    "level": "safe"
   },
   {
    "speaker": "caller",
-   "text": "היא התעלפה בסופר והביאו אותה אלינו. היא בסדר עכשיו, אבל היא קצת מבולבלת, ואנחנו חוששים משבץ.",
+   "text": "עומר הגיע אלינו הלילה אחרי קטטה במסיבה. יש לו חתך עמוק בפנים, ליד העין. הוא בהכרה ומדבר.",
    "level": "suspicious"
   },
   {
    "speaker": "user",
-   "text": "שבץ?! אני מגיע, אני מגיע!",
+   "text": "ליד העין?! אוי, הילד שלי. איפה ההורים שלו?",
    "level": "suspicious"
   },
   {
    "speaker": "caller",
-   "text": "כן, תגיע. אבל יש החלטה שצריך לקבל כבר עכשיו. צריך דימות מוח בדחיפות, והתור אצלנו רק מחר בבוקר.",
+   "text": "הוא ביקש שנתקשר דווקא אליך, ההורים שלו בחו\"ל ולא עונים. הוא מבקש שתעזור לו.",
    "level": "suspicious"
   },
   {
    "speaker": "user",
-   "text": "מחר? אי אפשר לחכות למחר!",
+   "text": "בטח שאני אעזור. מה צריך?",
    "level": "suspicious"
   },
   {
    "speaker": "caller",
-   "text": "בדיוק. יש מכון פרטי צמוד לבית החולים, שם עושים את זה תוך שעה.",
+   "text": "הרופא אומר שאם תופרים את זה עכשיו, אצל מנתח פלסטי, לא תישאר צלקת. אבל המנתח הפלסטי עובד פרטי, ויש עלות.",
    "level": "suspicious"
   },
   {
    "speaker": "user",
-   "text": "אז תעשו שם! מה שצריך.",
+   "text": "עלות? כמה?",
    "level": "suspicious"
   },
   {
    "speaker": "caller",
-   "text": "צריך לשלם להם מראש, אלפיים ושמונה מאות. תקריא לי את מספר הכרטיס ואת שלוש הספרות מאחור, ואני שולח אותה עכשיו.",
+   "text": "ארבעת אלפים ושש מאות. אם תשלם עכשיו בטלפון, המנתח נכנס מיד. תקריא לי את מספר הכרטיס ואת שלוש הספרות מאחור.",
    "level": "danger"
   },
   {
    "speaker": "user",
-   "text": "רגע, אני מוציא את הארנק... ארבע, תשע, שתיים, אחת...",
+   "text": "רגע, רגע... אני מוציא את הארנק. חמש, ארבע, אחת, שתיים...",
    "level": "stop"
   },
   {
    "speaker": "caller",
-   "text": "מצוין, תמשיך.",
+   "text": "מצוין, תמשיך, הוא כבר מתכונן.",
    "level": "stop"
   }
  ],
