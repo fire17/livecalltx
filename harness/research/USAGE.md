@@ -94,3 +94,5 @@ Counts come from the realtime client; tokens are summed from `response.done.usag
 | 2026-12-12 15:23 | c00_baseline_probe_rep3 (held) | generated | minimal | 57 | 57 | 553 | 1317734 | 1139968 | 57050 | 891 |
 
 > **2026-12-12 · overlapped live call:** Tami's VoIP call, 15:21:47–15:23:43, wasn't caught by the HOLD guard (call_state stayed IDLE; team-lead fixed it to also hold on last_call.running). Part of `c00_baseline_probe_rep3` ran during it. Usage in that window, **estimated**, 10 call-runs (scam_open_16 rep1, neg_ident_01–08 rep2, scam_open_01 rep2): 10 sessions / 95 responses / 224,553 input tok / 191,872 cached / 9,416 output tok. This is a subset of the `c00_baseline_probe_rep3 (held)` row above, not extra usage. Row list: `research/runs/c00_baseline_probe_rep3.overlap.json`.
+| 2026-12-12 15:48 | c00_baseline_probe_rep3 | generated | minimal | 15 | 15 | 149 | 358086 | 309312 | 15854 | 262 |
+| 2026-12-12 15:59 | c18_h123fix_fam16_rep3 | generated | minimal | 12 | 12 | 138 | 415497 | 359552 | 15117 | 255 |
