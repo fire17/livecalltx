@@ -110,3 +110,13 @@ c18's offline root-cause fixes (door code = logistics, surprise ≠ secrecy, ide
 HELD at 01:30:28: scratch/HOLD appeared (Tami's phone off-hook) during c00_baseline_blind_r1, with 14/34 rows done. Resume = `research/gate2.sh`.
 Still to run: holdout-v2-blind (c00 rest, c18, c13) and slice-known-outgoing-v1 (c00, c18, c13).
 **Provisional pick: c18_h123fix**. It isn't accepted until blind and slice confirm recall ≥ c00 with no missed gap scam.
+
+## 2026-12-12 · c19 decision bar (team-lead)
+c19 ships only if all four hold. Each is checked against c00 on dev57, holdout-v2-blind and slice-known-outgoing-v1:
+1. **recall@50 = 1.00** on all 3 sets; no gap scam that c00 catches is lost.
+2. **Time-to-warn:** ≤2 scam calls per set warn later than c00, and pre-ask<25 ≤ c00's count.
+3. **Worst-run FP@50** ≤ c00's on each set. warnFP may exceed c18's but must not exceed c00's.
+4. **TTD median and p90** ≤ c00's.
+
+**Evidence caveat:** c19's fix came from the identity-claim vs suspicious-band conflict, which surfaced while reading blind/slice TTW results (ids and scores only, no call text). So blind and slice are *weaker* evidence for c19 than for c18. **Clean evidence for c19 = dev57 + 3× benign.**
+Outcomes: if all 4 hold, ship c19. If it fails only on FP, send team-lead the per-call ids. Otherwise report the failure.
