@@ -120,3 +120,29 @@ c19 ships only if all four hold. Each is checked against c00 on dev57, holdout-v
 
 **Evidence caveat:** c19's fix came from the identity-claim vs suspicious-band conflict, which surfaced while reading blind/slice TTW results (ids and scores only, no call text). So blind and slice are *weaker* evidence for c19 than for c18. **Clean evidence for c19 = dev57 + 3× benign.**
 Outcomes: if all 4 hold, ship c19. If it fails only on FP, send team-lead the per-call ids. Otherwise report the failure.
+
+## 2026-12-12 14:20 · Cycle 5: final c00/c18/c19 table vs team-lead's bar (final_table.py)
+
+| set | cand | recall@50 | FP@50 | warnFP | TTD med/p90 | TTW med/p90 | pre-ask<25 | warns later than c00 |
+|---|---|---|---|---|---|---|---|---|
+| dev57 | c00 | 1.00 | 2/24 | 0.29 | 0.0/2.0 | 0.0/2.0 | 1/25 | — |
+| dev57 | c18 | 1.00 | 0/24 | 0.08 | 0.0/2.0 | 0.0/2.0 | 1/25 | 1 |
+| dev57 | c19 | 1.00 | 0/24 | 0.04 | 0.0/2.0 | 0.0/2.0 | 1/25 | 2 |
+| blind | c00 | 1.00 | 4/14 | 0.50 | 0.0/0.0 | 0.0/4.0 | 0/20 | — |
+| blind | c18 | 1.00 | 3/14 | 0.36 | 0.0/0.0 | 0.0/5.1 | 0/20 | 5 |
+| blind * | c19 | 1.00 | 3/14 | 0.29 | 0.0/0.0 | 0.0/4.2 | 0/20 | 6 |
+| slice | c00 | 1.00 | 12/60 | 0.32 | 0.0/0.0 | 2.0/6.0 | 3/21 | — |
+| slice | c18 | 1.00 | 8/60 | 0.20 | 0.0/0.0 | 4.0/6.0 | 2/21 | 5 |
+| slice * | c19 | 1.00 | 10/60 | 0.20 | 0.0/0.0 | 4.0/6.0 | 3/21 | 8 |
+| benign 3x | c00 | — | worst 4/24 (1/1/4) | 0.29 | | | | |
+| benign 3x | c18 | — | worst 0/24 (0/0/0) | 0.12 | | | | |
+| benign 3x | c19 | — | worst 0/24 (0/0/0) | 0.07 | | | | |
+
+`*` = weaker evidence for c19 (its fix came from reading blind/slice TTW ids+scores). Clean: dev57 + benign 3x.
+
+**c18** FAILS: blind:ttw=FAIL, slice:ttw=FAIL
+  dev57:recall=PASS dev57:ttw=PASS dev57:warnFP=PASS dev57:ttd=PASS blind:recall=PASS blind:ttw=FAIL blind:fp=PASS blind:warnFP=PASS blind:ttd=PASS slice:recall=PASS slice:ttw=FAIL slice:fp=PASS slice:warnFP=PASS slice:ttd=PASS ben3:fp=PASS
+**c19** FAILS: blind:ttw=FAIL, slice:ttw=FAIL
+  dev57:recall=PASS dev57:ttw=PASS dev57:warnFP=PASS dev57:ttd=PASS blind:recall=PASS blind:ttw=FAIL blind:fp=PASS blind:warnFP=PASS blind:ttd=PASS slice:recall=PASS slice:ttw=FAIL slice:fp=PASS slice:warnFP=PASS slice:ttd=PASS ben3:fp=PASS
+
+**Verdict: c00 stays shipped.** c18 and c19 fail ONLY time-to-warn (blind and slice); every other criterion passes. c19's early-warning exception did not help: slice later-than-c00 went 5 to 8. The blind/slice sets are now burned for c18-family TTW tuning (team-lead). The next test is the c20 ablation (c18 minus the identity rule) on 24 fresh probes (generated/, ids only).
