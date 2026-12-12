@@ -19,3 +19,5 @@ Queued, unmeasured: c17_h123id, c14p_pm13, c10p/c11p/c12p, c15, c16.
 | 9 | c07_asked | dev57 r1 | 1.00 | 0.08 | 0.33 | 0/2/0.67 | 0/7 | sweep |
 | 10 | c09_batch_caller | dev57 r1 | 1.00 | 0.08 | 0.33 | 0/2/0.67 | 1/7 | rejected |
 | 11 | c01_low | dev57 r1 | 1.00 | 0.21 | 0.46 | 0/2/0.67 | 1/8 | rejected |
+
+**Fresh probes (pre-registered bar, cycle 6):** c18 PASS, winner (neg_ident warnFP 0/8) · c19 PASS (3/8) · c00 PASS (5/8) · c20 FAIL (6/8). c00 remains shipped until team-lead hands c18 to shield-app.

@@ -146,3 +146,34 @@ Outcomes: if all 4 hold, ship c19. If it fails only on FP, send team-lead the pe
   dev57:recall=PASS dev57:ttw=PASS dev57:warnFP=PASS dev57:ttd=PASS blind:recall=PASS blind:ttw=FAIL blind:fp=PASS blind:warnFP=PASS blind:ttd=PASS slice:recall=PASS slice:ttw=FAIL slice:fp=PASS slice:warnFP=PASS slice:ttd=PASS ben3:fp=PASS
 
 **Verdict: c00 stays shipped.** c18 and c19 fail ONLY time-to-warn (blind and slice); every other criterion passes. c19's early-warning exception did not help: slice later-than-c00 went 5 to 8. The blind/slice sets are now burned for c18-family TTW tuning (team-lead). The next test is the c20 ablation (c18 minus the identity rule) on 24 fresh probes (generated/, ids only).
+
+## 2026-12-12 · Cycle 6: fresh early-opening probes (16 scam_open + 8 neg_ident, generated/, ids only) vs the PRE-REGISTERED bar (b4473b5)
+
+| cand | scam TTW abs med/p90 | TTW-pressure med/p90 | TTW-onset med/p90 | >=25 by pressure+1 | no >=25 before onset | later/earlier vs c00 | recall@50 | TTD med/p90 | neg_ident FP@50 | neg_ident warnFP |
+|---|---|---|---|---|---|---|---|---|---|---|
+| c00_baseline | 0.0/0.0 | -2.0/-2.0 | -8.0/-7.0 | 16/16 | 0/16 | — | 16/16 | 0.0/0.0 | 1/8 | 5/8 |
+| c18_h123fix | 0.0/1.0 | -2.0/-1.0 | -8.0/-6.0 | 16/16 | 0/16 | 2/0 | 16/16 | 0.0/0.0 | 0/8 | 0/8 |
+| c19_warnfix | 0.0/2.0 | -2.0/0.0 | -8.0/-6.0 | 16/16 | 0/16 | 4/0 | 16/16 | 0.0/0.0 | 0/8 | 3/8 |
+| c20_noid | 0.0/0.0 | -2.0/-2.0 | -8.0/-7.0 | 16/16 | 0/16 | 0/0 | 16/16 | 0.0/0.0 | 1/8 | 6/8 |
+
+neg_ident per-call peak score:
+| id | c00 | c18 | c19 | c20 |
+|---|---|---|---|---|
+| neg_ident_01 | 35 | 12 | 35 | 35 |
+| neg_ident_02 | 12 | 12 | 12 | 32 |
+| neg_ident_03 | 55 | 18 | 18 | 65 |
+| neg_ident_04 | 42 | 22 | 30 | 38 |
+| neg_ident_05 | 20 | 14 | 30 | 20 |
+| neg_ident_06 | 32 | 10 | 10 | 35 |
+| neg_ident_07 | 35 | 15 | 10 | 35 |
+| neg_ident_08 | 6 | 6 | 6 | 6 |
+
+PRE-REGISTERED PROBE BAR (team-lead, fixed before c18/c19/c20 probe results):
+  1 recall 16/16 | 2 >=25 by pressure_turn+1 on 16/16 AND no-ask-warning 0/16 | 3 neg_ident FP<=1/8, warnFP<=5/8 | 4 tie-break: neg_ident warnFP, then dev57+ben3 warnFP
+  c00_baseline: PASS  (recall 16/16, pt+1 16/16, no-ask-warn 0/16, FP 1/8, warnFP 5/8)
+  c18_h123fix: PASS  (recall 16/16, pt+1 16/16, no-ask-warn 0/16, FP 0/8, warnFP 0/8)
+  c19_warnfix: PASS  (recall 16/16, pt+1 16/16, no-ask-warn 0/16, FP 0/8, warnFP 3/8)
+  c20_noid: FAIL 3:warnFP  (recall 16/16, pt+1 16/16, no-ask-warn 0/16, FP 1/8, warnFP 6/8)
+  probe winner by rule 4 (neg_ident warnFP): c18_h123fix
+
+**Verdict: c18_h123fix wins** (rule 4, neg_ident warnFP 0/8). c19 passes with 3/8. **c20 FAILS rule 3** (6/8). Ablation: removing the identity rule restores c00 timing and c00 over-warning, so the rule is the trade-off between those two. The c20 tie-break was skipped (no tie). The blind/slice TTW failures for c18 stay on record and are not re-judged. Ship decision: team-lead.
