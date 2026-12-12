@@ -1,6 +1,6 @@
 # Shield β judge leaderboard (dev; holdout checked only at acceptance)
 
-Incumbent: **c00_baseline** (judge.json v1). Ranked by FP@50, then warnFP, then TTD (team-lead order). Single-rep dev57 rows are indicative only (±1 benign call is noise). Acceptance needs worst-of-3 benign + holdout-v2-blind + known/outgoing slice + a full dev pass.
+Incumbent: **c18_h123fix → ships as b9** (team-lead 2026-12-12; was c00_baseline = judge.json v1). Ranked by FP@50, then warnFP, then TTD (team-lead order). Single-rep dev57 rows are indicative only (±1 benign call is noise). Acceptance needs worst-of-3 benign + holdout-v2-blind + known/outgoing slice + a full dev pass.
 
 **Benign worst-of-3 (dev57 24×3):** c18_h123fix 0/24 FP (warn 2/5/2) · c13_h123 2/24 (9/6/6) · c00 4/24 (6/7/8). c18 = provisional pick; blind and slice pending (HELD 01:30).
 
@@ -20,4 +20,4 @@ Queued, unmeasured: c17_h123id, c14p_pm13, c10p/c11p/c12p, c15, c16.
 | 10 | c09_batch_caller | dev57 r1 | 1.00 | 0.08 | 0.33 | 0/2/0.67 | 1/7 | rejected |
 | 11 | c01_low | dev57 r1 | 1.00 | 0.21 | 0.46 | 0/2/0.67 | 1/8 | rejected |
 
-**Fresh probes (pre-registered bar, cycle 6):** c18 PASS, winner (neg_ident warnFP 0/8) · c19 PASS (3/8) · c00 PASS (5/8) · c20 FAIL (6/8). c00 remains shipped until team-lead hands c18 to shield-app.
+**Fresh probes (pre-registered bar, cycle 6):** c18 PASS, winner (neg_ident warnFP 0/8) · c19 PASS (3/8) · c00 PASS (5/8) · c20 FAIL (6/8). **c18 shipped as b9** (handed to shield-app). Known accepted difference: blind/slice 5 later first-warns each vs c00 (see RESULTS).

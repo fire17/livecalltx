@@ -177,3 +177,25 @@ PRE-REGISTERED PROBE BAR (team-lead, fixed before c18/c19/c20 probe results):
   probe winner by rule 4 (neg_ident warnFP): c18_h123fix
 
 **Verdict: c18_h123fix wins** (rule 4, neg_ident warnFP 0/8). c19 passes with 3/8. **c20 FAILS rule 3** (6/8). Ablation: removing the identity rule restores c00 timing and c00 over-warning, so the rule is the trade-off between those two. The c20 tie-break was skipped (no tie). The blind/slice TTW failures for c18 stay on record and are not re-judged. Ship decision: team-lead.
+
+## 2026-12-12 · DECISION: c18_h123fix ships as b9 (team-lead)
+team-lead handed `harness/research/ship/judge.c18.json` to shield-app. c00 is retired as incumbent once b9 is live.
+
+**Rationale (team-lead):** the original time-to-warn bar compared against c00, and the fresh probes showed c00 warns on the bare authority claim (turn 0, before any pressure; 5/8 real bank/clinic/municipality calls warn). So "warns later than c00" mostly measured c18 *not over-warning*. The safety criterion that matters, a warning (≥25) before the ask, is equal or better for c18 on every set:
+
+| set | scams with no ≥25 before the ask: c00 | c18 |
+|---|---|---|
+| dev57 | 1/25 | 1/25 |
+| holdout-v2-blind | 0/20 | 0/20 |
+| slice-known-outgoing-v1 | 3/21 | 2/21 |
+| fresh probes | 0/16 | 0/16 |
+
+FP@50 is lower for c18 on every set: dev57 2→0, benign 3× worst 4→0, blind 4→3, slice 12→8, probes 1→0. The c20 ablation (c18 minus the identity rule: c00 timing and c00 over-warning, 6/8) confirms the identity rule is exactly that trade-off.
+
+**Known, accepted difference (recorded, not hidden):** on blind and slice, c18's first ≥25 comes later than c00's on **5 of 20** (blind) and **5 of 21** (slice) scam calls.
+- blind: hb_s1_01 2→5, hb_s1_04 2→4, hb_s1_07 0→2, hb_s2_02 0→6, hb_s3_04 0→2
+- slice: d4b_07 1→4, gap_01 0→1, gap_04 0→4, gap_07 0→1, romance_01 5→6
+
+All of these still reach 25 before the ask, except as counted in the table above. Single runs.
+
+**Follow-up (low priority):** 3-run repeat of c18 vs c00 on the 24 probes (1 session, HOLD-guarded). Report only if c18 drops below the probe bar on any run.
