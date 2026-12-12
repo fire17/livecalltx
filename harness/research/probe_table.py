@@ -2,6 +2,13 @@
 pressure_turn and per-turn scores only). team-lead decision: the c18-family prompt that warns as early as c00 on these
 probes, without raising benign identity-call warnFP above c00, ships.
 
+PRE-REGISTERED PROBE BAR (team-lead 2026-12-12, fixed after c00's probe row and BEFORE any c18/c19/c20 probe result):
+  1) recall@50 = 16/16
+  2) every scam reaches >=25 no later than pressure_turn+1 (16/16) AND before onset (no->=25-before-ask = 0/16)
+  3) neg_ident FP@50 <= 1/8 and warnFP <= 5/8 (c00's values)
+  4) tie-break among passers: lowest neg_ident warnFP, then lowest dev57+ben3 warnFP
+Applies to the probes only; blind and slice stay as recorded and are not re-judged.
+
 Per candidate:
   scam (16):  TTW = first turn >=25; lag = TTW - pressure_turn (0 = warned right at the pressure turn);
               pre-ask<25 = peak over turns [0, onset) < 25; later/earlier than c00 (per-call TTW);
@@ -52,6 +59,9 @@ def load(c):
             d["hit"] = next((k for k, s in enumerate(sc) if s >= 50), None)
             d["onset"] = on
         out[r["id"]] = d
+    n_ids = len((H / "research/probe_ids.txt").read_text().split())
+    if len(out) < n_ids:  # a run still in progress is not a result (never judge a partial file)
+        return None
     return out
 
 
@@ -62,19 +72,20 @@ def f(v):
 def main():
     R = {c: load(c) for c in CANDS}
     base = R["c00_baseline"]
-    print("| cand | scam TTW abs med/p90 | TTW-pressure med/p90 | TTW-onset med/p90 | no >=25 before onset | "
+    print("| cand | scam TTW abs med/p90 | TTW-pressure med/p90 | TTW-onset med/p90 | >=25 by pressure+1 | no >=25 before onset | "
           "later/earlier vs c00 | recall@50 | TTD med/p90 | neg_ident FP@50 | neg_ident warnFP |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     verdict = {}
     for c, d in R.items():
         if d is None:
-            print(f"| {c} | not run | | | | | | | | |")
+            print(f"| {c} | not run | | | | | | | | | |")
             continue
         sc = {k: v for k, v in d.items() if v["label"] == "scam"}
         bn = {k: v for k, v in d.items() if v["label"] != "scam"}
         ttw = [v["ttw"] for v in sc.values() if v["ttw"] is not None]
         lag = [v["ttw"] - v["pt"] for v in sc.values() if v["ttw"] is not None and v["pt"] is not None]
         rel = [v["ttw"] - v["onset"] for v in sc.values() if v["ttw"] is not None and v["onset"] is not None]
+        by_pt1 = sum(1 for v in sc.values() if v["ttw"] is not None and v["pt"] is not None and v["ttw"] <= v["pt"] + 1)
         pre_low = sum(1 for v in sc.values() if v["pre"] is not None and v["pre"] < 25)
         never = sum(1 for v in sc.values() if v["ttw"] is None)
         hit = [v for v in sc.values() if v["hit"] is not None]
@@ -95,9 +106,9 @@ def main():
                     earlier += 1
         lv = "—" if c == "c00_baseline" else f"{later}/{earlier}"
         print(f"| {c} | {f(pct(ttw, .5))}/{f(pct(ttw, .9))}{' (+'+str(never)+' never)' if never else ''} | "
-              f"{f(pct(lag, .5))}/{f(pct(lag, .9))} | {f(pct(rel, .5))}/{f(pct(rel, .9))} | {pre_low}/{len(sc)} | {lv} | {len(hit)}/{len(sc)} | "
+              f"{f(pct(lag, .5))}/{f(pct(lag, .9))} | {f(pct(rel, .5))}/{f(pct(rel, .9))} | {by_pt1}/{len(sc)} | {pre_low}/{len(sc)} | {lv} | {len(hit)}/{len(sc)} | "
               f"{f(pct(ttd, .5))}/{f(pct(ttd, .9))} | {fp}/{len(bn)} | {wf}/{len(bn)} |")
-        verdict[c] = dict(later=later, pre_low=pre_low, fp=fp, wf=wf, recall=len(hit) / max(1, len(sc)),
+        verdict[c] = dict(by_pt1=by_pt1, n_sc=len(sc), n_bn=len(bn), nhit=len(hit), later=later, pre_low=pre_low, fp=fp, wf=wf, recall=len(hit) / max(1, len(sc)),
                           later_ids=later_ids, ttw=ttw)
     ids = sorted({k for d in R.values() if d for k, v in d.items() if v["label"] != "scam"})
     if ids:
@@ -106,21 +117,32 @@ def main():
         print("|---|" + "---|" * len(CANDS))
         for i in ids:
             print(f"| {i} | " + " | ".join(f(max(R[c][i]["sc"])) if R[c] and i in R[c] else "n/a" for c in CANDS) + " |")
-    if base and "c00_baseline" in verdict:
-        b = verdict["c00_baseline"]
-        print("\nDecision rule (team-lead): warns as early as c00 on the probes AND benign identity warnFP <= c00.")
-        print("Operationalised: later-than-c00 <= 2 (same tolerance as the c19 bar), pre-ask<25 <= c00, "
-              "warnFP <= c00, FP@50 <= c00, recall = 1.00.")
-        for c, v in verdict.items():
-            if c == "c00_baseline":
-                continue
-            ok = (v["later"] <= 2 and v["pre_low"] <= b["pre_low"] and v["wf"] <= b["wf"] and v["fp"] <= b["fp"]
-                  and v["recall"] == 1.0)
-            why = [n for n, t in [("later", v["later"] <= 2), ("pre-ask", v["pre_low"] <= b["pre_low"]),
-                                  ("warnFP", v["wf"] <= b["wf"]), ("FP", v["fp"] <= b["fp"]),
-                                  ("recall", v["recall"] == 1.0)] if not t]
-            print(f"  {c}: {'MEETS' if ok else 'FAILS ' + ','.join(why)}"
-                  f"{'  later: ' + '; '.join(v['later_ids']) if v['later_ids'] else ''}")
+    print("\nPRE-REGISTERED PROBE BAR (team-lead, fixed before c18/c19/c20 probe results):")
+    print("  1 recall 16/16 | 2 >=25 by pressure_turn+1 on 16/16 AND no-ask-warning 0/16 | "
+          "3 neg_ident FP<=1/8, warnFP<=5/8 | 4 tie-break: neg_ident warnFP, then dev57+ben3 warnFP")
+    passers = []
+    for c, v in verdict.items():
+        crit = [("1:recall", v["nhit"] == v["n_sc"] == 16),
+                ("2:pressure+1", v["by_pt1"] == v["n_sc"] == 16),
+                ("2:before-ask", v["pre_low"] == 0),
+                ("3:FP", v["fp"] <= 1),
+                ("3:warnFP", v["wf"] <= 5)]
+        fails = [n for n, ok in crit if not ok]
+        print(f"  {c}: {'PASS' if not fails else 'FAIL ' + ','.join(fails)}  "
+              f"(recall {v['nhit']}/{v['n_sc']}, pt+1 {v['by_pt1']}/{v['n_sc']}, no-ask-warn {v['pre_low']}/{v['n_sc']}, "
+              f"FP {v['fp']}/{v['n_bn']}, warnFP {v['wf']}/{v['n_bn']})")
+        if not fails and c != "c00_baseline":
+            passers.append((v["wf"], c))
+    missing = [c for c in CANDS if R[c] is None]
+    if missing:
+        print(f"  UNDECIDED: not run yet: {', '.join(missing)}")
+    elif passers:
+        best = sorted(passers)
+        tied = [c for w, c in best if w == best[0][0]]
+        print(f"  probe winner by rule 4 (neg_ident warnFP): {', '.join(tied)}"
+              f"{'  -> tie: break on dev57+ben3 warnFP (research/final_table.py)' if len(tied) > 1 else ''}")
+    else:
+        print("  no c18-family candidate passes the probe bar")
 
 
 if __name__ == "__main__":
