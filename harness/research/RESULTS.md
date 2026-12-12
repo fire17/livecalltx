@@ -221,3 +221,10 @@ c18 rule-2 misses: 1/3 runs on ['scam_open_16']; c00 rule-2 failing runs: 0/3; c
 DECISION (team-lead rule B): c00 passes 3/3, c18 misses only scam_open_16 -> request 4 more openings in that family from shield-corpus; run c18 x3; team-lead decides on b10.
 
 Branch B: shield-corpus asked for 4 more openings in scam_open_16's family (ids only); c18 ×3 on them; team-lead decides on b10. b9 unchanged. Note: c00 fails the probe bar's warnFP cap in 2/3 runs (6/8, 7/8).
+
+## 2026-12-12 · DECISION: no prompt change for b10; probe rule 2 counts as met at ≥2/3 runs (team-lead)
+- **Evidence:** c18 passed the scam_open_16-family follow-up 12/12, on scam_open_17–20 × 3 runs (d59ae1b, own group, not pooled with 01–16). First ≥25 came at turn 0–1 in every run, first ≥50 at turn 4–6, all before the ask at turn 8. The 6 rows run on the superseded 337226d text are set aside as `c18_h123fix_fam16_rep3.STALE_337226d.jsonl` and not counted.
+- **Ruling:** the cycle 7 miss (scam_open_16 rep0, first ≥25 at turn 6 vs pressure_turn 2, still before the ask) is recorded as **single-run variance**.
+- **Rule change, from this date:** probe rule 2 (≥25 by pressure_turn+1) counts as **met when it holds in ≥2 of 3 runs**. This is an addendum. The pre-registered bar text above (b4473b5) is left unedited.
+- **b10 = judge-transport fix only** (mid-call stall recovery). The judge prompt stays c18 (b9).
+- **Research state:** idle, 0 live sessions, until team-lead says go.
