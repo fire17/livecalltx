@@ -27,7 +27,7 @@ from metrics import fmt, summarize  # noqa: E402
 
 H = Path(__file__).resolve().parent.parent
 R = H / "research"
-SPLITS = {"dev": "corpus/*.json", "holdout": "corpus/holdout/*.json"}
+SPLITS = {"dev": "corpus/*.json", "holdout": "corpus/holdout/*.json", "generated": "corpus/generated/**/*.json"}
 FATAL = ("http_401", "http_403", "SHIELD_RT_HOST", "refusing", "key file")
 # HOLD guard (team-lead 2026-12-12): checked before EVERY session open (incl. retries). If present, in-flight calls
 # finish, no new session opens, the resume point is written and the runner exits 3.
@@ -45,7 +45,7 @@ def load_calls(split):
                 raise SystemExit(f"snapshot {split}: sha256 mismatch for {c['path']}")
             out.append(json.loads(b))
         return out
-    return [json.loads(Path(f).read_text()) for f in sorted(glob.glob(str(H / SPLITS[split])))]
+    return [json.loads(Path(f).read_text()) for f in sorted(glob.glob(str(H / SPLITS[split]), recursive=True))]
 
 
 class Fatal(Exception):
