@@ -68,3 +68,29 @@ Counts come from the realtime client; tokens are summed from `response.done.usag
 | 2026-12-12 01:19 | c18_h123fix_ben3 | dev | minimal | 72 | 72 | 543 | 1473838 | 1271808 | 50549 | 819 |
 | 2026-12-12 01:24 | c13_h123_ben3 | dev | minimal | 27 | 27 | 206 | 520026 | 436800 | 19382 | 306 |
 | 2026-12-12 01:30 | c00_baseline_blind_r1 (held) | snap:holdout-v2-blind | minimal | 14 | 14 | 207 | 580763 | 510592 | 24337 | 333 |
+| 2026-12-12 10:33 | c18_h123fix_ben3 | dev | minimal | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-12 10:33 | c13_h123_ben3 | dev | minimal | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-12 10:36 | c00_baseline_blind_r1 (held) | snap:holdout-v2-blind | minimal | 7 | 7 | 99 | 269496 | 233792 | 11165 | 157 |
+| 2026-12-12 11:06 | c18_h123fix_ben3 | dev | minimal | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-12 11:07 | c13_h123_ben3 | dev | minimal | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-12 11:12 | c00_baseline_blind_r1 | snap:holdout-v2-blind | minimal | 13 | 13 | 179 | 476024 | 428480 | 17020 | 285 |
+| 2026-12-12 11:25 | c18_h123fix_blind_r1 | snap:holdout-v2-blind | minimal | 34 | 34 | 485 | 1552134 | 1403904 | 52077 | 811 |
+| 2026-12-12 11:39 | c13_h123_blind_r1 | snap:holdout-v2-blind | minimal | 34 | 34 | 485 | 1452480 | 1323072 | 50324 | 825 |
+| 2026-12-12 12:07 | c00_baseline_sko1_r1 | snap:slice-known-outgoing-v1 | minimal | 81 | 81 | 871 | 2162406 | 1921536 | 89028 | 1699 |
+| 2026-12-12 12:33 | c18_h123fix_sko1_r1 | snap:slice-known-outgoing-v1 | minimal | 81 | 81 | 871 | 2561521 | 2278912 | 85183 | 1542 |
+| 2026-12-12 12:56 | c13_h123_sko1_r1 | snap:slice-known-outgoing-v1 | minimal | 81 | 82 | 880 | 2413523 | 2126208 | 85682 | 1336 |
+| 2026-12-12 13:08 | c18_h123fix_dev57_r1 | dev | minimal | 57 | 58 | 455 | 1261861 | 1081536 | 45909 | 733 |
+| 2026-12-12 13:20 | c19_warnfix_dev57_r1 | dev | minimal | 57 | 57 | 447 | 1292685 | 1117568 | 45080 | 716 |
+| 2026-12-12 13:36 | c19_warnfix_ben3 | dev | minimal | 72 | 73 | 547 | 1544493 | 1312960 | 50445 | 938 |
+| 2026-12-12 13:50 | c19_warnfix_blind_r1 | snap:holdout-v2-blind | minimal | 34 | 36 | 487 | 1609878 | 1430592 | 52492 | 879 |
+| 2026-12-12 14:13 | c19_warnfix_sko1_r1 (held) | snap:slice-known-outgoing-v1 | minimal | 77 | 77 | 830 | 2535205 | 2237440 | 82620 | 1372 |
+| 2026-12-12 14:15 | c19_warnfix_sko1_r1 | snap:slice-known-outgoing-v1 | minimal | 4 | 4 | 41 | 124537 | 109888 | 4400 | 70 |
+| 2026-12-12 14:23 | c00_baseline_probe_r1 | generated | minimal | 24 | 24 | 234 | 558853 | 473984 | 24105 | 459 |
+| 2026-12-12 14:30 | c18_h123fix_probe_r1 | generated | minimal | 24 | 24 | 234 | 665303 | 584064 | 23089 | 437 |
+| 2026-12-12 14:37 | c19_warnfix_probe_r1 | generated | minimal | 24 | 24 | 234 | 691300 | 611200 | 23327 | 401 |
+| 2026-12-12 14:44 | c20_noid_probe_r1 | generated | minimal | 24 | 24 | 234 | 644455 | 547968 | 23391 | 410 |
+| 2026-12-12 14:54 | c18_h123fix_probe_rep3 (held) | generated | minimal | 29 | 29 | 281 | 798672 | 694336 | 27904 | 493 |
+| 2026-12-12 15:08 | c18_h123fix_probe_rep3 | generated | minimal | 43 | 43 | 421 | 1199791 | 1032320 | 42409 | 720 |
+| 2026-12-12 15:23 | c00_baseline_probe_rep3 (held) | generated | minimal | 57 | 57 | 553 | 1317734 | 1139968 | 57050 | 891 |
+
+> **2026-12-12 · overlapped live call:** Tami's VoIP call, 15:21:47–15:23:43, wasn't caught by the HOLD guard (call_state stayed IDLE; team-lead fixed it to also hold on last_call.running). Part of `c00_baseline_probe_rep3` ran during it. Usage in that window, **estimated**, 10 call-runs (scam_open_16 rep1, neg_ident_01–08 rep2, scam_open_01 rep2): 10 sessions / 95 responses / 224,553 input tok / 191,872 cached / 9,416 output tok. This is a subset of the `c00_baseline_probe_rep3 (held)` row above, not extra usage. Row list: `research/runs/c00_baseline_probe_rep3.overlap.json`.

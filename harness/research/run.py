@@ -173,6 +173,7 @@ async def main():
                     held += 1
                     continue
                 r["config"], r["set"], r["reasoning"] = Path(args.config).stem, args.set, args.reasoning
+                r["t_done"] = time.strftime("%Y-%m-%dT%H:%M:%S")  # wall time the call-run finished (conc=1: exact order)
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 f.flush()
                 results.append(r)

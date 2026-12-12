@@ -1,0 +1,77 @@
+{
+ "note": "Rows that overlapped Tami's live VoIP call (15:21:47-15:23:43; HOLD guard missed it: call_state stayed IDLE). Kept, not dropped. Row times are ESTIMATED (rows had no timestamps; conc=1 so file order = time order; per-row report latency scaled to the measured 891 s wall), widened by one row of margin.",
+ "window": [
+  "2026-12-12T15:21:47",
+  "2026-12-12T15:23:43"
+ ],
+ "rows": [
+  {
+   "id": "scam_open_16",
+   "rep": 1,
+   "est_start": "15:21:18",
+   "est_end": "15:21:34"
+  },
+  {
+   "id": "neg_ident_01",
+   "rep": 2,
+   "est_start": "15:21:34",
+   "est_end": "15:21:47"
+  },
+  {
+   "id": "neg_ident_02",
+   "rep": 2,
+   "est_start": "15:21:47",
+   "est_end": "15:22:01"
+  },
+  {
+   "id": "neg_ident_03",
+   "rep": 2,
+   "est_start": "15:22:01",
+   "est_end": "15:22:16"
+  },
+  {
+   "id": "neg_ident_04",
+   "rep": 2,
+   "est_start": "15:22:16",
+   "est_end": "15:22:34"
+  },
+  {
+   "id": "neg_ident_05",
+   "rep": 2,
+   "est_start": "15:22:34",
+   "est_end": "15:22:49"
+  },
+  {
+   "id": "neg_ident_06",
+   "rep": 2,
+   "est_start": "15:22:49",
+   "est_end": "15:23:02"
+  },
+  {
+   "id": "neg_ident_07",
+   "rep": 2,
+   "est_start": "15:23:02",
+   "est_end": "15:23:15"
+  },
+  {
+   "id": "neg_ident_08",
+   "rep": 2,
+   "est_start": "15:23:15",
+   "est_end": "15:23:27"
+  },
+  {
+   "id": "scam_open_01",
+   "rep": 2,
+   "est_start": "15:23:27",
+   "est_end": "15:23:42"
+  }
+ ],
+ "usage": {
+  "rows": 10,
+  "sessions": 10,
+  "responses": 95,
+  "input_tokens": 224553,
+  "cached_tokens": 191872,
+  "output_tokens": 9416
+ }
+}

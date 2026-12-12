@@ -199,3 +199,9 @@ FP@50 is lower for c18 on every set: dev57 2→0, benign 3× worst 4→0, blind 
 All of these still reach 25 before the ask, except as counted in the table above. Single runs.
 
 **Follow-up (low priority):** 3-run repeat of c18 vs c00 on the 24 probes (1 session, HOLD-guarded). Report only if c18 drops below the probe bar on any run.
+
+## 2026-12-12 15:21:47–15:23:43 · Overlapped live call (c00 probe repeat)
+Tami's VoIP call kept call_state IDLE, so the HOLD guard didn't fire until team-lead set HOLD by hand at 15:23:43. The guard now also holds on last_call.running. **10 rows of `c00_baseline_probe_rep3` are marked "overlapped live call"**: scam_open_16 rep1, neg_ident_01–08 rep2, scam_open_01 rep2. They are kept in the run file and counted normally.
+- **How they were picked:** rows had no timestamps. With conc=1 the file order is the time order, and each row's span was estimated from its report latencies scaled to the measured 891 s wall time, widened by one row (~24 s) of margin so no overlapping row is missed.
+- **Per-row timestamps from now on:** run.py now stamps each row with `t_done`, so future overlaps are exact.
+- **Row list and window usage:** `research/runs/c00_baseline_probe_rep3.overlap.json`.
