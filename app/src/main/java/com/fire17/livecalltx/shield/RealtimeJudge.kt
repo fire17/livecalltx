@@ -97,6 +97,10 @@ class RealtimeJudge(
     private var watchdogKill = false        // the session now ending was closed by the watchdog
     private var session = 0                 // ++ per ready session; stale timers of an old session do nothing
     private var cancelTick: (() -> Unit)? = null
+    /** b10 (lead review): client event_id of our outstanding response.create; only an error that belongs to it
+     *  releases the request (a failed conversation.item.delete — e.g. item not found — must not). */
+    private var inFlightEventId: String? = null
+    private var respSeq = 0
 
     fun start() { listener.onState("JUDGE_CONNECTING"); spawn() }
 
@@ -267,13 +271,21 @@ class RealtimeJudge(
                 pump()
             }
             "error" -> {
-                val code = j.optJSONObject("error")?.optString("code").orEmpty()
+                val err = j.optJSONObject("error")
+                val code = err?.optString("code").orEmpty()
+                val eventId = err?.optString("event_id").orEmpty()
+                val param = err?.optString("param").orEmpty()
                 synchronized(lock) {
                     errors++; lastError = label(code)
+                    // b10: is this error about OUR outstanding response.create? Matched by our client event_id; without
+                    // one, only a response-scoped error counts. Anything else (a failed item delete) is counted only.
+                    val ours = inFlight != null && (
+                        if (eventId.isNotEmpty()) eventId == inFlightEventId
+                        else code == "conversation_already_has_active_response" || param.startsWith("response"))
                     if (code == "conversation_already_has_active_response") {
                         // b10: the server refused OUR request (its previous one had not closed yet), so no response.done
                         // will come for it. Retry it with backoff, one at a time; after the cap the watchdog takes over.
-                        if (inFlight == null) return
+                        if (!ours) return
                         val tool = inFlight!!
                         activeRejects++
                         if (activeRejects > ACTIVE_RETRY_MS.size) return   // stays outstanding: the watchdog reconnects
@@ -285,7 +297,7 @@ class RealtimeJudge(
                         }
                         return
                     }
-                    if (inFlight != null) { noteInflight(); inFlight = null; if (flushLive()) reportDirty = true; pump() }
+                    if (ours) { noteInflight(); inFlight = null; if (flushLive()) reportDirty = true; pump() }
                 }
                 listener.onState("JUDGE_ERROR")
             }
@@ -339,7 +351,9 @@ class RealtimeJudge(
         }
         inFlight = tool
         inFlightSince = clock(); turnsAtSend = committedTurns
-        send(JudgeProtocol.responseCreate(config, tool))
+        val ev = "resp_${++respSeq}"
+        inFlightEventId = ev
+        send(JudgeProtocol.responseCreate(config, tool).put("event_id", ev))
     }
 
     // ---- b10: watchdog (call with lock held) ----

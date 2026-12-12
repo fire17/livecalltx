@@ -48,8 +48,11 @@ class JudgeStallRecoveryTest {
             push(JSONObject().put("type", "response.done").put("response", JSONObject().put("status", "completed")
                 .put("output", JSONArray().put(JSONObject().put("id", "fc_${System.nanoTime()}").put("type", "function_call")))))
         }
-        fun error(code: String) = push(JSONObject().put("type", "error")
-            .put("error", JSONObject().put("type", "invalid_request_error").put("code", code).put("message", "SENTINEL_MSG")))
+        /** The client event_id of our latest response.create (the server echoes the event_id of the event that failed). */
+        fun lastEventId() = json().lastOrNull { it.getString("type") == "response.create" }?.optString("event_id").orEmpty()
+        fun error(code: String, eventId: String? = lastEventId(), param: String? = null) = push(JSONObject().put("type", "error")
+            .put("error", JSONObject().put("type", "invalid_request_error").put("code", code).put("message", "SENTINEL_MSG")
+                .also { e -> eventId?.let { e.put("event_id", it) }; param?.let { e.put("param", it) } }))
     }
 
     private val config = JudgeProtocol.Config.parse(JSONObject()
@@ -158,6 +161,45 @@ class JudgeStallRecoveryTest {
         Shield.end()
         assertEquals("kept after the call", "conversation_already_has_active_response",
             com.fire17.livecalltx.link.LinkStatus.shield().getString("shield_judge_last_error"))
+    }
+
+    // b10 (lead review): the judge sends many conversation.item.delete events (54 replacements on the owner's call); a
+    // delete of an item the server already dropped errors out. That must NOT release the running response, or the next
+    // pump() sends a second response.create -> "already has an active response" -> the very stall of the device.
+    @Test fun anItemNotFoundErrorDuringAResponseDoesNotReleaseIt() {
+        val (j, p) = started()
+        turn(j, "שלום, מהבנק"); waitFor("request") { p.responses() == 1 }
+        j.onPartial(JudgeProtocol.Speaker.USER, "כן")          // queued while the response runs
+        p.error("item_not_found", eventId = null, param = "item_id")
+        waitFor("counted") { j.errors == 1 }
+        turn(j, "תקריא לי את הקוד")
+        Thread.sleep(100)
+        assertEquals("no second response.create while one runs", 1, p.responses())
+        p.report(70)
+        waitFor("verdict on response.done") { verdicts == listOf(70) }
+        waitFor("the queued turn + partial get the next request") { p.responses() == 2 }
+        assertEquals("item_not_found", j.lastError)
+        assertEquals(0, j.watchdogResets)
+    }
+
+    @Test fun anErrorForAnOlderRequestDoesNotReleaseTheCurrentOne() {
+        val (j, p) = started()
+        turn(j, "א"); waitFor("request 1") { p.responses() == 1 }
+        val first = p.lastEventId()
+        p.report(10); waitFor("verdict 1") { verdicts.size == 1 }
+        turn(j, "ב"); waitFor("request 2") { p.responses() == 2 }
+        assertTrue(p.lastEventId() != first)
+        p.error("server_error", eventId = first)               // a late error about request 1
+        turn(j, "ג"); Thread.sleep(100)
+        assertEquals(2, p.responses())
+        p.report(20); waitFor("verdict 2") { verdicts == listOf(10, 20) }
+    }
+
+    @Test fun everyResponseCreateCarriesItsOwnEventId() {
+        val (j, p) = started()
+        repeat(3) { i -> turn(j, "t$i"); waitFor("request ${i + 1}") { p.responses() == i + 1 }; p.report(5); waitFor("v${i + 1}") { verdicts.size == i + 1 } }
+        val ids = p.json().filter { it.getString("type") == "response.create" }.map { it.getString("event_id") }
+        assertEquals(listOf("resp_1", "resp_2", "resp_3"), ids)
     }
 
     @Test fun aGenericErrorInsteadOfDoneRecoversOnTheNextTurn() {
