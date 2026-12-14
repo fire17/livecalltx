@@ -113,6 +113,8 @@ class RealtimeJudge(
     private var argumentsDelivered = false
     private val retiredResponseIds = HashSet<String>()
     @Volatile var ignoredResponseEvents = 0; private set
+    /** Transport writes that returned successfully, NOT server acceptance or successful AI assessments. */
+    @Volatile var responseCreatesWritten = 0; private set
     @Volatile var recoveryAttempts = 0; private set
     private var recoveryPending = false
     private var cancelRecovery: (() -> Unit)? = null
@@ -245,7 +247,7 @@ class RealtimeJudge(
                         conn = d.conn; openSessions++; session++; session
                     }
                     if (closed.get() || gaveUp) return
-                    send(JudgeProtocol.sessionUpdate(config))
+                    if (!send(JudgeProtocol.sessionUpdate(config))) return
                     while (!closed.get() && !gaveUp) {
                         val raw = runCatching { d.conn.read() }.getOrNull() ?: break
                         runCatching { onMessageForSession(raw, epoch) }
@@ -422,12 +424,15 @@ class RealtimeJudge(
     private fun placeLive(speaker: JudgeProtocol.Speaker, text: String): Boolean {
         val old = live[speaker]
         if (old?.text == text) return false
-        old?.let { mutate(JudgeProtocol.deleteItem(it.id)); replacements++ }
+        if (old != null) {
+            if (!mutate(JudgeProtocol.deleteItem(old.id))) { liveQueued[speaker] = text; return false }
+            replacements++
+        }
         val t = Turn("sh_p${++seq}", speaker, text)
-        mutate(JudgeProtocol.turnItem(config, t.id, speaker, text))
-        live[speaker] = t
-        partialsSent++
-        return true
+        val written = mutate(JudgeProtocol.turnItem(config, t.id, speaker, text))
+        live[speaker] = t // state survives a failed write and is replayed on the clean connection
+        if (written) partialsSent++
+        return written
     }
 
     private fun flushLive(): Boolean {
@@ -497,30 +502,33 @@ class RealtimeJudge(
     // ---- b11: conversation mutations (call with lock held) ----
 
     /** Sends an item create/delete now, or queues it while a response is outstanding (or a retry is pending). */
-    private fun mutate(o: JSONObject) {
-        if (!ready || recoveryPending || gaveUp) return // new session is rebuilt from STATE, never stale queued IDs
-        if (inFlight == null) { send(o); return }
+    private fun mutate(o: JSONObject): Boolean {
+        if (!ready || recoveryPending || gaveUp) return false
+        if (inFlight == null) return send(o)
         if (o.optString("type") == "conversation.item.delete") {
-            // a queued create of the same item never reached the server: drop both
             val id = o.optString("item_id")
             val it = ops.iterator()
             while (it.hasNext()) {
                 val q = it.next()
                 if (q.optString("type") == "conversation.item.create" && q.optJSONObject("item")?.optString("id") == id) {
-                    it.remove(); coalescedOps++; return
+                    it.remove(); coalescedOps++; return true
                 }
             }
         }
         if (ops.size >= MAX_QUEUED_OPS) {
-            // state (window/live/summary/context) is already updated; a clean reconnect replays it
             if (!overflow) { overflow = true; lastError = QUEUE_OVERFLOW }
             watchdog()
-            return
+            return false
         }
         ops.addLast(o); deferredOps++
+        return true
     }
 
-    private fun flushOps() { while (ready && !recoveryPending && ops.isNotEmpty()) send(ops.removeFirst()) }
+    private fun flushOps() {
+        while (ready && !recoveryPending && ops.isNotEmpty()) {
+            if (!send(ops.removeFirst())) return // no more sends after a failed write starts recovery
+        }
+    }
 
     private fun label(code: String): String = when (code) {
         "conversation_already_has_active_response", "item_not_found", "server_error", "rate_limit_exceeded",
@@ -551,11 +559,29 @@ class RealtimeJudge(
         }
     }
 
-    private fun send(o: JSONObject) {
-        val c = conn ?: return
-        if (inFlight != null && o.optString("type").startsWith("conversation.item.")) mutationsSinceSend++
-        lastSentAt = clock()
-        runCatching { c.sendText(o.toString()) }
+    /**
+     * b12 B: failed writes are fixed-label failures, never phantom successful sends. This handles THROWN write
+     * failures, NOT an indefinitely blocked synchronous write (LiveSocket still has no write deadline).
+     */
+    private fun send(o: JSONObject): Boolean {
+        val c = conn ?: return false
+        if (closed.get() || gaveUp || recoveryPending) return false
+        return try {
+            c.sendText(o.toString())
+            lastSentAt = clock()
+            val type = o.optString("type")
+            if (inFlight != null && type.startsWith("conversation.item.")) mutationsSinceSend++
+            if (type == "response.create") responseCreatesWritten++
+            true
+        } catch (_: Exception) {
+            synchronized(lock) {
+                if (conn === c && !closed.get() && !gaveUp && !recoveryPending) {
+                    lastError = "send_failed"; errors++
+                    beginRecovery("send_failed") // same budget/scheduler; shutdown is local, never an error send
+                }
+            }
+            false
+        }
     }
 
     private fun trim(q: ArrayDeque<Turn>) { while (q.size > config.windowTurns) q.removeFirst() }
