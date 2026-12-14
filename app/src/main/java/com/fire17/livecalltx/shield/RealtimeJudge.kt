@@ -45,6 +45,10 @@ class RealtimeJudge(
         fun onSummary(s: JudgeProtocol.Summary)
         /** Fixed label: JUDGE_CONNECTING / JUDGE_READY / JUDGE_RECONNECTING / JUDGE_REFUSED / JUDGE_ERROR / JUDGE_ENDED. */
         fun onState(label: String) {}
+        /** Availability evidence only; does not change request dispatch or completion handling. */
+        fun onRuntimeState(label: String, epoch: Int) { onState(label) }
+        fun onObservedVerdict(v: JudgeProtocol.Verdict, epoch: Int, eligible: Boolean) { onVerdict(v) }
+
     }
 
     private class Turn(val id: String, val speaker: JudgeProtocol.Speaker, val text: String)
@@ -107,6 +111,13 @@ class RealtimeJudge(
      *  releases the request (a failed conversation.item.delete — e.g. item not found — must not). */
     private var inFlightEventId: String? = null
     private var respSeq = 0
+    // b12 availability observation ONLY. No response.done correlation/retry behavior changes here.
+    private var healthResponseId: String? = null
+    private var healthAwaitCreated = false
+    private var healthQuarantined = false
+    private val healthSeenIds = HashSet<String>()
+    private fun state(label: String) = listener.onRuntimeState(label, session)
+
 
     // ---- b11: deferred conversation mutations + stall diag (numbers and fixed ASCII labels only) ----
     /** conversation.item.create / .delete events held while a response is outstanding, in order. */
@@ -126,7 +137,7 @@ class RealtimeJudge(
     /** The label of the last server event of this session (tests). */
     val lastServerEvent: String get() = lastEventLabel
 
-    fun start() { listener.onState("JUDGE_CONNECTING"); spawn() }
+    fun start() { state("JUDGE_CONNECTING"); spawn() }
 
     /** Call metadata (never the number itself): sent first, kept at the root across window slides and reconnects. */
     fun setContext(direction: String, knownContact: Boolean?, numberKind: String) {
@@ -187,7 +198,7 @@ class RealtimeJudge(
         synchronized(lock) { cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); ready = false; ops.clear() }
         conn?.let { runCatching { it.shutdown() } }
         conn = null
-        listener.onState("JUDGE_ENDED")
+        state("JUDGE_ENDED")
     }
 
     // ---- connection ----
@@ -206,7 +217,7 @@ class RealtimeJudge(
     private fun runSessionOnce() {
         when (val d = runCatching { dialer.dial(url, key) }.getOrElse { RealtimeTranscriber.Dial.Failed }) {
             is RealtimeTranscriber.Dial.Refused -> {
-                if (d.status == 401 || d.status == 403) { listener.onState("JUDGE_REFUSED"); close(); return }
+                if (d.status == 401 || d.status == 403) { state("JUDGE_REFUSED"); close(); return }
                 retry(); return
             }
             RealtimeTranscriber.Dial.Failed -> { retry(); return }
@@ -231,7 +242,7 @@ class RealtimeJudge(
                 conn = null
                 openSessions--
                 if (closed.get() || gaveUp) return
-                if (byWatchdog) { reconnects++; listener.onState("JUDGE_RECONNECTING"); timer.after(WATCHDOG_RECONNECT_MS) { spawn() } }
+                if (byWatchdog) { reconnects++; state("JUDGE_RECONNECTING"); timer.after(WATCHDOG_RECONNECT_MS) { spawn() } }
                 else retry()
             }
         }
@@ -241,7 +252,7 @@ class RealtimeJudge(
         if (closed.get()) return
         val ms = BACKOFF_MS[minOf(attempt, BACKOFF_MS.size - 1)]
         attempt++; reconnects++
-        listener.onState("JUDGE_RECONNECTING")
+        state("JUDGE_RECONNECTING")
         timer.after(ms) { spawn() }
     }
 
@@ -262,7 +273,8 @@ class RealtimeJudge(
             "session.updated" -> synchronized(lock) {
                 if (ready) return
                 ready = true; attempt = 0; session++
-                listener.onState("JUDGE_READY")
+                healthSeenIds.clear(); healthResponseId = null; healthAwaitCreated = false; healthQuarantined = false
+                state("JUDGE_READY")
                 tick(session)
                 summary?.let { s -> placeSummary(s) }
                 placeContext()                      // root order: context first, then summary
@@ -272,9 +284,23 @@ class RealtimeJudge(
                 keepalive()
                 pump()
             }
+            "response.created" -> synchronized(lock) {
+                val id = j.optJSONObject("response")?.optString("id").orEmpty()
+                if (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight != null && healthAwaitCreated &&
+                    id.isNotBlank() && id !in healthSeenIds) {
+                    healthResponseId = id; healthAwaitCreated = false
+                }
+                if (id.isNotBlank()) healthSeenIds += id
+            }
             "response.function_call_arguments.done" -> {
                 val name = j.optString("name"); val args = j.optString("arguments")
-                if (name == config.reportName) JudgeProtocol.parseVerdict(args, config.bands)?.let { reports++; listener.onVerdict(it) }
+                if (name == config.reportName) JudgeProtocol.parseVerdict(args, config.bands)?.let {
+                    val eligible = synchronized(lock) {
+                        ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.reportName &&
+                            healthResponseId != null && j.optString("response_id") == healthResponseId
+                    }
+                    reports++; listener.onObservedVerdict(it, session, eligible)
+                }
                 else if (name == config.summaryName) JudgeProtocol.parseSummary(args)?.let { s ->
                     summaries++
                     synchronized(lock) {
@@ -309,6 +335,11 @@ class RealtimeJudge(
                     val ours = inFlight != null && (
                         if (eventId.isNotEmpty()) eventId == inFlightEventId
                         else code == "conversation_already_has_active_response" || param.startsWith("response"))
+                    if (ours) {
+                        // Availability is conservative after a response-scoped rejection. Retry dispatch is unchanged.
+                        healthQuarantined = true
+                        state("JUDGE_ERROR")
+                    }
                     if (code == "conversation_already_has_active_response") {
                         // b10: the server refused OUR request (its previous one had not closed yet), so no response.done
                         // will come for it. Retry it with backoff, one at a time; after the cap the watchdog takes over.
@@ -326,7 +357,7 @@ class RealtimeJudge(
                     }
                     if (ours) { noteInflight(); inFlight = null; flushOps(); if (flushLive()) reportDirty = true; pump() }
                 }
-                listener.onState("JUDGE_ERROR")
+                state("JUDGE_ERROR")
             }
         }
     }
@@ -380,6 +411,7 @@ class RealtimeJudge(
         inFlightSince = clock(); turnsAtSend = committedTurns
         val ev = "resp_${++respSeq}"
         inFlightEventId = ev
+        healthResponseId = null; healthAwaitCreated = true
         mutationsSinceSend = 0
         send(JudgeProtocol.responseCreate(config, tool).put("event_id", ev))
     }
@@ -407,12 +439,13 @@ class RealtimeJudge(
         stallMutations = mutationsSinceSend
         if (watchdogResets >= WATCHDOG_MAX_RESETS) {
             gaveUp = true; lastError = GAVE_UP
-            listener.onState("JUDGE_GAVE_UP")
+            state("JUDGE_GAVE_UP")
             cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke()
             ready = false
             conn?.let { runCatching { it.shutdown() } }
             return
         }
+        state("JUDGE_RECONNECTING")
         watchdogResets++
         watchdogKill = true
         ready = false

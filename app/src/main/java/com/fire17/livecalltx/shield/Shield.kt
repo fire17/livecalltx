@@ -24,6 +24,17 @@ object Shield {
     private var summaryText = ""
     private var lastAskAt = -1
     private var turnNo = 0
+    @Volatile var judgeAvailability = JudgeAvailability.DISABLED; private set
+    private var judgeSession = 0
+    private var judgeTerminal = false
+    const val DEGRADED_WARNING = "הבדיקה החכמה לא זמינה. רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה."
+    private fun availabilityWarning(): String = when (judgeAvailability) {
+        JudgeAvailability.AVAILABLE -> ""
+        JudgeAvailability.DISABLED -> "הבדיקה החכמה כבויה. רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה."
+        JudgeAvailability.LOADING -> "הבדיקה החכמה עדיין נטענת. רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה."
+        JudgeAvailability.RECONNECTING -> "הבדיקה החכמה מתחברת מחדש. רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה."
+        else -> DEGRADED_WARNING
+    }
 
     /** Genie Link counters (numbers only): FINAL turns that reached the engine per side + the highest score this call.
      * Reset when a call begins, kept after it ends so the link can still show where the chain broke. */
@@ -72,6 +83,8 @@ object Shield {
             // b2: the judge opens LAZILY on the first scored turn: by then both STT sides are connected, so the judge's
             // socket never competes with the two STT dials on the same key.
             judgeWanted = judgeFactory != null
+            judgeAvailability = if (judgeWanted) JudgeAvailability.LOADING else JudgeAvailability.DISABLED
+            judgeSession = 0; judgeTerminal = false
         }
         onChange?.invoke()
     }
@@ -138,8 +151,11 @@ object Shield {
         if (judge != null || !judgeWanted) return
         judgeWanted = false
         val gen = generation
-        judge = runCatching { judgeFactory?.invoke(Judge.Listener { v -> onVerdict(gen, v) }) }
-            .onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
+        judge = runCatching { judgeFactory?.invoke(object : Judge.Listener {
+            override fun onVerdict(v: JudgeVerdict) = onVerdict(gen, v)
+            override fun onState(state: JudgeAvailability, session: Int) = onJudgeState(gen, state, session)
+        }) }.onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
+        if (judge == null && judgeAvailability == JudgeAvailability.LOADING) { judgeAvailability = JudgeAvailability.UNAVAILABLE; assessment = fusion.invalidateJudge() }
     }
 
     private fun zeroCounters() { judgePartialsDone = 0; judgeReplacementsDone = 0; judgeDone = JudgeDiag(); turnsFar = 0; turnsMe = 0; scoreMax = 0; peeks = 0; commitsByTimeout = 0; commitsByNextItem = 0
@@ -174,9 +190,25 @@ object Shield {
         if (changed) onChange?.invoke()
     }
 
+    private fun onJudgeState(gen: Int, state: JudgeAvailability, epoch: Int) {
+        synchronized(this) {
+            if (gen != generation || epoch < judgeSession || judgeTerminal) return
+            judgeSession = epoch
+            // AVAILABLE is never accepted as a transport event: only a valid current-session report restores it.
+            judgeAvailability = if (state == JudgeAvailability.AVAILABLE) JudgeAvailability.LOADING else state
+            if (state == JudgeAvailability.GAVE_UP) judgeTerminal = true
+            assessment = fusion.invalidateJudge()
+            scoreMax = maxOf(scoreMax, assessment.score)
+            judgeNow = ""; summaryText = ""
+        }
+        onChange?.invoke()
+    }
+
     private fun onVerdict(gen: Int, v: JudgeVerdict) {
         synchronized(this) {
-            if (gen != generation) return
+            if (gen != generation || judgeTerminal || !v.currentSession || v.session != judgeSession ||
+                judgeAvailability == JudgeAvailability.DISABLED) return
+            judgeAvailability = JudgeAvailability.AVAILABLE
             judgeVerdicts++; judgeLastScore = v.score.coerceIn(0, 100)
             assessment = fusion.judge(v)
             scoreMax = maxOf(scoreMax, assessment.score)
@@ -193,7 +225,7 @@ object Shield {
      */
     fun onSummary(now: String?, summary: String?, asked: List<String> = emptyList(), given: List<String> = emptyList()) {
         synchronized(this) {
-            if (judge == null) return
+            if (judge == null || judgeAvailability != JudgeAvailability.AVAILABLE) return
             now?.takeIf { it.isNotBlank() }?.let { judgeNow = it.take(120) }
             summary?.let { summaryText = it.take(600) }
             this.asked.addAll(asked.filter { it.isNotBlank() }.map { it.take(24) })
@@ -234,13 +266,16 @@ object Shield {
             .put("signals", JSONArray(a.signals.map { it.label })).put("advice", a.advice).put("now", now())
             .put("asked", JSONArray(asked.toList())).put("given", JSONArray(given.toList()))
             .put("summary", summaryText).put("source", fusion.source()).put("judgeNote", judgeNote)
+            .put("judgeAvailability", judgeAvailability.id).put("judgeAvailable", judgeAvailability == JudgeAvailability.AVAILABLE)
+            .put("judgeWarning", availabilityWarning()).put("scoreMax", scoreMax).put("l0Peak", l0Peak)
     }
 
     /** For the Genie Link / diag: numbers and labels only, never words from the call. */
     @Synchronized fun diag(): String = "shield=${assessment.score}/${assessment.level.id}/${assessment.category.ifBlank { "none" }}"
 
     /** Tests only. */
-    @Synchronized fun resetForTests() { resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; engine = null }
+    @Synchronized fun resetForTests() { resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; engine = null
+        judgeAvailability = JudgeAvailability.DISABLED; judgeSession = 0; judgeTerminal = false }
 }
 
 /**

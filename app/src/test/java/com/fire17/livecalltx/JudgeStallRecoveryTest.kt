@@ -33,8 +33,18 @@ class JudgeStallRecoveryTest {
         val sent = CopyOnWriteArrayList<String>()
         val inbox = LinkedBlockingQueue<String>()
         @Volatile var shut = false
+        private var responseSeq = 0
+        @Volatile private var responseId = ""
         override fun sendBinary(b: ByteArray) { throw AssertionError("the judge never sends audio") }
-        override fun sendText(s: String) { if (!shut) sent += s }
+        override fun sendText(s: String) {
+            if (!shut) {
+                sent += s
+                if (JSONObject(s).optString("type") == "response.create") {
+                    responseId = "server_${++responseSeq}"
+                    push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", responseId)))
+                }
+            }
+        }
         override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
         override fun shutdown() { shut = true }
         fun json() = sent.map { JSONObject(it) }
@@ -42,7 +52,7 @@ class JudgeStallRecoveryTest {
         fun push(o: JSONObject) { inbox.put(o.toString()) }
         fun ready() = push(JSONObject().put("type", "session.updated"))
         fun report(score: Int) {
-            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report").put("arguments",
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report").put("response_id", responseId).put("arguments",
                 JSONObject().put("score", score).put("level", JudgeProtocol.levelFor(score)).put("category", "bank_impersonation")
                     .put("signals", JSONArray()).put("asked", JSONArray()).put("given", JSONArray()).put("now", "").toString()))
             push(JSONObject().put("type", "response.done").put("response", JSONObject().put("status", "completed")

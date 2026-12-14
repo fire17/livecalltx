@@ -218,7 +218,10 @@ class CallWatchService : Service() {
     private fun attachJudge() {
         val app = applicationContext
         com.fire17.livecalltx.shield.Shield.attachJudge { listener ->
-            if (!ShieldJudgeSetting.get(app)) return@attachJudge null
+            if (!ShieldJudgeSetting.get(app)) {
+                listener.onState(com.fire17.livecalltx.shield.JudgeAvailability.DISABLED, 0)
+                return@attachJudge null
+            }
             val store = DeviceStore(app)
             val host = runCatching { Endpoint.normalizeHost(store.config().optString("host")) }.getOrNull()
             val url = host?.let { ApiPlanRoute.realtime21Url(it) }

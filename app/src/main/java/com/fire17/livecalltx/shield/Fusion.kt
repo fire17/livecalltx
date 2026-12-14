@@ -31,6 +31,10 @@ class Fusion(
     /** b5 F1: one more COMMITTED turn (peeks don't count): ages the judge's last verdict. */
     fun committed() { turns++ }
 
+    /** b12 availability only: discard L1 immediately without touching L0, critical, history or shown protective band. */
+    fun invalidateJudge(): Assessment { ema = null; verdict = null; return fuse() }
+
+
     /** The judge counts only while it has answered within the last [STALE_TURNS] committed turns. */
     private fun judgeLive() = ema != null && turns - verdictTurn <= STALE_TURNS
 

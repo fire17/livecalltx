@@ -92,6 +92,14 @@ body.light #ambient { background:
 @keyframes rec { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--stop) 60%, transparent); } 100% { box-shadow:0 0 0 7px transparent; } }
 #demo { flex:none; font-size:13px; font-weight:600; padding:6px 11px; border-radius:99px; background:var(--chip); border:1px solid var(--line2); color:var(--sub); }
 
+/* b12: persistent protection availability, independent of the risk score (never dismissible). */
+#judgeProtection { flex:none; margin:0 0 10px; padding:11px 14px; border:1px solid var(--warn); border-radius:14px;
+  color:var(--ink); background:color-mix(in srgb, var(--warn) 12%, var(--card)); font-size:15px; line-height:1.4; }
+#judgeProtection p { margin:0; }
+#judgeProtection b { display:block; margin-bottom:3px; font-size:16px; }
+#scoreBasis { color:var(--sub); font-size:13px; margin-top:5px; }
+#app[data-judge-degraded="true"][data-band="safe"] { --band:var(--warn); }
+
 /* hero: the shield meter */
 #hero {
   position:relative; display:flex; align-items:center; gap:16px; padding:16px;
@@ -256,6 +264,10 @@ html, body { overflow:hidden; }            /* both axes: overflow-x alone turns 
       <button id="demo" hidden>הדגמה ✕</button>
     </header>
 
+    <section id="judgeProtection" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <b id="judgeProtectionTitle">הבדיקה החכמה לא זמינה</b>
+      <p id="judgeProtectionText">רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה.</p>
+    </section>
     <section id="hero" aria-live="polite">
       <div id="gauge">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -274,6 +286,7 @@ html, body { overflow:hidden; }            /* both axes: overflow-x alone turns 
       <div id="verdict">
         <div class="eyebrow">מגן השיחה</div>
         <h3 id="category">לא זוהה סיכון</h3>
+        <div id="scoreBasis" hidden>ציון לפי כללים קבועים בלבד</div>
         <div id="chips"></div>
         <p id="advice" hidden></p>
       </div>

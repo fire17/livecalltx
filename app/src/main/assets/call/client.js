@@ -9,6 +9,7 @@
     dir: $('dir'), dirPath: $('dirPath'), dirText: $('dirText'), sep: $('sep'), timer: $('timer'), rec: $('rec'), notice: $('notice'),
     demo: $('demo'), arc: $('arc'), knob: $('knob'), score: $('score'), levelWord: $('levelWord'),
     category: $('category'), chips: $('chips'), advice: $('advice'),
+    protection: $('judgeProtection'), protectionTitle: $('judgeProtectionTitle'), protectionText: $('judgeProtectionText'), basis: $('scoreBasis'),
     warn: $('warn'), warnLines: $('warnLines'), warnCut: $('warnCut'), warnClose: $('warnClose'),
     now: $('now'), sum: $('sum'), sumText: $('sumText'), asks: $('asks'), asked: $('asked'), given: $('given'),
     log: $('log'), empty: $('empty'), emptyText: $('emptyText'),
@@ -64,6 +65,7 @@
   // ONE band function for number, word, colour and banner: the band is always a pure function of the number the
   // user sees, so "59" can never sit next to "עצור". Anti-flicker lives in the TARGET instead (displayTarget below).
   const bandOf = (v) => { let b = 0; while (b < 3 && Math.round(v) >= BANDS[b + 1].min) b++; return b; };
+  let judgeAvailable = false;
   let band = 0, shown = 0, target = 0, raf = 0, stopped = false, sigKey = null, askKey = null, nowText = null;
   // Rules: (1) עצור is sticky for the rest of the call: once reached (score ≥ 75, critical, or the judge says stop)
   // the number never drops below 75. (2) Hysteresis: a drop of < 4 points under the current band's floor is held at
@@ -80,8 +82,9 @@
   const applyBand = (b) => {
     band = b;
     if (el.app.dataset.band !== BANDS[b].id) el.app.dataset.band = BANDS[b].id;
-    if (!el.levelWord.dataset.hold && el.levelWord.textContent !== BANDS[b].he) {
-      setText(el.levelWord, BANDS[b].he);
+    const word = b === 0 && !judgeAvailable ? 'כללים בלבד' : BANDS[b].he;
+    if (!el.levelWord.dataset.hold && el.levelWord.textContent !== word) {
+      setText(el.levelWord, word);
       el.levelWord.classList.remove('pop'); void el.levelWord.offsetWidth; el.levelWord.classList.add('pop');
     }
     el.alarm.classList.toggle('on', b === 3);
@@ -118,14 +121,28 @@
   };
 
   const renderShield = (sh) => {
+    const health = sh.judgeAvailability || 'unavailable';
+    judgeAvailable = health === 'available' && sh.judgeAvailable === true;
+    el.app.dataset.judgeDegraded = String(!judgeAvailable);
+    el.app.dataset.judgeAvailability = health;
+    applyBand(bandOf(shown)); // health can change without a score change; repaint the qualification immediately
+    const healthTitle = {
+      loading: 'הבדיקה החכמה עדיין נטענת', disabled: 'הבדיקה החכמה כבויה',
+      reconnecting: 'הבדיקה החכמה מתחברת מחדש', unavailable: 'הבדיקה החכמה לא זמינה',
+      gave_up: 'הבדיקה החכמה הפסיקה לפעול'
+    };
+    show(el.protection, !judgeAvailable);
+    setText(el.protectionTitle, healthTitle[health] || healthTitle.unavailable);
+    setText(el.protectionText, 'רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה.');
+    show(el.basis, !judgeAvailable);
     let score = Number(sh.score);
     if (!isFinite(score)) score = LEVEL_SCORE[sh.level] || 0;
     score = displayTarget(Math.max(0, Math.min(100, Math.round(score))), sh);
     // text that depends on the band is set before the gauge moves; the band itself follows the animated number
     const goal = bandOf(score);
     if (sh.ready === false) { el.levelWord.dataset.hold = '1'; setText(el.levelWord, 'מתכונן'); }
-    else if (el.levelWord.dataset.hold) { delete el.levelWord.dataset.hold; setText(el.levelWord, BANDS[band].he); }
-    setText(el.category, sh.categoryHe || (goal === 0 ? 'לא זוהה סיכון' : 'סימנים חשודים בשיחה'));
+    else if (el.levelWord.dataset.hold) { delete el.levelWord.dataset.hold; setText(el.levelWord, band === 0 && !judgeAvailable ? 'כללים בלבד' : BANDS[band].he); }
+    setText(el.category, sh.categoryHe || (goal === 0 ? (judgeAvailable ? 'לא זוהה סיכון' : 'ציון לפי כללים בלבד') : 'סימנים חשודים בשיחה'));
     setText(el.advice, sh.advice || '');
     el.advice.hidden = band === 0 || !sh.advice;
     setScore(score);

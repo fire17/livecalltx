@@ -31,11 +31,16 @@ class RealtimeJudgeAdapterTest {
         @Volatile var shut = false
         /** b11: answer every report at once (the judge holds item changes while a response is outstanding). */
         @Volatile var autoReport = false
+        @Volatile var responseId = ""
+        private var responses = 0
         override fun sendBinary(b: ByteArray) { throw AssertionError("the judge never sends audio") }
         override fun sendText(s: String) {
             sent += s
-            if (autoReport && JSONObject(s).getString("type") == "response.create")
-                call("report", JSONObject().put("score", 5).put("level", JudgeProtocol.levelFor(5)))
+            if (JSONObject(s).getString("type") == "response.create") {
+                responseId = "server_${System.identityHashCode(this)}_${++responses}"
+                push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", responseId)))
+                if (autoReport) call("report", JSONObject().put("score", 5).put("level", JudgeProtocol.levelFor(5)))
+            }
         }
         override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
         override fun shutdown() { shut = true }
@@ -45,7 +50,7 @@ class RealtimeJudgeAdapterTest {
         fun push(o: JSONObject) { inbox.put(o.toString()) }
         fun ready() = push(JSONObject().put("type", "session.updated"))
         fun call(name: String, args: JSONObject) {
-            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("arguments", args.toString()))
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("arguments", args.toString()).put("response_id", responseId))
             push(JSONObject().put("type", "response.done").put("response", JSONObject()
                 .put("output", JSONArray().put(JSONObject().put("id", "fc_${System.nanoTime()}").put("type", "function_call")))))
         }
@@ -92,6 +97,65 @@ class RealtimeJudgeAdapterTest {
         assertFalse("number leaked", all.contains("501234567"))
         assertFalse("key leaked", all.contains("SENTINEL_KEY"))
         assertFalse(a.toString().contains("SENTINEL_KEY"))
+    }
+
+    @Test fun realReconnectKeepsShieldDegradedUntilAFreshCurrentSessionReport() {
+        val timers = CopyOnWriteArrayList<Pair<Long, () -> Unit>>()
+        val manual = LiveCall.Timer { ms, f -> val entry = ms to f; timers += entry; { timers.remove(entry); Unit } }
+        val shield = com.fire17.livecalltx.shield.Shield
+        shield.resetForTests()
+        val rules = java.io.File(System.getProperty("lctx.project"), "src/main/assets/shield/rules.json").readText()
+        assertTrue(shield.install(rules))
+        shield.attachJudge { l -> RealtimeJudgeAdapter("wss://fake.invalid", "FAKE", config, l,
+            dialer = dialer, timer = manual).also { made += it } }
+        try {
+            shield.begin(ctx)
+            shield.onTurn(ShieldTurn("a", Speaker.FAR, "שלום", 0L))
+            val first = proxy(); first.ready()
+            waitFor("first request") { first.responseId.isNotEmpty() }
+            first.call("report", JSONObject().put("score", 10))
+            waitFor("available") { shield.json().getBoolean("judgeAvailable") }
+            val staleId = first.responseId
+            first.shut = true
+            waitFor("reconnecting and retry timer") {
+                shield.json().getString("judgeAvailability") == "reconnecting" && timers.any { it.first == 1000L }
+            }
+            timers.filter { it.first == 1000L }.forEach { timers.remove(it); it.second() }
+            waitFor("new connection") { proxies.size == 2 && proxies[1].sent.isNotEmpty() }
+            val second = proxies[1]; second.ready()
+            waitFor("new session loading") { second.responseId.isNotEmpty() && shield.json().getString("judgeAvailability") == "loading" }
+            assertFalse(shield.json().getBoolean("judgeAvailable"))
+            second.push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report")
+                .put("response_id", staleId).put("arguments", JSONObject().put("score", 0).toString()))
+            Thread.sleep(80)
+            assertFalse("old connection's report cannot restore availability", shield.json().getBoolean("judgeAvailable"))
+            assertTrue(shield.json().getString("judgeWarning").isNotEmpty())
+            second.push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", staleId)))
+            Thread.sleep(80)
+            assertFalse("a stale completion alone cannot mark healthy", shield.json().getBoolean("judgeAvailable"))
+            assertTrue(shield.json().getString("judgeWarning").isNotEmpty())
+            // b11's stale-done dispatch defect is intentionally NOT fixed by availability. A NEW request and its
+            // current-session report are required to restore health, never the stale completion above.
+            shield.onTurn(ShieldTurn("fresh", Speaker.FAR, "שלום שוב", 1L))
+            waitFor("fresh request after the stale completion") { second.json().count { it.optString("type") == "response.create" } == 2 }
+            second.call("report", JSONObject().put("score", 10))
+            waitFor("fresh report restores available") { shield.json().getBoolean("judgeAvailable") }
+            assertEquals("", shield.json().getString("judgeWarning"))
+        } finally { shield.resetForTests() }
+    }
+
+    @Test fun onlyTheObservedCurrentResponseCanYieldAnAvailableVerdict() {
+        val a = adapter(); val p = proxy(); p.ready()
+        a.onTurn(ShieldTurn("t1", Speaker.FAR, "שלום", 0L), ctx)
+        waitFor("response requested") { p.responseId.isNotEmpty() }
+        p.push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report")
+            .put("response_id", "obsolete_server_response").put("arguments", JSONObject().put("score", 5).toString()))
+        Thread.sleep(80)
+        assertTrue("stale response cannot yield a trusted current-session verdict", verdicts.isEmpty())
+        p.call("report", JSONObject().put("score", 5))
+        waitFor("valid current verdict") { verdicts.size == 1 }
+        assertEquals(1, verdicts.single().session)
+        assertTrue(verdicts.single().currentSession)
     }
 
     @Test fun contextIsSentOnceUntilItChanges() {

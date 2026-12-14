@@ -14,11 +14,17 @@ data class JudgeVerdict(
     val asked: List<String>,
     val given: List<String>,
     val now: String,
+    val session: Int = 0,
+    val currentSession: Boolean = true,
 )
 
 /** The L1 judge plug point. Implementations must be non-blocking; verdicts arrive on any thread. */
 interface Judge {
-    fun interface Listener { fun onVerdict(v: JudgeVerdict) }
+    fun interface Listener {
+        fun onVerdict(v: JudgeVerdict)
+        /** Runtime availability, fixed labels only; a socket opening is NOT a valid AI assessment. */
+        fun onState(state: JudgeAvailability, session: Int) {}
+    }
     fun onTurn(turn: ShieldTurn, ctx: CallContext)
     /** b6: an utterance still being spoken (replaced as it grows; its committed [onTurn] supersedes it). */
     fun onPartial(turn: ShieldTurn, ctx: CallContext) {}
@@ -36,4 +42,10 @@ interface Judge {
     val stallSilenceMs: Long get() = -1L
     val stallMutations: Int get() = -1
     fun close()
+}
+
+/** Health of L1, independent from the risk score and L0 readiness. */
+enum class JudgeAvailability(val id: String) {
+    DISABLED("disabled"), LOADING("loading"), AVAILABLE("available"), RECONNECTING("reconnecting"),
+    UNAVAILABLE("unavailable"), GAVE_UP("gave_up");
 }

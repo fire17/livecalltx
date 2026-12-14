@@ -22,15 +22,43 @@ class RealtimeJudgeAdapter(
 
     val rolling = RollingSummary()
     private var lastCtx: Triple<String, Boolean?, String>? = null
+    // Keep transport callbacks ordered and outside the transport lock (Shield -> judge is the opposite lock order).
+    private val notifications = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "shield-availability").also { it.isDaemon = true }
+    }
+    private var observedEpoch = 0
+    private var usable = false
+    @Volatile private var ended = false
+    private fun notifyOrdered(f: () -> Unit) {
+        if (!ended) runCatching { notifications.execute { if (!ended) f() } }
+    }
 
     private val judge = RealtimeJudge(url, key, cfg, object : RealtimeJudge.Listener {
-        override fun onVerdict(v: JudgeProtocol.Verdict) {
-            rolling.onVerdict(v)
-            listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now))
-            onSummary(rolling.view())
+        override fun onVerdict(v: JudgeProtocol.Verdict) {} // production uses the evidence-bearing callback below
+        override fun onObservedVerdict(v: JudgeProtocol.Verdict, epoch: Int, eligible: Boolean) = notifyOrdered {
+            if (eligible && epoch == observedEpoch) {
+                usable = true
+                rolling.onVerdict(v)
+                listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now,
+                    session = epoch, currentSession = true))
+                onSummary(rolling.view())
+            }
         }
-        override fun onSummary(s: JudgeProtocol.Summary) { rolling.onSummary(s); onSummary(rolling.view()) }
-        override fun onState(label: String) = onState(label)
+        override fun onSummary(s: JudgeProtocol.Summary) = notifyOrdered {
+            if (usable) { rolling.onSummary(s); onSummary(rolling.view()) }
+        }
+        override fun onRuntimeState(label: String, epoch: Int) = notifyOrdered {
+            if (epoch < observedEpoch) return@notifyOrdered
+            observedEpoch = epoch; usable = false
+            val a = when (label) {
+                "JUDGE_CONNECTING", "JUDGE_READY" -> JudgeAvailability.LOADING
+                "JUDGE_RECONNECTING" -> JudgeAvailability.RECONNECTING
+                "JUDGE_GAVE_UP" -> JudgeAvailability.GAVE_UP
+                else -> JudgeAvailability.UNAVAILABLE
+            }
+            listener.onState(a, epoch)
+            onState(label)
+        }
     }, dialer, timer).also { it.start() }
 
     @Synchronized override fun onTurn(turn: ShieldTurn, ctx: CallContext) {
@@ -61,7 +89,9 @@ class RealtimeJudgeAdapter(
 
     private fun speaker(turn: ShieldTurn) = if (turn.speaker == Speaker.FAR) JudgeProtocol.Speaker.CALLER else JudgeProtocol.Speaker.USER
 
-    override fun close() { judge.close(); rolling.clear() }
+    override fun close() {
+        ended = true; judge.close(); notifications.shutdownNow(); rolling.clear()
+    }
 
     override fun toString() = "RealtimeJudgeAdapter([redacted])"
 }
