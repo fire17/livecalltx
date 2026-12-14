@@ -217,7 +217,13 @@ class CallWatchService : Service() {
      */
     private fun attachJudge() {
         val app = applicationContext
-        com.fire17.livecalltx.shield.Shield.attachJudge { listener ->
+        com.fire17.livecalltx.shield.Shield.attachJudge(initialState = {
+            val store = DeviceStore(app)
+            val host = runCatching { Endpoint.normalizeHost(store.config().optString("host")) }.getOrNull()
+            val url = host?.let { ApiPlanRoute.realtime21Url(it) }
+            com.fire17.livecalltx.shield.JudgeAvailability.configured(ShieldJudgeSetting.get(app), store.key() != null,
+                url != null && ApiPlanRoute.allowsRealtime21(url))
+        }) { listener ->
             if (!ShieldJudgeSetting.get(app)) {
                 listener.onState(com.fire17.livecalltx.shield.JudgeAvailability.DISABLED, 0)
                 return@attachJudge null
@@ -235,9 +241,8 @@ class CallWatchService : Service() {
                 com.fire17.livecalltx.shield.JudgeProtocol.Config.parse(it.readText())
             }
             key.useValue { k ->
-                com.fire17.livecalltx.shield.RealtimeJudgeAdapter(url, k, cfg, listener, { v ->
-                    com.fire17.livecalltx.shield.Shield.onSummary(v.now, v.summary, v.asked, v.given)
-                })
+                // Report AND summary carry call/session/health provenance through this listener.
+                com.fire17.livecalltx.shield.RealtimeJudgeAdapter(url, k, cfg, listener)
             }
         }
     }

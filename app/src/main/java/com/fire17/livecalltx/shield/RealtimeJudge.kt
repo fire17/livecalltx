@@ -48,6 +48,12 @@ class RealtimeJudge(
         /** Availability evidence only; does not change request dispatch or completion handling. */
         fun onRuntimeState(label: String, epoch: Int) { onState(label) }
         fun onObservedVerdict(v: JudgeProtocol.Verdict, epoch: Int, eligible: Boolean) { onVerdict(v) }
+        fun onAvailabilityState(label: String, stamp: JudgeStamp) { onRuntimeState(label, stamp.session) }
+        fun onVerdictEvidence(v: JudgeProtocol.Verdict, stamp: JudgeStamp, eligible: Boolean) {
+            onObservedVerdict(v, stamp.session, eligible)
+        }
+        fun onSummaryEvidence(s: JudgeProtocol.Summary, stamp: JudgeStamp, eligible: Boolean) { onSummary(s) }
+
 
     }
 
@@ -116,7 +122,21 @@ class RealtimeJudge(
     private var healthAwaitCreated = false
     private var healthQuarantined = false
     private val healthSeenIds = HashSet<String>()
-    private fun state(label: String) = listener.onRuntimeState(label, session)
+    @Volatile private var healthGeneration = 0L
+    private val observer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "shield-observer").also { it.isDaemon = true }
+    }
+    private fun observe(f: () -> Unit) { runCatching { observer.execute(f) } }
+    private fun stamp(): JudgeStamp {
+        val e = session; val h = healthGeneration
+        return JudgeStamp(e, h) { healthGeneration == h && session == e && ready && !closed.get() && !gaveUp }
+    }
+    /** Generation invalidation precedes reconnect/error notification. External callbacks never run under lock. */
+    private fun state(label: String) = synchronized(lock) {
+        healthGeneration++
+        val token = stamp()
+        observe { listener.onAvailabilityState(label, token) }
+    }
 
 
     // ---- b11: deferred conversation mutations + stall diag (numbers and fixed ASCII labels only) ----
@@ -199,6 +219,7 @@ class RealtimeJudge(
         conn?.let { runCatching { it.shutdown() } }
         conn = null
         state("JUDGE_ENDED")
+        observer.shutdown()
     }
 
     // ---- connection ----
@@ -295,11 +316,12 @@ class RealtimeJudge(
             "response.function_call_arguments.done" -> {
                 val name = j.optString("name"); val args = j.optString("arguments")
                 if (name == config.reportName) JudgeProtocol.parseVerdict(args, config.bands)?.let {
-                    val eligible = synchronized(lock) {
-                        ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.reportName &&
-                            healthResponseId != null && j.optString("response_id") == healthResponseId
+                    val evidence = synchronized(lock) {
+                        stamp() to (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.reportName &&
+                            healthResponseId != null && j.optString("response_id") == healthResponseId)
                     }
-                    reports++; listener.onObservedVerdict(it, session, eligible)
+                    reports++
+                    observe { listener.onVerdictEvidence(it, evidence.first, evidence.second) }
                 }
                 else if (name == config.summaryName) JudgeProtocol.parseSummary(args)?.let { s ->
                     summaries++
@@ -308,7 +330,11 @@ class RealtimeJudge(
                         // old turns were already dropped: the window's root summary is replaced by the newer one
                         if (summaryItemId != null) placeSummary(s.summary)
                     }
-                    listener.onSummary(s)
+                    val evidence = synchronized(lock) {
+                        stamp() to (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.summaryName &&
+                            healthResponseId != null && j.optString("response_id") == healthResponseId)
+                    }
+                    observe { listener.onSummaryEvidence(s, evidence.first, evidence.second) }
                 }
             }
             "response.done" -> synchronized(lock) {

@@ -15,6 +15,11 @@ object Shield {
     @Volatile private var engine: ShieldEngine? = null
     private var fusion = Fusion()
     private var judgeFactory: ((Judge.Listener) -> Judge?)? = null
+    private var initialJudgeState: (() -> JudgeAvailability)? = null
+    private val uiNotifications = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "shield-ui-notify").also { it.isDaemon = true }
+    }
+    private fun signalRuntimeChange() { uiNotifications.execute { onChange?.invoke() } }
     private var judge: Judge? = null
     private var judgeWanted = false
     private var generation = 0
@@ -26,6 +31,7 @@ object Shield {
     private var turnNo = 0
     @Volatile var judgeAvailability = JudgeAvailability.DISABLED; private set
     private var judgeSession = 0
+    private var judgeHealth = 0L
     private var judgeTerminal = false
     const val DEGRADED_WARNING = "הבדיקה החכמה לא זמינה. רק כללים קבועים פעילים. ציון נמוך לא אומר שהשיחה בטוחה."
     private fun availabilityWarning(): String = when (judgeAvailability) {
@@ -70,22 +76,26 @@ object Shield {
     const val RULES_ASSET = "shield/rules.json"
 
     /** The app plugs the L1 judge in here (null factory = L0 only). Takes effect from the next call. */
-    @Synchronized fun attachJudge(factory: ((Judge.Listener) -> Judge?)?) { judgeFactory = factory }
+    @Synchronized fun attachJudge(factory: ((Judge.Listener) -> Judge?)?) { judgeFactory = factory; initialJudgeState = null }
+    @Synchronized fun attachJudge(initialState: () -> JudgeAvailability, factory: ((Judge.Listener) -> Judge?)?) {
+        judgeFactory = factory; initialJudgeState = initialState
+    }
 
     /** A call (or the demo) starts: fresh state + the CallContext priors. */
     fun begin(ctx: CallContext) {
-        synchronized(this) {
-            resetLocked()
+        val old = synchronized(this) {
+            val old = resetLocked()
             zeroCounters()
             context = ctx
-            val gen = generation
             judgeNote = ""
-            // b2: the judge opens LAZILY on the first scored turn: by then both STT sides are connected, so the judge's
-            // socket never competes with the two STT dials on the same key.
-            judgeWanted = judgeFactory != null
-            judgeAvailability = if (judgeWanted) JudgeAvailability.LOADING else JudgeAvailability.DISABLED
-            judgeSession = 0; judgeTerminal = false
+            judgeAvailability = if (judgeFactory == null) JudgeAvailability.DISABLED else
+                runCatching { initialJudgeState?.invoke() ?: JudgeAvailability.LOADING }.getOrDefault(JudgeAvailability.UNAVAILABLE)
+            // Local configuration is resolved BEFORE speech; only an eligible loading call may dial lazily.
+            judgeWanted = judgeFactory != null && judgeAvailability == JudgeAvailability.LOADING
+            judgeSession = 0; judgeHealth = 0; judgeTerminal = false
+            old
         }
+        old?.close() // never close/join an adapter worker while holding the Shield lock
         onChange?.invoke()
     }
 
@@ -153,7 +163,9 @@ object Shield {
         val gen = generation
         judge = runCatching { judgeFactory?.invoke(object : Judge.Listener {
             override fun onVerdict(v: JudgeVerdict) = onVerdict(gen, v)
-            override fun onState(state: JudgeAvailability, session: Int) = onJudgeState(gen, state, session)
+            override fun onState(state: JudgeAvailability, session: Int) = onJudgeState(gen, state, session, 0L)
+            override fun onAvailability(state: JudgeAvailability, stamp: JudgeStamp) = onJudgeState(gen, state, stamp.session, stamp.health)
+            override fun onSummary(view: RollingSummary.View, stamp: JudgeStamp) = onScopedSummary(gen, view, stamp)
         }) }.onFailure { judgeNote = JUDGE_FAILED }.getOrNull()
         if (judge == null && judgeAvailability == JudgeAvailability.LOADING) { judgeAvailability = JudgeAvailability.UNAVAILABLE; assessment = fusion.invalidateJudge() }
     }
@@ -190,10 +202,10 @@ object Shield {
         if (changed) onChange?.invoke()
     }
 
-    private fun onJudgeState(gen: Int, state: JudgeAvailability, epoch: Int) {
+    private fun onJudgeState(gen: Int, state: JudgeAvailability, epoch: Int, health: Long) {
         synchronized(this) {
-            if (gen != generation || epoch < judgeSession || judgeTerminal) return
-            judgeSession = epoch
+            if (gen != generation || epoch < judgeSession || health < judgeHealth || judgeTerminal) return
+            judgeSession = epoch; judgeHealth = health
             // AVAILABLE is never accepted as a transport event: only a valid current-session report restores it.
             judgeAvailability = if (state == JudgeAvailability.AVAILABLE) JudgeAvailability.LOADING else state
             if (state == JudgeAvailability.GAVE_UP) judgeTerminal = true
@@ -201,13 +213,13 @@ object Shield {
             scoreMax = maxOf(scoreMax, assessment.score)
             judgeNow = ""; summaryText = ""
         }
-        onChange?.invoke()
+        signalRuntimeChange()
     }
 
     private fun onVerdict(gen: Int, v: JudgeVerdict) {
         synchronized(this) {
-            if (gen != generation || judgeTerminal || !v.currentSession || v.session != judgeSession ||
-                judgeAvailability == JudgeAvailability.DISABLED) return
+            if (gen != generation || judgeTerminal || !v.currentSession || !v.deliveryCurrent() ||
+                v.session != judgeSession || v.healthGeneration != judgeHealth || judgeAvailability == JudgeAvailability.DISABLED) return
             judgeAvailability = JudgeAvailability.AVAILABLE
             judgeVerdicts++; judgeLastScore = v.score.coerceIn(0, 100)
             assessment = fusion.judge(v)
@@ -216,7 +228,7 @@ object Shield {
             given.addAll(v.given.filter { it.isNotBlank() }.map { it.take(24) })
             judgeNow = v.now.take(120)
         }
-        onChange?.invoke()
+        signalRuntimeChange()
     }
 
     /**
@@ -231,20 +243,36 @@ object Shield {
             this.asked.addAll(asked.filter { it.isNotBlank() }.map { it.take(24) })
             this.given.addAll(given.filter { it.isNotBlank() }.map { it.take(24) })
         }
-        onChange?.invoke()
+        signalRuntimeChange()
     }
 
-    /** Call over: forget everything (and close the judge). */
-    fun end() { synchronized(this) { resetLocked(); context = CallContext.NONE; judgeNote = "" }; onChange?.invoke() }
+    /** Every production summary is fenced at the sink, under the SAME call-state lock as end()/begin(). */
+    private fun onScopedSummary(gen: Int, view: RollingSummary.View, stamp: JudgeStamp) {
+        synchronized(this) {
+            if (gen != generation || judgeTerminal || judgeAvailability != JudgeAvailability.AVAILABLE ||
+                stamp.session != judgeSession || stamp.health != judgeHealth || !stamp.isCurrent()) return
+            judgeNow = view.now.take(120); summaryText = view.summary.take(600)
+            asked.addAll(view.asked.filter { it.isNotBlank() }.map { it.take(24) })
+            given.addAll(view.given.filter { it.isNotBlank() }.map { it.take(24) })
+        }
+        signalRuntimeChange()
+    }
 
-    private fun resetLocked() {
+    /** Call over: forget everything (and close the judge outside the state lock). */
+    fun end() {
+        val old = synchronized(this) { val old = resetLocked(); context = CallContext.NONE; judgeNote = ""; old }
+        old?.close(); onChange?.invoke()
+    }
+
+    private fun resetLocked(): Judge? {
         generation++
         judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements
             judgeDone = JudgeDiag(j.errors, j.lastError, j.wsReconnects, j.watchdogResets, j.inflightMsMax,
                 j.stallLastEvent, j.stallSilenceMs, j.stallMutations) }
-        runCatching { judge?.close() }; judge = null; judgeWanted = false
+        val old = judge; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0
+        return old
     }
 
     /** "מה קורה עכשיו": the judge's line when it has one, else built from L0's strongest signals. */
@@ -283,8 +311,13 @@ object Shield {
     @Synchronized fun diag(): String = "shield=${assessment.score}/${assessment.level.id}/${assessment.category.ifBlank { "none" }}"
 
     /** Tests only. */
-    @Synchronized fun resetForTests() { resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; engine = null
-        judgeAvailability = JudgeAvailability.DISABLED; judgeSession = 0; judgeTerminal = false }
+    fun resetForTests() {
+        val old = synchronized(this) {
+            val old = resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; initialJudgeState = null; engine = null
+            judgeAvailability = JudgeAvailability.DISABLED; judgeSession = 0; judgeHealth = 0; judgeTerminal = false; old
+        }
+        old?.close()
+    }
 }
 
 /**

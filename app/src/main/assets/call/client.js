@@ -127,7 +127,7 @@
     el.app.dataset.judgeAvailability = health;
     applyBand(bandOf(shown)); // health can change without a score change; repaint the qualification immediately
     const healthTitle = {
-      loading: 'הבדיקה החכמה עדיין נטענת', disabled: 'הבדיקה החכמה כבויה',
+      loading: 'הבדיקה החכמה עדיין נטענת', disabled: 'הבדיקה החכמה כבויה', no_key: 'הבדיקה החכמה לא זמינה — חסר מפתח',
       reconnecting: 'הבדיקה החכמה מתחברת מחדש', unavailable: 'הבדיקה החכמה לא זמינה',
       gave_up: 'הבדיקה החכמה הפסיקה לפעול'
     };

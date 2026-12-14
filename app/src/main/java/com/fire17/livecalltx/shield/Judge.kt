@@ -16,6 +16,8 @@ data class JudgeVerdict(
     val now: String,
     val session: Int = 0,
     val currentSession: Boolean = true,
+    val healthGeneration: Long = 0,
+    val deliveryCurrent: () -> Boolean = { true },
 )
 
 /** The L1 judge plug point. Implementations must be non-blocking; verdicts arrive on any thread. */
@@ -24,6 +26,8 @@ interface Judge {
         fun onVerdict(v: JudgeVerdict)
         /** Runtime availability, fixed labels only; a socket opening is NOT a valid AI assessment. */
         fun onState(state: JudgeAvailability, session: Int) {}
+        fun onAvailability(state: JudgeAvailability, stamp: JudgeStamp) { onState(state, stamp.session) }
+        fun onSummary(view: RollingSummary.View, stamp: JudgeStamp) {}
     }
     fun onTurn(turn: ShieldTurn, ctx: CallContext)
     /** b6: an utterance still being spoken (replaced as it grows; its committed [onTurn] supersedes it). */
@@ -47,5 +51,18 @@ interface Judge {
 /** Health of L1, independent from the risk score and L0 readiness. */
 enum class JudgeAvailability(val id: String) {
     DISABLED("disabled"), LOADING("loading"), AVAILABLE("available"), RECONNECTING("reconnecting"),
-    UNAVAILABLE("unavailable"), GAVE_UP("gave_up");
+    UNAVAILABLE("unavailable"), NO_KEY("no_key"), GAVE_UP("gave_up");
+    companion object {
+        fun configured(enabled: Boolean, hasKey: Boolean, endpointAllowed: Boolean) = when {
+            !enabled -> DISABLED
+            !hasKey -> NO_KEY
+            !endpointAllowed -> UNAVAILABLE
+            else -> LOADING
+        }
+    }
+}
+
+/** In-memory delivery provenance; IDs and callback contents are never exported to Genie. */
+data class JudgeStamp(val session: Int, val health: Long, private val live: () -> Boolean) {
+    fun isCurrent(): Boolean = live()
 }

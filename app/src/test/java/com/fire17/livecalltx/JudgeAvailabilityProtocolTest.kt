@@ -67,6 +67,10 @@ class JudgeAvailabilityProtocolTest {
         val marker = if (transport.lastServerEvent=="rate_limits_updated") "conversation.item.done" else "rate_limits.updated"
         w.event(marker)
         waitFor("reader marker") { transport.lastServerEvent==JudgeProtocol.label(marker) }
+        val observer = RealtimeJudge::class.java.getDeclaredField("observer").let {
+            it.isAccessible=true; it.get(transport) as java.util.concurrent.ExecutorService
+        }
+        if(!observer.isShutdown) observer.submit {}.get(3,TimeUnit.SECONDS)
         drainCallbacks()
     }
     private fun speak(text: String = "שלום") {
@@ -203,6 +207,10 @@ class JudgeAvailabilityProtocolTest {
             parser.invoke(transport,Wire.arguments(id,100,"LATE_AI").toString())
             parser.invoke(transport,JSONObject().put("type","response.done").put("response",JSONObject().put("id",id)).toString())
         }
+        val observer = RealtimeJudge::class.java.getDeclaredField("observer").let {
+            it.isAccessible=true; it.get(transport) as java.util.concurrent.ExecutorService
+        }
+        if(!observer.isShutdown) observer.submit {}.get(3,TimeUnit.SECONDS)
         drainCallbacks()
         assertIgnored(count,peak)
         assertEquals("gave_up",Shield.json().getString("judgeAvailability"))

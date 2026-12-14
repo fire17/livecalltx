@@ -27,8 +27,11 @@ class RealtimeJudgeAdapter(
     private val notifications = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "shield-availability").also { it.isDaemon = true }
     }
-    private var observedEpoch = 0
+    @Volatile private var observedEpoch = 0
+    @Volatile private var observedHealth = 0L
     private var usable = false
+    private fun live(stamp: JudgeStamp) = !ended && stamp.isCurrent() &&
+        stamp.session == observedEpoch && stamp.health == observedHealth
     @Volatile private var ended = false
     private fun notifyOrdered(f: () -> Unit) {
         if (!ended) runCatching { notifications.execute { if (!ended) f() } }
@@ -36,30 +39,43 @@ class RealtimeJudgeAdapter(
 
     private val judge = RealtimeJudge(url, key, cfg, object : RealtimeJudge.Listener {
         override fun onVerdict(v: JudgeProtocol.Verdict) {} // production uses the evidence-bearing callback below
-        override fun onObservedVerdict(v: JudgeProtocol.Verdict, epoch: Int, eligible: Boolean) = notifyOrdered {
-            if (eligible && epoch == observedEpoch) {
-                usable = true
-                rolling.onVerdict(v)
-                listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now,
-                    session = epoch, currentSession = true))
-                onSummary(rolling.view())
-            }
+        override fun onVerdictEvidence(v: JudgeProtocol.Verdict, stamp: JudgeStamp, eligible: Boolean) = notifyOrdered {
+            if (!eligible || !live(stamp)) return@notifyOrdered
+            rolling.onVerdict(v)
+            // close/degradation may have happened while a task was suspended in the cache operation.
+            if (!live(stamp)) { rolling.clear(); return@notifyOrdered }
+            usable = true
+            listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now,
+                session = stamp.session, currentSession = true, healthGeneration = stamp.health,
+                deliveryCurrent = { live(stamp) }))
+            if (!live(stamp)) return@notifyOrdered
+            val view = rolling.view()
+            listener.onSummary(view, stamp)
+            if (live(stamp)) onSummary(view) // optional legacy observer; production uses provenance-bearing listener
         }
-        override fun onSummary(s: JudgeProtocol.Summary) = notifyOrdered {
-            if (usable) { rolling.onSummary(s); onSummary(rolling.view()) }
+        override fun onSummary(s: JudgeProtocol.Summary) {} // production uses qualified summary evidence
+        override fun onSummaryEvidence(s: JudgeProtocol.Summary, stamp: JudgeStamp, eligible: Boolean) = notifyOrdered {
+            if (!eligible || !usable || !live(stamp)) return@notifyOrdered
+            rolling.onSummary(s)
+            if (!live(stamp)) { rolling.clear(); return@notifyOrdered }
+            val view = rolling.view()
+            listener.onSummary(view, stamp)
+            if (live(stamp)) onSummary(view)
         }
-        override fun onRuntimeState(label: String, epoch: Int) = notifyOrdered {
-            if (epoch < observedEpoch) return@notifyOrdered
-            observedEpoch = epoch; usable = false
+        override fun onAvailabilityState(label: String, stamp: JudgeStamp) = notifyOrdered {
+            if (stamp.session < observedEpoch || stamp.health < observedHealth) return@notifyOrdered
+            observedEpoch = stamp.session; observedHealth = stamp.health; usable = false
+            rolling.clear()
             val a = when (label) {
                 "JUDGE_CONNECTING", "JUDGE_READY" -> JudgeAvailability.LOADING
                 "JUDGE_RECONNECTING" -> JudgeAvailability.RECONNECTING
                 "JUDGE_GAVE_UP" -> JudgeAvailability.GAVE_UP
                 else -> JudgeAvailability.UNAVAILABLE
             }
-            listener.onState(a, epoch)
-            onState(label)
+            listener.onAvailability(a, stamp)
+            if (!ended) onState(label)
         }
+
     }, dialer, timer, clock).also { it.start() }
 
     @Synchronized override fun onTurn(turn: ShieldTurn, ctx: CallContext) {
