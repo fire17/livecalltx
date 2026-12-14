@@ -112,6 +112,19 @@ class RealtimeJudge(
     @Volatile private var activeResponseId: String? = null // null while REQUESTED; server ID is never guessed from client event_id
     private var argumentsDelivered = false
     private val retiredResponseIds = HashSet<String>()
+    @Volatile var maxTrackedResponseIds = 0; private set
+    /** Known ignored IDs are tombstones too: they may never later become a fresh acknowledgement. */
+    private fun rememberRetired(id: String): Boolean {
+        if (id in retiredResponseIds) return true
+        if (retiredResponseIds.size >= MAX_TRACKED_RESPONSE_IDS) {
+            lastError = "correlation_history_full"
+            beginRecovery("correlation_history_full") // bounded quarantine, never evict an ID and later trust it
+            return false
+        }
+        retiredResponseIds += id
+        maxTrackedResponseIds = maxOf(maxTrackedResponseIds, retiredResponseIds.size)
+        return true
+    }
     @Volatile var ignoredResponseEvents = 0; private set
     /** Transport writes that returned successfully, NOT server acceptance or successful AI assessments. */
     @Volatile var responseCreatesWritten = 0; private set
@@ -339,9 +352,12 @@ class RealtimeJudge(
                 }
                 "response.created" -> {
                     val id = j.optJSONObject("response")?.optString("id").orEmpty()
-                    if (id.isBlank() || !ready || inFlight == null || id in retiredResponseIds) { ignoredResponseEvents++; return }
+                    if (id.isBlank()) { ignoredResponseEvents++; return }
+                    if (!ready || inFlight == null || id in retiredResponseIds) {
+                        rememberRetired(id); ignoredResponseEvents++; return
+                    }
                     if (activeResponseId == id) return // duplicate acknowledgement does not rebind/reset anything
-                    if (activeResponseId != null) { retiredResponseIds += id; ignoredResponseEvents++; return }
+                    if (activeResponseId != null) { rememberRetired(id); ignoredResponseEvents++; return }
                     activeResponseId = id // exactly one non-abandoned REQUESTED create on this connection
                 }
                 "response.function_call_arguments.done" -> {
@@ -369,11 +385,12 @@ class RealtimeJudge(
                     val id = response?.optString("id").orEmpty()
                     if (id.isBlank() || inFlight == null || activeResponseId == null || id != activeResponseId || id in retiredResponseIds) {
                         // A terminal ID observed before its created event is retired, NOT guessed to be ours.
-                        if (id.isNotBlank() && id != activeResponseId) retiredResponseIds += id
+                        if (id.isNotBlank() && id != activeResponseId) rememberRetired(id)
                         ignoredResponseEvents++; return
                     }
                     val success = response?.optString("status") == "completed" && argumentsDelivered
-                    noteInflight(); retiredResponseIds += id
+                    if (!rememberRetired(id)) return
+                    noteInflight()
                     inFlight = null; inFlightEventId = null; activeResponseId = null; argumentsDelivered = false
                     if (!success) {
                         val status = response?.optString("status")
@@ -592,6 +609,8 @@ class RealtimeJudge(
         /** b12: ONE scheduler/budget for rejection/watchdog/drop/dial/write recovery; no in-session create retries. */
         const val RECOVERY_BACKOFF_MS = 2_000L
         const val MAX_RECOVERIES = 3
+        /** Bound correlation history per connection; overflowing quarantines/reconnects, never forgets/reuses IDs. */
+        const val MAX_TRACKED_RESPONSE_IDS = 4096
         /** b11: 8 s (lab rt21: p99.9 6.3 s; calls with any response > 8 s: 0.17%). */
         const val WATCHDOG_INFLIGHT_MS = 8_000L
         const val WATCHDOG_TURNS = 2

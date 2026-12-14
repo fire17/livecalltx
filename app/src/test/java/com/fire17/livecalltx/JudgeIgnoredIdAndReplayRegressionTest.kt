@@ -108,6 +108,20 @@ class JudgeIgnoredIdAndReplayRegressionTest {
     @Test fun createdWhileIdleMustNeverBecomeFreshAcknowledgementOfB()=ignoredSchedule(false)
     @Test fun createdBeforeSessionReadyMustNeverBecomeFreshAcknowledgementOfB()=ignoredSchedule(true)
 
+    @Test fun ignoredCreatedHistoryIsBoundedByQuarantiningRatherThanForgettingIds(){
+        val w=readyFirst();finishA(w)
+        for(i in 0 until RealtimeJudge.MAX_TRACKED_RESPONSE_IDS)w.created("ignored_$i")
+        await("bounded history quarantines connection"){
+            w.shut&&source.openSessions==0&&tasks.any{it.first==RealtimeJudge.RECOVERY_BACKOFF_MS}
+        }
+        drain()
+        assertEquals("correlation_history_full",source.lastError)
+        assertEquals(1,source.recoveryAttempts)
+        assertTrue(source.maxTrackedResponseIds<=RealtimeJudge.MAX_TRACKED_RESPONSE_IDS)
+        assertFalse(Shield.json().getBoolean("judgeAvailable"))
+        println("ID_HISTORY max=${source.maxTrackedResponseIds} recoveries=${source.recoveryAttempts}")
+    }
+
     private fun replayFault(mode:String){
         val old=readyFirst();finishA(old)
         partial("OLD_PARTIAL");await("report over old live item"){old.requests()==2}
