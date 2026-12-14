@@ -122,13 +122,28 @@ class JudgeIgnoredIdAndReplayRegressionTest {
         println("ID_HISTORY max=${source.maxTrackedResponseIds} recoveries=${source.recoveryAttempts}")
     }
 
-    private fun replayFault(mode:String){
+    @Test fun oversizedOpaqueIdIsQuarantinedNotTruncatedOrStored(){
+        val w=readyFirst()
+        val oversized="X".repeat(RealtimeJudge.MAX_RESPONSE_ID_CHARS+1)
+        w.created(oversized)
+        await("invalid ID quarantines connection"){
+            w.shut&&source.openSessions==0&&tasks.any{it.first==RealtimeJudge.RECOVERY_BACKOFF_MS}
+        }
+        drain()
+        assertEquals("invalid_response_id",source.lastError)
+        assertEquals(0,source.maxTrackedResponseIds)
+        assertEquals(1,source.recoveryAttempts)
+        assertFalse(Shield.json().getBoolean("judgeAvailable"))
+    }
+
+    private fun replayFault(mode:String,multipleSpeakers:Boolean=false){
         val old=readyFirst();finishA(old)
         partial("OLD_PARTIAL");await("report over old live item"){old.requests()==2}
         old.created("B");barrier(old)
         val oldLive=old.items().first{it.optString("id").startsWith("sh_p")}.getString("id")
         partial("NEW_LATEST_PARTIAL")
         speak("commitUser",Speaker.ME,"COMMITTED_USER") // committed STATE must survive a failed queued create
+        if(multipleSpeakers)Shield.onPartial(ShieldTurn("meLive",Speaker.ME,"ME_LATEST_PARTIAL",now.get()))
         old.failOnce={j->
             when(mode){
                 "live_delete"->j.optString("type")=="conversation.item.delete"&&j.optString("item_id")==oldLive
@@ -151,7 +166,9 @@ class JudgeIgnoredIdAndReplayRegressionTest {
         val live=fresh.items().filter{it.optString("id").startsWith("sh_p")}.map{fresh.text(it)}
         val committed=fresh.items().filter{it.optString("id").startsWith("sh_t")}.map{fresh.text(it)}
         val failures=ArrayList<String>()
-        if(live.size!=1||!live.single().contains("NEW_LATEST_PARTIAL"))failures+="newest partial lost on $mode: $live"
+        val expectedLive=if(multipleSpeakers)2 else 1
+        if(live.size!=expectedLive||live.count{it.contains("NEW_LATEST_PARTIAL")}!=1)failures+="newest partial lost on $mode: $live"
+        if(multipleSpeakers&&live.count{it.contains("ME_LATEST_PARTIAL")}!=1)failures+="other speaker's newest partial lost: $live"
         if(live.any{it.contains("OLD_PARTIAL")})failures+="old partial replayed on $mode"
         if(committed.none{it.contains("hello")}||committed.none{it.contains("COMMITTED_USER")})failures+="committed turns lost on $mode: $committed"
         if(fresh.sent.map{JSONObject(it)}.any{it.optString("type")=="conversation.item.delete"})failures+="stale delete on fresh session"
@@ -165,4 +182,5 @@ class JudgeIgnoredIdAndReplayRegressionTest {
     @Test fun failedLiveCreateDuringFlushMustReplayNewestAndCommittedTurns()=replayFault("live_create")
     @Test fun failedQueuedCreateBeforeFlushLiveMustNotLosePendingPartial()=replayFault("queued_create")
     @Test fun failedOutputDeleteBeforeFlushLiveMustNotLosePendingPartial()=replayFault("output_delete")
+    @Test fun failedFirstSpeakerDeleteMustPreserveNewestPartialsForBothSpeakers()=replayFault("live_delete",true)
 }

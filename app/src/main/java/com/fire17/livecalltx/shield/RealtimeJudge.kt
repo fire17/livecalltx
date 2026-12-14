@@ -114,7 +114,14 @@ class RealtimeJudge(
     private val retiredResponseIds = HashSet<String>()
     @Volatile var maxTrackedResponseIds = 0; private set
     /** Known ignored IDs are tombstones too: they may never later become a fresh acknowledgement. */
+    private fun responseIdFits(id: String): Boolean {
+        if (id.length <= MAX_RESPONSE_ID_CHARS) return true
+        lastError = "invalid_response_id"
+        beginRecovery("invalid_response_id") // do not truncate/hash an opaque ID into a manufactured match
+        return false
+    }
     private fun rememberRetired(id: String): Boolean {
+        if (!responseIdFits(id)) return false
         if (id in retiredResponseIds) return true
         if (retiredResponseIds.size >= MAX_TRACKED_RESPONSE_IDS) {
             lastError = "correlation_history_full"
@@ -353,6 +360,7 @@ class RealtimeJudge(
                 "response.created" -> {
                     val id = j.optJSONObject("response")?.optString("id").orEmpty()
                     if (id.isBlank()) { ignoredResponseEvents++; return }
+                    if (!responseIdFits(id)) { ignoredResponseEvents++; return }
                     if (!ready || inFlight == null || id in retiredResponseIds) {
                         rememberRetired(id); ignoredResponseEvents++; return
                     }
@@ -611,6 +619,7 @@ class RealtimeJudge(
         const val MAX_RECOVERIES = 3
         /** Bound correlation history per connection; overflowing quarantines/reconnects, never forgets/reuses IDs. */
         const val MAX_TRACKED_RESPONSE_IDS = 4096
+        const val MAX_RESPONSE_ID_CHARS = 256
         /** b11: 8 s (lab rt21: p99.9 6.3 s; calls with any response > 8 s: 0.17%). */
         const val WATCHDOG_INFLIGHT_MS = 8_000L
         const val WATCHDOG_TURNS = 2
