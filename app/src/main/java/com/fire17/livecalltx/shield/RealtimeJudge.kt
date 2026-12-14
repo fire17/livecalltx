@@ -449,21 +449,29 @@ class RealtimeJudge(
     private fun placeLive(speaker: JudgeProtocol.Speaker, text: String): Boolean {
         val old = live[speaker]
         if (old?.text == text) return false
+        val t = Turn("sh_p${++seq}", speaker, text)
+        // Logical latest state is authoritative BEFORE any socket/queued-item operation can fail.
+        live[speaker] = t
         if (old != null) {
-            if (!mutate(JudgeProtocol.deleteItem(old.id))) { liveQueued[speaker] = text; return false }
+            if (!mutate(JudgeProtocol.deleteItem(old.id))) return false
             replacements++
         }
-        val t = Turn("sh_p${++seq}", speaker, text)
         val written = mutate(JudgeProtocol.turnItem(config, t.id, speaker, text))
-        live[speaker] = t // state survives a failed write and is replayed on the clean connection
         if (written) partialsSent++
         return written
     }
 
     private fun flushLive(): Boolean {
+        // A flushOps/spent-output-delete failure may already have started recovery. Never consume pending text then.
+        if (!ready || recoveryPending || gaveUp || closed.get() || inFlight != null) return false
         var placed = false
-        for ((sp, text) in liveQueued) if (placeLive(sp, text)) placed = true
-        liveQueued.clear()
+        for ((sp, text) in liveQueued.toList()) {
+            if (!ready || recoveryPending || gaveUp || closed.get()) break
+            if (placeLive(sp, text)) placed = true
+            // A failure retains both canonical latest state and the pending text for clean-session reconstruction.
+            if (!ready || recoveryPending || gaveUp || closed.get()) break
+            if (liveQueued[sp] == text) liveQueued.remove(sp) // do not clobber a newer replacement
+        }
         return placed
     }
 
