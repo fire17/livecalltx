@@ -40,7 +40,7 @@ class JudgeStallRecoveryTest {
             if (!shut) {
                 sent += s
                 if (JSONObject(s).optString("type") == "response.create") {
-                    responseId = "server_${++responseSeq}"
+                    responseId = "server_${System.identityHashCode(this)}_${++responseSeq}"
                     push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", responseId)))
                 }
             }
@@ -55,7 +55,7 @@ class JudgeStallRecoveryTest {
             push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report").put("response_id", responseId).put("arguments",
                 JSONObject().put("score", score).put("level", JudgeProtocol.levelFor(score)).put("category", "bank_impersonation")
                     .put("signals", JSONArray()).put("asked", JSONArray()).put("given", JSONArray()).put("now", "").toString()))
-            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("status", "completed")
+            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", responseId).put("status", "completed")
                 .put("output", JSONArray().put(JSONObject().put("id", "fc_${System.nanoTime()}").put("type", "function_call")))))
         }
         /** The client event_id of our latest response.create (the server echoes the event_id of the event that failed). */
@@ -135,22 +135,19 @@ class JudgeStallRecoveryTest {
 
     @Test fun activeResponseRejectionRecoversWithinTheNextTurn() {
         val (j, p) = started()
-        turn(j, "שלום, מדברים מהבנק")
-        waitFor("request 1") { p.responses() == 1 }
+        turn(j, "שלום, מדברים מהבנק"); waitFor("request 1") { p.responses() == 1 }
         p.report(20); waitFor("verdict 1") { verdicts.size == 1 }
-        turn(j, "תקריא לי את הקוד שקיבלת")
-        waitFor("request 2") { p.responses() == 2 }
-        p.error("conversation_already_has_active_response")    // instead of response.done: none will ever come for it
-        waitFor("retry scheduled") { timers.any { it.first == 500L } }
-        j.onPartial(JudgeProtocol.Speaker.USER, "רגע אני")    // b9: this partial was stuck in the queue forever
-        assertEquals("one request at a time: nothing while the retry waits", 2, p.responses())
-        fire(500)
-        waitFor("request 3 = the retry") { p.responses() == 3 }
-        p.report(85)
-        waitFor("verdicts resume") { verdicts == listOf(20, 85) }
+        turn(j, "תקריא לי את הקוד שקיבלת"); waitFor("request 2") { p.responses() == 2 }
+        p.error("conversation_already_has_active_response")
+        waitFor("old closed") { p.shut }
+        j.onPartial(JudgeProtocol.Speaker.USER, "רגע אני")
+        assertEquals("no same-session retry (approved b12 policy)", 2, p.responses())
+        val fresh = reconnect(1)
+        waitFor("fresh replay request") { fresh.responses() == 1 }
+        fresh.report(85); waitFor("verdicts resume") { verdicts == listOf(20, 85) }
         assertEquals(1, j.partialsSent)
         assertEquals(1, j.errors); assertEquals("conversation_already_has_active_response", j.lastError)
-        assertEquals(0, j.watchdogResets)
+        assertEquals(0, j.watchdogResets); assertEquals(1, j.recoveryAttempts)
     }
 
     @Test fun theFullErrorCodeReachesTheGenieLink() {
@@ -213,36 +210,32 @@ class JudgeStallRecoveryTest {
     }
 
     @Test fun aGenericErrorInsteadOfDoneRecoversOnTheNextTurn() {
-        val (j, p) = started()
-        turn(j, "א"); waitFor("request 1") { p.responses() == 1 }
-        p.error("server_error")
-        turn(j, "ב"); waitFor("request 2") { p.responses() == 2 }
-        p.report(30); waitFor("verdict") { verdicts == listOf(30) }
-        assertEquals("server_error", j.lastError)
+        val (j,p)=started()
+        turn(j,"א"); waitFor("request") { p.responses()==1 }
+        p.error("server_error"); waitFor("closed") { p.shut }
+        turn(j,"ב")
+        val fresh=reconnect(1); waitFor("replayed request") { fresh.responses()==1 }
+        fresh.report(30); waitFor("verdict") { verdicts==listOf(30) }
+        assertEquals("server_error",j.lastError)
     }
 
-    @Test fun activeResponseRetriesAreCappedThenTheWatchdogReconnects() {
-        val (j, p) = started()
-        turn(j, "א"); waitFor("request 1") { p.responses() == 1 }
-        for ((n, ms) in RealtimeJudge.ACTIVE_RETRY_MS.withIndex()) {
-            p.error("conversation_already_has_active_response")
-            // the 1 s retry shares its delay with the 1 s watchdog tick: wait for BOTH timers at that delay
-            val want = if (ms == RealtimeJudge.WATCHDOG_TICK_MS) 2 else 1
-            waitFor("retry ${n + 1} scheduled at $ms") { j.errors == n + 1 && timers.count { it.first == ms } >= want }
-            fire(ms)
-            waitFor("retry ${n + 1} sent") { p.responses() == n + 2 }
+    @Test fun activeResponseRejectionsShareTheWatchdogRecoveryBudget() {
+        // Supersedes the old 500/1000/2000ms retry-cap test: every rejection abandons its ambiguous session.
+        val (j,first)=started(); var p=first
+        turn(j,"א"); waitFor("request") { p.responses()==1 }
+        for(i in 1..RealtimeJudge.MAX_RECOVERIES) {
+            p.error("conversation_already_has_active_response"); waitFor("closed $i") { p.shut }
+            p=reconnect(i); waitFor("request on session $i") { p.responses()==1 }
+            assertEquals(i,j.recoveryAttempts)
         }
-        p.error("conversation_already_has_active_response")   // 4th consecutive rejection: no more retries
-        Thread.sleep(100)
-        assertEquals("1 request + 3 retries, never more", 4, p.responses())
-        assertEquals(4, j.errors)
-        now.addAndGet(RealtimeJudge.WATCHDOG_INFLIGHT_MS + 1)
-        turn(j, "ב")
-        val p2 = reconnect(1)
-        waitFor("report on the new session") { p2.responses() == 1 }
-        p2.report(60); waitFor("verdict") { verdicts == listOf(60) }
-        assertEquals(1, j.watchdogResets)
-        assertEquals(listOf(0, 0), openAtDial)
+        // Rejection consumed all 3 slots. A subsequent WATCHDOG does not get a second budget.
+        now.addAndGet(RealtimeJudge.WATCHDOG_INFLIGHT_MS+1)
+        turn(j,"last")
+        waitFor("gave up") { j.gaveUp }
+        waitFor("last socket closed") { p.shut }
+        assertEquals(3,j.recoveryAttempts); assertEquals(3,j.reconnects)
+        assertEquals(0,j.watchdogResets); assertEquals("gave_up",j.lastError)
+        assertEquals(4,proxies.size); assertTrue(openAtDial.all { it==0 })
     }
 
     // ---- stall 2: a silent half-open socket (no reply, no close) ----
@@ -319,13 +312,13 @@ class JudgeStallRecoveryTest {
         val j = RealtimeJudge("wss://x.test/v1/realtime?model=gpt-realtime-2.1", "SENTINEL_KEY", config, listener, dialer, timer,
             clock = { now.get() }).also { made += it }
         j.start()
-        waitFor("retry 1 scheduled") { timers.any { it.first == RealtimeJudge.BACKOFF_MS[0] } }
+        waitFor("retry 1 scheduled") { timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS } }
         turn(j, "א")                                            // speech while down: queued, nothing dials in parallel
         assertEquals(1, dials.get())
-        fire(RealtimeJudge.BACKOFF_MS[0])
-        waitFor("retry 2 scheduled") { timers.any { it.first == RealtimeJudge.BACKOFF_MS[1] } }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
+        waitFor("retry 2 scheduled") { timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS } }
         assertEquals(2, dials.get())
-        fire(RealtimeJudge.BACKOFF_MS[1])
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
         val p = proxy(0); p.ready()
         waitFor("queued turn reported") { p.responses() == 1 }
         now.addAndGet(RealtimeJudge.WATCHDOG_INFLIGHT_MS + 1)
@@ -342,7 +335,7 @@ class JudgeStallRecoveryTest {
         turn(j, "א"); waitFor("request") { p.responses() == 1 }
         p.push(JSONObject().put("type", "error").put("error", JSONObject().put("code", "rate limit: קוד/1").put("message", "SENTINEL_MSG")))
         waitFor("error counted") { j.errors == 1 }
-        assertEquals("ratelimit1", j.lastError)
+        assertEquals("server_error", j.lastError) // unknown provider strings are fixed labels, not sanitized arbitrary text
         assertFalse(j.lastError.contains("SENTINEL"))
     }
 
@@ -364,8 +357,8 @@ class JudgeStallRecoveryTest {
         assertEquals("stop", before.getString("level"))
         p.shut = true                                           // transport drop: the judge reconnects on its own
         // the 1 s backoff shares its delay with the 1 s tick; the tick is cancelled before JUDGE_RECONNECTING
-        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == RealtimeJudge.BACKOFF_MS[0] } }
-        fire(RealtimeJudge.BACKOFF_MS[0])
+        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS } }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
         val p2 = proxy(1); p2.ready()
         waitFor("replayed + requested") { p2.responses() == 1 }
         val after = Shield.json()

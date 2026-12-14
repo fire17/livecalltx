@@ -129,7 +129,8 @@ object LinkStatus {
 
     private val JUDGE_KEYS = listOf("shield_judge_errors", "shield_judge_last_error", "shield_judge_ws_reconnects",
         "shield_judge_watchdog_resets", "shield_judge_inflight_ms_max",
-        "shield_judge_stall_last_event", "shield_judge_stall_silence_ms", "shield_judge_stall_mutations", "shield_judge_availability", "shield_judge_available")
+        "shield_judge_stall_last_event", "shield_judge_stall_silence_ms", "shield_judge_stall_mutations", "shield_judge_availability", "shield_judge_available", "shield_judge_request_phase", "shield_judge_recovery_attempts",
+        "shield_judge_stall_request_phase", "shield_judge_stall_ack_seen")
 
     fun shield(): JSONObject {
         val sh = com.fire17.livecalltx.shield.Shield
@@ -143,6 +144,8 @@ object LinkStatus {
             .put("shield_category", shieldLabel(a.category))
             .put("shield_judge_availability", sh.judgeAvailability.id)
             .put("shield_judge_available", sh.judgeAvailability == com.fire17.livecalltx.shield.JudgeAvailability.AVAILABLE)
+            .put("shield_judge_request_phase", sh.judgeRequestPhase).put("shield_judge_recovery_attempts", sh.judgeRecoveryAttempts)
+            .put("shield_judge_stall_request_phase", sh.judgeStallRequestPhase).put("shield_judge_stall_ack_seen", sh.judgeStallAckSeen)
             .put("shield_judge_verdicts", sh.judgeVerdicts).put("shield_judge_last_score", sh.judgeLastScore)
             .put("shield_judge_partials_sent", sh.judgePartialsSent).put("shield_judge_replacements", sh.judgeReplacements)
             // b10: the judge transport (counts, a duration and a fixed ASCII label only)

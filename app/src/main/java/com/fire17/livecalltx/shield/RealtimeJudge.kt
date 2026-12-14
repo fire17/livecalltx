@@ -16,17 +16,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  *  - sliding window: beyond [Config.windowTurns] the oldest turns are deleted and the latest summary is kept
  *    at the root of the conversation; function-call items are deleted as soon as they were parsed;
  *  - drop → reconnect (1/2/4/8/15 s) and replay summary + window; 401/403 → stop. Never another model.
- *  - b10 (owner's real call on b8: the judge went silent for the last ~9 turns): a rejected response.create
- *    ("conversation_already_has_active_response") is retried at most [ACTIVE_RETRY_MS].size times with backoff; a
- *    watchdog reconnects when a request is outstanding > [WATCHDOG_INFLIGHT_MS] or 2 committed turns (sent after it,
- *    and >= [WATCHDOG_MIN_AGE_MS] in) got no answer. The old socket is closed BEFORE the next dial (never two sessions
- *    on the key); at most [WATCHDOG_MAX_RESETS] watchdog reconnects per call, then the judge gives up (L0 meter only).
- *  - b11 (owner's b10 calls: 3 silent stalls in 2 calls, no error event, each after live-item replacements during an
- *    in-flight response): while a response is outstanding NO conversation item is created or deleted on the wire. Every
- *    item mutation (turn, live-item replace, window trim, summary swap, context swap) is queued in order and flushed
- *    BEFORE the next response.create (on response.done, on the error that releases ours, or when a retry fires). A queued
- *    create cancelled by a later delete of the same item is dropped with it. A session that ends discards the queue (the
- *    next session replays clean state). More than [MAX_QUEUED_OPS] queued ops: last_error=queue_overflow + reconnect.
+ *  - b12: one unambiguous requested create may bind a server response.created ID. Only arguments/done matching that
+ *    ACTIVE server ID may change state or release/flush; unknown/retired events never do. An already-active rejection
+ *    abandons the ambiguous session (supersedes b10's 500/1000/2000ms same-session retries). Rejection, watchdog,
+ *    socket/dial failures and later write-failure recovery share ONE scheduler and at most 3 recoveries per call.
+ *  - b11: all item mutations are deferred while a request is outstanding. Reconnect discards queued item IDs and
+ *    replays bounded conversation state. Queue overflow is another bounded recovery cause.
+
  *
  * Diag states are fixed labels only ([STATE] + JUDGE_*); call text never leaves this class except to the
  * pinned proxy and the listener.
@@ -68,14 +64,13 @@ class RealtimeJudge(
     private val pending = ArrayDeque<Turn>()         // turns waiting for a (re)connected session
     private var summary: String? = null
     private var summaryItemId: String? = null
-    private var inFlight: String? = null             // tool name of the active response, or null
+    @Volatile private var inFlight: String? = null             // tool name of the active response, or null
     private var reportDirty = false
     private var summaryDirty = false
     private var turnsSinceSummary = 0
     private var firstTurnAt = 0L
     private var lastSummaryAt = 0L
     private var lastSentAt = 0L
-    private var attempt = 0
     private var cancelSummary: (() -> Unit)? = null
     private var cancelKeepalive: (() -> Unit)? = null
 
@@ -108,20 +103,23 @@ class RealtimeJudge(
     private var committedTurns = 0          // committed turns this call
     private var inFlightSince = 0L          // when the outstanding request was sent
     private var turnsAtSend = 0             // committedTurns when it was sent
-    private var activeRejects = 0           // consecutive "already has an active response" rejections
-    private var retryPending = false        // an active-response retry is scheduled: no other request meanwhile
-    private var watchdogKill = false        // the session now ending was closed by the watchdog
     private var session = 0                 // ++ per ready session; stale timers of an old session do nothing
     private var cancelTick: (() -> Unit)? = null
     /** b10 (lead review): client event_id of our outstanding response.create; only an error that belongs to it
      *  releases the request (a failed conversation.item.delete — e.g. item not found — must not). */
     private var inFlightEventId: String? = null
     private var respSeq = 0
-    // b12 availability observation ONLY. No response.done correlation/retry behavior changes here.
-    private var healthResponseId: String? = null
-    private var healthAwaitCreated = false
-    private var healthQuarantined = false
-    private val healthSeenIds = HashSet<String>()
+    @Volatile private var activeResponseId: String? = null // null while REQUESTED; server ID is never guessed from client event_id
+    private var argumentsDelivered = false
+    private val retiredResponseIds = HashSet<String>()
+    @Volatile var ignoredResponseEvents = 0; private set
+    @Volatile var recoveryAttempts = 0; private set
+    private var recoveryPending = false
+    private var cancelRecovery: (() -> Unit)? = null
+    private val workerRunning = AtomicBoolean(false)
+    val requestPhase: String get() = if (inFlight == null) "idle" else if (activeResponseId == null) "requested" else "active"
+    @Volatile var stallRequestPhase = "none"; private set
+    @Volatile var stallAckSeen = false; private set
     @Volatile private var healthGeneration = 0L
     private val observer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "shield-observer").also { it.isDaemon = true }
@@ -189,7 +187,7 @@ class RealtimeJudge(
         if (t.isEmpty() || closed.get()) return
         synchronized(lock) {
             watchdog()
-            if (!ready || inFlight != null || retryPending) { liveQueued[speaker] = t; return }
+            if (!ready || inFlight != null) { liveQueued[speaker] = t; return }
             if (placeLive(speaker, t)) { reportDirty = true; pump() }
         }
     }
@@ -215,7 +213,7 @@ class RealtimeJudge(
 
     fun close() {
         if (!closed.compareAndSet(false, true)) return
-        synchronized(lock) { cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); ready = false; ops.clear() }
+        synchronized(lock) { cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); cancelRecovery?.invoke(); ready = false; ops.clear() }
         conn?.let { runCatching { it.shutdown() } }
         conn = null
         state("JUDGE_ENDED")
@@ -225,56 +223,87 @@ class RealtimeJudge(
     // ---- connection ----
 
     private fun spawn() {
+        if (closed.get() || gaveUp || !workerRunning.compareAndSet(false, true)) return
         Thread({ runSession() }, "shield-judge").apply { isDaemon = true }.start()
     }
 
     private fun runSession() {
-        if (closed.get()) return
         val n = liveSessions.incrementAndGet()
         synchronized(lock) { maxLiveSessions = maxOf(maxLiveSessions, n) }
-        try { runSessionOnce() } finally { liveSessions.decrementAndGet() }
-    }
-
-    private fun runSessionOnce() {
-        when (val d = runCatching { dialer.dial(url, key) }.getOrElse { RealtimeTranscriber.Dial.Failed }) {
-            is RealtimeTranscriber.Dial.Refused -> {
-                if (d.status == 401 || d.status == 403) { state("JUDGE_REFUSED"); close(); return }
-                retry(); return
+        var socket: RealtimeTranscriber.Conn? = null
+        try {
+            if (closed.get() || gaveUp) return
+            when (val d = runCatching { dialer.dial(url, key) }.getOrElse { RealtimeTranscriber.Dial.Failed }) {
+                is RealtimeTranscriber.Dial.Refused -> synchronized(lock) {
+                    if (d.status == 401 || d.status == 403) { state("JUDGE_REFUSED"); close() }
+                    else beginRecovery("dial_refused")
+                }
+                RealtimeTranscriber.Dial.Failed -> synchronized(lock) { beginRecovery("dial_failed") }
+                is RealtimeTranscriber.Dial.Ok -> {
+                    socket = d.conn
+                    val epoch = synchronized(lock) {
+                        conn = d.conn; openSessions++; session++; session
+                    }
+                    if (closed.get() || gaveUp) return
+                    send(JudgeProtocol.sessionUpdate(config))
+                    while (!closed.get() && !gaveUp) {
+                        val raw = runCatching { d.conn.read() }.getOrNull() ?: break
+                        runCatching { onMessageForSession(raw, epoch) }
+                    }
+                }
             }
-            RealtimeTranscriber.Dial.Failed -> { retry(); return }
-            is RealtimeTranscriber.Dial.Ok -> {
-                conn = d.conn
-                openSessions++
-                if (closed.get()) { runCatching { d.conn.shutdown() }; openSessions--; return }
-                send(JudgeProtocol.sessionUpdate(config))
-                while (!closed.get()) {
-                    val msg = runCatching { d.conn.read() }.getOrNull() ?: break
-                    runCatching { onMessage(msg) }
-                }
-                runCatching { d.conn.shutdown() }   // b10: fully closed before any next dial
-                val byWatchdog = synchronized(lock) {
-                    noteInflight()
-                    ready = false; inFlight = null; retryPending = false; activeRejects = 0
-                    ops.clear(); overflow = false      // b11: never flush stale item ids into the next session
-                    cancelTick?.invoke(); cancelTick = null
-                    requeueWindow()
-                    watchdogKill.also { watchdogKill = false }
-                }
+        } finally {
+            // ALWAYS close the old transport before permitting the one scheduler to dial another.
+            socket?.let { runCatching { it.shutdown() } }
+            synchronized(lock) {
+                noteInflight()
+                ready = false; inFlight = null; inFlightEventId = null; activeResponseId = null
+                argumentsDelivered = false; retiredResponseIds.clear()
+                ops.clear(); overflow = false
+                cancelTick?.invoke(); cancelTick = null
+                cancelKeepalive?.invoke(); cancelKeepalive = null
+                requeueWindow()
+                if (socket != null) openSessions--
                 conn = null
-                openSessions--
-                if (closed.get() || gaveUp) return
-                if (byWatchdog) { reconnects++; state("JUDGE_RECONNECTING"); timer.after(WATCHDOG_RECONNECT_MS) { spawn() } }
-                else retry()
+                liveSessions.decrementAndGet(); workerRunning.set(false)
+                if (!closed.get() && !gaveUp) {
+                    if (!recoveryPending) beginRecovery("socket_closed")
+                    scheduleRecovery()
+                }
             }
         }
     }
 
-    private fun retry() {
-        if (closed.get()) return
-        val ms = BACKOFF_MS[minOf(attempt, BACKOFF_MS.size - 1)]
-        attempt++; reconnects++
+    /** Call with lock held. One per-call recovery budget for EVERY cause; never a second retry path. */
+    private fun beginRecovery(reason: String, watchdog: Boolean = false) {
+        if (closed.get() || gaveUp || recoveryPending) return
+        noteInflight()
+        ready = false; inFlight = null; inFlightEventId = null; activeResponseId = null
+        if (recoveryAttempts >= MAX_RECOVERIES) {
+            gaveUp = true; lastError = GAVE_UP
+            state("JUDGE_GAVE_UP")
+            cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke(); cancelRecovery?.invoke()
+            conn?.let { runCatching { it.shutdown() } }
+            return
+        }
+        recoveryAttempts++; reconnects++
+        if (watchdog) watchdogResets++
+        recoveryPending = true
         state("JUDGE_RECONNECTING")
-        timer.after(ms) { spawn() }
+        conn?.let { runCatching { it.shutdown() } }
+        // Reader/dial worker's finally owns scheduling after closing; no recursive sends/reentrant dials here.
+    }
+
+    private fun scheduleRecovery() {
+        if (closed.get() || gaveUp || !recoveryPending || cancelRecovery != null) return
+        cancelRecovery = timer.after(RECOVERY_BACKOFF_MS) {
+            synchronized(lock) {
+                cancelRecovery = null
+                if (!closed.get() && !gaveUp && recoveryPending && !workerRunning.get()) {
+                    recoveryPending = false; spawn()
+                }
+            }
+        }
     }
 
     /** After a drop the remote conversation is gone: replay what was in the window (oldest first). */
@@ -287,103 +316,93 @@ class RealtimeJudge(
         if (pending.isNotEmpty()) reportDirty = true
     }
 
-    private fun onMessage(raw: String) {
+    /** Retained for bounded raw-frame tests; real reads always supply their captured connection epoch. */
+    private fun onMessage(raw: String) = onMessageForSession(raw, session)
+
+    private fun onMessageForSession(raw: String, epoch: Int) {
         val j = JSONObject(raw)
-        lastEventLabel = JudgeProtocol.label(j.optString("type")); lastEventAt = clock()
-        when (j.optString("type")) {
-            "session.updated" -> synchronized(lock) {
-                if (ready) return
-                ready = true; attempt = 0; session++
-                healthSeenIds.clear(); healthResponseId = null; healthAwaitCreated = false; healthQuarantined = false
-                state("JUDGE_READY")
-                tick(session)
-                summary?.let { s -> placeSummary(s) }
-                placeContext()                      // root order: context first, then summary
-                if (pending.isNotEmpty()) reportDirty = true   // turns heard before ready still need a verdict
-                while (pending.isNotEmpty()) pushTurn(pending.removeFirst())
-                if (flushLive()) reportDirty = true
-                keepalive()
-                pump()
-            }
-            "response.created" -> synchronized(lock) {
-                val id = j.optJSONObject("response")?.optString("id").orEmpty()
-                if (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight != null && healthAwaitCreated &&
-                    id.isNotBlank() && id !in healthSeenIds) {
-                    healthResponseId = id; healthAwaitCreated = false
+        synchronized(lock) {
+            if (epoch != session || closed.get() || gaveUp || recoveryPending) { ignoredResponseEvents++; return }
+            lastEventLabel = JudgeProtocol.label(j.optString("type")); lastEventAt = clock()
+            when (j.optString("type")) {
+                "session.updated" -> {
+                    if (ready) return
+                    ready = true
+                    state("JUDGE_READY"); tick(epoch)
+                    summary?.let { placeSummary(it) }; placeContext()
+                    if (pending.isNotEmpty()) reportDirty = true
+                    while (ready && pending.isNotEmpty()) pushTurn(pending.removeFirst())
+                    if (ready && flushLive()) reportDirty = true
+                    keepalive(); pump()
                 }
-                if (id.isNotBlank()) healthSeenIds += id
-            }
-            "response.function_call_arguments.done" -> {
-                val name = j.optString("name"); val args = j.optString("arguments")
-                if (name == config.reportName) JudgeProtocol.parseVerdict(args, config.bands)?.let {
-                    val evidence = synchronized(lock) {
-                        stamp() to (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.reportName &&
-                            healthResponseId != null && j.optString("response_id") == healthResponseId)
-                    }
-                    reports++
-                    observe { listener.onVerdictEvidence(it, evidence.first, evidence.second) }
+                "response.created" -> {
+                    val id = j.optJSONObject("response")?.optString("id").orEmpty()
+                    if (id.isBlank() || !ready || inFlight == null || id in retiredResponseIds) { ignoredResponseEvents++; return }
+                    if (activeResponseId == id) return // duplicate acknowledgement does not rebind/reset anything
+                    if (activeResponseId != null) { retiredResponseIds += id; ignoredResponseEvents++; return }
+                    activeResponseId = id // exactly one non-abandoned REQUESTED create on this connection
                 }
-                else if (name == config.summaryName) JudgeProtocol.parseSummary(args)?.let { s ->
-                    summaries++
-                    synchronized(lock) {
+                "response.function_call_arguments.done" -> {
+                    val id = j.optString("response_id")
+                    val name = j.optString("name")
+                    if (!ready || inFlight == null || activeResponseId == null || id != activeResponseId ||
+                        id in retiredResponseIds || name != inFlight || argumentsDelivered) { ignoredResponseEvents++; return }
+                    val token = stamp()
+                    if (name == config.reportName) {
+                        val v = JudgeProtocol.parseVerdict(j.optString("arguments"), config.bands)
+                        if (v == null) { errors++; lastError = "invalid_report"; state("JUDGE_ERROR"); return }
+                        argumentsDelivered = true; reports++
+                        observe { listener.onVerdictEvidence(v, token, true) }
+                    } else if (name == config.summaryName) {
+                        val s = JudgeProtocol.parseSummary(j.optString("arguments"))
+                        if (s == null) { errors++; lastError = "invalid_summary"; state("JUDGE_ERROR"); return }
+                        argumentsDelivered = true; summaries++
                         summary = s.summary; lastSummaryAt = clock()
-                        // old turns were already dropped: the window's root summary is replaced by the newer one
                         if (summaryItemId != null) placeSummary(s.summary)
+                        observe { listener.onSummaryEvidence(s, token, true) }
                     }
-                    val evidence = synchronized(lock) {
-                        stamp() to (ready && !gaveUp && !healthQuarantined && !retryPending && inFlight == config.summaryName &&
-                            healthResponseId != null && j.optString("response_id") == healthResponseId)
+                }
+                "response.done" -> {
+                    val response = j.optJSONObject("response")
+                    val id = response?.optString("id").orEmpty()
+                    if (id.isBlank() || inFlight == null || activeResponseId == null || id != activeResponseId || id in retiredResponseIds) {
+                        // A terminal ID observed before its created event is retired, NOT guessed to be ours.
+                        if (id.isNotBlank() && id != activeResponseId) retiredResponseIds += id
+                        ignoredResponseEvents++; return
                     }
-                    observe { listener.onSummaryEvidence(s, evidence.first, evidence.second) }
+                    val success = response?.optString("status") == "completed" && argumentsDelivered
+                    noteInflight(); retiredResponseIds += id
+                    inFlight = null; inFlightEventId = null; activeResponseId = null; argumentsDelivered = false
+                    if (!success) {
+                        val status = response?.optString("status")
+                        lastError = when (status) {
+                            "failed" -> "response_failed"; "cancelled" -> "response_cancelled"
+                            "incomplete" -> "response_incomplete"; else -> "response_no_valid_report"
+                        }
+                        state("JUDGE_ERROR") // terminal completion is not a fabricated successful AI verdict
+                    }
+                    flushOps()
+                    val out = response?.optJSONArray("output")
+                    if (out != null) for (i in 0 until out.length()) {
+                        out.optJSONObject(i)?.optString("id")?.takeIf { it.isNotBlank() }?.let { mutate(JudgeProtocol.deleteItem(it)) }
+                    }
+                    if (flushLive()) reportDirty = true
+                    pump()
                 }
-            }
-            "response.done" -> synchronized(lock) {
-                noteInflight()
-                inFlight = null; activeRejects = 0
-                flushOps()                          // b11: what happened meanwhile lands BEFORE the next request
-                // the forced function_call items are spent: delete them so they never pile up in the context
-                val out = j.optJSONObject("response")?.optJSONArray("output")
-                if (out != null) for (i in 0 until out.length()) {
-                    out.optJSONObject(i)?.optString("id")?.takeIf { it.isNotEmpty() }?.let { mutate(JudgeProtocol.deleteItem(it)) }
-                }
-                if (flushLive()) reportDirty = true
-                pump()
-            }
-            "error" -> {
-                val err = j.optJSONObject("error")
-                val code = err?.optString("code").orEmpty()
-                val eventId = err?.optString("event_id").orEmpty()
-                val param = err?.optString("param").orEmpty()
-                synchronized(lock) {
-                    lastError = label(code); errors++     // label first: a reader that sees the count sees its code
-                    // b10: is this error about OUR outstanding response.create? Matched by our client event_id; without
-                    // one, only a response-scoped error counts. Anything else (a failed item delete) is counted only.
-                    val ours = inFlight != null && (
-                        if (eventId.isNotEmpty()) eventId == inFlightEventId
+                "error" -> {
+                    val err = j.optJSONObject("error")
+                    val code = err?.optString("code").orEmpty()
+                    val eventId = err?.optString("event_id").orEmpty()
+                    val param = err?.optString("param").orEmpty()
+                    lastError = label(code); errors++
+                    val ours = inFlight != null && (if (eventId.isNotEmpty()) eventId == inFlightEventId
                         else code == "conversation_already_has_active_response" || param.startsWith("response"))
                     if (ours) {
-                        // Availability is conservative after a response-scoped rejection. Retry dispatch is unchanged.
-                        healthQuarantined = true
-                        state("JUDGE_ERROR")
-                    }
-                    if (code == "conversation_already_has_active_response") {
-                        // b10: the server refused OUR request (its previous one had not closed yet), so no response.done
-                        // will come for it. Retry it with backoff, one at a time; after the cap the watchdog takes over.
-                        if (!ours) return
-                        val tool = inFlight!!
-                        activeRejects++
-                        if (activeRejects > ACTIVE_RETRY_MS.size) return   // stays outstanding: the watchdog reconnects
-                        noteInflight(); inFlight = null; retryPending = true
-                        if (tool == config.reportName) reportDirty = true else summaryDirty = true
-                        val s = session
-                        timer.after(ACTIVE_RETRY_MS[activeRejects - 1]) {
-                            synchronized(lock) { if (s == session && retryPending) { retryPending = false; flushOps(); if (flushLive()) reportDirty = true; pump() } }
-                        }
-                        return
-                    }
-                    if (ours) { noteInflight(); inFlight = null; flushOps(); if (flushLive()) reportDirty = true; pump() }
+                        // Explicit policy decision: b10's same-session 500/1000/2000ms retries are superseded.
+                        // After rejection, a late unknown created cannot safely be associated with a retry.
+                        beginRecovery("response_rejected")
+                    } else state("JUDGE_ERROR") // count/display degradation, but never release/flush another request
                 }
-                state("JUDGE_ERROR")
             }
         }
     }
@@ -427,7 +446,7 @@ class RealtimeJudge(
 
     /** One response at a time; report beats summary. */
     private fun pump() {
-        if (!ready || inFlight != null || retryPending || closed.get()) return
+        if (!ready || inFlight != null || recoveryPending || closed.get() || gaveUp) return
         val tool = when {
             reportDirty -> { reportDirty = false; config.reportName }
             summaryDirty -> { summaryDirty = false; turnsSinceSummary = 0; config.summaryName }
@@ -437,7 +456,7 @@ class RealtimeJudge(
         inFlightSince = clock(); turnsAtSend = committedTurns
         val ev = "resp_${++respSeq}"
         inFlightEventId = ev
-        healthResponseId = null; healthAwaitCreated = true
+        activeResponseId = null; argumentsDelivered = false
         mutationsSinceSend = 0
         send(JudgeProtocol.responseCreate(config, tool).put("event_id", ev))
     }
@@ -463,19 +482,8 @@ class RealtimeJudge(
         stallLastEvent = lastEventLabel
         stallSilenceMs = if (lastEventAt > 0) (clock() - lastEventAt).coerceAtLeast(0) else -1
         stallMutations = mutationsSinceSend
-        if (watchdogResets >= WATCHDOG_MAX_RESETS) {
-            gaveUp = true; lastError = GAVE_UP
-            state("JUDGE_GAVE_UP")
-            cancelSummary?.invoke(); cancelKeepalive?.invoke(); cancelTick?.invoke()
-            ready = false
-            conn?.let { runCatching { it.shutdown() } }
-            return
-        }
-        state("JUDGE_RECONNECTING")
-        watchdogResets++
-        watchdogKill = true
-        ready = false
-        conn?.let { runCatching { it.shutdown() } }     // the old socket closes BEFORE the next dial
+        stallRequestPhase = requestPhase; stallAckSeen = activeResponseId != null
+        beginRecovery(if (overflow) QUEUE_OVERFLOW else "watchdog", watchdog = true)
     }
 
     /** Checks the watchdog every [WATCHDOG_TICK_MS] while this session is open, even when nobody speaks. */
@@ -490,7 +498,8 @@ class RealtimeJudge(
 
     /** Sends an item create/delete now, or queues it while a response is outstanding (or a retry is pending). */
     private fun mutate(o: JSONObject) {
-        if (inFlight == null && !retryPending) { send(o); return }
+        if (!ready || recoveryPending || gaveUp) return // new session is rebuilt from STATE, never stale queued IDs
+        if (inFlight == null) { send(o); return }
         if (o.optString("type") == "conversation.item.delete") {
             // a queued create of the same item never reached the server: drop both
             val id = o.optString("item_id")
@@ -511,10 +520,13 @@ class RealtimeJudge(
         ops.addLast(o); deferredOps++
     }
 
-    private fun flushOps() { while (ops.isNotEmpty()) send(ops.removeFirst()) }
+    private fun flushOps() { while (ready && !recoveryPending && ops.isNotEmpty()) send(ops.removeFirst()) }
 
-    private fun label(code: String): String =
-        code.filter { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }.take(48).ifEmpty { "unknown" }
+    private fun label(code: String): String = when (code) {
+        "conversation_already_has_active_response", "item_not_found", "server_error", "rate_limit_exceeded",
+        "invalid_request_error", "response_failed", "response_cancelled", "response_incomplete" -> code
+        else -> "server_error" // never export a sanitized-but-arbitrary provider string
+    }
 
     private fun scheduleSummary(ms: Long) {
         cancelSummary?.invoke()
@@ -551,17 +563,17 @@ class RealtimeJudge(
     override fun toString() = "RealtimeJudge([redacted])"
 
     companion object {
-        val BACKOFF_MS = longArrayOf(1_000, 2_000, 4_000, 8_000, 15_000)
-        /** b10: backoff of the active-response retries; their count is the cap. */
-        val ACTIVE_RETRY_MS = longArrayOf(500, 1_000, 2_000)
+        /** b12: ONE scheduler/budget for rejection/watchdog/drop/dial/write recovery; no in-session create retries. */
+        const val RECOVERY_BACKOFF_MS = 2_000L
+        const val MAX_RECOVERIES = 3
         /** b11: 8 s (lab rt21: p99.9 6.3 s; calls with any response > 8 s: 0.17%). */
         const val WATCHDOG_INFLIGHT_MS = 8_000L
         const val WATCHDOG_TURNS = 2
         /** b10: the 2-turn rule only applies to a request at least this old (a normal answer takes 1-2 s). */
         const val WATCHDOG_MIN_AGE_MS = 3_000L
         const val WATCHDOG_TICK_MS = 1_000L
-        const val WATCHDOG_RECONNECT_MS = 2_000L
-        const val WATCHDOG_MAX_RESETS = 3
+        const val WATCHDOG_RECONNECT_MS = RECOVERY_BACKOFF_MS
+        const val WATCHDOG_MAX_RESETS = MAX_RECOVERIES
         const val GAVE_UP = "gave_up"
         /** b11: queued item ops while one response is outstanding (a normal turn queues 2-3). */
         const val MAX_QUEUED_OPS = 64

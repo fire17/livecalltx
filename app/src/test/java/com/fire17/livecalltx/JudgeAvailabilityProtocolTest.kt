@@ -32,7 +32,7 @@ class JudgeAvailabilityProtocolTest {
         fun push(e: JSONObject) { inbox.put(e.toString()) }
         fun event(type: String) = push(JSONObject().put("type", type))
         fun created(id: String) = push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", id)))
-        fun done(id: String) = push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", id)))
+        fun done(id: String) = push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", id).put("status", "completed")))
         fun args(id: String, score: Int, now: String = "") = push(arguments(id, score, now))
         fun clientId() = sent.map { JSONObject(it) }.last { it.optString("type") == "response.create" }.getString("event_id")
         companion object {
@@ -58,6 +58,10 @@ class JudgeAvailabilityProtocolTest {
     }
     private fun fire(ms: Long) = tasks.filter { it.first==ms }.forEach { tasks.remove(it); it.second() }
     private fun drainCallbacks() {
+        val sourceQueue = RealtimeJudge::class.java.getDeclaredField("observer").let {
+            it.isAccessible=true; it.get(transport) as java.util.concurrent.ExecutorService
+        }
+        if(!sourceQueue.isShutdown) sourceQueue.submit {}.get(3,TimeUnit.SECONDS)
         val executor = RealtimeJudgeAdapter::class.java.getDeclaredField("notifications").let {
             it.isAccessible=true; it.get(adapter) as java.util.concurrent.ExecutorService
         }
@@ -136,23 +140,19 @@ class JudgeAvailabilityProtocolTest {
         assertTrue(Shield.json().getBoolean("judgeAvailable"))
     }
 
-    @Test fun retryAmbiguityCannotRestoreHealthUntilACleanNewSessionVerdict() {
-        val w=wires[0]
-        w.push(JSONObject().put("type","error").put("error",JSONObject()
-            .put("code","conversation_already_has_active_response").put("event_id",w.clientId())))
-        waitFor("retry scheduled") { tasks.any { it.first==500L } }
-        fire(500); waitFor("retry request") { requestCount(w)==2 }
-        w.created("late_unknown_A"); w.args("late_unknown_A",90); w.done("late_unknown_A"); barrier(w)
+    @Test fun rejectionAbandonsAmbiguousSessionAndOnlyCleanSessionVerdictRestoresHealth() {
+        val old=wires[0]
+        old.push(JSONObject().put("type","error").put("error",JSONObject()
+            .put("code","conversation_already_has_active_response").put("event_id",old.clientId())))
+        waitFor("abandoned old session") { old.shut && transport.openSessions==0 && tasks.any { it.first==RealtimeJudge.RECOVERY_BACKOFF_MS } }
+        old.created("late_unknown_A"); old.args("late_unknown_A",100); old.done("late_unknown_A")
         assertFalse(Shield.json().getBoolean("judgeAvailable"))
-        speak(); w.created("claimed_B"); w.args("claimed_B",90); barrier(w)
-        assertFalse("ambiguous in-session acceptance is quarantined", Shield.json().getBoolean("judgeAvailable"))
-        w.shut=true
-        waitFor("retry after close") { tasks.any { it.first==1000L } && transport.openSessions==0 }
-        fire(1000)
-        waitFor("second dial") { wires.size==2 && wires[1].sent.isNotEmpty() }
+        assertEquals("no 500ms same-session retry",1,requestCount(old))
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
+        waitFor("clean second session") { wires.size==2 && wires[1].sent.isNotEmpty() }
         val fresh=wires[1]; fresh.event("session.updated")
         waitFor("fresh request") { requestCount(fresh)==1 }; barrier(fresh)
-        assertFalse("socket ready is not health", Shield.json().getBoolean("judgeAvailable"))
+        assertFalse("socket ready is not healthy",Shield.json().getBoolean("judgeAvailable"))
         fresh.args("late_unknown_A",100); barrier(fresh)
         assertFalse(Shield.json().getBoolean("judgeAvailable"))
         fresh.created("clean_C"); fresh.args("clean_C",10); barrier(fresh)
@@ -162,8 +162,8 @@ class JudgeAvailabilityProtocolTest {
     @Test fun closedOldEpochFramesCannotRestoreHealthAfterReconnect() {
         val old=wires[0]; establishA(old)
         old.shut=true
-        waitFor("old epoch ended") { transport.openSessions==0 && tasks.any { it.first==1000L } }
-        fire(1000)
+        waitFor("old epoch ended") { transport.openSessions==0 && tasks.any { it.first==RealtimeJudge.RECOVERY_BACKOFF_MS } }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
         waitFor("new connection") { wires.size==2 && wires[1].sent.isNotEmpty() }
         val current=wires[1]; current.event("session.updated")
         waitFor("new request") { requestCount(current)==1 }; barrier(current)
@@ -178,6 +178,73 @@ class JudgeAvailabilityProtocolTest {
         current.args("B",10); barrier(current)
         assertTrue(Shield.json().getBoolean("judgeAvailable"))
         assertEquals(count+1,Shield.judgeVerdicts)
+    }
+
+    @Test fun duplicateAcceptedAndRetiredIdsCannotChangeCurrentBOrFlushQueuedTurns() {
+        val w=wires[0]
+        w.created("A"); w.args("A",10); barrier(w)
+        val first=Shield.judgeVerdicts
+        w.created("A"); w.args("A",100); barrier(w)
+        assertEquals("duplicate arguments are not another verdict",first,Shield.judgeVerdicts)
+        w.done("A"); barrier(w)
+        speak(); waitFor("B request") { requestCount(w)==2 }
+        w.created("B"); barrier(w)
+        speak("queued harmless turn")
+        val mutations=w.sent.map { JSONObject(it) }.count { it.optString("type").startsWith("conversation.item.") }
+        w.created("A"); w.args("A",100); w.done("A"); barrier(w)
+        assertEquals("active",transport.requestPhase)
+        assertEquals(2,requestCount(w)); assertEquals(first,Shield.judgeVerdicts)
+        assertEquals(mutations,w.sent.map { JSONObject(it) }.count { it.optString("type").startsWith("conversation.item.") })
+        w.args("B",10); w.done("B"); barrier(w)
+        assertEquals(first+1,Shield.judgeVerdicts)
+        assertEquals("queued turn gets exactly one next request after matching done",3,requestCount(w))
+    }
+
+    @Test fun matchingFailedCancelledAndIncompleteStatusesDegradeAndUnknownDoneDoesNotRelease() {
+        val w=wires[0]
+        for((i,status) in listOf("failed","cancelled","incomplete").withIndex()) {
+            if(i>0) speak()
+            waitFor("request $i") { requestCount(w)==i+1 }
+            val id="status_$i"; w.created(id); barrier(w)
+            w.push(JSONObject().put("type","response.done").put("response",JSONObject().put("id","other_$i").put("status",status)))
+            barrier(w)
+            assertEquals("unknown terminal event does not release our active response","active",transport.requestPhase)
+            assertEquals(i+1,requestCount(w))
+            w.args(id,80)
+            w.push(JSONObject().put("type","response.done").put("response",JSONObject().put("id",id).put("status",status)))
+            barrier(w)
+            assertEquals("idle",transport.requestPhase)
+            assertFalse("terminal $status is not a successful healthy assessment",Shield.json().getBoolean("judgeAvailable"))
+            assertEquals("unavailable",Shield.judgeAvailability.id)
+            assertEquals("rules",Shield.json().getString("source"))
+            assertEquals(0,Shield.json().getInt("score"))
+            assertEquals(i+1,requestCount(w))
+        }
+    }
+
+    @Test fun callbacksCapturedOnOldEpochCannotAffectCurrentBWithEvenAMatchingId() {
+        val old=wires[0]
+        val epochField=RealtimeJudge::class.java.getDeclaredField("session").also { it.isAccessible=true }
+        val oldEpoch=epochField.getInt(transport)
+        old.shut=true
+        waitFor("old epoch ended") { transport.openSessions==0 && tasks.any { it.first==RealtimeJudge.RECOVERY_BACKOFF_MS } }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
+        waitFor("new socket") { wires.size==2 && wires[1].sent.isNotEmpty() }
+        val fresh=wires[1]; fresh.event("session.updated")
+        waitFor("current request") { requestCount(fresh)==1 }
+        fresh.created("B"); barrier(fresh)
+        assertTrue(epochField.getInt(transport)>oldEpoch)
+        val parser=RealtimeJudge::class.java.getDeclaredMethod("onMessageForSession",String::class.java,Integer.TYPE).also { it.isAccessible=true }
+        for(frame in listOf(
+            JSONObject().put("type","response.created").put("response",JSONObject().put("id","late_A")),
+            Wire.arguments("B",100,"OLD_EPOCH_CALLBACK"),
+            JSONObject().put("type","response.done").put("response",JSONObject().put("id","B").put("status","completed"))))
+            parser.invoke(transport,frame.toString(),oldEpoch)
+        barrier(fresh)
+        assertEquals("active",transport.requestPhase); assertEquals(1,requestCount(fresh))
+        assertFalse(Shield.json().getBoolean("judgeAvailable")); assertEquals(0,Shield.judgeVerdicts)
+        fresh.args("B",10); barrier(fresh)
+        assertTrue(Shield.json().getBoolean("judgeAvailable"))
     }
 
     @Test fun terminalGiveUpRejectsLateCurrentAndOldFramesThroughProductionQualification() {

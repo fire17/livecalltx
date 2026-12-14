@@ -26,8 +26,8 @@ class JudgeAvailabilityLifecycleReviewTest {
         override fun shutdown(){shut=true}
         fun push(j:JSONObject){inbox.put(j.toString())}
         fun event(t:String)=push(JSONObject().put("type",t))
-        fun created(id:String)=push(JSONObject().put("type","response.created").put("response",JSONObject().put("id",id)))
-        fun done(id:String)=push(JSONObject().put("type","response.done").put("response",JSONObject().put("id",id)))
+        fun created(id:String)=push(JSONObject().put("type","response.created").put("response",JSONObject().put("id",id).put("status","in_progress")))
+        fun done(id:String)=push(JSONObject().put("type","response.done").put("response",JSONObject().put("id",id).put("status","completed")))
         fun report(id:String,now:String="",score:Int=90)=push(JSONObject().put("type","response.function_call_arguments.done")
             .put("response_id",id).put("name","report").put("arguments",JSONObject().put("score",score).put("now",now).toString()))
         fun requests()=sent.map{JSONObject(it)}.count{it.optString("type")=="response.create"}

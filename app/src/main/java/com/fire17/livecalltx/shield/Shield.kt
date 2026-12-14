@@ -151,9 +151,14 @@ object Shield {
     val judgeStallLastEvent: String get() = judge?.stallLastEvent ?: judgeDone.stallLastEvent
     val judgeStallSilenceMs: Long get() = judge?.stallSilenceMs ?: judgeDone.stallSilenceMs
     val judgeStallMutations: Int get() = judge?.stallMutations ?: judgeDone.stallMutations
+    val judgeRequestPhase: String get() = judge?.requestPhase ?: "none"
+    val judgeRecoveryAttempts: Int get() = judge?.recoveryAttempts ?: judgeDone.recoveryAttempts
+    val judgeStallRequestPhase: String get() = judge?.stallRequestPhase ?: judgeDone.stallRequestPhase
+    val judgeStallAckSeen: Boolean get() = judge?.stallAckSeen ?: judgeDone.stallAckSeen
     private data class JudgeDiag(val errors: Int = 0, val lastError: String = "none", val wsReconnects: Int = 0,
                                  val watchdogResets: Int = 0, val inflightMsMax: Long = 0L,
-                                 val stallLastEvent: String = "none", val stallSilenceMs: Long = -1L, val stallMutations: Int = -1)
+                                 val stallLastEvent: String = "none", val stallSilenceMs: Long = -1L, val stallMutations: Int = -1,
+                                 val recoveryAttempts: Int = 0, val stallRequestPhase: String = "none", val stallAckSeen: Boolean = false)
     private var judgeDone = JudgeDiag()
 
     /** b2: the judge opens LAZILY (first committed or still-spoken text), so its socket never races the STT dials. */
@@ -268,7 +273,7 @@ object Shield {
         generation++
         judge?.let { j -> judgePartialsDone = j.partialsSent; judgeReplacementsDone = j.replacements
             judgeDone = JudgeDiag(j.errors, j.lastError, j.wsReconnects, j.watchdogResets, j.inflightMsMax,
-                j.stallLastEvent, j.stallSilenceMs, j.stallMutations) }
+                j.stallLastEvent, j.stallSilenceMs, j.stallMutations, j.recoveryAttempts, j.stallRequestPhase, j.stallAckSeen) }
         val old = judge; judge = null; judgeWanted = false
         engine?.reset(); fusion.reset()
         assessment = Assessment.SAFE; asked.clear(); given.clear(); judgeNow = ""; summaryText = ""; lastAskAt = -1; turnNo = 0

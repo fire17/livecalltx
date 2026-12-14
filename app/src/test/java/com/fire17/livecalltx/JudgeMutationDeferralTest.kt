@@ -28,6 +28,8 @@ class JudgeMutationDeferralTest {
         val sent = CopyOnWriteArrayList<String>()
         val inbox = LinkedBlockingQueue<String>()
         @Volatile var shut = false
+        @Volatile var responseId = ""
+        private var responseSeq = 0
         /** Wire log: item mutations seen while a response.create had no response.done yet (must stay empty). */
         val midResponse = CopyOnWriteArrayList<String>()
         @Volatile var outstanding = false
@@ -36,7 +38,11 @@ class JudgeMutationDeferralTest {
             if (shut) return
             sent += s
             val t = JSONObject(s).getString("type")
-            if (t == "response.create") outstanding = true
+            if (t == "response.create") {
+                outstanding = true
+                responseId = "server_${++responseSeq}"
+                push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", responseId)))
+            }
             else if (outstanding && t.startsWith("conversation.item.")) midResponse += t
         }
         override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
@@ -47,19 +53,19 @@ class JudgeMutationDeferralTest {
         fun ready() = push(JSONObject().put("type", "session.updated"))
         fun event(type: String) = push(JSONObject().put("type", type))
         fun report(score: Int) {
-            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report").put("arguments",
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "report").put("response_id", responseId).put("arguments",
                 JSONObject().put("score", score).put("level", JudgeProtocol.levelFor(score)).put("category", "none")
                     .put("signals", JSONArray()).put("asked", JSONArray()).put("given", JSONArray()).put("now", "").toString()))
             done()
         }
         fun summary(text: String) {
-            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "summarize")
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "summarize").put("response_id", responseId)
                 .put("arguments", JSONObject().put("summary", text).put("now", "").toString()))
             done()
         }
         fun done() {
             outstanding = false
-            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("status", "completed")
+            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", responseId).put("status", "completed")
                 .put("output", JSONArray().put(JSONObject().put("id", "fc_${System.nanoTime()}").put("type", "function_call")))))
         }
         /** Wire order as "type:item_id" (create uses item.id). */
@@ -163,7 +169,7 @@ class JudgeMutationDeferralTest {
         j.onTurn(C, "א"); waitFor("r1") { p.responses() == 1 }; p.report(5); waitFor("v1") { verdicts.size == 1 }
         fire(20_000); waitFor("summary req") { p.responses() == 2 }
         // the summary text arrives (arguments.done) BEFORE response.done: its root item must wait for the done
-        p.push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "summarize")
+        p.push(JSONObject().put("type", "response.function_call_arguments.done").put("name", "summarize").put("response_id", p.responseId)
             .put("arguments", JSONObject().put("summary", "סיכום").put("now", "").toString()))
         waitFor("summary parsed (reader thread)") { j.summaries == 1 }
         for (i in 1..8) j.onTurn(U, "t$i")                     // slides the window (8) -> places the summary at root

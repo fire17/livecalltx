@@ -4,6 +4,7 @@ import com.fire17.livecalltx.shield.CallContext
 import com.fire17.livecalltx.shield.Judge
 import com.fire17.livecalltx.shield.JudgeProtocol
 import com.fire17.livecalltx.shield.JudgeVerdict
+import com.fire17.livecalltx.shield.RealtimeJudge
 import com.fire17.livecalltx.shield.RealtimeJudgeAdapter
 import com.fire17.livecalltx.shield.RollingSummary
 import com.fire17.livecalltx.shield.ShieldTurn
@@ -51,7 +52,7 @@ class RealtimeJudgeAdapterTest {
         fun ready() = push(JSONObject().put("type", "session.updated"))
         fun call(name: String, args: JSONObject) {
             push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("arguments", args.toString()).put("response_id", responseId))
-            push(JSONObject().put("type", "response.done").put("response", JSONObject()
+            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", responseId).put("status", "completed")
                 .put("output", JSONArray().put(JSONObject().put("id", "fc_${System.nanoTime()}").put("type", "function_call")))))
         }
     }
@@ -118,9 +119,9 @@ class RealtimeJudgeAdapterTest {
             val staleId = first.responseId
             first.shut = true
             waitFor("reconnecting and retry timer") {
-                shield.json().getString("judgeAvailability") == "reconnecting" && timers.any { it.first == 1000L }
+                shield.json().getString("judgeAvailability") == "reconnecting" && timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS }
             }
-            timers.filter { it.first == 1000L }.forEach { timers.remove(it); it.second() }
+            timers.filter { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS }.forEach { timers.remove(it); it.second() }
             waitFor("new connection") { proxies.size == 2 && proxies[1].sent.isNotEmpty() }
             val second = proxies[1]; second.ready()
             waitFor("new session loading") { second.responseId.isNotEmpty() && shield.json().getString("judgeAvailability") == "loading" }
@@ -134,10 +135,8 @@ class RealtimeJudgeAdapterTest {
             Thread.sleep(80)
             assertFalse("a stale completion alone cannot mark healthy", shield.json().getBoolean("judgeAvailable"))
             assertTrue(shield.json().getString("judgeWarning").isNotEmpty())
-            // b11's stale-done dispatch defect is intentionally NOT fixed by availability. A NEW request and its
-            // current-session report are required to restore health, never the stale completion above.
-            shield.onTurn(ShieldTurn("fresh", Speaker.FAR, "שלום שוב", 1L))
-            waitFor("fresh request after the stale completion") { second.json().count { it.optString("type") == "response.create" } == 2 }
+            // Approved correlation A now keeps B pending: stale done must NOT generate an extra request.
+            assertEquals(1, second.json().count { it.optString("type") == "response.create" })
             second.call("report", JSONObject().put("score", 10))
             waitFor("fresh report restores available") { shield.json().getBoolean("judgeAvailable") }
             assertEquals("", shield.json().getString("judgeWarning"))

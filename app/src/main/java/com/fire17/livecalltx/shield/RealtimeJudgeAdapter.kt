@@ -98,6 +98,10 @@ class RealtimeJudgeAdapter(
     override val stallLastEvent: String get() = judge.stallLastEvent
     override val stallSilenceMs: Long get() = judge.stallSilenceMs
     override val stallMutations: Int get() = judge.stallMutations
+    override val requestPhase: String get() = judge.requestPhase
+    override val recoveryAttempts: Int get() = judge.recoveryAttempts
+    override val stallRequestPhase: String get() = judge.stallRequestPhase
+    override val stallAckSeen: Boolean get() = judge.stallAckSeen
 
     private fun context(ctx: CallContext) {
         val c = Triple(ctx.direction.id, ctx.known, ctx.kind.id)

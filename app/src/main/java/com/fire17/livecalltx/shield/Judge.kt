@@ -45,6 +45,10 @@ interface Judge {
     val stallLastEvent: String get() = "none"
     val stallSilenceMs: Long get() = -1L
     val stallMutations: Int get() = -1
+    val requestPhase: String get() = "none"
+    val recoveryAttempts: Int get() = 0
+    val stallRequestPhase: String get() = "none"
+    val stallAckSeen: Boolean get() = false
     fun close()
 }
 

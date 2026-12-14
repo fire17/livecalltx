@@ -96,15 +96,15 @@ class JudgeResponseCorrelationAuditTest {
     private fun assertBIsProtected(p: Proxy, clientB: String, wireBefore: Int) {
         val failures = ArrayList<String>()
         val pending = pendingClientId()
-        val count = p.requests().size
+        val count = proxies.sumOf { it.requests().size }
         val mutationCount = p.mutations()
         println("AFTER_STALE_DONE pending=$pending expected=$clientB requests=$count expected=2 mutations=$mutationCount expected=$wireBefore")
         if (pending != clientB) failures += "pending B lost/replaced: expected $clientB but was $pending"
         if (count != 2) failures += "response.create count changed before done(B): expected 2 but was $count"
         if (mutationCount != wireBefore) failures += "queued mutations escaped before done(B): expected $wireBefore but was $mutationCount"
         p.done("B"); barrier(p)
-        println("AFTER_REAL_DONE_B requests=${p.requests().size} mutations=${p.mutations()}")
-        if (p.requests().size != 3) failures += "after done(B), exactly one next request expected (3 total), got ${p.requests().size}"
+        println("AFTER_REAL_DONE_B requests=${proxies.sumOf { it.requests().size }} mutations=${p.mutations()}")
+        if (proxies.sumOf { it.requests().size } != 3) failures += "after done(B), exactly one next request expected (3 total), got ${proxies.sumOf { it.requests().size }}"
         if (p.mutations() <= wireBefore) failures += "queued commit was not flushed after done(B)"
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
@@ -124,21 +124,26 @@ class JudgeResponseCorrelationAuditTest {
     }
 
     @Test fun oldRemoteDoneAfterActiveResponseRetryMustNotReleaseB() {
-        val p = start()
-        turn("first request")
-        await("request 1") { p.requests().size == 1 }
-        val rejected = p.lastClientId()
-        p.created("A") // older remote active response, observed before our response.create rejection
-        p.push(JSONObject().put("type", "error").put("error", JSONObject()
+        val old = start()
+        turn("first request"); await("request 1") { old.requests().size == 1 }
+        val rejected = old.lastClientId()
+        old.created("A")
+        old.push(JSONObject().put("type", "error").put("error", JSONObject()
             .put("code", "conversation_already_has_active_response").put("event_id", rejected)))
-        await("500ms retry") { timers.any { it.first == 500L } }
-        fire(500)
-        await("retry request B") { p.requests().size == 2 }
+        // APPROVED policy change: the rejected session is abandoned, not retried at 500ms in the same session.
+        // Safety assertions below are UNCHANGED; request count is aggregated across both fake connections.
+        await("old closed + one bounded retry scheduled") {
+            old.closed && judge.openSessions == 0 && timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS }
+        }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
+        await("new session") { proxies.size == 2 && proxies[1].sent.isNotEmpty() }
+        val p = proxies[1]; p.event("session.updated")
+        await("replay request B") { p.requests().size == 1 }
         p.created("B"); barrier(p)
         val clientB = p.lastClientId()
         turn("queued during B")
         val before = p.mutations()
-        p.done("A")  // completion of the older remote response arrives after the retry started locally
+        p.done("A") // stale older server response cannot release current B, even if delivered on the new stream
         barrier(p)
         assertBIsProtected(p, clientB, before)
     }
@@ -168,6 +173,7 @@ class JudgeResponseCorrelationAuditTest {
         await("watchdog") { judge.watchdogResets == 1 }
         println("NO_CREATED last=${judge.stallLastEvent} silence=${judge.stallSilenceMs} inflight=${judge.inflightMsMax} mutations=${judge.stallMutations}")
         assertEquals("conversation_item_deleted", judge.stallLastEvent)
+        assertEquals("requested", judge.stallRequestPhase); assertFalse(judge.stallAckSeen)
         assertEquals(10_100L, judge.stallSilenceMs)
         assertEquals(8_100L, judge.inflightMsMax)
         assertEquals(0, judge.stallMutations)
@@ -185,6 +191,7 @@ class JudgeResponseCorrelationAuditTest {
         println("CREATED_THEN_SILENT last=${judge.stallLastEvent} silence=${judge.stallSilenceMs} inflight=${judge.inflightMsMax} mutations=${judge.stallMutations}")
         assertEquals("response_function_call_arguments_delta", judge.stallLastEvent)
         assertEquals(8_100L, judge.stallSilenceMs)
+        assertEquals("active", judge.stallRequestPhase); assertTrue(judge.stallAckSeen)
         assertEquals(8_300L, judge.inflightMsMax)
         assertEquals(0, judge.stallMutations)
     }

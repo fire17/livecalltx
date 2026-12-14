@@ -21,8 +21,16 @@ class RealtimeJudgeTest {
         val sent = CopyOnWriteArrayList<String>()
         val inbox = LinkedBlockingQueue<String>()
         @Volatile var shut = false
+        @Volatile var responseId = ""
+        private var responseSeq = 0
         override fun sendBinary(b: ByteArray) { throw AssertionError("the judge never sends audio") }
-        override fun sendText(s: String) { sent += s }
+        override fun sendText(s: String) {
+            sent += s
+            if (JSONObject(s).optString("type") == "response.create") {
+                responseId = "server_${System.identityHashCode(this)}_${++responseSeq}"
+                push(JSONObject().put("type", "response.created").put("response", JSONObject().put("id", responseId)))
+            }
+        }
         override fun read(): String? { while (!shut) { inbox.poll(10, TimeUnit.MILLISECONDS)?.let { return it } }; return null }
         override fun shutdown() { shut = true }
         fun json() = sent.map { JSONObject(it) }
@@ -31,8 +39,8 @@ class RealtimeJudgeTest {
         fun push(o: JSONObject) { inbox.put(o.toString()) }
         fun ready() = push(JSONObject().put("type", "session.updated"))
         fun call(name: String, args: JSONObject, itemId: String = "fc_${System.nanoTime()}") {
-            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("arguments", args.toString()))
-            push(JSONObject().put("type", "response.done").put("response", JSONObject()
+            push(JSONObject().put("type", "response.function_call_arguments.done").put("name", name).put("response_id", responseId).put("arguments", args.toString()))
+            push(JSONObject().put("type", "response.done").put("response", JSONObject().put("id", responseId).put("status", "completed")
                 .put("output", JSONArray().put(JSONObject().put("id", itemId).put("type", "function_call")))))
         }
     }
@@ -174,8 +182,8 @@ class RealtimeJudgeTest {
         j.onTurn(JudgeProtocol.Speaker.CALLER, "מדברים מהמשטרה")
         waitFor("report") { p.responses().size == 1 }
         p.shut = true                                       // socket drops
-        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == 1_000L } }
-        fire(1_000)
+        waitFor("reconnect scheduled") { "JUDGE_RECONNECTING" in states && timers.any { it.first == RealtimeJudge.RECOVERY_BACKOFF_MS } }
+        fire(RealtimeJudge.RECOVERY_BACKOFF_MS)
         val p2 = proxy(1); p2.ready()
         waitFor("replayed + reported") { p2.responses().isNotEmpty() }
         val replay = p2.json().filter { it.getString("type") == "conversation.item.create" }
@@ -188,7 +196,7 @@ class RealtimeJudgeTest {
         refuse = 401
         judge().start()
         waitFor("refused") { "JUDGE_REFUSED" in states }
-        assertTrue(timers.none { it.first in RealtimeJudge.BACKOFF_MS.toList() })
+        assertTrue(timers.none { it.first in listOf(RealtimeJudge.RECOVERY_BACKOFF_MS) })
         assertTrue(proxies.isEmpty())
     }
 
