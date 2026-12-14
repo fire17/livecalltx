@@ -18,6 +18,7 @@ class RealtimeJudgeAdapter(
     dialer: RealtimeTranscriber.Dialer = ApiPlanRoute.realtime21,
     onState: (String) -> Unit = {},
     timer: LiveCall.Timer = LiveCall.Timer.DEFAULT,
+    clock: () -> Long = System::currentTimeMillis,
 ) : Judge {
 
     val rolling = RollingSummary()
@@ -59,7 +60,7 @@ class RealtimeJudgeAdapter(
             listener.onState(a, epoch)
             onState(label)
         }
-    }, dialer, timer).also { it.start() }
+    }, dialer, timer, clock).also { it.start() }
 
     @Synchronized override fun onTurn(turn: ShieldTurn, ctx: CallContext) {
         context(ctx)

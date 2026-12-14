@@ -250,12 +250,21 @@ object Shield {
     /** "מה קורה עכשיו": the judge's line when it has one, else built from L0's strongest signals. */
     @Synchronized fun now(): String {
         val a = assessment
-        if (judgeNow.isNotBlank() && a.level != Level.SAFE) return judgeNow
-        return when {
-            a.critical -> "מסרת קוד אחרי שביקשו ממך אותו. זה בדיוק מה שהמתחזים צריכים."
-            a.signals.isEmpty() -> if (turnNo == 0) "מקשיב לשיחה…" else "לא זוהה שום דבר חשוד בינתיים."
-            else -> a.signals.take(2).joinToString(" · ") { it.label }
+        // Critical rule advice wins over any model explanation, including an earlier benign report.
+        if (a.critical) return a.advice.ifBlank { Fusion.CRITICAL_ADVICE } +
+            if (judgeAvailability != JudgeAvailability.AVAILABLE) " הסבר הבדיקה החכמה אינו זמין." else ""
+        if (judgeAvailability != JudgeAvailability.AVAILABLE) {
+            val risk = when {
+                a.level == Level.STOP || a.score >= Level.STOP.from -> a.advice.ifBlank { Fusion.genericAdvice(Level.STOP) }
+                a.level != Level.SAFE -> a.signals.take(2).joinToString(" · ") { it.label }.ifBlank { "הכללים זיהו סימנים חשודים בשיחה." }
+                else -> "נבדקים כללים קבועים בלבד; ציון נמוך אינו אישור לבטיחות השיחה."
+            }
+            return "$risk הסבר הבדיקה החכמה אינו זמין."
         }
+        if (judgeNow.isNotBlank() && a.level != Level.SAFE) return judgeNow
+        return if (a.signals.isEmpty()) {
+            if (turnNo == 0) "מקשיב לשיחה…" else "לא זוהה שום דבר חשוד בינתיים."
+        } else a.signals.take(2).joinToString(" · ") { it.label }
     }
 
     /** For the call screen only (local WebView). Score, level, labels, advice: fixed text from rules.json / here. */
@@ -265,7 +274,7 @@ object Shield {
             .put("category", a.category).put("categoryHe", a.categoryHe).put("critical", a.critical)
             .put("signals", JSONArray(a.signals.map { it.label })).put("advice", a.advice).put("now", now())
             .put("asked", JSONArray(asked.toList())).put("given", JSONArray(given.toList()))
-            .put("summary", summaryText).put("source", fusion.source()).put("judgeNote", judgeNote)
+            .put("summary", if (judgeAvailability == JudgeAvailability.AVAILABLE && !a.critical && a.level != Level.STOP) summaryText else "").put("source", fusion.source()).put("judgeNote", judgeNote)
             .put("judgeAvailability", judgeAvailability.id).put("judgeAvailable", judgeAvailability == JudgeAvailability.AVAILABLE)
             .put("judgeWarning", availabilityWarning()).put("scoreMax", scoreMax).put("l0Peak", l0Peak)
     }

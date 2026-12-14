@@ -154,12 +154,20 @@
     }
     show(el.alarm, true);
 
-    const now = sh.now || (goal === 0 ? 'מקשיב לשיחה…' : '');
+    // Never reuse an earlier benign AI explanation during critical risk or degraded protection (even in old fixtures).
+    const ruleStop = sh.advice || 'עצור! אל תמסור קודים או פרטים אישיים.';
+    const noAiExplanation = 'הסבר הבדיקה החכמה אינו זמין.';
+    const now = sh.critical || goal === 3
+      ? ruleStop + (judgeAvailable ? '' : ' ' + noAiExplanation)
+      : !judgeAvailable
+        ? (goal > 0 ? 'הכללים זיהו סימנים חשודים בשיחה. ' : 'נבדקים כללים קבועים בלבד; ציון נמוך אינו אישור לבטיחות השיחה. ') + noAiExplanation
+        : sh.now || (goal === 0 ? 'מקשיב לשיחה…' : '');
     if (now !== nowText) {
       nowText = now; setText(el.now, now);
       el.now.classList.remove('swap'); void el.now.offsetWidth; el.now.classList.add('swap');
     }
-    show(el.sum, !!sh.summary); setText(el.sumText, sh.summary || '');
+    const explanationCurrent = judgeAvailable && !sh.critical && goal !== 3;
+    show(el.sum, explanationCurrent && !!sh.summary); setText(el.sumText, explanationCurrent ? sh.summary || '' : '');
 
     const asked = arr(sh.asked), given = arr(sh.given), k2 = asked.join('|') + '#' + given.join('|');
     if (k2 !== askKey) {

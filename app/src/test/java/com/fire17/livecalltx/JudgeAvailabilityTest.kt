@@ -129,6 +129,30 @@ class JudgeAvailabilityTest {
         assertEquals("gave_up", LinkStatus.shield().getString("shield_judge_availability"))
     }
 
+    @Test fun benignExplanationCannotSurviveCriticalRiskOrGiveUp() {
+        start(); state(JudgeAvailability.LOADING); listener.onVerdict(verdict(10))
+        Shield.onSummary("לא זוהה שום דבר חשוד בינתיים.", "STALE_AI_SUMMARY")
+        println("UI_SEQ healthy ${ui()}")
+        Shield.onTurn(ShieldTurn("ask", Speaker.FAR, "שלום מהבנק, תקריא לי את הקוד שקיבלת בהודעה", 1L))
+        Shield.onTurn(ShieldTurn("read", Speaker.ME, "אחת שתיים שלוש ארבע חמש שש", 2L))
+        assertTrue(ui().getBoolean("critical"))
+        assertFalse(Shield.now().contains("לא זוהה"))
+        assertFalse(Shield.now().contains("שום דבר חשוד"))
+        assertEquals("", ui().getString("summary"))
+        println("UI_SEQ critical ${ui()}")
+        state(JudgeAvailability.GAVE_UP)
+        assertTrue(Shield.now().contains("הסבר הבדיקה החכמה אינו זמין"))
+        assertFalse(Shield.now().contains("לא זוהה"))
+        assertEquals("", ui().getString("summary"))
+        assertEquals(100, ui().getInt("score"))
+        println("UI_SEQ gave_up ${ui()}")
+        Shield.begin(ctx)
+        assertEquals("loading", ui().getString("judgeAvailability"))
+        assertFalse(Shield.now().contains("לא זוהה")); assertEquals("",ui().getString("summary"))
+        assertFalse(ui().getBoolean("critical"))
+        println("UI_SEQ next_loading ${ui()}")
+    }
+
     @Test fun offlineUiFixturesComeFromRealShieldJson() {
         start(); println("UI_FIXTURE loading ${ui()}")
         state(JudgeAvailability.LOADING); listener.onVerdict(verdict(10)); println("UI_FIXTURE available ${ui()}")
