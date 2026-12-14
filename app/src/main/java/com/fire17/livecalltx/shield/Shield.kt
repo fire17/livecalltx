@@ -95,7 +95,7 @@ object Shield {
             judgeSession = 0; judgeHealth = 0; judgeTerminal = false
             old
         }
-        old?.close() // never close/join an adapter worker while holding the Shield lock
+        runCatching { old?.close() } // never close/join an adapter worker while holding the Shield lock
         onChange?.invoke()
     }
 
@@ -266,7 +266,7 @@ object Shield {
     /** Call over: forget everything (and close the judge outside the state lock). */
     fun end() {
         val old = synchronized(this) { val old = resetLocked(); context = CallContext.NONE; judgeNote = ""; old }
-        old?.close(); onChange?.invoke()
+        runCatching { old?.close() }; onChange?.invoke()
     }
 
     private fun resetLocked(): Judge? {
@@ -295,9 +295,10 @@ object Shield {
             return "$risk הסבר הבדיקה החכמה אינו זמין."
         }
         if (judgeNow.isNotBlank() && a.level != Level.SAFE) return judgeNow
-        return if (a.signals.isEmpty()) {
-            if (turnNo == 0) "מקשיב לשיחה…" else "לא זוהה שום דבר חשוד בינתיים."
-        } else a.signals.take(2).joinToString(" · ") { it.label }
+        return if (a.signals.isNotEmpty()) a.signals.take(2).joinToString(" · ") { it.label }
+        else if (a.level != Level.SAFE || a.score >= Level.SUSPICIOUS.from)
+            a.advice.ifBlank { Fusion.genericAdvice(a.level) }
+        else if (turnNo == 0) "מקשיב לשיחה…" else "לא זוהה שום דבר חשוד בינתיים."
     }
 
     /** For the call screen only (local WebView). Score, level, labels, advice: fixed text from rules.json / here. */
@@ -321,7 +322,7 @@ object Shield {
             val old = resetLocked(); zeroCounters(); context = CallContext.NONE; judgeFactory = null; initialJudgeState = null; engine = null
             judgeAvailability = JudgeAvailability.DISABLED; judgeSession = 0; judgeHealth = 0; judgeTerminal = false; old
         }
-        old?.close()
+        runCatching { old?.close() }
     }
 }
 

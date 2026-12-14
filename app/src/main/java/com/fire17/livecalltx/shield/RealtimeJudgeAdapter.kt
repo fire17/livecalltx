@@ -33,6 +33,12 @@ class RealtimeJudgeAdapter(
     private fun live(stamp: JudgeStamp) = !ended && stamp.isCurrent() &&
         stamp.session == observedEpoch && stamp.health == observedHealth
     @Volatile private var ended = false
+    // Serializes callback entry with close(), but NEVER cache or transport operations. Shield detaches under its
+    // call lock and closes outside it; runtime UI notifications are asynchronous, avoiding reverse UI-lock coupling.
+    private val deliveryLock = Any()
+    private fun deliver(stamp: JudgeStamp, f: () -> Unit): Boolean = synchronized(deliveryLock) {
+        if (!live(stamp)) false else { f(); true }
+    }
     private fun notifyOrdered(f: () -> Unit) {
         if (!ended) runCatching { notifications.execute { if (!ended) f() } }
     }
@@ -41,26 +47,28 @@ class RealtimeJudgeAdapter(
         override fun onVerdict(v: JudgeProtocol.Verdict) {} // production uses the evidence-bearing callback below
         override fun onVerdictEvidence(v: JudgeProtocol.Verdict, stamp: JudgeStamp, eligible: Boolean) = notifyOrdered {
             if (!eligible || !live(stamp)) return@notifyOrdered
-            rolling.onVerdict(v)
-            // close/degradation may have happened while a task was suspended in the cache operation.
-            if (!live(stamp)) { rolling.clear(); return@notifyOrdered }
-            usable = true
-            listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now,
-                session = stamp.session, currentSession = true, healthGeneration = stamp.health,
-                deliveryCurrent = { live(stamp) }))
-            if (!live(stamp)) return@notifyOrdered
-            val view = rolling.view()
-            listener.onSummary(view, stamp)
-            if (live(stamp)) onSummary(view) // optional legacy observer; production uses provenance-bearing listener
+            rolling.onVerdict(v, replaceNow = true)
+            val view = rolling.view() // cache work may block; keep it OUTSIDE the delivery/close lock
+            val delivered = deliver(stamp) {
+                usable = true
+                listener.onVerdict(JudgeVerdict(v.score, v.level, v.category, v.signals, v.asked, v.given, v.now,
+                    session = stamp.session, currentSession = true, healthGeneration = stamp.health,
+                    deliveryCurrent = { live(stamp) }))
+                if (live(stamp)) listener.onSummary(view, stamp)
+                if (live(stamp)) onSummary(view) // optional legacy observer; production uses scoped listener
+            }
+            if (!delivered || !live(stamp)) rolling.clear()
         }
         override fun onSummary(s: JudgeProtocol.Summary) {} // production uses qualified summary evidence
         override fun onSummaryEvidence(s: JudgeProtocol.Summary, stamp: JudgeStamp, eligible: Boolean) = notifyOrdered {
             if (!eligible || !usable || !live(stamp)) return@notifyOrdered
             rolling.onSummary(s)
-            if (!live(stamp)) { rolling.clear(); return@notifyOrdered }
             val view = rolling.view()
-            listener.onSummary(view, stamp)
-            if (live(stamp)) onSummary(view)
+            val delivered = deliver(stamp) {
+                listener.onSummary(view, stamp)
+                if (live(stamp)) onSummary(view)
+            }
+            if (!delivered || !live(stamp)) rolling.clear()
         }
         override fun onAvailabilityState(label: String, stamp: JudgeStamp) = notifyOrdered {
             if (stamp.session < observedEpoch || stamp.health < observedHealth) return@notifyOrdered
@@ -72,8 +80,10 @@ class RealtimeJudgeAdapter(
                 "JUDGE_GAVE_UP" -> JudgeAvailability.GAVE_UP
                 else -> JudgeAvailability.UNAVAILABLE
             }
-            listener.onAvailability(a, stamp)
-            if (!ended) onState(label)
+            synchronized(deliveryLock) {
+                if (!ended) listener.onAvailability(a, stamp)
+                if (!ended) onState(label)
+            }
         }
 
     }, dialer, timer, clock).also { it.start() }
@@ -111,7 +121,8 @@ class RealtimeJudgeAdapter(
     private fun speaker(turn: ShieldTurn) = if (turn.speaker == Speaker.FAR) JudgeProtocol.Speaker.CALLER else JudgeProtocol.Speaker.USER
 
     override fun close() {
-        ended = true; judge.close(); notifications.shutdownNow(); rolling.clear()
+        synchronized(deliveryLock) { if (ended) return; ended = true; usable = false }
+        judge.close(); notifications.shutdownNow(); rolling.clear()
     }
 
     override fun toString() = "RealtimeJudgeAdapter([redacted])"

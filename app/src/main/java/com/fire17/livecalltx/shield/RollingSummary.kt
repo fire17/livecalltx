@@ -23,8 +23,8 @@ class RollingSummary(private val clock: () -> Long = System::currentTimeMillis) 
         updatedAt = clock()
     }
 
-    @Synchronized fun onVerdict(v: JudgeProtocol.Verdict) {
-        if (v.now.isNotBlank()) now = v.now.trim()
+    @Synchronized fun onVerdict(v: JudgeProtocol.Verdict, replaceNow: Boolean = false) {
+        if (replaceNow || v.now.isNotBlank()) now = v.now.trim()
         add(asked, v.asked); add(given, v.given)
         updatedAt = clock()
     }

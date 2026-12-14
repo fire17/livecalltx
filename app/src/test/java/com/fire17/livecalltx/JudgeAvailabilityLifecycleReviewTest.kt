@@ -133,6 +133,16 @@ class JudgeAvailabilityLifecycleReviewTest {
         assertFalse(Shield.json().getString("now").contains("OLD_NOW"))
     }
 
+    @Test fun emptyFreshNowMustNotReusePriorHealthyExplanationOrClaimNoRiskAtHighScore(){
+        val(a,w)=start();w.created("A");w.report("A","OLD_NOW");w.done("A");barrier(a,w)
+        Shield.onTurn(ShieldTurn("next",Speaker.FAR,"שלום שוב",now.get()))
+        await("B request"){w.requests()==2};w.created("B");w.report("B","");w.done("B");barrier(a,w)
+        assertTrue(Shield.json().getBoolean("judgeAvailable"))
+        assertTrue(Shield.json().getInt("score")>=25)
+        assertFalse(Shield.json().getString("now").contains("OLD_NOW"))
+        assertFalse(Shield.json().getString("now").contains("לא זוהה"))
+    }
+
     @Test fun disabledAndNoKeyAreKnownAtBeginBeforeAnyTextOrDial(){
         val failures=ArrayList<String>()
         for(mode in listOf(JudgeAvailability.DISABLED,JudgeAvailability.NO_KEY,JudgeAvailability.UNAVAILABLE,JudgeAvailability.LOADING)){
